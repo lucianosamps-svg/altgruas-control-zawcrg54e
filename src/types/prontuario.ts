@@ -1,0 +1,121 @@
+export type TipoEquipamento = 'grua_torre_fixa' | 'grua_ascensional' | 'elevador_cremalheira'
+
+export type StatusEquipamento = 'em_obra' | 'em_manutencao' | 'parado' | 'desmobilizado'
+
+export interface Equipamento {
+  id: string
+  numeroSerie: string
+  fabricante: string
+  modelo: string
+  tipo: TipoEquipamento
+  capacidadeCarga: string // ex: "6.000 kg"
+  alturaMaxima: string // ex: "45 m"
+  anoFabricacao: number
+  status: StatusEquipamento
+  obraId: string
+  responsavelTecnico: string
+  horasUso: number // Horímetro atual
+  dataAquisicao?: string
+}
+
+export interface Obra {
+  id: string
+  nome: string
+  cliente: string
+  endereco: string
+  contato: string
+  responsavelTecnico: string
+  dataInicio?: string
+}
+
+export type TipoEvento =
+  | 'preventiva'
+  | 'corretiva'
+  | 'inspecao'
+  | 'laudo'
+  | 'avaria'
+  | 'troca_peca'
+  | 'montagem'
+
+export interface PecaSubstituida {
+  nome: string
+  quantidade: number
+  valorUnitario: number
+}
+
+export interface EventoFoto {
+  id: string
+  url: string
+  legenda?: string
+  dataHora: string
+  latitude: number
+  longitude: number
+  local: string
+}
+
+export interface Evento {
+  id: string
+  equipamentoId: string
+  tipo: TipoEvento
+  titulo: string
+  data: string // YYYY-MM-DD
+  descricao: string
+  tecnico: string
+  horasUso: number // Horímetro na data do evento
+  custo: number
+  // Campos dinâmicos
+  problema?: string
+  causa?: string
+  solucao?: string
+  providencias?: string
+  pecas?: PecaSubstituida[]
+  fotos?: EventoFoto[]
+}
+
+export type TipoDocumento = 'manual' | 'certificado_ensaio' | 'art' | 'laudo' | 'contrato'
+
+export interface Documento {
+  id: string
+  equipamentoId: string
+  tipo: TipoDocumento
+  nomeArquivo: string
+  dataEmissao: string // YYYY-MM-DD
+  validade: string // YYYY-MM-DD
+  tamanho?: string
+  numeroRegistro?: string
+}
+
+export type TipoAlerta =
+  | 'vencimento_inspecao'
+  | 'vencimento_laudo'
+  | 'vencimento_art'
+  | 'vencimento_garantia'
+  | 'vencimento_contrato'
+  | 'preventiva_horas'
+  | 'preventiva_meses'
+
+export type GravidadeAlerta = 'critico' | 'atencao' | 'moderado'
+
+export interface AlertaConfig {
+  limiarCriticoDias: number // Padrão: 7
+  limiarAtencaoDias: number // Padrão: 15
+  limiarModeradoDias: number // Padrão: 30
+  intervaloPreventivaHoras: number // Padrão: 250h
+  intervaloPreventivaMeses: number // Padrão: 3 meses
+}
+
+export interface AlertaItem {
+  id: string
+  tipo: TipoAlerta
+  titulo: string
+  descricao: string
+  equipamentoId: string
+  equipamentoNome: string
+  equipamentoSerie: string
+  obraNome: string
+  gravidade: GravidadeAlerta
+  diasRestantes?: number // Se negativo = vencido
+  horasRestantes?: number
+  dataReferencia: string // Data de vencimento ou marco
+  resolvido?: boolean
+}

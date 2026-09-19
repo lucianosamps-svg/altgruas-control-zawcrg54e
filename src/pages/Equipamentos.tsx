@@ -1,0 +1,684 @@
+import React, { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Search,
+  Filter,
+  Plus,
+  Wrench,
+  Building2,
+  Clock,
+  ArrowRight,
+  SlidersHorizontal,
+  ChevronRight,
+  Shield,
+  Layers,
+} from 'lucide-react'
+import { useApp } from '@/context/AppContext'
+import { TipoEquipamento, StatusEquipamento, Equipamento } from '@/types/prontuario'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+
+export default function Equipamentos() {
+  const navigate = useNavigate()
+  const { equipamentos, obras, alertasAtivos, adicionarEquipamento, adicionarObra } = useApp()
+
+  // Filtros
+  const [busca, setBusca] = useState('')
+  const [filtroTipo, setFiltroTipo] = useState<string>('todos')
+  const [filtroStatus, setFiltroStatus] = useState<string>('todos')
+  const [filtroFabricante, setFiltroFabricante] = useState<string>('todos')
+
+  // Modal Novo Equipamento
+  const [modalNovoOpen, setModalNovoOpen] = useState(false)
+  const [novoNumeroSerie, setNovoNumeroSerie] = useState('')
+  const [novoFabricante, setNovoFabricante] = useState('')
+  const [novoModelo, setNovoModelo] = useState('')
+  const [novoTipo, setNovoTipo] = useState<TipoEquipamento>('grua_torre_fixa')
+  const [novaCapacidade, setNovaCapacidade] = useState('')
+  const [novaAltura, setNovaAltura] = useState('')
+  const [novoAno, setNovoAno] = useState(new Date().getFullYear())
+  const [novoStatus, setNovoStatus] = useState<StatusEquipamento>('em_obra')
+  const [novaObraId, setNovaObraId] = useState('')
+  const [novoResponsavel, setNovoResponsavel] = useState('Carlos Mota')
+  const [novoHorimetro, setNovoHorimetro] = useState(0)
+
+  // Criar nova obra rápida no modal
+  const [mostrarCriarObraRapida, setMostrarCriarObraRapida] = useState(false)
+  const [nomeNovaObra, setNomeNovaObra] = useState('')
+  const [clienteNovaObra, setClienteNovaObra] = useState('')
+  const [enderecoNovaObra, setEnderecoNovaObra] = useState('')
+
+  // Lista de fabricantes únicos para o dropdown
+  const fabricantesUnicos = useMemo(() => {
+    const list = Array.from(new Set(equipamentos.map((e) => e.fabricante)))
+    return list.sort()
+  }, [equipamentos])
+
+  // Mapa de obras
+  const obrasMap = useMemo(() => new Map(obras.map((o) => [o.id, o])), [obras])
+
+  // Filtragem
+  const equipamentosFiltrados = useMemo(() => {
+    return equipamentos.filter((eq) => {
+      const matchBusca =
+        !busca.trim() ||
+        eq.numeroSerie.toLowerCase().includes(busca.toLowerCase()) ||
+        eq.modelo.toLowerCase().includes(busca.toLowerCase()) ||
+        eq.fabricante.toLowerCase().includes(busca.toLowerCase())
+
+      const matchTipo = filtroTipo === 'todos' || eq.tipo === filtroTipo
+      const matchStatus = filtroStatus === 'todos' || eq.status === filtroStatus
+      const matchFabricante = filtroFabricante === 'todos' || eq.fabricante === filtroFabricante
+
+      return matchBusca && matchTipo && matchStatus && matchFabricante
+    })
+  }, [equipamentos, busca, filtroTipo, filtroStatus, filtroFabricante])
+
+  // Helpers de badges e estilo
+  const getTipoBadge = (tipo: TipoEquipamento) => {
+    switch (tipo) {
+      case 'grua_torre_fixa':
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0F4C5C]/15 text-[#0F4C5C] border border-[#0F4C5C]/30">
+            Grua Torre Fixa
+          </span>
+        )
+      case 'grua_ascensional':
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2A9D8F]/15 text-[#2A9D8F] border border-[#2A9D8F]/30">
+            Grua Ascensional
+          </span>
+        )
+      case 'elevador_cremalheira':
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F4A261]/20 text-[#C46A25] border border-[#F4A261]/40">
+            Elevador Cremalheira
+          </span>
+        )
+    }
+  }
+
+  const getStatusBadge = (status: StatusEquipamento) => {
+    switch (status) {
+      case 'em_obra':
+        return (
+          <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border border-emerald-300 font-semibold text-[11px]">
+            Em Obra
+          </Badge>
+        )
+      case 'em_manutencao':
+        return (
+          <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border border-amber-300 font-semibold text-[11px]">
+            Em Manutenção
+          </Badge>
+        )
+      case 'parado':
+        return (
+          <Badge className="bg-slate-100 text-slate-700 hover:bg-slate-100 border border-slate-300 font-semibold text-[11px]">
+            Parado no Pátio
+          </Badge>
+        )
+      case 'desmobilizado':
+        return (
+          <Badge className="bg-gray-100 text-gray-500 hover:bg-gray-100 border border-gray-300 font-semibold text-[11px]">
+            Desmobilizado
+          </Badge>
+        )
+    }
+  }
+
+  // Alerta pendente por equipamento
+  const getAlertaEquipamento = (eqId: string) => {
+    return alertasAtivos.find((a) => a.equipamentoId === eqId)
+  }
+
+  // Submissão do novo equipamento
+  const handleCriarEquipamento = () => {
+    if (!novoNumeroSerie.trim() || !novoFabricante.trim() || !novoModelo.trim()) {
+      toast.error('Preencha os campos obrigatórios (Série, Fabricante e Modelo)')
+      return
+    }
+
+    let finalObraId = novaObraId
+
+    // Se criou obra rápida
+    if (mostrarCriarObraRapida && nomeNovaObra.trim()) {
+      const novaObra = adicionarObra({
+        nome: nomeNovaObra.trim(),
+        cliente: clienteNovaObra.trim() || 'Cliente Não Informado',
+        endereco: enderecoNovaObra.trim() || 'Endereço a definir',
+        contato: '(11) 90000-0000',
+        responsavelTecnico: novoResponsavel,
+        dataInicio: new Date().toISOString().split('T')[0],
+      })
+      finalObraId = novaObra.id
+    }
+
+    const criado = adicionarEquipamento({
+      numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+      fabricante: novoFabricante.trim(),
+      modelo: novoModelo.trim(),
+      tipo: novoTipo,
+      capacidadeCarga: novaCapacidade.trim() || '5.000 kg',
+      alturaMaxima: novaAltura.trim() || '40 m',
+      anoFabricacao: Number(novoAno) || new Date().getFullYear(),
+      status: novoStatus,
+      obraId: finalObraId || (obras[0]?.id ?? 'obr-1'),
+      responsavelTecnico: novoResponsavel.trim() || 'Carlos Mota',
+      horasUso: Number(novoHorimetro) || 0,
+    })
+
+    toast.success('Equipamento cadastrado com sucesso!', {
+      description: `${criado.fabricante} ${criado.modelo} adicionado à frota.`,
+    })
+
+    setModalNovoOpen(false)
+    // Limpar
+    setNovoNumeroSerie('')
+    setNovoFabricante('')
+    setNovoModelo('')
+    setNovaCapacidade('')
+    setNovaAltura('')
+    setNovoHorimetro(0)
+    setMostrarCriarObraRapida(false)
+  }
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* CABEÇALHO */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-extrabold text-[#0F4C5C] tracking-tight">
+            Frota de Equipamentos
+          </h2>
+          <p className="text-xs md:text-sm text-slate-500">
+            {equipamentos.length} gruas e elevadores de cremalheira sob gestão com prontuário
+            digital
+          </p>
+        </div>
+
+        <Button
+          onClick={() => setModalNovoOpen(true)}
+          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Novo Equipamento
+        </Button>
+      </div>
+
+      {/* BARRA DE FILTROS COMBINÁVEIS */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Busca por texto */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Série, modelo ou fabricante..."
+              className="pl-9 h-9 text-xs"
+            />
+          </div>
+
+          {/* Filtro Tipo */}
+          <div>
+            <Select value={filtroTipo} onValueChange={setFiltroTipo}>
+              <SelectTrigger className="h-9 text-xs">
+                <SelectValue placeholder="Tipo de Equipamento" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos os tipos</SelectItem>
+                <SelectItem value="grua_torre_fixa">Grua Torre Fixa</SelectItem>
+                <SelectItem value="grua_ascensional">Grua Ascensional</SelectItem>
+                <SelectItem value="elevador_cremalheira">Elevador Cremalheira</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Filtro Status */}
+          <div>
+            <Select value={filtroStatus} onValueChange={setFiltroStatus}>
+              <SelectTrigger className="h-9 text-xs">
+                <SelectValue placeholder="Status da Frota" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos os status</SelectItem>
+                <SelectItem value="em_obra">Em Obra</SelectItem>
+                <SelectItem value="em_manutencao">Em Manutenção</SelectItem>
+                <SelectItem value="parado">Parado no Pátio</SelectItem>
+                <SelectItem value="desmobilizado">Desmobilizado</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Filtro Fabricante */}
+          <div>
+            <Select value={filtroFabricante} onValueChange={setFiltroFabricante}>
+              <SelectTrigger className="h-9 text-xs">
+                <SelectValue placeholder="Fabricante" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos os fabricantes</SelectItem>
+                {fabricantesUnicos.map((fab) => (
+                  <SelectItem key={fab} value={fab}>
+                    {fab}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Resumo da busca ativa */}
+        {(busca ||
+          filtroTipo !== 'todos' ||
+          filtroStatus !== 'todos' ||
+          filtroFabricante !== 'todos') && (
+          <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+            <span>
+              Exibindo <strong>{equipamentosFiltrados.length}</strong> de {equipamentos.length}{' '}
+              equipamentos
+            </span>
+            <button
+              onClick={() => {
+                setBusca('')
+                setFiltroTipo('todos')
+                setFiltroStatus('todos')
+                setFiltroFabricante('todos')
+              }}
+              className="text-[#FF8C42] hover:underline font-semibold"
+            >
+              Limpar filtros
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* VISUALIZAÇÃO: TABELA DESKTOP / CARDS NO MOBILE */}
+
+      {/* Desktop (≥641px) */}
+      <div className="hidden sm:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
+              <tr>
+                <th className="py-3.5 px-6">Nº de Série</th>
+                <th className="py-3.5 px-6">Fabricante / Modelo</th>
+                <th className="py-3.5 px-6">Tipo</th>
+                <th className="py-3.5 px-6">Status</th>
+                <th className="py-3.5 px-6">Obra Atual</th>
+                <th className="py-3.5 px-6">Horímetro</th>
+                <th className="py-3.5 px-6">Próxima Pendência</th>
+                <th className="py-3.5 px-6 text-right">Ficha</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {equipamentosFiltrados.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                    Nenhum equipamento encontrado com os filtros aplicados.
+                  </td>
+                </tr>
+              ) : (
+                equipamentosFiltrados.map((eq) => {
+                  const obra = obrasMap.get(eq.obraId)
+                  const alerta = getAlertaEquipamento(eq.id)
+
+                  return (
+                    <tr
+                      key={eq.id}
+                      onClick={() => navigate(`/equipamentos/${eq.id}`)}
+                      className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
+                    >
+                      <td className="py-3.5 px-6 font-mono font-bold text-slate-900 group-hover:text-[#0F4C5C]">
+                        {eq.numeroSerie}
+                      </td>
+                      <td className="py-3.5 px-6">
+                        <span className="font-bold text-slate-900 block">{eq.modelo}</span>
+                        <span className="text-[11px] text-slate-500">{eq.fabricante}</span>
+                      </td>
+                      <td className="py-3.5 px-6">{getTipoBadge(eq.tipo)}</td>
+                      <td className="py-3.5 px-6">{getStatusBadge(eq.status)}</td>
+                      <td className="py-3.5 px-6">
+                        <span className="font-medium text-slate-800 line-clamp-1">
+                          {obra ? obra.nome : 'Pátio AltGruas'}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-6 font-semibold text-slate-800">{eq.horasUso}h</td>
+                      <td className="py-3.5 px-6">
+                        {alerta ? (
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`w-2 h-2 rounded-full shrink-0 ${
+                                alerta.gravidade === 'critico'
+                                  ? 'bg-[#E76F51] animate-ping'
+                                  : alerta.gravidade === 'atencao'
+                                    ? 'bg-[#F4A261]'
+                                    : 'bg-blue-400'
+                              }`}
+                            />
+                            <span
+                              className="text-[11px] font-semibold text-slate-700 truncate max-w-[170px]"
+                              title={alerta.titulo}
+                            >
+                              {alerta.titulo}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                            ✓ Regular
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-6 text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 text-[#0F4C5C] hover:bg-slate-200 text-xs font-semibold"
+                        >
+                          Prontuário <ChevronRight className="w-4 h-4 ml-0.5" />
+                        </Button>
+                      </td>
+                    </tr>
+                  )
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Mobile Cards (≤640px) */}
+      <div className="sm:hidden space-y-3">
+        {equipamentosFiltrados.length === 0 ? (
+          <div className="bg-white p-8 rounded-xl text-center text-slate-400 text-xs">
+            Nenhum equipamento encontrado.
+          </div>
+        ) : (
+          equipamentosFiltrados.map((eq) => {
+            const obra = obrasMap.get(eq.obraId)
+            const alerta = getAlertaEquipamento(eq.id)
+
+            return (
+              <div
+                key={eq.id}
+                onClick={() => navigate(`/equipamentos/${eq.id}`)}
+                className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm active:bg-slate-50 transition-colors space-y-3"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <span className="font-mono text-xs font-bold text-[#0F4C5C] bg-[#0F4C5C]/10 px-2 py-0.5 rounded">
+                      {eq.numeroSerie}
+                    </span>
+                    <h3 className="font-bold text-slate-900 text-sm mt-1">
+                      {eq.fabricante} {eq.modelo}
+                    </h3>
+                  </div>
+                  {getStatusBadge(eq.status)}
+                </div>
+
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {getTipoBadge(eq.tipo)}
+                  <span className="text-slate-600 font-semibold bg-slate-100 px-2 py-0.5 rounded-full text-[11px]">
+                    {eq.horasUso} horas
+                  </span>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                  <span className="truncate max-w-[180px]">
+                    📍 {obra ? obra.nome : 'Pátio Central'}
+                  </span>
+                  <span className="text-[#FF8C42] font-bold flex items-center">
+                    Ver ficha <ChevronRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+
+                {alerta && (
+                  <div className="bg-amber-50 border border-amber-200 text-amber-900 p-2 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#E76F51] shrink-0" />
+                    <span className="truncate">{alerta.titulo}</span>
+                  </div>
+                )}
+              </div>
+            )
+          })
+        )}
+      </div>
+
+      {/* MODAL NOVO EQUIPAMENTO */}
+      <Dialog open={modalNovoOpen} onOpenChange={setModalNovoOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-[#0F4C5C] flex items-center gap-2">
+              <Wrench className="w-5 h-5 text-[#FF8C42]" />
+              Cadastrar Novo Equipamento
+            </DialogTitle>
+            <DialogDescription>
+              Insira as informações técnicas para abertura do prontuário digital e controle de
+              conformidade NR-18.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Nº de Série *</Label>
+                <Input
+                  value={novoNumeroSerie}
+                  onChange={(e) => setNovoNumeroSerie(e.target.value)}
+                  placeholder="Ex: LHB-2024-991"
+                  className="mt-1 uppercase text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Fabricante *</Label>
+                <Input
+                  value={novoFabricante}
+                  onChange={(e) => setNovoFabricante(e.target.value)}
+                  placeholder="Ex: Liebherr, Potain, Alemac"
+                  className="mt-1 text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Modelo *</Label>
+                <Input
+                  value={novoModelo}
+                  onChange={(e) => setNovoModelo(e.target.value)}
+                  placeholder="Ex: 110 EC-B / MDT 219"
+                  className="mt-1 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Tipo de Equipamento</Label>
+                <Select value={novoTipo} onValueChange={(v: TipoEquipamento) => setNovoTipo(v)}>
+                  <SelectTrigger className="mt-1 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="grua_torre_fixa">Grua Torre Fixa</SelectItem>
+                    <SelectItem value="grua_ascensional">Grua Ascensional</SelectItem>
+                    <SelectItem value="elevador_cremalheira">Elevador Cremalheira</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Status Inicial</Label>
+                <Select
+                  value={novoStatus}
+                  onValueChange={(v: StatusEquipamento) => setNovoStatus(v)}
+                >
+                  <SelectTrigger className="mt-1 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="em_obra">Em Obra</SelectItem>
+                    <SelectItem value="em_manutencao">Em Manutenção</SelectItem>
+                    <SelectItem value="parado">Parado no Pátio</SelectItem>
+                    <SelectItem value="desmobilizado">Desmobilizado</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">
+                  Horímetro Inicial (h)
+                </Label>
+                <Input
+                  type="number"
+                  value={novoHorimetro}
+                  onChange={(e) => setNovoHorimetro(Number(e.target.value))}
+                  placeholder="0"
+                  className="mt-1 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Capacidade de Carga</Label>
+                <Input
+                  value={novaCapacidade}
+                  onChange={(e) => setNovaCapacidade(e.target.value)}
+                  placeholder="Ex: 6.000 kg"
+                  className="mt-1 text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Altura Máxima</Label>
+                <Input
+                  value={novaAltura}
+                  onChange={(e) => setNovaAltura(e.target.value)}
+                  placeholder="Ex: 48,5 m"
+                  className="mt-1 text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Ano Fabricação</Label>
+                <Input
+                  type="number"
+                  value={novoAno}
+                  onChange={(e) => setNovoAno(Number(e.target.value))}
+                  className="mt-1 text-xs"
+                />
+              </div>
+            </div>
+
+            {/* Obra Atual com opção de criar rápida */}
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold text-slate-800">Alocação em Obra</Label>
+                <button
+                  type="button"
+                  onClick={() => setMostrarCriarObraRapida((prev) => !prev)}
+                  className="text-xs text-[#FF8C42] hover:underline font-semibold"
+                >
+                  {mostrarCriarObraRapida
+                    ? '« Escolher obra existente'
+                    : '+ Criar nova obra rapidamente'}
+                </button>
+              </div>
+
+              {!mostrarCriarObraRapida ? (
+                <Select value={novaObraId} onValueChange={setNovaObraId}>
+                  <SelectTrigger className="text-xs bg-white">
+                    <SelectValue placeholder="Selecione a obra de destino..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {obras.map((ob) => (
+                      <SelectItem key={ob.id} value={ob.id}>
+                        {ob.nome} ({ob.cliente})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div className="space-y-2 pt-1">
+                  <div>
+                    <Label className="text-[11px] text-slate-600">Nome da Nova Obra *</Label>
+                    <Input
+                      value={nomeNovaObra}
+                      onChange={(e) => setNomeNovaObra(e.target.value)}
+                      placeholder="Ex: Edifício Parque das Flores"
+                      className="text-xs bg-white h-8"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <Label className="text-[11px] text-slate-600">Cliente / Construtora</Label>
+                      <Input
+                        value={clienteNovaObra}
+                        onChange={(e) => setClienteNovaObra(e.target.value)}
+                        placeholder="Ex: Construtora Alfa"
+                        className="text-xs bg-white h-8"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-[11px] text-slate-600">Endereço</Label>
+                      <Input
+                        value={enderecoNovaObra}
+                        onChange={(e) => setEnderecoNovaObra(e.target.value)}
+                        placeholder="Ex: Av. Paulista, 1000 - SP"
+                        className="text-xs bg-white h-8"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">Responsável Técnico</Label>
+              <Input
+                value={novoResponsavel}
+                onChange={(e) => setNovoResponsavel(e.target.value)}
+                placeholder="Nome do engenheiro / gestor"
+                className="mt-1 text-xs"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="border-t pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setModalNovoOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleCriarEquipamento}
+              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+            >
+              Salvar Equipamento
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

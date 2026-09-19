@@ -1,0 +1,450 @@
+import React, { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  Wrench,
+  Building2,
+  Bell,
+  FileText,
+  Search,
+  LogOut,
+  Menu,
+  X,
+  PlusCircle,
+  ExternalLink,
+  ChevronRight,
+  ShieldCheck,
+  AlertTriangle,
+  RotateCcw,
+} from 'lucide-react'
+import { useApp } from '@/context/AppContext'
+import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
+import { toast } from 'sonner'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+
+interface LayoutProps {
+  children?: React.ReactNode
+}
+
+export default function Layout({ children }: LayoutProps) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { equipamentos, alertasAtivos, resetDados } = useApp()
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [modalEventoOpen, setModalEventoOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchFocused, setSearchFocused] = useState(false)
+
+  const navItems = [
+    { label: 'Dashboard', path: '/', icon: LayoutDashboard },
+    { label: 'Equipamentos', path: '/equipamentos', icon: Wrench },
+    { label: 'Obras & Clientes', path: '/obras', icon: Building2 },
+    {
+      label: 'Alertas',
+      path: '/alertas',
+      icon: Bell,
+      badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
+    },
+    { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
+  ]
+
+  // Resultados de busca rápida global
+  const searchResults = searchQuery.trim()
+    ? equipamentos.filter(
+        (eq) =>
+          eq.numeroSerie.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          eq.fabricante.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          eq.modelo.toLowerCase().includes(searchQuery.toLowerCase()),
+      )
+    : []
+
+  const handleLogoutSimulado = () => {
+    toast.info('Sessão encerrada (simulado)', {
+      description: 'Você está no modo de demonstração local do Prontuário AltGruas.',
+    })
+  }
+
+  const handleReset = () => {
+    if (confirm('Deseja resetar todos os dados para o estado de fábrica inicial?')) {
+      resetDados()
+      toast.success('Dados reinicializados com sucesso!')
+    }
+  }
+
+  // Título da página baseado na rota
+  const getPageTitle = () => {
+    const path = location.pathname
+    if (path === '/') return 'Dashboard Geral'
+    if (path === '/equipamentos') return 'Frota de Equipamentos'
+    if (path.startsWith('/equipamentos/')) return 'Prontuário do Equipamento'
+    if (path === '/obras') return 'Gestão de Obras & Clientes'
+    if (path.startsWith('/obras/')) return 'Ficha da Obra'
+    if (path === '/alertas') return 'Central de Alertas & Conformidade'
+    if (path === '/relatorios') return 'Gerador de Relatórios e Laudos'
+    return 'AltGruas'
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F5F7FA] flex flex-col md:flex-row text-[#1D2A32] font-sans antialiased">
+      {/* SIDEBAR DESKTOP (Fixa, 260px, azul-petróleo #0F4C5C) */}
+      <aside className="hidden md:flex flex-col w-[260px] bg-[#0F4C5C] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-xl justify-between">
+        {/* Topo / Logo */}
+        <div>
+          <div className="h-16 flex items-center px-6 border-b border-white/10 gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FF8C42] flex items-center justify-center text-white shadow-md shadow-[#FF8C42]/30">
+              <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
+            </div>
+            <div>
+              <span className="font-extrabold text-xl tracking-tight text-white block leading-none">
+                AltGruas
+              </span>
+              <span className="text-[10px] uppercase tracking-wider text-white/70 font-medium">
+                Prontuário Digital
+              </span>
+            </div>
+          </div>
+
+          {/* Navegação */}
+          <nav className="p-4 space-y-1.5">
+            {navItems.map((item) => {
+              const Icon = item.icon
+              const isActive =
+                item.path === '/'
+                  ? location.pathname === '/'
+                  : location.pathname.startsWith(item.path)
+
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group ${
+                    isActive
+                      ? 'bg-white/15 text-white shadow-sm border-l-4 border-[#FF8C42]'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon
+                      className={`w-4 h-4 transition-transform group-hover:scale-110 ${
+                        isActive ? 'text-[#FF8C42]' : 'text-white/70'
+                      }`}
+                    />
+                    <span>{item.label}</span>
+                  </div>
+
+                  {item.badge !== undefined && (
+                    <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#E76F51] text-white shadow-sm animate-pulse">
+                      {item.badge}
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
+          </nav>
+        </div>
+
+        {/* Rodapé da Sidebar - Usuário & Ações */}
+        <div className="p-4 border-t border-white/10 bg-black/10 space-y-3">
+          <button
+            onClick={() => setModalEventoOpen(true)}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-[#FF8C42] hover:bg-[#E6782E] text-white rounded-xl font-bold text-xs shadow-md transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>Registrar Serviço</span>
+          </button>
+
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-sm text-white shrink-0">
+                CM
+              </div>
+              <div className="truncate">
+                <p className="text-xs font-bold text-white truncate leading-tight">Carlos Mota</p>
+                <p className="text-[11px] text-white/70 truncate">Gestor de Frota</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                onClick={handleReset}
+                title="Resetar dados para fábrica"
+                className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+              <button
+                onClick={handleLogoutSimulado}
+                title="Sair do sistema"
+                className="p-1.5 text-white/70 hover:text-rose-300 hover:bg-white/10 rounded-lg transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* DRAWER MOBILE (≤640px) */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative w-4/5 max-w-xs bg-[#0F4C5C] text-white h-full flex flex-col justify-between shadow-2xl p-4 z-10">
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-white/15">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#FF8C42] flex items-center justify-center text-white">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <span className="font-bold text-lg text-white">AltGruas</span>
+                </div>
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-1.5 text-white/70 hover:text-white"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <nav className="mt-4 space-y-1">
+                {navItems.map((item) => {
+                  const Icon = item.icon
+                  const isActive =
+                    item.path === '/'
+                      ? location.pathname === '/'
+                      : location.pathname.startsWith(item.path)
+
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                        isActive
+                          ? 'bg-white/20 text-white border-l-4 border-[#FF8C42]'
+                          : 'text-white/80 hover:bg-white/10'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Icon className="w-4 h-4" />
+                        <span>{item.label}</span>
+                      </div>
+                      {item.badge !== undefined && (
+                        <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#E76F51] text-white">
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  )
+                })}
+              </nav>
+            </div>
+
+            <div className="pt-4 border-t border-white/15 space-y-3">
+              <Button
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  setModalEventoOpen(true)
+                }}
+                className="w-full bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-sm h-11"
+              >
+                + Registrar Serviço
+              </Button>
+              <div className="flex items-center justify-between text-xs text-white/80 px-1">
+                <span>Carlos Mota · Gestor</span>
+                <button onClick={handleReset} className="underline text-white/60">
+                  Resetar dados
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ÁREA DE CONTEÚDO PRINCIPAL (com offset para a sidebar no desktop) */}
+      <div className="flex-1 flex flex-col md:pl-[260px] min-w-0">
+        {/* BARRA SUPERIOR GLOBAL */}
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 h-16 px-4 md:px-8 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Hambúrguer Mobile */}
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden p-2 text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100"
+              aria-label="Abrir menu"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+
+            <h1 className="text-lg md:text-xl font-bold text-[#0F4C5C] truncate">
+              {getPageTitle()}
+            </h1>
+          </div>
+
+          {/* Campo de Busca Global de Equipamentos + Sino de Alertas */}
+          <div className="flex items-center gap-3">
+            {/* Busca rápida */}
+            <div className="relative hidden sm:block w-64 lg:w-80">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setSearchFocused(false), 250)}
+                  placeholder="Buscar série, modelo, fabricante..."
+                  className="pl-9 pr-3 h-9 text-xs bg-slate-50 border-slate-200 rounded-full focus:bg-white focus:ring-[#0F4C5C]"
+                />
+              </div>
+
+              {/* Dropdown de resultados da busca */}
+              {searchFocused && searchQuery.trim() && (
+                <div className="absolute top-11 left-0 right-0 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 space-y-1 max-h-72 overflow-y-auto">
+                  {searchResults.length === 0 ? (
+                    <div className="p-3 text-xs text-slate-500 text-center">
+                      Nenhum equipamento encontrado para "{searchQuery}"
+                    </div>
+                  ) : (
+                    searchResults.map((eq) => (
+                      <div
+                        key={eq.id}
+                        onMouseDown={() => {
+                          navigate(`/equipamentos/${eq.id}`)
+                          setSearchQuery('')
+                        }}
+                        className="p-2 hover:bg-slate-50 rounded-lg cursor-pointer flex items-center justify-between text-xs transition-colors"
+                      >
+                        <div>
+                          <p className="font-bold text-slate-800">
+                            {eq.fabricante} {eq.modelo}
+                          </p>
+                          <p className="text-[11px] text-slate-500">Série: {eq.numeroSerie}</p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-slate-400" />
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Sino de Notificações com Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="relative p-2 rounded-full text-slate-600 hover:text-[#0F4C5C] hover:bg-slate-100 transition-colors"
+                  aria-label="Notificações de alertas"
+                >
+                  <Bell className="w-5 h-5" />
+                  {alertasAtivos.length > 0 && (
+                    <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#E76F51] rounded-full ring-2 ring-white animate-ping" />
+                  )}
+                  {alertasAtivos.length > 0 && (
+                    <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#E76F51] rounded-full ring-2 ring-white" />
+                  )}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80 md:w-96 p-2">
+                <div className="flex items-center justify-between px-2 py-1.5">
+                  <DropdownMenuLabel className="p-0 font-bold text-sm text-[#0F4C5C]">
+                    Alertas da Frota ({alertasAtivos.length})
+                  </DropdownMenuLabel>
+                  <Link
+                    to="/alertas"
+                    className="text-xs font-semibold text-[#FF8C42] hover:underline flex items-center gap-1"
+                  >
+                    Ver central <ExternalLink className="w-3 h-3" />
+                  </Link>
+                </div>
+                <DropdownMenuSeparator />
+
+                {alertasAtivos.length === 0 ? (
+                  <div className="p-4 text-center text-xs text-slate-500">
+                    Nenhum alerta pendente no momento. Frota 100% conforme.
+                  </div>
+                ) : (
+                  <div className="max-h-72 overflow-y-auto space-y-1.5">
+                    {alertasAtivos.slice(0, 5).map((alerta) => (
+                      <div
+                        key={alerta.id}
+                        onClick={() => navigate(`/equipamentos/${alerta.equipamentoId}`)}
+                        className="p-2 rounded-lg hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 transition-colors space-y-1"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold text-xs text-slate-800 line-clamp-1">
+                            {alerta.titulo}
+                          </span>
+                          <Badge
+                            variant="secondary"
+                            className={`text-[10px] px-1.5 py-0 ${
+                              alerta.gravidade === 'critico'
+                                ? 'bg-red-100 text-red-700'
+                                : alerta.gravidade === 'atencao'
+                                  ? 'bg-amber-100 text-amber-700'
+                                  : 'bg-blue-100 text-blue-700'
+                            }`}
+                          >
+                            {alerta.gravidade}
+                          </Badge>
+                        </div>
+                        <p className="text-[11px] text-slate-500">
+                          {alerta.equipamentoNome} ({alerta.equipamentoSerie}) · {alerta.obraNome}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Botão Registrar Serviço Desktop */}
+            <Button
+              onClick={() => setModalEventoOpen(true)}
+              className="hidden sm:inline-flex bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 px-3.5 rounded-lg shadow-sm"
+            >
+              <PlusCircle className="w-4 h-4 mr-1.5" />
+              Registrar Serviço
+            </Button>
+          </div>
+        </header>
+
+        {/* CONTEÚDO PRINCIPAL RENDERIZADO */}
+        <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-12">
+          {children}
+        </main>
+
+        {/* RODAPÉ DISCRETO */}
+        <footer className="border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500 bg-white">
+          © 2024 AltGruas — Prontuário de Gruas e Elevadores de Cremalheira · Conformidade NR-18 e
+          NR-35
+        </footer>
+      </div>
+
+      {/* FAB MOBILE (≤640px) - Botão Flutuante circular 60px no canto inferior direito */}
+      <div className="fixed bottom-6 right-6 z-40 sm:hidden">
+        <button
+          onClick={() => setModalEventoOpen(true)}
+          className="w-14 h-14 rounded-full bg-[#FF8C42] text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+          aria-label="Registrar Serviço"
+        >
+          <PlusCircle className="w-7 h-7" />
+        </button>
+      </div>
+
+      {/* MODAL GLOBAL DE REGISTRO DE EVENTO */}
+      <ModalRegistroEvento open={modalEventoOpen} onOpenChange={setModalEventoOpen} />
+    </div>
+  )
+}

@@ -1,0 +1,421 @@
+import React, { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Bell,
+  AlertTriangle,
+  CheckCircle2,
+  Settings,
+  Filter,
+  Sliders,
+  Clock,
+  Wrench,
+  FileText,
+  Calendar,
+  ExternalLink,
+  Save,
+  RotateCcw,
+} from 'lucide-react'
+import { useApp } from '@/context/AppContext'
+import { GravidadeAlerta, TipoAlerta } from '@/types/prontuario'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { toast } from 'sonner'
+
+export default function Alertas() {
+  const navigate = useNavigate()
+  const { alertas, alertasAtivos, alertaConfig, resolverAlerta, atualizarAlertaConfig } = useApp()
+
+  // Filtros
+  const [filtroTipo, setFiltroTipo] = useState<string>('todos')
+  const [filtroGravidade, setFiltroGravidade] = useState<string>('todos')
+  const [mostrarResolvidos, setMostrarResolvidos] = useState(false)
+
+  // Configuração editável
+  const [limiarCritico, setLimiarCritico] = useState(alertaConfig.limiarCriticoDias)
+  const [limiarAtencao, setLimiarAtencao] = useState(alertaConfig.limiarAtencaoDias)
+  const [limiarModerado, setLimiarModerado] = useState(alertaConfig.limiarModeradoDias)
+  const [intervaloHoras, setIntervaloHoras] = useState(alertaConfig.intervaloPreventivaHoras)
+  const [intervaloMeses, setIntervaloMeses] = useState(alertaConfig.intervaloPreventivaMeses)
+
+  // Atualizar inputs caso a configuração mude no context
+  React.useEffect(() => {
+    setLimiarCritico(alertaConfig.limiarCriticoDias)
+    setLimiarAtencao(alertaConfig.limiarAtencaoDias)
+    setLimiarModerado(alertaConfig.limiarModeradoDias)
+    setIntervaloHoras(alertaConfig.intervaloPreventivaHoras)
+    setIntervaloMeses(alertaConfig.intervaloPreventivaMeses)
+  }, [alertaConfig])
+
+  // Filtragem dos alertas
+  const alertasFiltrados = useMemo(() => {
+    return alertas.filter((alerta) => {
+      if (!mostrarResolvidos && alerta.resolvido) return false
+
+      const matchTipo = filtroTipo === 'todos' || alerta.tipo === filtroTipo
+      const matchGravidade = filtroGravidade === 'todos' || alerta.gravidade === filtroGravidade
+
+      return matchTipo && matchGravidade
+    })
+  }, [alertas, filtroTipo, filtroGravidade, mostrarResolvidos])
+
+  const handleSalvarConfig = (e: React.FormEvent) => {
+    e.preventDefault()
+    atualizarAlertaConfig({
+      limiarCriticoDias: Number(limiarCritico) || 7,
+      limiarAtencaoDias: Number(limiarAtencao) || 15,
+      limiarModeradoDias: Number(limiarModerado) || 30,
+      intervaloPreventivaHoras: Number(intervaloHoras) || 250,
+      intervaloPreventivaMeses: Number(intervaloMeses) || 3,
+    })
+    toast.success('Configurações de alerta atualizadas!', {
+      description: 'As regras dinâmicas de vencimento e horímetro foram recalculadas.',
+    })
+  }
+
+  const handleResolver = (alertaId: string, titulo: string) => {
+    resolverAlerta(alertaId)
+    toast.success('Alerta marcado como resolvido!', {
+      description: `"${titulo}" foi removido das pendências ativas.`,
+    })
+  }
+
+  const getTipoFormatado = (tipo: TipoAlerta) => {
+    switch (tipo) {
+      case 'vencimento_inspecao':
+        return 'Vencimento de Inspeção / Ensaio'
+      case 'vencimento_laudo':
+        return 'Vencimento de Laudo Pericial'
+      case 'vencimento_art':
+        return 'Vencimento de ART'
+      case 'vencimento_garantia':
+        return 'Garantia de Fábrica'
+      case 'vencimento_contrato':
+        return 'Contrato de Locação'
+      case 'preventiva_horas':
+        return 'Manutenção Preventiva por Horas'
+      case 'preventiva_meses':
+        return 'Revisão por Tempo (Meses)'
+      default:
+        return tipo
+    }
+  }
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      {/* CABEÇALHO */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-extrabold text-[#0F4C5C] tracking-tight">
+            Central de Alertas & Conformidade
+          </h2>
+          <p className="text-xs md:text-sm text-slate-500">
+            Regras dinâmicas de vencimento legal (NR-18/NR-35) e planos de manutenção por horímetro
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Badge
+            className={`text-xs px-3 py-1 font-bold ${
+              alertasAtivos.length > 0 ? 'bg-[#E76F51] text-white' : 'bg-emerald-600 text-white'
+            }`}
+          >
+            {alertasAtivos.length} Alerta(s) Ativo(s)
+          </Badge>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* COLUNA ESQUERDA: LISTA DE ALERTAS (Col 8) */}
+        <div className="lg:col-span-8 space-y-4">
+          {/* BARRA DE FILTROS */}
+          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Select value={filtroTipo} onValueChange={setFiltroTipo}>
+                <SelectTrigger className="h-8 text-xs w-48">
+                  <SelectValue placeholder="Tipo de Alerta" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os tipos</SelectItem>
+                  <SelectItem value="vencimento_inspecao">Inspeções & Ensaios</SelectItem>
+                  <SelectItem value="vencimento_laudo">Laudos Técnicos</SelectItem>
+                  <SelectItem value="vencimento_art">ARTs</SelectItem>
+                  <SelectItem value="preventiva_horas">Preventiva por Horímetro</SelectItem>
+                  <SelectItem value="preventiva_meses">Preventiva por Meses</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={filtroGravidade} onValueChange={setFiltroGravidade}>
+                <SelectTrigger className="h-8 text-xs w-36">
+                  <SelectValue placeholder="Gravidade" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todas as gravidades</SelectItem>
+                  <SelectItem value="critico">Crítico (≤7 dias)</SelectItem>
+                  <SelectItem value="atencao">Atenção (≤15 dias)</SelectItem>
+                  <SelectItem value="moderado">Moderado (≤30 dias)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label className="flex items-center gap-1.5 cursor-pointer text-slate-600 select-none">
+                <input
+                  type="checkbox"
+                  checked={mostrarResolvidos}
+                  onChange={(e) => setMostrarResolvidos(e.target.checked)}
+                  className="rounded text-[#0F4C5C] focus:ring-[#0F4C5C]"
+                />
+                <span>Exibir resolvidos</span>
+              </label>
+            </div>
+          </div>
+
+          {/* LISTAGEM DE ALERTAS */}
+          {alertasFiltrados.length === 0 ? (
+            <div className="bg-white p-12 text-center rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
+              <h4 className="font-bold text-slate-800 text-base">
+                Nenhum alerta pendente com os filtros atuais!
+              </h4>
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
+                Todos os documentos, laudos, ARTs e revisões de horímetro estão regulares.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {alertasFiltrados.map((alerta) => {
+                const isCritico = alerta.gravidade === 'critico'
+                const isAtencao = alerta.gravidade === 'atencao'
+                const isVencido = alerta.diasRestantes !== undefined && alerta.diasRestantes < 0
+
+                return (
+                  <div
+                    key={alerta.id}
+                    className={`bg-white border rounded-2xl p-5 shadow-sm transition-all hover:shadow-md space-y-3 ${
+                      alerta.resolvido
+                        ? 'opacity-60 bg-slate-50/50 border-slate-200'
+                        : isCritico
+                          ? 'border-l-4 border-l-[#E76F51] border-slate-200'
+                          : isAtencao
+                            ? 'border-l-4 border-l-[#F4A261] border-slate-200'
+                            : 'border-l-4 border-l-blue-400 border-slate-200'
+                    }`}
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            {getTipoFormatado(alerta.tipo)}
+                          </span>
+
+                          {alerta.resolvido ? (
+                            <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-[10px]">
+                              Resolvido
+                            </Badge>
+                          ) : isCritico ? (
+                            <Badge className="bg-[#E76F51] text-white text-[10px] font-bold">
+                              {isVencido
+                                ? `VENCIDO (${Math.abs(alerta.diasRestantes!)} dias)`
+                                : 'CRÍTICO (≤ 7 dias)'}
+                            </Badge>
+                          ) : isAtencao ? (
+                            <Badge className="bg-[#F4A261] text-slate-950 text-[10px] font-bold">
+                              ATENÇÃO (≤ 15 dias)
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-blue-100 text-blue-800 text-[10px] font-semibold">
+                              MODERADO (≤ 30 dias)
+                            </Badge>
+                          )}
+                        </div>
+
+                        <h4 className="text-base font-bold text-slate-900 mt-1">{alerta.titulo}</h4>
+                        <p className="text-xs text-slate-600 mt-0.5">{alerta.descricao}</p>
+                      </div>
+
+                      <div className="text-right text-xs shrink-0 self-start sm:self-auto">
+                        <span className="text-slate-400 block text-[11px]">
+                          Marco de Referência:
+                        </span>
+                        <span className="font-semibold text-slate-700">
+                          {alerta.dataReferencia}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/equipamentos/${alerta.equipamentoId}`)}
+                        className="text-[#0F4C5C] hover:text-[#FF8C42] font-semibold flex items-center gap-1 transition-colors"
+                      >
+                        <Wrench className="w-3.5 h-3.5" />
+                        <span>
+                          {alerta.equipamentoNome} ({alerta.equipamentoSerie}) · {alerta.obraNome}
+                        </span>
+                        <ExternalLink className="w-3 h-3 ml-0.5" />
+                      </button>
+
+                      {!alerta.resolvido && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleResolver(alerta.id, alerta.titulo)}
+                          className="h-7 text-xs font-bold text-emerald-700 border-emerald-300 hover:bg-emerald-50"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                          Marcar como resolvido
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* COLUNA DIREITA: CONFIGURAÇÃO DE ALERTAS DO GESTOR (Col 4) */}
+        <div className="lg:col-span-4 space-y-4">
+          <Card className="border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden sticky top-24">
+            <CardHeader className="bg-slate-50 border-b border-slate-100 p-5">
+              <div className="flex items-center gap-2 text-[#0F4C5C]">
+                <Settings className="w-5 h-5 text-[#FF8C42]" />
+                <CardTitle className="text-base font-bold text-[#0F4C5C]">
+                  Configuração de Alertas
+                </CardTitle>
+              </div>
+              <CardDescription className="text-xs text-slate-500 mt-1">
+                Ajuste os parâmetros matemáticos que geram os avisos automáticos para toda a frota.
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent className="p-5">
+              <form onSubmit={handleSalvarConfig} className="space-y-4 text-xs">
+                <div>
+                  <h5 className="font-bold text-slate-800 text-xs mb-2">
+                    Limiares de Vencimento de Documentos:
+                  </h5>
+                  <div className="space-y-2.5">
+                    <div>
+                      <Label className="text-[11px] text-[#E76F51] font-bold">
+                        Crítico / Vencido (dias restantes)
+                      </Label>
+                      <Input
+                        type="number"
+                        min="1"
+                        max="30"
+                        value={limiarCritico}
+                        onChange={(e) => setLimiarCritico(Number(e.target.value))}
+                        className="h-8 text-xs mt-1"
+                      />
+                      <span className="text-[10px] text-slate-400 block mt-0.5">
+                        Alerta vermelho disparado com ≤ {limiarCritico} dias ou data ultrapassada.
+                      </span>
+                    </div>
+
+                    <div>
+                      <Label className="text-[11px] text-[#F4A261] font-bold">
+                        Atenção (dias restantes)
+                      </Label>
+                      <Input
+                        type="number"
+                        min="2"
+                        max="60"
+                        value={limiarAtencao}
+                        onChange={(e) => setLimiarAtencao(Number(e.target.value))}
+                        className="h-8 text-xs mt-1"
+                      />
+                      <span className="text-[10px] text-slate-400 block mt-0.5">
+                        Alerta âmbar disparado com ≤ {limiarAtencao} dias.
+                      </span>
+                    </div>
+
+                    <div>
+                      <Label className="text-[11px] text-blue-600 font-bold">
+                        Aviso Moderado (dias restantes)
+                      </Label>
+                      <Input
+                        type="number"
+                        min="5"
+                        max="90"
+                        value={limiarModerado}
+                        onChange={(e) => setLimiarModerado(Number(e.target.value))}
+                        className="h-8 text-xs mt-1"
+                      />
+                      <span className="text-[10px] text-slate-400 block mt-0.5">
+                        Aviso preventivo com ≤ {limiarModerado} dias.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100">
+                  <h5 className="font-bold text-slate-800 text-xs mb-2">
+                    Regras de Manutenção Preventiva:
+                  </h5>
+                  <div className="space-y-2.5">
+                    <div>
+                      <Label className="text-[11px] text-slate-700 font-semibold">
+                        Intervalo por Horímetro (Horas)
+                      </Label>
+                      <Input
+                        type="number"
+                        min="50"
+                        step="50"
+                        value={intervaloHoras}
+                        onChange={(e) => setIntervaloHoras(Number(e.target.value))}
+                        className="h-8 text-xs mt-1"
+                      />
+                      <span className="text-[10px] text-slate-400 block mt-0.5">
+                        Ciclo padrão recomendado: 250h conforme NR-18.
+                      </span>
+                    </div>
+
+                    <div>
+                      <Label className="text-[11px] text-slate-700 font-semibold">
+                        Intervalo Máximo por Tempo (Meses)
+                      </Label>
+                      <Input
+                        type="number"
+                        min="1"
+                        max="12"
+                        value={intervaloMeses}
+                        onChange={(e) => setIntervaloMeses(Number(e.target.value))}
+                        className="h-8 text-xs mt-1"
+                      />
+                      <span className="text-[10px] text-slate-400 block mt-0.5">
+                        Gera pendência moderada se equipamento passar de {intervaloMeses} meses sem
+                        revisão.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    className="w-full bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-9 shadow-sm"
+                  >
+                    <Save className="w-4 h-4 mr-1.5" />
+                    Aplicar Novas Regras
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}

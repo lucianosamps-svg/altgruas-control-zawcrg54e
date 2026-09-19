@@ -1,0 +1,265 @@
+import React, { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  Building2,
+  Plus,
+  MapPin,
+  Phone,
+  HardHat,
+  Wrench,
+  ChevronRight,
+  AlertTriangle,
+  Calendar,
+} from 'lucide-react'
+import { useApp } from '@/context/AppContext'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+
+export default function Obras() {
+  const navigate = useNavigate()
+  const { obras, equipamentos, alertasAtivos, adicionarObra } = useApp()
+
+  const [modalNovaObra, setModalNovaObra] = useState(false)
+  const [nome, setNome] = useState('')
+  const [cliente, setCliente] = useState('')
+  const [endereco, setEndereco] = useState('')
+  const [contato, setContato] = useState('')
+  const [responsavelTecnico, setResponsavelTecnico] = useState('Carlos Mota')
+
+  const handleSalvarObra = () => {
+    if (!nome.trim() || !cliente.trim()) {
+      toast.error('Preencha o nome da obra e a construtora/cliente')
+      return
+    }
+
+    const nova = adicionarObra({
+      nome: nome.trim(),
+      cliente: cliente.trim(),
+      endereco: endereco.trim() || 'São Paulo - SP',
+      contato: contato.trim() || '(11) 98000-0000',
+      responsavelTecnico: responsavelTecnico.trim() || 'Carlos Mota',
+      dataInicio: new Date().toISOString().split('T')[0],
+    })
+
+    toast.success('Obra cadastrada com sucesso!')
+    setModalNovaObra(false)
+    setNome('')
+    setCliente('')
+    setEndereco('')
+    setContato('')
+    navigate(`/obras/${nova.id}`)
+  }
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* CABEÇALHO */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-extrabold text-[#0F4C5C] tracking-tight">
+            Obras & Clientes
+          </h2>
+          <p className="text-xs md:text-sm text-slate-500">
+            Canteiros ativos com gruas e elevadores de cremalheira mobilizados
+          </p>
+        </div>
+
+        <Button
+          onClick={() => setModalNovaObra(true)}
+          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Nova Obra
+        </Button>
+      </div>
+
+      {/* GRADE DE CARDS POR OBRA */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {obras.map((obra) => {
+          // Equipamentos alocados nesta obra
+          const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
+          // Alertas ativos nos equipamentos desta obra
+          const eqsIds = new Set(eqsObra.map((e) => e.id))
+          const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
+          const proximaPendencia = pendenciasObra[0]
+
+          return (
+            <Card
+              key={obra.id}
+              onClick={() => navigate(`/obras/${obra.id}`)}
+              className="border border-slate-200/80 shadow-sm hover:shadow-md transition-all rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between"
+            >
+              <CardContent className="p-6 space-y-4">
+                <div>
+                  <div className="flex items-start justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8C42]">
+                      {obra.cliente}
+                    </span>
+                    <Badge variant="outline" className="text-[10px] bg-slate-50 text-slate-600">
+                      {eqsObra.length} equipamento(s)
+                    </Badge>
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#0F4C5C] mt-1 transition-colors">
+                    {obra.nome}
+                  </h3>
+                </div>
+
+                <div className="space-y-2 text-xs text-slate-600">
+                  <p className="flex items-start gap-2">
+                    <MapPin className="w-4 h-4 text-[#FF8C42] shrink-0 mt-0.5" />
+                    <span>{obra.endereco}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <HardHat className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                    <span>RT: {obra.responsavelTecnico}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                    <span>{obra.contato}</span>
+                  </p>
+                </div>
+
+                {/* Equipamentos Alocados */}
+                <div className="pt-2 border-t border-slate-100">
+                  <span className="text-[11px] font-semibold text-slate-500 block mb-1.5">
+                    Equipamentos no Canteiro:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {eqsObra.length === 0 ? (
+                      <span className="text-xs text-slate-400 italic">Nenhum equipamento</span>
+                    ) : (
+                      eqsObra.map((eq) => (
+                        <span
+                          key={eq.id}
+                          className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700"
+                        >
+                          {eq.modelo}
+                        </span>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Próxima Pendência */}
+                {proximaPendencia ? (
+                  <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                    <span className="truncate font-medium">{proximaPendencia.titulo}</span>
+                  </div>
+                ) : (
+                  <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
+                    ✓ Todos os equipamentos regulares
+                  </div>
+                )}
+              </CardContent>
+
+              <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0F4C5C] group-hover:bg-slate-100 transition-colors">
+                <span>Acessar ficha da obra</span>
+                <ChevronRight className="w-4 h-4 text-[#FF8C42] group-hover:translate-x-1 transition-transform" />
+              </div>
+            </Card>
+          )
+        })}
+      </div>
+
+      {/* MODAL NOVA OBRA */}
+      <Dialog open={modalNovaObra} onOpenChange={setModalNovaObra}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-[#FF8C42]" />
+              Cadastrar Nova Obra
+            </DialogTitle>
+            <DialogDescription>
+              Cadastre o canteiro de obras para alocação de gruas e elevadores.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2 text-xs">
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">Nome da Obra *</Label>
+              <Input
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex: Residencial Alto das Palmeiras"
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">
+                Cliente / Construtora *
+              </Label>
+              <Input
+                value={cliente}
+                onChange={(e) => setCliente(e.target.value)}
+                placeholder="Ex: Construtora Cyrela / Mendes & Cia"
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">Endereço Completo</Label>
+              <Input
+                value={endereco}
+                onChange={(e) => setEndereco(e.target.value)}
+                placeholder="Ex: Av. Nações Unidas, 1200 - Pinheiros, São Paulo - SP"
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">Contato no Canteiro</Label>
+              <Input
+                value={contato}
+                onChange={(e) => setContato(e.target.value)}
+                placeholder="Ex: (11) 98765-4321 - Eng. Rafael"
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">Responsável Técnico</Label>
+              <Input
+                value={responsavelTecnico}
+                onChange={(e) => setResponsavelTecnico(e.target.value)}
+                placeholder="Nome do engenheiro / CREA"
+                className="mt-1 text-xs"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="border-t pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setModalNovaObra(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleSalvarObra}
+              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+            >
+              Salvar Obra
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
