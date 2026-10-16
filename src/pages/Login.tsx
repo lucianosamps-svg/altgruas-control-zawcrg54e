@@ -217,11 +217,9 @@ export default function Login() {
                 </span>
               </div>
 
-              <p className="text-xs text-white/80 mt-1.5 font-medium max-w-xs">
-                Gestão de Frota, Gruas & Elevadores de Cremalheira
-              </p>
-              <p className="text-[11px] text-white/60 mt-0.5">
-                Rastreabilidade e Controles Conforme NR-18 / NR-35
+              <p className="text-xs text-white/80 mt-2 font-medium max-w-sm leading-relaxed">
+                Gestão de frota, gruas e elevadores de cremalheira. Rastreabilidade, controles,
+                compliance, diagnóstico de risco e implantação de POPs.
               </p>
             </div>
           </div>

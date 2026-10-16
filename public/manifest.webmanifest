@@ -1,7 +1,7 @@
 {
   "name": "AltGruas Control",
   "short_name": "AltGruas",
-  "description": "Gestão e controle operacional de gruas e elevadores com apoio à rastreabilidade de controles conforme NR-18 e NR-35.",
+  "description": "Gestão de frota, gruas e elevadores de cremalheira. Rastreabilidade, controles, compliance, diagnóstico de risco e implantação de POPs.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
