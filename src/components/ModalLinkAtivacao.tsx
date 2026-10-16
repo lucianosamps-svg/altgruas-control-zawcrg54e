@@ -1,0 +1,157 @@
+import React from 'react'
+import {
+  CheckCircle2,
+  ExternalLink,
+  Copy,
+  Clock,
+  ShieldCheck,
+  Shield,
+  Wrench,
+  Building,
+} from 'lucide-react'
+import { PapelUsuario } from '@/types/prontuario'
+import { UsuarioCriadoSucessoInfo } from './ModalNovoUsuario'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { toast } from 'sonner'
+
+interface ModalLinkAtivacaoProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  usuarioInfo: UsuarioCriadoSucessoInfo | null
+}
+
+export function ModalLinkAtivacao({ open, onOpenChange, usuarioInfo }: ModalLinkAtivacaoProps) {
+  if (!usuarioInfo) return null
+
+  const getPapelBadge = (papel: PapelUsuario) => {
+    switch (papel) {
+      case 'admin':
+        return (
+          <Badge className="bg-purple-100 text-purple-800 border-purple-200 font-bold text-[11px] gap-1">
+            <ShieldCheck className="w-3 h-3 text-purple-600" /> Admin
+          </Badge>
+        )
+      case 'gestor':
+        return (
+          <Badge className="bg-blue-100 text-blue-800 border-blue-200 font-bold text-[11px] gap-1">
+            <Shield className="w-3 h-3 text-blue-600" /> Gestor de Frota
+          </Badge>
+        )
+      case 'tecnico':
+        return (
+          <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 font-bold text-[11px] gap-1">
+            <Wrench className="w-3 h-3 text-emerald-600" /> Técnico de Campo
+          </Badge>
+        )
+      case 'construtora':
+        return (
+          <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-bold text-[11px] gap-1">
+            <Building className="w-3 h-3 text-amber-600" /> Portal Construtora
+          </Badge>
+        )
+      default:
+        return <Badge variant="outline">{papel}</Badge>
+    }
+  }
+
+  const handleCopiarLink = () => {
+    if (usuarioInfo.link) {
+      navigator.clipboard.writeText(usuarioInfo.link)
+      toast.success('Link de ativação copiado para a área de transferência!', {
+        description: 'Você pode enviá-lo por WhatsApp ou mensagem direta ao usuário.',
+      })
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+            Usuário Registrado com Sucesso
+          </DialogTitle>
+          <DialogDescription>
+            A conta foi criada no sistema. Como a confirmação de e-mail é obrigatória, você também
+            pode copiar o link direto de ativação abaixo para enviar ao destinatário caso o e-mail
+            demore a chegar.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-2 text-xs">
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-900 text-sm">{usuarioInfo.nome}</span>
+              {getPapelBadge(usuarioInfo.papel)}
+            </div>
+            <p className="font-mono text-slate-600 text-xs">{usuarioInfo.email}</p>
+          </div>
+
+          {usuarioInfo.link ? (
+            <div className="space-y-2">
+              <Label className="text-xs font-bold text-[#0F4C5C] flex items-center gap-1.5">
+                <ExternalLink className="w-4 h-4 text-[#FF8C42]" />
+                Link Direto de Ativação / Confirmação:
+              </Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  readOnly
+                  value={usuarioInfo.link}
+                  className="text-xs font-mono bg-slate-50 select-all"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleCopiarLink}
+                  className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white shrink-0 font-bold gap-1 text-xs"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  Copiar
+                </Button>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                O usuário pode clicar neste link direto para confirmar o e-mail e acessar o AltGruas
+                Control sem depender da fila de entrega do e-mail.
+              </p>
+            </div>
+          ) : (
+            <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-800 text-[11px] flex items-start gap-2">
+              <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                O e-mail de confirmação foi despachado pelo sistema. Caso o destinatário não receba,
+                utilize o botão <strong>"Reenviar confirmação"</strong> na tabela de usuários.
+              </span>
+            </div>
+          )}
+
+          {usuarioInfo.aviso && (
+            <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-800 text-[11px]">
+              {usuarioInfo.aviso}
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="border-t pt-3 mt-2">
+          <Button
+            type="button"
+            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
+            onClick={() => onOpenChange(false)}
+          >
+            Concluir
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

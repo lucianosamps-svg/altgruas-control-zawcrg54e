@@ -1,0 +1,382 @@
+import React, { useState, useEffect } from 'react'
+import { UserPlus, Mail, User, KeyRound, AlertCircle, Building } from 'lucide-react'
+import { Construtora, PapelUsuario } from '@/types/prontuario'
+import { cadastrarUsuarioPeloAdmin, traduzirErroSupabase } from '@/services/adminUsersService'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { toast } from 'sonner'
+
+export interface UsuarioCriadoSucessoInfo {
+  nome: string
+  email: string
+  papel: PapelUsuario
+  link?: string | null
+  aviso?: string
+}
+
+interface ModalNovoUsuarioProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  construtoras: Construtora[]
+  isAdmin: boolean
+  // Quando fornecido, fixa a construtora e trava o papel como 'construtora'
+  construtoraPredefinida?: Construtora | null
+  // Callback opcional para abrir modal de criação de construtora
+  onAbrirNovaConstrutora?: () => void
+  // Callback executado ao concluir cadastro com sucesso
+  onUsuarioCriado: (info: UsuarioCriadoSucessoInfo) => Promise<void> | void
+}
+
+export function ModalNovoUsuario({
+  open,
+  onOpenChange,
+  construtoras,
+  isAdmin,
+  construtoraPredefinida,
+  onAbrirNovaConstrutora,
+  onUsuarioCriado,
+}: ModalNovoUsuarioProps) {
+  const [nome, setNome] = useState('')
+  const [email, setEmail] = useState('')
+  const [senha, setSenha] = useState('')
+  const [papel, setPapel] = useState<PapelUsuario>(
+    construtoraPredefinida ? 'construtora' : 'tecnico',
+  )
+  const [construtoraId, setConstrutoraId] = useState<string>(
+    construtoraPredefinida ? construtoraPredefinida.id : '',
+  )
+  const [criando, setCriando] = useState(false)
+  const [erroModal, setErroModal] = useState<string | null>(null)
+  const [rateLimitAlerta, setRateLimitAlerta] = useState<boolean>(false)
+
+  // Sempre que o modal abrir ou a construtora predefinida mudar, reseta o formulário
+  useEffect(() => {
+    if (open) {
+      setNome('')
+      setEmail('')
+      setSenha('')
+      setErroModal(null)
+      setRateLimitAlerta(false)
+      if (construtoraPredefinida) {
+        setPapel('construtora')
+        setConstrutoraId(construtoraPredefinida.id)
+      } else {
+        setPapel('tecnico')
+        setConstrutoraId('')
+      }
+    }
+  }, [open, construtoraPredefinida])
+
+  const getPapelLabel = (p: PapelUsuario) => {
+    switch (p) {
+      case 'admin':
+        return 'Administrador Geral'
+      case 'gestor':
+        return 'Gestor de Frota'
+      case 'tecnico':
+        return 'Técnico de Campo'
+      case 'construtora':
+        return 'Portal Construtora'
+    }
+  }
+
+  const handleSubmeter = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErroModal(null)
+    setRateLimitAlerta(false)
+
+    if (!nome.trim() || !email.trim() || !senha) {
+      setErroModal('Preencha todos os campos obrigatórios.')
+      return
+    }
+
+    if (senha.length < 6) {
+      setErroModal('A senha provisória deve ter no mínimo 6 caracteres.')
+      return
+    }
+
+    const construtoraAlvoId = construtoraPredefinida ? construtoraPredefinida.id : construtoraId
+    if (papel === 'construtora' && !construtoraAlvoId) {
+      setErroModal(
+        'Para o papel Construtora, você deve selecionar qual construtora ela representa.',
+      )
+      return
+    }
+
+    setCriando(true)
+
+    try {
+      const emailLimpo = email.trim().toLowerCase()
+      const nomeLimpo = nome.trim()
+
+      const res = await cadastrarUsuarioPeloAdmin({
+        nome: nomeLimpo,
+        email: emailLimpo,
+        senha,
+        papel,
+        construtoraId: papel === 'construtora' ? construtoraAlvoId : undefined,
+      })
+
+      if (!res.sucesso) {
+        const msg = res.erro || 'Falha ao criar usuário no sistema.'
+        setErroModal(msg)
+        if (res.emailRateLimited) {
+          setRateLimitAlerta(true)
+        }
+        return
+      }
+
+      // Sucesso na criação!
+      const papelDesc = getPapelLabel(papel)
+      const nomeConstrutoraAlvo = construtoraPredefinida
+        ? construtoraPredefinida.nome
+        : construtoras.find((c) => c.id === construtoraAlvoId)?.nome
+
+      toast.success(`Usuário ${nomeLimpo} cadastrado com sucesso!`, {
+        description:
+          papel === 'construtora' && nomeConstrutoraAlvo
+            ? `E-mail: ${emailLimpo} · Vínculo: ${nomeConstrutoraAlvo}`
+            : `E-mail: ${emailLimpo} · Papel: ${papelDesc}`,
+      })
+
+      const infoSucesso: UsuarioCriadoSucessoInfo = {
+        nome: nomeLimpo,
+        email: emailLimpo,
+        papel,
+        link: res.confirmationLink,
+        aviso: res.aviso,
+      }
+
+      onOpenChange(false)
+      await onUsuarioCriado(infoSucesso)
+    } catch (err: any) {
+      console.error('Erro na criação de usuário:', err)
+      setErroModal(traduzirErroSupabase(err))
+    } finally {
+      setCriando(false)
+    }
+  }
+
+  const isFluxoConstrutoraTravada = Boolean(construtoraPredefinida)
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+            <UserPlus className="w-5 h-5 text-[#FF8C42]" />
+            {isFluxoConstrutoraTravada
+              ? `Novo Usuário — ${construtoraPredefinida?.nome}`
+              : 'Cadastrar Novo Usuário'}
+          </DialogTitle>
+          <DialogDescription>
+            {isFluxoConstrutoraTravada
+              ? `Crie a conta de acesso ao portal para um colaborador da construtora ${construtoraPredefinida?.nome}.`
+              : 'Crie a conta corporativa de um técnico, gestor ou construtora com senha inicial.'}
+          </DialogDescription>
+        </DialogHeader>
+
+        {erroModal && (
+          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <span className="font-semibold block">{erroModal}</span>
+              {rateLimitAlerta && (
+                <p className="text-[11px] text-rose-700 leading-snug">
+                  Dica: o Supabase impõe limites temporários no envio de e-mails em lote. Caso
+                  precise que o usuário acesse imediatamente, você pode utilizar a opção{' '}
+                  <strong>"Reenviar confirmação"</strong> na lista de usuários assim que a cota
+                  liberar, ou copiar o link de ativação gerado.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmeter} className="space-y-3.5 py-1 text-xs">
+          <div>
+            <Label className="text-xs font-semibold text-slate-700">Nome Completo *</Label>
+            <div className="relative mt-1">
+              <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Input
+                required
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex: Carlos Mota"
+                className="pl-9 text-xs h-9"
+              />
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-xs font-semibold text-slate-700">
+              {isFluxoConstrutoraTravada ? 'E-mail do Colaborador *' : 'E-mail Corporativo *'}
+            </Label>
+            <div className="relative mt-1">
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={
+                  isFluxoConstrutoraTravada
+                    ? 'contato@construtora.com.br'
+                    : 'carlos.mota@altgruas.com.br'
+                }
+                className="pl-9 text-xs h-9"
+              />
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-xs font-semibold text-slate-700">
+              Senha Inicial de Acesso *
+            </Label>
+            <div className="relative mt-1">
+              <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Input
+                type="text"
+                required
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                placeholder="Defina uma senha provisória (mín. 6 chars)"
+                className="pl-9 text-xs h-9 font-mono"
+              />
+            </div>
+            <span className="text-[10px] text-slate-400 mt-0.5 block">
+              O usuário usará este e-mail e senha na tela de login.
+            </span>
+          </div>
+
+          {/* Se a construtora está pré-definida pelo painel, exibe fixo e travado */}
+          {isFluxoConstrutoraTravada ? (
+            <div className="p-3 bg-amber-50/80 rounded-xl border border-amber-200/90 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                  <Building className="w-4 h-4 text-[#FF8C42]" />
+                  Construtora Vinculada (Fixada)
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-full">
+                  Portal Construtora
+                </span>
+              </div>
+              <div className="bg-white px-3 py-2 rounded-lg border border-amber-200/70 font-semibold text-slate-800 text-xs flex items-center justify-between">
+                <span>{construtoraPredefinida?.nome}</span>
+                {construtoraPredefinida?.cnpj && (
+                  <span className="text-[11px] font-mono text-slate-500">
+                    {construtoraPredefinida.cnpj}
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] text-amber-900 block leading-snug">
+                O papel está fixado como <strong>Portal Construtora</strong> e vinculado diretamente
+                a <strong>{construtoraPredefinida?.nome}</strong> (somente leitura para as obras e
+                equipamentos desta construtora).
+              </span>
+            </div>
+          ) : (
+            /* Fluxo normal da tela /usuarios */
+            <>
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Papel do Usuário *</Label>
+                <Select value={papel} onValueChange={(val: PapelUsuario) => setPapel(val)}>
+                  <SelectTrigger className="mt-1 text-xs h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="tecnico">
+                      Técnico de Campo (Registra serviços/fotos e consulta toda a frota)
+                    </SelectItem>
+                    <SelectItem value="gestor">
+                      Gestor de Frota (Cadastra equipamentos, obras, laudos e alertas)
+                    </SelectItem>
+                    {isAdmin && (
+                      <SelectItem value="admin">
+                        Administrador Geral (Acesso total + Gestão de Usuários)
+                      </SelectItem>
+                    )}
+                    <SelectItem value="construtora">
+                      Construtora (Portal do Cliente — Somente Leitura)
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {papel === 'construtora' && (
+                <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200/80 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-bold text-amber-900">
+                      Vincular à Construtora *
+                    </Label>
+                    {onAbrirNovaConstrutora && (
+                      <button
+                        type="button"
+                        onClick={onAbrirNovaConstrutora}
+                        className="text-[11px] font-bold text-[#FF8C42] hover:underline"
+                      >
+                        + Criar nova agora
+                      </button>
+                    )}
+                  </div>
+                  <Select value={construtoraId} onValueChange={setConstrutoraId}>
+                    <SelectTrigger className="text-xs h-9 bg-white">
+                      <SelectValue placeholder="Selecione a construtora..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {construtoras.length === 0 ? (
+                        <SelectItem value="none" disabled>
+                          Nenhuma construtora cadastrada
+                        </SelectItem>
+                      ) : (
+                        construtoras.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                  <span className="text-[11px] text-amber-800 block">
+                    Este usuário só poderá visualizar as obras e equipamentos alocados para esta
+                    construtora, sem permissão de edição.
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+
+          <DialogFooter className="border-t pt-3 mt-4">
+            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={criando}
+              size="sm"
+              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+            >
+              {criando ? 'Criando Conta...' : 'Cadastrar Usuário'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

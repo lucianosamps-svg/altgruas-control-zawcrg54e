@@ -53,6 +53,8 @@ import {
 import { toast } from 'sonner'
 import { ModalModelosEmail } from '@/components/ModalModelosEmail'
 import { ModalGerenciarObras } from '@/components/ModalGerenciarObras'
+import { ModalNovoUsuario, UsuarioCriadoSucessoInfo } from '@/components/ModalNovoUsuario'
+import { ModalLinkAtivacao } from '@/components/ModalLinkAtivacao'
 
 export default function Usuarios() {
   const { profile, isAdmin, isGestor, canManageUsers, canManageFleet } = useAuth()
@@ -91,26 +93,13 @@ export default function Usuarios() {
   const [formConstrutoraEndereco, setFormConstrutoraEndereco] = useState('')
   const [salvandoConstrutora, setSalvandoConstrutora] = useState(false)
 
-  // Modal Novo Usuário
+  // Modal Novo Usuário (geral e vinculado à construtora)
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
-  const [novoNome, setNovoNome] = useState('')
-  const [novoEmail, setNovoEmail] = useState('')
-  const [novaSenha, setNovaSenha] = useState('')
-  const [novoPapel, setNovoPapel] = useState<PapelUsuario>('tecnico')
-  const [novoConstrutoraId, setNovoConstrutoraId] = useState<string>('')
-  const [criando, setCriando] = useState(false)
-  const [erroModal, setErroModal] = useState<string | null>(null)
-  const [rateLimitAlerta, setRateLimitAlerta] = useState<boolean>(false)
+  const [construtoraAlvoUsuario, setConstrutoraAlvoUsuario] = useState<Construtora | null>(null)
 
   // Modal com Link de Ativação / Sucesso de Cadastro
   const [modalLinkOpen, setModalLinkOpen] = useState(false)
-  const [usuarioCriadoInfo, setUsuarioCriadoInfo] = useState<{
-    nome: string
-    email: string
-    papel: PapelUsuario
-    link?: string | null
-    aviso?: string
-  } | null>(null)
+  const [usuarioCriadoInfo, setUsuarioCriadoInfo] = useState<UsuarioCriadoSucessoInfo | null>(null)
 
   // Estado de reenvio de confirmação
   const [reenviandoEmail, setReenviandoEmail] = useState<string | null>(null)
@@ -183,85 +172,26 @@ export default function Usuarios() {
     carregarUsuarios()
   }, [carregarUsuarios])
 
-  // Cadastro de novo usuário pelo Admin / Gestor
-  const handleCriarUsuario = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setErroModal(null)
-    setRateLimitAlerta(false)
-
-    if (!novoNome.trim() || !novoEmail.trim() || !novaSenha) {
-      setErroModal('Preencha todos os campos obrigatórios.')
-      return
+  // Callback disparado quando um usuário for cadastrado com sucesso pelo modal
+  const handleUsuarioCriadoSucesso = async (info: UsuarioCriadoSucessoInfo) => {
+    setUsuarioCriadoInfo(info)
+    if (info.link) {
+      setModalLinkOpen(true)
     }
+    // Recarrega a lista de usuários no estado da página
+    await carregarUsuarios()
+  }
 
-    if (novaSenha.length < 6) {
-      setErroModal('A senha provisória deve ter no mínimo 6 caracteres.')
-      return
-    }
+  // Abrir modal de criação geral de usuário (tela /usuarios)
+  const handleAbrirModalNovoGeral = () => {
+    setConstrutoraAlvoUsuario(null)
+    setModalNovoOpen(true)
+  }
 
-    if (novoPapel === 'construtora' && !novoConstrutoraId) {
-      setErroModal(
-        'Para o papel Construtora, você deve selecionar qual construtora ela representa.',
-      )
-      return
-    }
-
-    setCriando(true)
-
-    try {
-      const emailLimpo = novoEmail.trim().toLowerCase()
-      const nomeLimpo = novoNome.trim()
-
-      const res = await cadastrarUsuarioPeloAdmin({
-        nome: nomeLimpo,
-        email: emailLimpo,
-        senha: novaSenha,
-        papel: novoPapel,
-        construtoraId: novoPapel === 'construtora' ? novoConstrutoraId : undefined,
-      })
-
-      if (!res.sucesso) {
-        const msg = res.erro || 'Falha ao criar usuário no sistema.'
-        setErroModal(msg)
-        if (res.emailRateLimited) {
-          setRateLimitAlerta(true)
-        }
-        return
-      }
-
-      // Sucesso na criação!
-      toast.success(`Usuário ${nomeLimpo} cadastrado com sucesso!`, {
-        description: `E-mail: ${emailLimpo} · Papel: ${getPapelLabel(novoPapel)}`,
-      })
-
-      // Se gerou link direto de ativação, abre modal de confirmação para o admin poder copiar se quiser
-      setUsuarioCriadoInfo({
-        nome: nomeLimpo,
-        email: emailLimpo,
-        papel: novoPapel,
-        link: res.confirmationLink,
-        aviso: res.aviso,
-      })
-
-      setModalNovoOpen(false)
-      setNovoNome('')
-      setNovoEmail('')
-      setNovaSenha('')
-      setNovoPapel('tecnico')
-      setNovoConstrutoraId('')
-
-      if (res.confirmationLink) {
-        setModalLinkOpen(true)
-      }
-
-      // Recarrega lista de usuários
-      await carregarUsuarios()
-    } catch (err: any) {
-      console.error('Erro na criação de usuário:', err)
-      setErroModal(traduzirErroSupabase(err))
-    } finally {
-      setCriando(false)
-    }
+  // Abrir modal de criação de usuário pré-vinculado a uma construtora (painel da construtora)
+  const handleAbrirModalNovoParaConstrutora = (c: Construtora) => {
+    setConstrutoraAlvoUsuario(c)
+    setModalNovoOpen(true)
   }
 
   // Reenviar confirmação de e-mail a partir da listagem
@@ -368,7 +298,6 @@ export default function Usuarios() {
         if (criada) {
           toast.success(`Construtora "${criada.nome}" cadastrada com sucesso!`)
           setModalConstrutoraOpen(false)
-          setNovoConstrutoraId(criada.id)
         } else {
           toast.error('Erro ao cadastrar construtora.')
         }
@@ -568,7 +497,7 @@ export default function Usuarios() {
 
           {canManageUsers && (
             <Button
-              onClick={() => setModalNovoOpen(true)}
+              onClick={handleAbrirModalNovoGeral}
               className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md text-xs"
             >
               <UserPlus className="w-4 h-4 mr-1.5" />
@@ -972,7 +901,19 @@ export default function Usuarios() {
                       </span>
 
                       {canManageFleet && (
-                        <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                        <div className="flex items-center gap-1.5 self-end sm:self-auto flex-wrap justify-end">
+                          {/* Botão Novo Usuário vinculado diretamente a esta construtora (Apenas Admin/Gestor) */}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleAbrirModalNovoParaConstrutora(c)}
+                            className="border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-400 font-bold text-xs h-8 px-2.5 gap-1"
+                            title={`Cadastrar novo usuário vinculado à construtora ${c.nome}`}
+                          >
+                            <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Novo Usuário</span>
+                          </Button>
+
                           <Button
                             variant="outline"
                             size="sm"
@@ -1000,172 +941,21 @@ export default function Usuarios() {
           </div>
         </div>
       )}
-      {/* MODAL NOVO USUÁRIO */}
-      <Dialog open={modalNovoOpen} onOpenChange={setModalNovoOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-[#FF8C42]" />
-              Cadastrar Novo Usuário
-            </DialogTitle>
-            <DialogDescription>
-              Crie a conta corporativa de um técnico ou gestor com senha inicial.
-            </DialogDescription>
-          </DialogHeader>
-
-          {erroModal && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <span className="font-semibold block">{erroModal}</span>
-                {rateLimitAlerta && (
-                  <p className="text-[11px] text-rose-700 leading-snug">
-                    Dica: o Supabase impõe limites temporários no envio de e-mails em lote. Caso
-                    precise que o usuário acesse imediatamente, você pode utilizar a opção{' '}
-                    <strong>"Reenviar confirmação"</strong> na lista de usuários assim que a cota
-                    liberar, ou copiar o link de ativação gerado.
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          <form onSubmit={handleCriarUsuario} className="space-y-3.5 py-1 text-xs">
-            <div>
-              <Label className="text-xs font-semibold text-slate-700">Nome Completo *</Label>
-              <div className="relative mt-1">
-                <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input
-                  required
-                  value={novoNome}
-                  onChange={(e) => setNovoNome(e.target.value)}
-                  placeholder="Ex: Carlos Mota"
-                  className="pl-9 text-xs h-9"
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label className="text-xs font-semibold text-slate-700">E-mail Corporativo *</Label>
-              <div className="relative mt-1">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input
-                  type="email"
-                  required
-                  value={novoEmail}
-                  onChange={(e) => setNovoEmail(e.target.value)}
-                  placeholder="carlos.mota@altgruas.com.br"
-                  className="pl-9 text-xs h-9"
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label className="text-xs font-semibold text-slate-700">
-                Senha Inicial de Acesso *
-              </Label>
-              <div className="relative mt-1">
-                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <Input
-                  type="text"
-                  required
-                  value={novaSenha}
-                  onChange={(e) => setNovaSenha(e.target.value)}
-                  placeholder="Defina uma senha provisória (mín. 6 chars)"
-                  className="pl-9 text-xs h-9 font-mono"
-                />
-              </div>
-              <span className="text-[10px] text-slate-400 mt-0.5 block">
-                O usuário usará este e-mail e senha na tela de login.
-              </span>
-            </div>
-
-            <div>
-              <Label className="text-xs font-semibold text-slate-700">Papel do Usuário *</Label>
-              <Select value={novoPapel} onValueChange={(val: PapelUsuario) => setNovoPapel(val)}>
-                <SelectTrigger className="mt-1 text-xs h-9">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="tecnico">
-                    Técnico de Campo (Registra serviços/fotos e consulta toda a frota)
-                  </SelectItem>
-                  <SelectItem value="gestor">
-                    Gestor de Frota (Cadastra equipamentos, obras, laudos e alertas)
-                  </SelectItem>
-                  {isAdmin && (
-                    <SelectItem value="admin">
-                      Administrador Geral (Acesso total + Gestão de Usuários)
-                    </SelectItem>
-                  )}
-                  <SelectItem value="construtora">
-                    Construtora (Portal do Cliente — Somente Leitura)
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* SE O PAPEL FOR CONSTRUTORA, EXIGE VÍNCULO A UMA CONSTRUTORA */}
-            {novoPapel === 'construtora' && (
-              <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200/80 space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-amber-900">
-                    Vincular à Construtora *
-                  </Label>
-                  <button
-                    type="button"
-                    onClick={handleAbrirNovaConstrutora}
-                    className="text-[11px] font-bold text-[#FF8C42] hover:underline"
-                  >
-                    + Criar nova agora
-                  </button>
-                </div>
-                <Select value={novoConstrutoraId} onValueChange={setNovoConstrutoraId}>
-                  <SelectTrigger className="text-xs h-9 bg-white">
-                    <SelectValue placeholder="Selecione a construtora..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {construtoras.length === 0 ? (
-                      <SelectItem value="none" disabled>
-                        Nenhuma construtora cadastrada
-                      </SelectItem>
-                    ) : (
-                      construtoras.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-                <span className="text-[11px] text-amber-800 block">
-                  Este usuário só poderá visualizar as obras e equipamentos alocados para esta
-                  construtora, sem permissão de edição.
-                </span>
-              </div>
-            )}
-
-            <DialogFooter className="border-t pt-3 mt-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setModalNovoOpen(false)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                disabled={criando}
-                size="sm"
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
-              >
-                {criando ? 'Criando Conta...' : 'Cadastrar Usuário'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {/* MODAL NOVO USUÁRIO (REUTILIZÁVEL: GERAL OU DIRETO PELO PAINEL DA CONSTRUTORA) */}
+      <ModalNovoUsuario
+        open={modalNovoOpen}
+        onOpenChange={(open) => {
+          setModalNovoOpen(open)
+          if (!open) {
+            setConstrutoraAlvoUsuario(null)
+          }
+        }}
+        construtoras={construtoras}
+        isAdmin={isAdmin}
+        construtoraPredefinida={construtoraAlvoUsuario}
+        onAbrirNovaConstrutora={handleAbrirNovaConstrutora}
+        onUsuarioCriado={handleUsuarioCriadoSucesso}
+      />
 
       {/* MODAL CADASTRAR / EDITAR CONSTRUTORA */}
       <Dialog
@@ -1309,93 +1099,12 @@ export default function Usuarios() {
         construtora={construtoraSelecionadaObras}
       />
 
-      {/* MODAL LINK DE ATIVAÇÃO / CONFIRMAÇÃO GERADO */}
-      <Dialog open={modalLinkOpen} onOpenChange={setModalLinkOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-              Usuário Registrado com Sucesso
-            </DialogTitle>
-            <DialogDescription>
-              A conta foi criada no sistema. Como a confirmação de e-mail é obrigatória, você também
-              pode copiar o link direto de ativação abaixo para enviar ao destinatário caso o e-mail
-              demore a chegar.
-            </DialogDescription>
-          </DialogHeader>
-
-          {usuarioCriadoInfo && (
-            <div className="space-y-4 py-2 text-xs">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-900 text-sm">{usuarioCriadoInfo.nome}</span>
-                  {getPapelBadge(usuarioCriadoInfo.papel)}
-                </div>
-                <p className="font-mono text-slate-600 text-xs">{usuarioCriadoInfo.email}</p>
-              </div>
-
-              {usuarioCriadoInfo.link ? (
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold text-[#0F4C5C] flex items-center gap-1.5">
-                    <ExternalLink className="w-4 h-4 text-[#FF8C42]" />
-                    Link Direto de Ativação / Confirmação:
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      readOnly
-                      value={usuarioCriadoInfo.link}
-                      className="text-xs font-mono bg-slate-50 select-all"
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => {
-                        if (usuarioCriadoInfo.link) {
-                          navigator.clipboard.writeText(usuarioCriadoInfo.link)
-                          toast.success('Link de ativação copiado para a área de transferência!')
-                        }
-                      }}
-                      className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white shrink-0 font-bold gap-1 text-xs"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      Copiar
-                    </Button>
-                  </div>
-                  <p className="text-[11px] text-slate-500">
-                    O usuário pode clicar neste link direto para confirmar o e-mail e acessar o
-                    AltGruas Control sem depender da fila de entrega do e-mail.
-                  </p>
-                </div>
-              ) : (
-                <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-800 text-[11px] flex items-start gap-2">
-                  <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                  <span>
-                    O e-mail de confirmação foi despachado pelo sistema. Caso o destinatário não
-                    receba, utilize o botão <strong>"Reenviar confirmação"</strong> na tabela de
-                    usuários.
-                  </span>
-                </div>
-              )}
-
-              {usuarioCriadoInfo.aviso && (
-                <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-800 text-[11px]">
-                  {usuarioCriadoInfo.aviso}
-                </div>
-              )}
-            </div>
-          )}
-
-          <DialogFooter className="border-t pt-3 mt-2">
-            <Button
-              type="button"
-              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
-              onClick={() => setModalLinkOpen(false)}
-            >
-              Concluir
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* MODAL LINK DE ATIVAÇÃO / CONFIRMAÇÃO GERADO (REUTILIZÁVEL) */}
+      <ModalLinkAtivacao
+        open={modalLinkOpen}
+        onOpenChange={setModalLinkOpen}
+        usuarioInfo={usuarioCriadoInfo}
+      />
     </div>
   )
 }
