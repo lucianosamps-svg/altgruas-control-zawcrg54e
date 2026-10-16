@@ -119,6 +119,7 @@ export default function Usuarios() {
   const carregarUsuarios = useCallback(async () => {
     setLoading(true)
     try {
+      // Busca perfis com relacionamento para construtoras
       const { data, error } = await supabase
         .from('profiles')
         .select('*, construtoras(id, nome)')
@@ -126,10 +127,38 @@ export default function Usuarios() {
 
       if (error) {
         console.error('Erro ao listar perfis:', error)
-        toast.error('Erro ao carregar lista de usuários')
+        // Fallback: tentar consulta simples em profiles sem join caso o join falhe
+        const { data: fallbackData, error: fallbackErr } = await supabase
+          .from('profiles')
+          .select('*')
+          .order('created_at', { ascending: true })
+
+        if (fallbackErr) {
+          toast.error('Erro ao carregar lista de usuários')
+        } else {
+          const formatados: PerfilUsuario[] = (fallbackData || []).map((row: any) => {
+            const constrObj = construtoras.find((c) => c.id === row.construtora_id)
+            return {
+              id: row.id,
+              email: row.email,
+              nome: row.nome,
+              papel: row.papel as PapelUsuario,
+              construtoraId: row.construtora_id || undefined,
+              construtoraNome: constrObj?.nome,
+              createdAt: row.created_at,
+              updatedAt: row.updated_at,
+            }
+          })
+          setUsuarios(formatados)
+        }
       } else {
         const formatados: PerfilUsuario[] = (data || []).map((row: any) => {
-          const cNome = row.construtoras?.nome || undefined
+          // Se o join não trouxe o nome (ex.: cache local de construtoras), faz fallback no estado local
+          const cNome =
+            row.construtoras?.nome ||
+            (row.construtora_id
+              ? construtoras.find((c) => c.id === row.construtora_id)?.nome
+              : undefined)
           return {
             id: row.id,
             email: row.email,
@@ -148,7 +177,7 @@ export default function Usuarios() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [construtoras])
 
   useEffect(() => {
     carregarUsuarios()
@@ -353,28 +382,63 @@ export default function Usuarios() {
   }
 
   // Alteração de papel (apenas Admin)
-  const handleAlterarPapel = async (userId: string, novoPapelVal: PapelUsuario) => {
+  const handleAlterarPapel = async (
+    userId: string,
+    novoPapelVal: PapelUsuario,
+    novoConstrutoraIdVal?: string | null,
+  ) => {
     if (!isAdmin) {
       toast.error('Apenas Administradores podem alterar papéis de usuários.')
       return
     }
 
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ papel: novoPapelVal })
-        .eq('id', userId)
+      const payload: { papel: PapelUsuario; construtora_id?: string | null } = {
+        papel: novoPapelVal,
+      }
+      if (novoPapelVal !== 'construtora') {
+        payload.construtora_id = null
+      } else if (novoConstrutoraIdVal !== undefined) {
+        payload.construtora_id = novoConstrutoraIdVal
+      }
+
+      const { error } = await supabase.from('profiles').update(payload).eq('id', userId)
 
       if (error) {
-        toast.error('Erro ao atualizar papel do usuário.')
+        toast.error('Erro ao atualizar papel do usuário: ' + error.message)
       } else {
         toast.success('Papel atualizado com sucesso!')
-        setUsuarios((prev) =>
-          prev.map((u) => (u.id === userId ? { ...u, papel: novoPapelVal } : u)),
-        )
+        await carregarUsuarios()
       }
     } catch (err) {
       console.error('Erro ao alterar papel:', err)
+    }
+  }
+
+  // Alteração da construtora vinculada (apenas Admin)
+  const handleAlterarConstrutoraVinculada = async (
+    userId: string,
+    construtoraIdSelecionada: string | null,
+  ) => {
+    if (!isAdmin) {
+      toast.error('Apenas Administradores podem alterar a construtora vinculada.')
+      return
+    }
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ construtora_id: construtoraIdSelecionada })
+        .eq('id', userId)
+
+      if (error) {
+        toast.error('Erro ao atualizar vínculo da construtora.')
+      } else {
+        toast.success('Construtora vinculada atualizada com sucesso!')
+        await carregarUsuarios()
+      }
+    } catch (err) {
+      console.error('Erro ao vincular construtora:', err)
     }
   }
 
@@ -678,10 +742,10 @@ export default function Usuarios() {
                                   </SelectValue>
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="admin">Administrador</SelectItem>
+                                  <SelectItem value="admin">Administrador Geral</SelectItem>
                                   <SelectItem value="gestor">Gestor de Frota</SelectItem>
                                   <SelectItem value="tecnico">Técnico de Campo</SelectItem>
-                                  <SelectItem value="construtora">Construtora</SelectItem>
+                                  <SelectItem value="construtora">Construtora (Portal)</SelectItem>
                                 </SelectContent>
                               </Select>
                             ) : (
@@ -691,7 +755,42 @@ export default function Usuarios() {
 
                           <td className="py-3.5 px-6 text-slate-600">
                             {u.papel === 'construtora' ? (
-                              u.construtoraNome ? (
+                              isAdmin ? (
+                                <Select
+                                  value={u.construtoraId || 'none'}
+                                  onValueChange={(val) =>
+                                    handleAlterarConstrutoraVinculada(
+                                      u.id,
+                                      val === 'none' ? null : val,
+                                    )
+                                  }
+                                >
+                                  <SelectTrigger className="h-7 text-xs w-48 font-medium">
+                                    <SelectValue placeholder="Selecione a construtora">
+                                      {u.construtoraNome ? (
+                                        <span className="flex items-center gap-1 text-[#0F4C5C] font-semibold truncate">
+                                          <Building className="w-3 h-3 text-[#FF8C42] shrink-0" />
+                                          <span className="truncate">{u.construtoraNome}</span>
+                                        </span>
+                                      ) : (
+                                        <span className="text-amber-600 italic">
+                                          Selecionar construtora...
+                                        </span>
+                                      )}
+                                    </SelectValue>
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="none" className="text-slate-400 italic">
+                                      Nenhuma (desvincular)
+                                    </SelectItem>
+                                    {construtoras.map((c) => (
+                                      <SelectItem key={c.id} value={c.id}>
+                                        {c.nome}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              ) : u.construtoraNome ? (
                                 <span className="font-bold text-[#0F4C5C] flex items-center gap-1.5">
                                   <Building className="w-3.5 h-3.5 text-[#FF8C42]" />
                                   {u.construtoraNome}

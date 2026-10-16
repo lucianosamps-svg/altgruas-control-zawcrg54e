@@ -270,19 +270,34 @@ Deno.serve(async (req: Request) => {
 
     // Garantir que a tabela public.profiles esteja preenchida com o papel e construtora_id corretos
     if (userId) {
-      const { error: upsertErr } = await adminClient.from('profiles').upsert(
-        {
-          id: userId,
-          email: emailLimpo,
-          nome,
-          papel,
-          construtora_id: papel === 'construtora' ? construtoraId : null,
-        },
-        { onConflict: 'id' },
-      )
+      const profileData = {
+        id: userId,
+        email: emailLimpo,
+        nome,
+        papel,
+        construtora_id: papel === 'construtora' ? construtoraId : null,
+      }
+
+      const { error: upsertErr } = await adminClient
+        .from('profiles')
+        .upsert(profileData, { onConflict: 'id' })
 
       if (upsertErr) {
-        console.warn('Aviso upsert profile via service role:', upsertErr)
+        console.error('Erro upsert profile via service role:', upsertErr)
+        // Tentativa de update caso o registro já exista mas o upsert falhe
+        const { error: updateErr } = await adminClient
+          .from('profiles')
+          .update({
+            email: emailLimpo,
+            nome,
+            papel,
+            construtora_id: papel === 'construtora' ? construtoraId : null,
+          })
+          .eq('id', userId)
+
+        if (updateErr) {
+          console.error('Erro update profile fallback via service role:', updateErr)
+        }
       }
     }
 

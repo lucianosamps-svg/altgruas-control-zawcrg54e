@@ -198,6 +198,7 @@ export async function reenviarConfirmacaoUsuario(
   const redirectOrigin = typeof window !== 'undefined' ? window.location.origin : ''
 
   // 1. Tentar Edge Function para obter link / reenviar via admin
+  let edgeFnError: string | null = null
   try {
     const { data, error } = await supabase.functions.invoke('admin-create-user', {
       body: {
@@ -215,14 +216,14 @@ export async function reenviarConfirmacaoUsuario(
       }
     }
 
-    if (data?.error && !error) {
-      return {
-        sucesso: false,
-        erro: traduzirErroSupabase(data.error),
-      }
+    if (data?.error) {
+      edgeFnError = data.error
+    } else if (error?.message) {
+      edgeFnError = error.message
     }
-  } catch (fnErr) {
+  } catch (fnErr: any) {
     console.warn('Falha no resend via Edge Function, tentando client-side:', fnErr)
+    edgeFnError = fnErr?.message || null
   }
 
   // 2. Fallback: supabase.auth.resend client-side
@@ -236,9 +237,10 @@ export async function reenviarConfirmacaoUsuario(
     })
 
     if (resendErr) {
+      const msgErro = resendErr.message || edgeFnError || 'Erro ao reenviar confirmação.'
       return {
         sucesso: false,
-        erro: traduzirErroSupabase(resendErr),
+        erro: traduzirErroSupabase(msgErro),
       }
     }
 
@@ -249,7 +251,7 @@ export async function reenviarConfirmacaoUsuario(
   } catch (err: any) {
     return {
       sucesso: false,
-      erro: traduzirErroSupabase(err),
+      erro: traduzirErroSupabase(err || edgeFnError),
     }
   }
 }
