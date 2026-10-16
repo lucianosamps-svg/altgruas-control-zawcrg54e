@@ -21,6 +21,7 @@ import {
   Loader2,
   WifiOff,
   Trash2,
+  ChevronRight,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -28,6 +29,7 @@ import { PopNeRoItem } from '@/types/prontuario'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { atualizarConteudoPop } from '@/services/popNeroService'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
+import { normalizarTipoRegistroSlug } from '@/data/modelosRegistroData'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
@@ -39,7 +41,7 @@ import { toast } from 'sonner'
 export default function PopNeroDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { popsNeRo, recarregarPopsNeRo, isOnline, abrirModalRegistro } = useApp()
+  const { popsNeRo, recarregarPopsNeRo, isOnline } = useApp()
   const { canAcessarMatrizPop, canManageFleet } = useAuth()
 
   // Localiza o POP pelo número ou código
@@ -635,54 +637,56 @@ export default function PopNeroDetalhe() {
             )}
           </div>
 
-          {/* SEÇÃO (2): DESCOBERTA E ATALHOS DIRETOS AOS CHECKLISTS */}
+          {/* SEÇÃO (2): CONSULTA DE MODELOS E CHECKLISTS RELACIONADOS AO POP */}
           <div className="p-4 md:p-5 rounded-2xl bg-gradient-to-br from-[#0F4C5C]/5 via-white to-blue-50/50 border border-blue-200/80 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FileCheck2 className="w-5 h-5 text-blue-600 shrink-0" />
                 <div>
                   <h4 className="text-xs md:text-sm font-bold text-slate-900 uppercase tracking-wide">
-                    Checklists e Registros Relacionados a Este POP
+                    Modelos de Registro e Checklists Relacionados a Este POP
                   </h4>
                   <p className="text-[11px] text-slate-500">
-                    Clique em qualquer checklist abaixo para abrir imediatamente o fluxo "Registrar
-                    Serviço" pré-configurado para este procedimento.
+                    Acesse diretamente a consulta técnica de referência do registro citado pelo
+                    enunciado (itens normativos, critérios de aceitação e fluxos operacionais).
                   </p>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pt-2">
-              {popAtual.tiposRegistro.map((tipoReg, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    abrirModalRegistro({
-                      tipoRegistroNeRo: tipoReg,
-                      pop: popAtual,
-                    })
-                  }}
-                  className="p-3 rounded-xl bg-white border border-blue-200 hover:border-blue-400 hover:shadow-md transition-all text-left flex flex-col justify-between group cursor-pointer"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-xs text-[#0F4C5C] group-hover:text-blue-700">
-                        {tipoReg}
-                      </span>
-                      <span className="p-1 rounded-md bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                        <PlusCircle className="w-3.5 h-3.5" />
-                      </span>
+              {popAtual.tiposRegistro.map((tipoReg, idx) => {
+                const slug = normalizarTipoRegistroSlug(tipoReg)
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      navigate(`/modelos-registro?tipo=${slug}&pop=${popAtual.numero}`)
+                    }}
+                    className="p-3.5 rounded-xl bg-white border border-blue-200 hover:border-blue-400 hover:shadow-md transition-all text-left flex flex-col justify-between group cursor-pointer"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="font-bold text-xs text-[#0F4C5C] group-hover:text-blue-700 leading-snug">
+                          {tipoReg}
+                        </span>
+                        <span className="p-1 rounded-md bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-slate-500 leading-relaxed">
+                        Consultar modelo de referência, categorias e itens de verificação técnica do{' '}
+                        {popAtual.codigo}
+                      </p>
                     </div>
-                    <p className="text-[10px] text-slate-500 leading-relaxed">
-                      Iniciar checklist pré-vinculado ao {popAtual.codigo}
-                    </p>
-                  </div>
-                  <span className="text-[10px] font-bold text-blue-700 mt-2 flex items-center gap-1 group-hover:underline">
-                    Abrir Checklist do POP &rarr;
-                  </span>
-                </button>
-              ))}
+                    <span className="text-[10px] font-bold text-blue-700 mt-2.5 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                      <span>Consultar Modelo do Registro</span>
+                      <ChevronRight className="w-3 h-3" />
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           </div>
         </div>

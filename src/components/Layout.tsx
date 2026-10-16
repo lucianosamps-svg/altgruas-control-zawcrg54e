@@ -190,6 +190,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/matriz-pop') return 'Matriz POP NeRo × Registro'
     if (path === '/pops-nero') return 'POPs NeRo — Procedimentos Operacionais'
     if (path.startsWith('/pops-nero/')) return 'Procedimento Operacional Padrão'
+    if (path === '/modelos-registro') return 'Modelos de Registro NeRo'
     return 'AltGruas Control'
   }
 

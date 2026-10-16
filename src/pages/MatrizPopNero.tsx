@@ -23,6 +23,7 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { PopNeRoItem } from '@/types/prontuario'
 import { CATEGORIAS_POP, TIPOS_REGISTRO_NERO } from '@/data/matrizPopNeroData'
+import { normalizarTipoRegistroSlug } from '@/data/modelosRegistroData'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { atualizarRevisaoPop } from '@/services/popNeroService'
 import { Input } from '@/components/ui/input'
@@ -426,18 +427,23 @@ export default function MatrizPopNero() {
                   {/* Tipos de Registro Associados */}
                   <div className="space-y-1.5 pt-1 border-t border-slate-100">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                      Registro no app:
+                      Modelos de Registro / Checklists:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
-                      {pop.tiposRegistro.map((tr, i) => (
-                        <span
-                          key={i}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-200"
-                        >
-                          <FileCheck2 className="w-3 h-3 text-blue-600" />
-                          {tr}
-                        </span>
-                      ))}
+                      {pop.tiposRegistro.map((tr, i) => {
+                        const slug = normalizarTipoRegistroSlug(tr)
+                        return (
+                          <Link
+                            key={i}
+                            to={`/modelos-registro?tipo=${slug}&pop=${pop.numero}`}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 hover:border-blue-400 transition-colors"
+                            title={`Consultar modelo de referência de "${tr}" para o ${pop.codigo}`}
+                          >
+                            <FileCheck2 className="w-3 h-3 text-blue-600" />
+                            <span>{tr}</span>
+                          </Link>
+                        )
+                      })}
                     </div>
                   </div>
                 </div>

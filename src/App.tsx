@@ -21,6 +21,7 @@ import Usuarios from '@/pages/Usuarios'
 import MatrizPopNero from '@/pages/MatrizPopNero'
 import PopsNero from '@/pages/PopsNero'
 import PopNeroDetalhe from '@/pages/PopNeroDetalhe'
+import ConsultaModelosRegistro from '@/pages/ConsultaModelosRegistro'
 import NotFound from '@/pages/NotFound'
 import PortalDashboard from '@/pages/portal/PortalDashboard'
 import PortalEquipamentos from '@/pages/portal/PortalEquipamentos'
@@ -261,6 +262,14 @@ const App = () => (
               element={
                 <MatrizPopRoute>
                   <PopNeroDetalhe />
+                </MatrizPopRoute>
+              }
+            />
+            <Route
+              path="/modelos-registro"
+              element={
+                <MatrizPopRoute>
+                  <ConsultaModelosRegistro />
                 </MatrizPopRoute>
               }
             />

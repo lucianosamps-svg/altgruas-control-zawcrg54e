@@ -411,6 +411,9 @@ export type Database = {
       }
       pop_nero: {
         Row: {
+          anexo_pdf_nome: string | null
+          anexo_pdf_url: string | null
+          avaliacao_risco: string | null
           categoria: string
           codigo: string
           created_at: string
@@ -420,11 +423,15 @@ export type Database = {
           numero: number
           quando_registrar: string
           revisao: string
+          solucao_procedimento: string | null
           tipos_registro: Json
           titulo: string
           updated_at: string
         }
         Insert: {
+          anexo_pdf_nome?: string | null
+          anexo_pdf_url?: string | null
+          avaliacao_risco?: string | null
           categoria: string
           codigo: string
           created_at?: string
@@ -434,11 +441,15 @@ export type Database = {
           numero: number
           quando_registrar: string
           revisao?: string
+          solucao_procedimento?: string | null
           tipos_registro?: Json
           titulo: string
           updated_at?: string
         }
         Update: {
+          anexo_pdf_nome?: string | null
+          anexo_pdf_url?: string | null
+          avaliacao_risco?: string | null
           categoria?: string
           codigo?: string
           created_at?: string
@@ -448,6 +459,7 @@ export type Database = {
           numero?: number
           quando_registrar?: string
           revisao?: string
+          solucao_procedimento?: string | null
           tipos_registro?: Json
           titulo?: string
           updated_at?: string

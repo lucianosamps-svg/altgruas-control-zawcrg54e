@@ -22,6 +22,7 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { PopNeRoItem } from '@/types/prontuario'
 import { CATEGORIAS_POP } from '@/data/matrizPopNeroData'
+import { normalizarTipoRegistroSlug } from '@/data/modelosRegistroData'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -37,7 +38,7 @@ import {
 
 export default function PopsNero() {
   const navigate = useNavigate()
-  const { popsNeRo, isOnline, abrirModalRegistro } = useApp()
+  const { popsNeRo } = useApp()
   const { canAcessarMatrizPop } = useAuth()
 
   // Estados de Filtro e Busca
@@ -405,30 +406,31 @@ export default function PopsNero() {
                           )}
                         </div>
 
-                        {/* Tipos de Registro Relacionados (Atalhos rápidos) */}
+                        {/* Tipos de Registro Relacionados (Navegação direta para modelo/referência) */}
                         <div className="space-y-1.5 pt-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                            Checklists / Registros Relacionados:
+                            Modelos de Registro / Checklists Referência:
                           </span>
                           <div className="flex flex-wrap gap-1.5">
-                            {pop.tiposRegistro.map((tr, i) => (
-                              <button
-                                key={i}
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  abrirModalRegistro({
-                                    tipoRegistroNeRo: tr,
-                                    pop,
-                                  })
-                                }}
-                                className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition-colors text-left"
-                                title={`Abrir checklist/registro de "${tr}" para este POP`}
-                              >
-                                <FileCheck2 className="w-3 h-3 text-blue-600 shrink-0" />
-                                <span>{tr}</span>
-                              </button>
-                            ))}
+                            {pop.tiposRegistro.map((tr, i) => {
+                              const slug = normalizarTipoRegistroSlug(tr)
+                              return (
+                                <button
+                                  key={i}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    navigate(`/modelos-registro?tipo=${slug}&pop=${pop.numero}`)
+                                  }}
+                                  className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 hover:border-blue-400 transition-colors text-left group/btn"
+                                  title={`Consultar modelo de referência de "${tr}" vinculado ao ${pop.codigo}`}
+                                >
+                                  <FileCheck2 className="w-3 h-3 text-blue-600 shrink-0" />
+                                  <span>{tr}</span>
+                                  <ChevronRight className="w-2.5 h-2.5 text-blue-400 opacity-60 group-hover/btn:opacity-100 group-hover/btn:translate-x-0.5 transition-all" />
+                                </button>
+                              )
+                            })}
                           </div>
                         </div>
                       </div>
