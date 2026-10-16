@@ -245,11 +245,30 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Reenvio de e-mail de confirmação de cadastro
   const resendConfirmationEmail = async (email: string) => {
+    const emailLimpo = email.trim().toLowerCase()
+    const redirectOrigin = typeof window !== 'undefined' ? window.location.origin : ''
+
+    // Tentar Edge Function primeiro para evitar rate limit client-side
+    try {
+      const { data, error: fnErr } = await supabase.functions.invoke('admin-create-user', {
+        body: {
+          action: 'resend',
+          email: emailLimpo,
+          emailRedirectTo: `${redirectOrigin}/`,
+        },
+      })
+      if (!fnErr && data?.success) {
+        return { error: null }
+      }
+    } catch {
+      // continua para o fallback client-side
+    }
+
     const { error } = await supabase.auth.resend({
       type: 'signup',
-      email: email.trim().toLowerCase(),
+      email: emailLimpo,
       options: {
-        emailRedirectTo: `${window.location.origin}/`,
+        emailRedirectTo: `${redirectOrigin}/`,
       },
     })
     return { error }

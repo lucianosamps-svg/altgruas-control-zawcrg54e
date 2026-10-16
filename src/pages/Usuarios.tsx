@@ -17,11 +17,20 @@ import {
   Search,
   RefreshCw,
   Pencil,
+  Send,
+  Copy,
+  ExternalLink,
+  Clock,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { PerfilUsuario, PapelUsuario, Construtora } from '@/types/prontuario'
 import { useApp } from '@/context/AppContext'
+import {
+  cadastrarUsuarioPeloAdmin,
+  reenviarConfirmacaoUsuario,
+  traduzirErroSupabase,
+} from '@/services/adminUsersService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -91,6 +100,20 @@ export default function Usuarios() {
   const [novoConstrutoraId, setNovoConstrutoraId] = useState<string>('')
   const [criando, setCriando] = useState(false)
   const [erroModal, setErroModal] = useState<string | null>(null)
+  const [rateLimitAlerta, setRateLimitAlerta] = useState<boolean>(false)
+
+  // Modal com Link de Ativação / Sucesso de Cadastro
+  const [modalLinkOpen, setModalLinkOpen] = useState(false)
+  const [usuarioCriadoInfo, setUsuarioCriadoInfo] = useState<{
+    nome: string
+    email: string
+    papel: PapelUsuario
+    link?: string | null
+    aviso?: string
+  } | null>(null)
+
+  // Estado de reenvio de confirmação
+  const [reenviandoEmail, setReenviandoEmail] = useState<string | null>(null)
 
   // Carregar lista de perfis do Supabase
   const carregarUsuarios = useCallback(async () => {
@@ -135,6 +158,7 @@ export default function Usuarios() {
   const handleCriarUsuario = async (e: React.FormEvent) => {
     e.preventDefault()
     setErroModal(null)
+    setRateLimitAlerta(false)
 
     if (!novoNome.trim() || !novoEmail.trim() || !novaSenha) {
       setErroModal('Preencha todos os campos obrigatórios.')
@@ -156,47 +180,38 @@ export default function Usuarios() {
     setCriando(true)
 
     try {
-      // Cria a conta no Supabase Auth com metadata de papel, nome e construtora_id
       const emailLimpo = novoEmail.trim().toLowerCase()
-      const metadata: any = {
-        nome: novoNome.trim(),
-        papel: novoPapel,
-      }
-      if (novoPapel === 'construtora' && novoConstrutoraId) {
-        metadata.construtora_id = novoConstrutoraId
-      }
+      const nomeLimpo = novoNome.trim()
 
-      const { data, error } = await supabase.auth.signUp({
+      const res = await cadastrarUsuarioPeloAdmin({
+        nome: nomeLimpo,
         email: emailLimpo,
-        password: novaSenha,
-        options: {
-          data: metadata,
-        },
+        senha: novaSenha,
+        papel: novoPapel,
+        construtoraId: novoPapel === 'construtora' ? novoConstrutoraId : undefined,
       })
 
-      if (error) {
-        setErroModal(error.message || 'Erro ao criar conta no Supabase.')
+      if (!res.sucesso) {
+        const msg = res.erro || 'Falha ao criar usuário no sistema.'
+        setErroModal(msg)
+        if (res.emailRateLimited) {
+          setRateLimitAlerta(true)
+        }
         return
       }
 
-      // Se a conta foi criada, a trigger handle_new_user já cuida de inserir na tabela profiles.
-      // Opcionalmente atualizamos caso tenha metadados específicos.
-      if (data?.user) {
-        const profilePayload: any = {
-          id: data.user.id,
-          email: emailLimpo,
-          nome: novoNome.trim(),
-          papel: novoPapel,
-          construtora_id: novoPapel === 'construtora' ? novoConstrutoraId : null,
-        }
-        const { error: upsertErr } = await supabase.from('profiles').upsert(profilePayload)
-        if (upsertErr) {
-          console.warn('Aviso upsert profile:', upsertErr)
-        }
-      }
-
-      toast.success(`Usuário ${novoNome.trim()} criado com sucesso!`, {
+      // Sucesso na criação!
+      toast.success(`Usuário ${nomeLimpo} cadastrado com sucesso!`, {
         description: `E-mail: ${emailLimpo} · Papel: ${getPapelLabel(novoPapel)}`,
+      })
+
+      // Se gerou link direto de ativação, abre modal de confirmação para o admin poder copiar se quiser
+      setUsuarioCriadoInfo({
+        nome: nomeLimpo,
+        email: emailLimpo,
+        papel: novoPapel,
+        link: res.confirmationLink,
+        aviso: res.aviso,
       })
 
       setModalNovoOpen(false)
@@ -206,13 +221,47 @@ export default function Usuarios() {
       setNovoPapel('tecnico')
       setNovoConstrutoraId('')
 
-      // Recarrega lista
+      if (res.confirmationLink) {
+        setModalLinkOpen(true)
+      }
+
+      // Recarrega lista de usuários
       await carregarUsuarios()
     } catch (err: any) {
       console.error('Erro na criação de usuário:', err)
-      setErroModal(err.message || 'Falha inesperada ao cadastrar usuário.')
+      setErroModal(traduzirErroSupabase(err))
     } finally {
       setCriando(false)
+    }
+  }
+
+  // Reenviar confirmação de e-mail a partir da listagem
+  const handleReenviarConfirmacao = async (u: PerfilUsuario) => {
+    setReenviandoEmail(u.email)
+    try {
+      const res = await reenviarConfirmacaoUsuario(u.email)
+      if (res.sucesso) {
+        if (res.actionLink) {
+          setUsuarioCriadoInfo({
+            nome: u.nome,
+            email: u.email,
+            papel: u.papel,
+            link: res.actionLink,
+          })
+          setModalLinkOpen(true)
+          toast.success(`Novo link de ativação gerado para ${u.email}!`)
+        } else {
+          toast.success(`E-mail de confirmação enviado para ${u.email}!`, {
+            description: 'O usuário deve checar a caixa de entrada para ativar a conta.',
+          })
+        }
+      } else {
+        toast.error(res.erro || 'Erro ao reenviar confirmação.')
+      }
+    } catch (err: any) {
+      toast.error(traduzirErroSupabase(err))
+    } finally {
+      setReenviandoEmail(null)
     }
   }
 
@@ -569,25 +618,32 @@ export default function Usuarios() {
                     <th className="py-3.5 px-6">Papel no Sistema</th>
                     <th className="py-3.5 px-6">Construtora Vinculada</th>
                     <th className="py-3.5 px-6">Data de Cadastro</th>
-                    {isAdmin && <th className="py-3.5 px-6 text-right">Ações</th>}
+                    {canManageUsers && <th className="py-3.5 px-6 text-right">Ações</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {loading ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                      <td
+                        colSpan={canManageUsers ? 6 : 5}
+                        className="py-12 text-center text-slate-400"
+                      >
                         Carregando usuários cadastrados...
                       </td>
                     </tr>
                   ) : usuariosFiltrados.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                      <td
+                        colSpan={canManageUsers ? 6 : 5}
+                        className="py-12 text-center text-slate-400"
+                      >
                         Nenhum usuário encontrado com os filtros informados.
                       </td>
                     </tr>
                   ) : (
                     usuariosFiltrados.map((u) => {
                       const isCurrent = u.id === profile?.id
+                      const isReenviando = reenviandoEmail === u.email
                       return (
                         <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
                           <td className="py-3.5 px-6">
@@ -652,19 +708,38 @@ export default function Usuarios() {
                             {u.createdAt ? new Date(u.createdAt).toLocaleDateString('pt-BR') : '—'}
                           </td>
 
-                          {isAdmin && (
+                          {canManageUsers && (
                             <td className="py-3.5 px-6 text-right">
-                              {!isCurrent && (
+                              <div className="flex items-center justify-end gap-1.5">
+                                {/* Botão Reenviar Confirmação de E-mail */}
                                 <Button
-                                  variant="ghost"
+                                  variant="outline"
                                   size="sm"
-                                  onClick={() => handleExcluirUsuario(u.id, u.nome)}
-                                  className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 h-8"
-                                  title="Remover usuário"
+                                  disabled={isReenviando}
+                                  onClick={() => handleReenviarConfirmacao(u)}
+                                  className="h-8 px-2.5 text-[11px] font-bold border-amber-300 text-amber-800 hover:bg-amber-50 hover:border-amber-400 gap-1"
+                                  title="Reenviar e-mail com link de confirmação/ativação oficial AltGruas"
                                 >
-                                  <Trash2 className="w-4 h-4" />
+                                  <Send
+                                    className={`w-3 h-3 ${isReenviando ? 'animate-pulse' : ''}`}
+                                  />
+                                  <span className="hidden sm:inline">
+                                    {isReenviando ? 'Enviando...' : 'Reenviar confirmação'}
+                                  </span>
                                 </Button>
-                              )}
+
+                                {isAdmin && !isCurrent && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleExcluirUsuario(u.id, u.nome)}
+                                    className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 h-8"
+                                    title="Remover usuário"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                )}
+                              </div>
                             </td>
                           )}
                         </tr>
@@ -842,7 +917,17 @@ export default function Usuarios() {
           {erroModal && (
             <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>{erroModal}</span>
+              <div className="space-y-1">
+                <span className="font-semibold block">{erroModal}</span>
+                {rateLimitAlerta && (
+                  <p className="text-[11px] text-rose-700 leading-snug">
+                    Dica: o Supabase impõe limites temporários no envio de e-mails em lote. Caso
+                    precise que o usuário acesse imediatamente, você pode utilizar a opção{' '}
+                    <strong>"Reenviar confirmação"</strong> na lista de usuários assim que a cota
+                    liberar, ou copiar o link de ativação gerado.
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
@@ -1124,6 +1209,94 @@ export default function Usuarios() {
         }}
         construtora={construtoraSelecionadaObras}
       />
+
+      {/* MODAL LINK DE ATIVAÇÃO / CONFIRMAÇÃO GERADO */}
+      <Dialog open={modalLinkOpen} onOpenChange={setModalLinkOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+              Usuário Registrado com Sucesso
+            </DialogTitle>
+            <DialogDescription>
+              A conta foi criada no sistema. Como a confirmação de e-mail é obrigatória, você também
+              pode copiar o link direto de ativação abaixo para enviar ao destinatário caso o e-mail
+              demore a chegar.
+            </DialogDescription>
+          </DialogHeader>
+
+          {usuarioCriadoInfo && (
+            <div className="space-y-4 py-2 text-xs">
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-900 text-sm">{usuarioCriadoInfo.nome}</span>
+                  {getPapelBadge(usuarioCriadoInfo.papel)}
+                </div>
+                <p className="font-mono text-slate-600 text-xs">{usuarioCriadoInfo.email}</p>
+              </div>
+
+              {usuarioCriadoInfo.link ? (
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold text-[#0F4C5C] flex items-center gap-1.5">
+                    <ExternalLink className="w-4 h-4 text-[#FF8C42]" />
+                    Link Direto de Ativação / Confirmação:
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      readOnly
+                      value={usuarioCriadoInfo.link}
+                      className="text-xs font-mono bg-slate-50 select-all"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        if (usuarioCriadoInfo.link) {
+                          navigator.clipboard.writeText(usuarioCriadoInfo.link)
+                          toast.success('Link de ativação copiado para a área de transferência!')
+                        }
+                      }}
+                      className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white shrink-0 font-bold gap-1 text-xs"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      Copiar
+                    </Button>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    O usuário pode clicar neste link direto para confirmar o e-mail e acessar o
+                    AltGruas Control sem depender da fila de entrega do e-mail.
+                  </p>
+                </div>
+              ) : (
+                <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-800 text-[11px] flex items-start gap-2">
+                  <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>
+                    O e-mail de confirmação foi despachado pelo sistema. Caso o destinatário não
+                    receba, utilize o botão <strong>"Reenviar confirmação"</strong> na tabela de
+                    usuários.
+                  </span>
+                </div>
+              )}
+
+              {usuarioCriadoInfo.aviso && (
+                <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-800 text-[11px]">
+                  {usuarioCriadoInfo.aviso}
+                </div>
+              )}
+            </div>
+          )}
+
+          <DialogFooter className="border-t pt-3 mt-2">
+            <Button
+              type="button"
+              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
+              onClick={() => setModalLinkOpen(false)}
+            >
+              Concluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

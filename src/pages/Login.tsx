@@ -89,7 +89,14 @@ export default function Login() {
     try {
       const { error } = await resendConfirmationEmail(email.trim())
       if (error) {
-        setErrorMessage(error.message || 'Erro ao reenviar confirmação.')
+        const msg = (error.message || '').toLowerCase()
+        if (msg.includes('rate limit') || msg.includes('429')) {
+          setErrorMessage(
+            'Limite de envio temporário atingido no serviço de e-mail. Por favor, aguarde alguns minutos antes de solicitar um novo link.',
+          )
+        } else {
+          setErrorMessage(error.message || 'Erro ao reenviar confirmação.')
+        }
       } else {
         setSuccessMessage(
           'Novo e-mail de confirmação enviado! Acesse o link recebido para ativar sua conta no AltGruas Control.',
