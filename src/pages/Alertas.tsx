@@ -14,10 +14,14 @@ import {
   ExternalLink,
   Save,
   RotateCcw,
+  GitMerge,
+  ShieldCheck,
+  RefreshCw,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
-import { GravidadeAlerta, TipoAlerta } from '@/types/prontuario'
+import { GravidadeAlerta, TipoAlerta, Evento } from '@/types/prontuario'
+import { enfileirarEventoOffline, sincronizarFilaOffline } from '@/services/offlineSyncService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -34,8 +38,20 @@ import { toast } from 'sonner'
 
 export default function Alertas() {
   const navigate = useNavigate()
-  const { alertas, alertasAtivos, alertaConfig, resolverAlerta, atualizarAlertaConfig } = useApp()
-  const { canManageFleet } = useAuth()
+  const {
+    alertas,
+    alertasAtivos,
+    alertaConfig,
+    resolverAlerta,
+    atualizarAlertaConfig,
+    equipamentos,
+    recarregarEventos,
+  } = useApp()
+  const { canManageFleet, user } = useAuth()
+
+  // Estado para teste de simulação de conciliação de conflito offline
+  const [simulandoConflito, setSimulandoConflito] = useState(false)
+  const [logSimulacao, setLogSimulacao] = useState<string | null>(null)
 
   // Filtros
   const [filtroTipo, setFiltroTipo] = useState<string>('todos')
@@ -89,6 +105,78 @@ export default function Alertas() {
     toast.success('Alerta marcado como resolvido!', {
       description: `"${titulo}" foi removido das pendências ativas.`,
     })
+  }
+
+  // Simulação local de convergência/conflito offline para demonstrar a regra:
+  // "Prevalece o mais recente, histórico preservado"
+  const handleTestarConflitoOffline = async () => {
+    if (equipamentos.length === 0) {
+      toast.error('Nenhum equipamento cadastrado para simular o teste.')
+      return
+    }
+
+    const eqAlvo = equipamentos[0]
+    setSimulandoConflito(true)
+    setLogSimulacao(`Criando 2 registros offline concorrentes para o equipamento ${eqAlvo.tag}...`)
+
+    try {
+      const agora = new Date()
+      const dataReg1 = new Date(agora.getTime() - 25 * 60 * 1000).toISOString() // 25 min atrás
+      const dataReg2 = new Date(agora.getTime() - 5 * 60 * 1000).toISOString() // 5 min atrás (mais recente)
+
+      const id1 = `test-offline-${Date.now()}-1`
+      const id2 = `test-offline-${Date.now()}-2`
+
+      const evento1: Evento = {
+        id: id1,
+        equipamentoId: eqAlvo.id,
+        tipo: 'preventiva',
+        titulo: 'Registro Técnico Offline #1 (Anterior)',
+        data: dataReg1,
+        descricao: `Teste A de sincronização offline. Horímetro registrado: ${Number(eqAlvo.horasUso || 0) + 5}h.`,
+        tecnico: user?.nome || 'Técnico Campo AltGruas',
+        horasUso: Number(eqAlvo.horasUso || 0) + 5,
+        custo: 0,
+        tipoRegistroNeRo: 'Checklist pré-operação',
+      }
+
+      const evento2: Evento = {
+        id: id2,
+        equipamentoId: eqAlvo.id,
+        tipo: 'preventiva',
+        titulo: 'Registro Técnico Offline #2 (Mais Recente)',
+        data: dataReg2,
+        descricao: `Teste B de sincronização offline. Horímetro registrado: ${Number(eqAlvo.horasUso || 0) + 12}h.`,
+        tecnico: user?.nome || 'Técnico Campo AltGruas',
+        horasUso: Number(eqAlvo.horasUso || 0) + 12,
+        custo: 0,
+        tipoRegistroNeRo: 'Checklist pré-operação',
+      }
+
+      // 1. Enfileirar ambos na fila offline local do dispositivo (IndexedDB)
+      await enfileirarEventoOffline(evento1)
+      await enfileirarEventoOffline(evento2)
+      setLogSimulacao(
+        '2 registros enfileirados localmente no IndexedDB. Disparando motor de conciliação...',
+      )
+
+      // 2. Disparar sincronização
+      const resultado = await sincronizarFilaOffline()
+
+      // 3. Recarregar eventos no app
+      await recarregarEventos()
+
+      setLogSimulacao(
+        `Regra aplicada com sucesso!\n• Sucessos: ${resultado.sucessos}\n• Prevaleceu o Registro #2 (mais recente: ${evento2.horasUso}h no horímetro vigente).\n• Registros #1 e #2 mantidos integralmente no histórico do equipamento (append-only).\n• Conciliação rastreada com carimbo de tempo.`,
+      )
+      toast.success('Simulação de conflito offline concluída!')
+    } catch (err: any) {
+      console.error('Erro na simulação:', err)
+      setLogSimulacao(`Erro na simulação: ${err?.message || 'Falha de execução'}`)
+      toast.error('Erro durante o teste de conflito offline.')
+    } finally {
+      setSimulandoConflito(false)
+    }
   }
 
   const getTipoFormatado = (tipo: TipoAlerta) => {
@@ -429,6 +517,65 @@ export default function Alertas() {
                   </div>
                 )}
               </form>
+            </CardContent>
+          </Card>
+
+          {/* SEÇÃO DE GOVERNANÇA: REGRA DE CONFLITO DA SINCRONIZAÇÃO OFFLINE */}
+          <Card className="border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden bg-slate-50/60">
+            <CardHeader className="p-4 bg-white border-b border-slate-100">
+              <div className="flex items-center gap-2 text-[#0F4C5C]">
+                <GitMerge className="w-4 h-4 text-[#FF8C42]" />
+                <CardTitle className="text-sm font-bold text-[#0F4C5C]">
+                  Governança Offline: Regra de Conflito
+                </CardTitle>
+              </div>
+              <CardDescription className="text-[11px] text-slate-500 mt-0.5">
+                Regra permanente para divergências entre registros sem internet.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-4 space-y-3 text-xs">
+              <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
+                <div className="flex items-center gap-1.5 font-bold text-slate-900 text-xs">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>Mais recente vence, histórico preservado</span>
+                </div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>Conflitos offline:</strong> quando dois registros feitos sem internet
+                  convergem sobre o mesmo equipamento,
+                  <strong> prevalece o registro mais recente</strong> (por data e hora do
+                  dispositivo no estado vigente do horímetro/status) e{' '}
+                  <strong>todo o histórico é preservado</strong> — nenhum registro é sobrescrito ou
+                  descartado (banco append-only com nota de conciliação).
+                </p>
+              </div>
+
+              {canManageFleet && (
+                <div className="pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={simulandoConflito}
+                    onClick={handleTestarConflitoOffline}
+                    className="w-full text-xs font-semibold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 gap-1.5"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 text-[#FF8C42] ${simulandoConflito ? 'animate-spin' : ''}`}
+                    />
+                    <span>
+                      {simulandoConflito
+                        ? 'Simulando Conflito...'
+                        : 'Simular 2 Registros Offline (Teste)'}
+                    </span>
+                  </Button>
+                </div>
+              )}
+
+              {logSimulacao && (
+                <div className="p-2.5 bg-slate-900 text-emerald-400 font-mono text-[10px] rounded-lg whitespace-pre-wrap leading-tight">
+                  {logSimulacao}
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

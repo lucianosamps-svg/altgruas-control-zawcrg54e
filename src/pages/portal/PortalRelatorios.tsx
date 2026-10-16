@@ -502,17 +502,25 @@ export default function PortalRelatorios() {
                     </div>
                     <p className="text-slate-600 leading-relaxed">{evt.descricao}</p>
 
-                    {/* POPs NeRo associados */}
+                    {/* POPs NeRo associados com controle de versão documental */}
                     {evt.popsAssociados && evt.popsAssociados.length > 0 && (
                       <div className="text-[11px] text-[#0F4C5C] bg-[#0F4C5C]/5 p-2 rounded-lg border border-[#0F4C5C]/15 flex items-start gap-1.5">
-                        <strong className="shrink-0 font-bold">POPs NeRo associados:</strong>
+                        <strong className="shrink-0 font-bold">
+                          POPs NeRo associados (vigência/versão):
+                        </strong>
                         <div className="flex flex-wrap gap-1">
-                          {evt.popsAssociados.map((pop, i) => (
-                            <span key={i} className="font-semibold text-slate-800">
-                              [{pop.codigo} — {pop.titulo}]
-                              {i < (evt.popsAssociados?.length ?? 0) - 1 ? ';' : ''}
-                            </span>
-                          ))}
+                          {evt.popsAssociados.map((pop, i) => {
+                            const rev = pop.revisao || 'Rev. 01'
+                            const dataFormatada = pop.dataRevisao
+                              ? pop.dataRevisao.split('-').reverse().join('/')
+                              : '15/01/2026'
+                            return (
+                              <span key={i} className="font-semibold text-slate-800">
+                                [{pop.codigo} — {rev} ({dataFormatada}) · {pop.titulo}]
+                                {i < (evt.popsAssociados?.length ?? 0) - 1 ? ';' : ''}
+                              </span>
+                            )
+                          })}
                         </div>
                       </div>
                     )}

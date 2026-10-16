@@ -385,24 +385,32 @@ export default function EquipamentoDetalhe() {
                           {evt.descricao}
                         </p>
 
-                        {/* Badges de POPs NeRo vinculados */}
+                        {/* Badges de POPs NeRo vinculados com identificação de versão */}
                         {evt.popsAssociados && evt.popsAssociados.length > 0 && (
                           <div className="flex flex-wrap items-center gap-1.5 mt-2">
                             <span className="text-[10px] font-bold text-[#0F4C5C] uppercase tracking-wider">
                               POPs NeRo:
                             </span>
-                            {evt.popsAssociados.map((pop, i) => (
-                              <span
-                                key={i}
-                                className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C] border border-[#0F4C5C]/20"
-                                title={`${pop.codigo}: ${pop.titulo}`}
-                              >
-                                <span className="font-mono">{pop.codigo}</span>
-                                <span className="max-w-[160px] truncate hidden sm:inline">
-                                  {pop.titulo}
+                            {evt.popsAssociados.map((pop, i) => {
+                              const versaoTexto = pop.revisao
+                                ? `${pop.revisao}${pop.dataRevisao ? ` (${pop.dataRevisao.split('-').reverse().join('/')})` : ''}`
+                                : 'Rev. 01'
+                              return (
+                                <span
+                                  key={i}
+                                  className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C] border border-[#0F4C5C]/20"
+                                  title={`${pop.codigo} — ${versaoTexto}: ${pop.titulo}`}
+                                >
+                                  <span className="font-mono">{pop.codigo}</span>
+                                  <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-amber-100/80 text-amber-900 border border-amber-300/60 font-semibold">
+                                    {versaoTexto}
+                                  </span>
+                                  <span className="max-w-[160px] truncate hidden sm:inline font-normal">
+                                    {pop.titulo}
+                                  </span>
                                 </span>
-                              </span>
-                            ))}
+                              )
+                            })}
                           </div>
                         )}
                       </div>

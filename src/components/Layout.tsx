@@ -635,7 +635,7 @@ export default function Layout({ children }: LayoutProps) {
             <div className="flex items-center gap-3">
               <span>NR-18 &bull; NR-35</span>
               <span>&bull;</span>
-              <span>v0.0.25</span>
+              <span>v0.0.27</span>
             </div>
           </div>
           <DisclaimerConformidade variant="footer" />

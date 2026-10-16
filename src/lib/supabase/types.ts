@@ -198,61 +198,79 @@ export type Database = {
       }
       eventos: {
         Row: {
+          aprovado_por: string | null
           causa: string | null
           checklist: Json | null
           created_at: string | null
           custo: number | null
           data: string
           descricao: string | null
+          elaborado_por: string | null
           equipamento_id: string
           horas_uso: number | null
           id: string
           pecas: Json
+          pops_associados: Json | null
           problema: string | null
           providencias: string | null
+          revisado_por: string | null
           solucao: string | null
           tecnico: string | null
           tipo: string
+          tipo_registro_nero: string | null
           titulo: string
           updated_at: string
+          validado_por: string | null
         }
         Insert: {
+          aprovado_por?: string | null
           causa?: string | null
           checklist?: Json | null
           created_at?: string | null
           custo?: number | null
           data: string
           descricao?: string | null
+          elaborado_por?: string | null
           equipamento_id: string
           horas_uso?: number | null
           id?: string
           pecas?: Json
+          pops_associados?: Json | null
           problema?: string | null
           providencias?: string | null
+          revisado_por?: string | null
           solucao?: string | null
           tecnico?: string | null
           tipo: string
+          tipo_registro_nero?: string | null
           titulo?: string
           updated_at?: string
+          validado_por?: string | null
         }
         Update: {
+          aprovado_por?: string | null
           causa?: string | null
           checklist?: Json | null
           created_at?: string | null
           custo?: number | null
           data?: string
           descricao?: string | null
+          elaborado_por?: string | null
           equipamento_id?: string
           horas_uso?: number | null
           id?: string
           pecas?: Json
+          pops_associados?: Json | null
           problema?: string | null
           providencias?: string | null
+          revisado_por?: string | null
           solucao?: string | null
           tecnico?: string | null
           tipo?: string
+          tipo_registro_nero?: string | null
           titulo?: string
           updated_at?: string
+          validado_por?: string | null
         }
         Relationships: [
           {
@@ -375,6 +393,45 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      pop_nero: {
+        Row: {
+          categoria: string
+          codigo: string
+          created_at: string
+          descricao: string | null
+          id: string
+          numero: number
+          quando_registrar: string
+          tipos_registro: Json
+          titulo: string
+          updated_at: string
+        }
+        Insert: {
+          categoria: string
+          codigo: string
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          numero: number
+          quando_registrar: string
+          tipos_registro?: Json
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          categoria?: string
+          codigo?: string
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          numero?: number
+          quando_registrar?: string
+          tipos_registro?: Json
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {

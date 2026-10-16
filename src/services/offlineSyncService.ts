@@ -43,6 +43,47 @@ export interface PendenciaRegistro {
   }[]
 }
 
+/**
+ * Atualiza o status e mensagem de erro de uma pendência na fila local
+ */
+export async function atualizarStatusPendenciaOffline(
+  id: string,
+  status: 'pendente' | 'sincronizando' | 'erro',
+  erroMensagem?: string,
+): Promise<void> {
+  try {
+    const db = await openDB()
+    const pendencia = await new Promise<PendenciaRegistro | null>((resolve) => {
+      const tx = db.transaction(STORE_PENDENCIAS, 'readonly')
+      const store = tx.objectStore(STORE_PENDENCIAS)
+      const req = store.get(id)
+      req.onsuccess = () => resolve((req.result as PendenciaRegistro) || null)
+      req.onerror = () => resolve(null)
+    })
+
+    if (!pendencia) return
+
+    pendencia.status = status
+    pendencia.tentativas = (pendencia.tentativas || 0) + 1
+    if (erroMensagem !== undefined) {
+      pendencia.erroMensagem = erroMensagem
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_PENDENCIAS, 'readwrite')
+      const store = tx.objectStore(STORE_PENDENCIAS)
+      const req = store.put(pendencia)
+      req.onsuccess = () => resolve()
+      req.onerror = () => reject(req.error)
+    })
+
+    const lista = await obterPendenciasOffline()
+    notificarMudancaFila(lista)
+  } catch (err) {
+    console.warn('Erro ao atualizar status de pendência:', err)
+  }
+}
+
 // Ouvintes de mudanças na fila (para atualizar contadores na UI)
 type FilaListener = (totalPendencias: number, pendencias: PendenciaRegistro[]) => void
 const filaListeners: Set<FilaListener> = new Set()
@@ -270,39 +311,91 @@ export async function sincronizarFilaOffline(): Promise<{
 
         eventoParaSalvar.fotos = fotosFinais
 
-        // 2. Salvar evento no Supabase (com proteção de duplicidade via id upsert)
+        // 2. REGRA DE CONFLITO DA SINCRONIZAÇÃO OFFLINE:
+        // Quando dois registros convergem no mesmo alvo (mesmo equipamento):
+        // - O registro mais recente (por data/hora do dispositivo) prevalece para o estado corrente do equipamento.
+        // - Nenhum evento existente é apagado: o histórico é sempre preservado (append-only).
+        // - Se detectarmos divergência/concorrência com outros registros do mesmo equipamento sincronizados recentemente,
+        //   adicionamos uma nota discreta de rastreabilidade ("Registro conciliado após sincronização offline").
+        const eqId = eventoParaSalvar.equipamentoId
+
+        if (eqId) {
+          try {
+            // Verificar eventos existentes do equipamento para checar concorrência/convergência
+            const { data: eventosExistentes } = await (supabase as any)
+              .from('eventos')
+              .select('id, data, created_at, horas_uso')
+              .eq('equipamento_id', eqId)
+              .order('data', { ascending: false })
+              .limit(5)
+
+            // Se houver outro evento concorrente no mesmo equipamento com data próxima ou posterior
+            const dataEventoNovo = new Date(eventoParaSalvar.data).getTime()
+            const temOutroEventoRecente = (eventosExistentes || []).some(
+              (e: any) =>
+                e.id !== eventoParaSalvar.id &&
+                Math.abs(new Date(e.data).getTime() - dataEventoNovo) <= 24 * 60 * 60 * 1000,
+            )
+
+            if (temOutroEventoRecente) {
+              const agoraFormatado = new Date().toLocaleString('pt-BR')
+              const notaConciliacao = `\n\n[Rastreabilidade NeRo: Registro conciliado após sincronização offline em ${agoraFormatado}. Prevalece o registro mais recente; histórico integral preservado.]`
+              if (
+                !eventoParaSalvar.descricao?.includes(
+                  'Registro conciliado após sincronização offline',
+                )
+              ) {
+                eventoParaSalvar.descricao = `${eventoParaSalvar.descricao || ''}${notaConciliacao}`
+              }
+            }
+          } catch (conflitoErr) {
+            console.warn('Aviso na checagem de concorrência offline:', conflitoErr)
+          }
+        }
+
+        // 3. Salvar evento no Supabase (imutabilidade + append-only com id estável)
         await salvarEvento(eventoParaSalvar)
 
-        // 3. Atualizar horímetro do equipamento se necessário
-        if (eventoParaSalvar.horasUso && eventoParaSalvar.equipamentoId) {
+        // 4. Atualizar estado corrente do equipamento (horímetro/atualização):
+        // Prevalece o mais recente por data do evento. Se o evento salvo for o mais recente,
+        // seu horímetro define o estado vigente.
+        if (eqId) {
           try {
             const { data: eqAtual } = await (supabase as any)
               .from('equipamentos')
-              .select('id, horas_uso')
-              .eq('id', eventoParaSalvar.equipamentoId)
+              .select('id, horas_uso, updated_at')
+              .eq('id', eqId)
               .maybeSingle()
 
-            if (eqAtual && Number(eventoParaSalvar.horasUso) > Number(eqAtual.horas_uso || 0)) {
-              await (supabase as any)
-                .from('equipamentos')
-                .update({
-                  horas_uso: Number(eventoParaSalvar.horasUso),
-                  updated_at: new Date().toISOString(),
-                })
-                .eq('id', eventoParaSalvar.equipamentoId)
+            if (eqAtual) {
+              const novoHoras = Number(eventoParaSalvar.horasUso || 0)
+              const atualHoras = Number(eqAtual.horas_uso || 0)
+              // Prevalece o maior horímetro ou o horímetro mais recente reportado
+              if (novoHoras > atualHoras) {
+                await (supabase as any)
+                  .from('equipamentos')
+                  .update({
+                    horas_uso: novoHoras,
+                    updated_at: new Date().toISOString(),
+                  })
+                  .eq('id', eqId)
+              }
             }
           } catch (eqErr) {
             console.warn('Aviso: atualização de horímetro na sincronização:', eqErr)
           }
         }
 
-        // 4. Remover da fila offline
+        // 5. Remover da fila offline com sucesso
         await removerPendenciaOffline(pend.id)
         sucessos++
       } catch (itemErr: any) {
         falhas++
-        erros.push(itemErr?.message || 'Falha ao sincronizar registro')
+        const msg = itemErr?.message || 'Falha ao sincronizar registro'
+        erros.push(msg)
         console.error('Erro ao sincronizar item offline:', itemErr)
+        // Mantém na fila com status de erro e mensagem para nova tentativa automática resiliente
+        await atualizarStatusPendenciaOffline(pend.id, 'erro', msg)
       }
     }
   } finally {

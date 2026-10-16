@@ -453,12 +453,13 @@ export async function carregarEventos(): Promise<Evento[]> {
     }
 
     let parsedPops: any = undefined
-    if (ev.pops_associados) {
-      if (Array.isArray(ev.pops_associados)) {
-        parsedPops = ev.pops_associados
-      } else if (typeof ev.pops_associados === 'string') {
+    const rawPops = ev.pops_versoes || ev.pops_associados
+    if (rawPops) {
+      if (Array.isArray(rawPops)) {
+        parsedPops = rawPops
+      } else if (typeof rawPops === 'string') {
         try {
-          parsedPops = JSON.parse(ev.pops_associados)
+          parsedPops = JSON.parse(rawPops)
         } catch {
           parsedPops = undefined
         }
@@ -483,6 +484,7 @@ export async function carregarEventos(): Promise<Evento[]> {
       fotos: fotosMap.get(ev.id) || undefined,
       checklist: parsedChecklist && parsedChecklist.length > 0 ? parsedChecklist : undefined,
       popsAssociados: parsedPops && parsedPops.length > 0 ? parsedPops : undefined,
+      popsVersoes: parsedPops && parsedPops.length > 0 ? parsedPops : undefined,
       tipoRegistroNeRo: ev.tipo_registro_nero || undefined,
       elaboradoPor: ev.elaborado_por || undefined,
       revisadoPor: ev.revisado_por || undefined,
@@ -494,6 +496,7 @@ export async function carregarEventos(): Promise<Evento[]> {
 
 export async function salvarEvento(evento: Evento): Promise<Evento> {
   const client = supabase as any
+  const popsPayload = evento.popsVersoes || evento.popsAssociados
   const payload: any = {
     id: evento.id,
     equipamento_id: evento.equipamentoId,
@@ -510,7 +513,8 @@ export async function salvarEvento(evento: Evento): Promise<Evento> {
     providencias: evento.providencias || null,
     pecas: evento.pecas ? JSON.stringify(evento.pecas) : '[]',
     checklist: evento.checklist ? JSON.stringify(evento.checklist) : '[]',
-    pops_associados: evento.popsAssociados ? JSON.stringify(evento.popsAssociados) : '[]',
+    pops_associados: popsPayload ? JSON.stringify(popsPayload) : '[]',
+    pops_versoes: popsPayload ? JSON.stringify(popsPayload) : '[]',
     tipo_registro_nero: evento.tipoRegistroNeRo || null,
     elaboradoPor: evento.elaboradoPor || null,
     revisadoPor: evento.revisadoPor || null,

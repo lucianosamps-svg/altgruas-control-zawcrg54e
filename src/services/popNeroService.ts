@@ -33,9 +33,42 @@ export async function carregarPopsNeRo(): Promise<PopNeRoItem[]> {
           : [],
       quandoRegistrar: item.quando_registrar,
       descricao: item.descricao || undefined,
+      revisao: item.revisao || 'Rev. 01',
+      dataRevisao: item.data_revisao || '2026-01-15',
     }))
   } catch (err) {
     console.warn('Erro ao carregar POPs do Supabase, fallback acionado:', err)
     return MATRIZ_POP_NERO_DATA
+  }
+}
+
+/**
+ * Atualiza a revisão e a data de revisão de um POP NeRo no banco de dados.
+ * Restrito para gestores e administradores da AltGruas Control.
+ */
+export async function atualizarRevisaoPop(
+  id: string,
+  revisao: string,
+  dataRevisao: string,
+): Promise<{ sucesso: boolean; erro?: string }> {
+  try {
+    const client = supabase as any
+    const { error } = await client
+      .from('pop_nero')
+      .update({
+        revisao: revisao.trim(),
+        data_revisao: dataRevisao,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+
+    if (error) {
+      console.error('Erro ao atualizar revisão do POP:', error)
+      return { sucesso: false, erro: error.message }
+    }
+    return { sucesso: true }
+  } catch (err: any) {
+    console.error('Exceção ao atualizar revisão do POP:', err)
+    return { sucesso: false, erro: err?.message || 'Falha de comunicação' }
   }
 }

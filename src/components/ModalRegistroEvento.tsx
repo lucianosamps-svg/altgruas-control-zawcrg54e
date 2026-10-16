@@ -387,12 +387,14 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     setTipoRegistroNeRo(adaptado)
   }
 
-  // Toggle de seleção de POP NeRo
+  // Toggle de seleção de POP NeRo (captura código, título, categoria, revisão e data da revisão vigente)
   const handleTogglePop = (pop: {
     numero: number
     codigo: string
     titulo: string
     categoria: string
+    revisao?: string
+    dataRevisao?: string
   }) => {
     setPopsAssociados((prev) => {
       const existe = prev.some((p) => p.numero === pop.numero)
@@ -401,7 +403,14 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       } else {
         return [
           ...prev,
-          { numero: pop.numero, codigo: pop.codigo, titulo: pop.titulo, categoria: pop.categoria },
+          {
+            numero: pop.numero,
+            codigo: pop.codigo,
+            titulo: pop.titulo,
+            categoria: pop.categoria,
+            revisao: pop.revisao || 'Rev. 01',
+            dataRevisao: pop.dataRevisao || '2026-01-15',
+          },
         ]
       }
     })
@@ -468,6 +477,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
           fotos: fotos.length > 0 ? fotos : undefined,
           checklist: checklist && checklist.length > 0 ? checklist : undefined,
           popsAssociados: popsAssociados.length > 0 ? popsAssociados : undefined,
+          popsVersoes: popsAssociados.length > 0 ? popsAssociados : undefined,
           tipoRegistroNeRo: tipoRegistroNeRo || undefined,
           elaboradoPor: elaboradoPor.trim() || tecnico.trim() || usuarioLogadoNome || undefined,
           revisadoPor: revisadoPor.trim() || undefined,
@@ -752,10 +762,13 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                     {popsAssociados.map((pop) => (
                       <span
                         key={pop.numero}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#0F4C5C]/30 text-[#0F4C5C] shadow-sm"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#0F4C5C]/30 text-[#0F4C5C] shadow-sm flex-wrap"
                       >
                         <span className="font-mono text-[11px] font-bold bg-[#0F4C5C] text-white px-1.5 py-0.2 rounded">
                           {pop.codigo}
+                        </span>
+                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                          {pop.revisao || 'Rev. 01'}
                         </span>
                         <span className="max-w-[200px] truncate" title={pop.titulo}>
                           {pop.titulo}
@@ -763,7 +776,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                         <button
                           type="button"
                           onClick={() => handleTogglePop(pop)}
-                          className="hover:text-rose-600 ml-1 text-slate-400"
+                          className="hover:text-rose-600 ml-1 text-slate-400 font-bold"
+                          title="Remover POP"
                         >
                           ×
                         </button>
@@ -806,6 +820,9 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                               <div className="flex items-center gap-1">
                                 <span className="font-mono text-[10px] font-bold px-1 rounded bg-slate-100 text-slate-800">
                                   {pop.codigo}
+                                </span>
+                                <span className="font-mono text-[9px] font-bold px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                                  {pop.revisao || 'Rev. 01'}
                                 </span>
                                 <span className="text-[10px] text-slate-400">{pop.categoria}</span>
                               </div>
@@ -864,6 +881,9 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                             <div className="min-w-0">
                               <span className="font-mono text-[10px] font-black mr-1.5 px-1 rounded bg-slate-100 text-slate-800">
                                 {pop.codigo}
+                              </span>
+                              <span className="font-mono text-[9px] font-bold mr-1 px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                                {pop.revisao || 'Rev. 01'}
                               </span>
                               <span className="text-slate-400 text-[10px] mr-1">
                                 [{pop.categoria}]

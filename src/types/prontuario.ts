@@ -113,6 +113,8 @@ export interface PopNeRoItem {
   tiposRegistro: string[] // Tipos de registros associados (conforme NeRo)
   quandoRegistrar: string // "Antes da operação", "No planejamento", etc.
   descricao?: string
+  revisao?: string // ex: "Rev. 01"
+  dataRevisao?: string // YYYY-MM-DD ex: "2026-01-15"
 }
 
 export interface PopAssociado {
@@ -120,6 +122,8 @@ export interface PopAssociado {
   codigo: string
   titulo: string
   categoria: string
+  revisao?: string // ex: "Rev. 01"
+  dataRevisao?: string // YYYY-MM-DD
 }
 
 export interface GovernancaDocumental {
@@ -149,6 +153,7 @@ export interface Evento {
   checklist?: ItemChecklistPreenchido[]
   // NeRo e Governança
   popsAssociados?: PopAssociado[]
+  popsVersoes?: PopAssociado[] // Rastreabilidade imutável de versão (código + revisão + data)
   tipoRegistroNeRo?: TipoRegistroNeRo | string
   elaboradoPor?: string
   revisadoPor?: string
