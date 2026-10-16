@@ -1,0 +1,293 @@
+import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  ShieldCheck,
+  Lock,
+  Mail,
+  User,
+  ArrowRight,
+  Sparkles,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Building2,
+  CheckCircle2,
+} from 'lucide-react'
+import { useAuth } from '@/hooks/use-auth'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+
+export default function Login() {
+  const navigate = useNavigate()
+  const { signIn, signUp, hasAnyUser, loading: authLoading } = useAuth()
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  // Modo bootstrap: se não houver nenhum usuário cadastrado no sistema
+  const isBootstrapMode = hasAnyUser === false
+  const [nomeAdmin, setNomeAdmin] = useState('')
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErrorMessage(null)
+
+    if (!email.trim() || !password) {
+      setErrorMessage('Informe seu e-mail e sua senha.')
+      return
+    }
+
+    if (password.length < 6) {
+      setErrorMessage('A senha deve ter no mínimo 6 caracteres.')
+      return
+    }
+
+    setSubmitting(true)
+
+    try {
+      if (isBootstrapMode) {
+        // Criar o primeiro usuário (Bootstrap Admin)
+        const { error, data } = await signUp(
+          email.trim(),
+          password,
+          nomeAdmin.trim() || 'Administrador AltGruas',
+          'admin',
+        )
+
+        if (error) {
+          console.error('Erro no bootstrap admin:', error)
+          setErrorMessage(
+            error.message.includes('already registered')
+              ? 'Este e-mail já foi registrado. Tente entrar.'
+              : error.message || 'Falha ao criar o administrador inicial.',
+          )
+        } else {
+          toast.success('Administrador inicial criado com sucesso!', {
+            description: 'Bem-vindo ao AltGruas Control como Administrador.',
+          })
+          // Se a sessão já foi iniciada pelo Supabase
+          if (data?.session) {
+            navigate('/', { replace: true })
+          } else {
+            // Tenta logar em seguida caso o Supabase não devolva sessão imediata
+            const loginRes = await signIn(email.trim(), password)
+            if (!loginRes.error) {
+              navigate('/', { replace: true })
+            }
+          }
+        }
+      } else {
+        // Fluxo de login padrão
+        const { error } = await signIn(email.trim(), password)
+        if (error) {
+          console.error('Erro ao autenticar:', error)
+          if (
+            error.message.includes('Invalid login credentials') ||
+            error.message.includes('invalid_grant')
+          ) {
+            setErrorMessage('E-mail ou senha incorretos. Verifique suas credenciais.')
+          } else if (error.message.includes('Email not confirmed')) {
+            setErrorMessage('E-mail ainda não confirmado. Verifique sua caixa de entrada.')
+          } else {
+            setErrorMessage(error.message || 'Erro ao realizar login.')
+          }
+        } else {
+          toast.success('Login realizado com sucesso!')
+          navigate('/', { replace: true })
+        }
+      }
+    } catch (err: any) {
+      console.error('Erro inesperado no login:', err)
+      setErrorMessage('Ocorreu um erro inesperado ao conectar ao servidor.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F5F7FA] flex flex-col justify-center items-center p-4 md:p-6 text-[#1D2A32] font-sans antialiased selection:bg-[#FF8C42]/20">
+      {/* Background Decorativo sutil */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-[#0F4C5C]/5 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-[#FF8C42]/5 blur-3xl" />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md">
+        {/* Card Principal */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden">
+          {/* Topo Brand AltGruas (Azul-petróleo #0F4C5C) */}
+          <div className="bg-[#0F4C5C] text-white p-7 text-center relative overflow-hidden">
+            {/* Padrão decorativo sutil */}
+            <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col items-center">
+              <div className="w-14 h-14 rounded-2xl bg-[#FF8C42] flex items-center justify-center text-white shadow-lg shadow-[#FF8C42]/30 mb-3 transform hover:scale-105 transition-transform">
+                <ShieldCheck className="w-8 h-8 stroke-[2.2]" />
+              </div>
+
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-extrabold text-2xl tracking-tight text-white leading-none">
+                  AltGruas
+                </span>
+                <span className="text-xs uppercase tracking-widest text-[#FF8C42] font-bold">
+                  Control
+                </span>
+              </div>
+
+              <p className="text-xs text-white/80 mt-1.5 font-medium max-w-xs">
+                Gestão de Frota, Gruas & Elevadores de Cremalheira
+              </p>
+              <p className="text-[11px] text-white/60 mt-0.5">
+                Rastreabilidade e Conformidade NR-18 / NR-35
+              </p>
+            </div>
+          </div>
+
+          {/* Banner de Modo Primeiro Acesso (Bootstrap) */}
+          {isBootstrapMode && (
+            <div className="bg-amber-50 border-b border-amber-200/80 px-6 py-3.5 flex items-start gap-3">
+              <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+                <Sparkles className="w-4 h-4 text-[#FF8C42]" />
+              </div>
+              <div className="text-xs">
+                <p className="font-bold text-amber-900">Primeiro Acesso ao Sistema</p>
+                <p className="text-amber-800/90 text-[11px] leading-snug mt-0.5">
+                  Nenhum usuário cadastrado ainda. A primeira conta criada terá automaticamente
+                  papel de <strong>Administrador Geral</strong>.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Formulário de Autenticação */}
+          <div className="p-7 md:p-8">
+            <div className="mb-6">
+              <h2 className="text-lg font-bold text-slate-900">
+                {isBootstrapMode ? 'Criar Conta de Administrador' : 'Entrar no AltGruas Control'}
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                {isBootstrapMode
+                  ? 'Defina o e-mail e senha para configurar a conta mestre da sua empresa.'
+                  : 'Acesse com seu e-mail corporativo para registrar ou consultar a frota.'}
+              </p>
+            </div>
+
+            {errorMessage && (
+              <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5 animate-shake">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span className="font-medium leading-relaxed">{errorMessage}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {isBootstrapMode && (
+                <div>
+                  <Label className="text-xs font-semibold text-slate-700">Nome Completo *</Label>
+                  <div className="relative mt-1">
+                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Input
+                      type="text"
+                      required
+                      value={nomeAdmin}
+                      onChange={(e) => setNomeAdmin(e.target.value)}
+                      placeholder="Ex: Carlos Mota (Gestor Geral)"
+                      className="pl-9 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">E-mail de Acesso *</Label>
+                <div className="relative mt-1">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="seu.email@altgruas.com.br"
+                    className="pl-9 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
+                    autoComplete="email"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold text-slate-700">Senha *</Label>
+                  <span className="text-[11px] text-slate-400">mínimo 6 caracteres</span>
+                </div>
+                <div className="relative mt-1">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="pl-9 pr-10 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
+                    autoComplete={isBootstrapMode ? 'new-password' : 'current-password'}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                    tabIndex={-1}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={submitting || authLoading}
+                className="w-full h-11 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs rounded-xl shadow-md transition-all hover:shadow-lg mt-2 flex items-center justify-center gap-2"
+              >
+                {submitting ? (
+                  <span>Processando...</span>
+                ) : isBootstrapMode ? (
+                  <>
+                    <span>Criar Administrador & Acessar</span>
+                    <Sparkles className="w-4 h-4 text-[#FF8C42]" />
+                  </>
+                ) : (
+                  <>
+                    <span>Entrar no Sistema</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </Button>
+            </form>
+
+            {/* Aviso de segurança e política de cadastro */}
+            <div className="mt-6 pt-5 border-t border-slate-100 space-y-2">
+              <div className="flex items-start gap-2 text-[11px] text-slate-500">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Acesso restrito:</strong> o cadastro de novos técnicos e gestores é
+                  realizado internamente pela administração.
+                </span>
+              </div>
+              <div className="flex items-start gap-2 text-[11px] text-slate-500">
+                <Building2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
+                <span>Rastreabilidade de cada serviço, ART e laudo por responsável técnico.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Rodapé externo discreto */}
+        <p className="text-center text-xs text-slate-400 mt-6">
+          © {new Date().getFullYear()} AltGruas Control · Gruas e Elevadores de Cremalheira
+        </p>
+      </div>
+    </div>
+  )
+}

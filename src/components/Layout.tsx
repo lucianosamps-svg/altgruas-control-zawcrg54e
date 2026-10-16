@@ -16,8 +16,10 @@ import {
   ShieldCheck,
   AlertTriangle,
   RotateCcw,
+  Users,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
+import { useAuth } from '@/hooks/use-auth'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { triggerPwaInstall, useInstallPromptState } from '@/components/InstallPrompt'
 import { toast } from 'sonner'
@@ -41,12 +43,32 @@ export default function Layout({ children }: LayoutProps) {
   const location = useLocation()
   const navigate = useNavigate()
   const { equipamentos, alertasAtivos, resetDados } = useApp()
+  const { profile, signOut, isAdmin, isGestor } = useAuth()
   const { isStandalone } = useInstallPromptState()
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchFocused, setSearchFocused] = useState(false)
+
+  // Nome e papel do usuário logado
+  const nomeExibicao = profile?.nome || 'Usuário AltGruas'
+  const papelExibicao =
+    profile?.papel === 'admin'
+      ? 'Administrador Geral'
+      : profile?.papel === 'gestor'
+        ? 'Gestor de Frota'
+        : profile?.papel === 'tecnico'
+          ? 'Técnico de Campo'
+          : 'Construtora'
+
+  const iniciais =
+    nomeExibicao
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join('') || 'AG'
 
   const navItems = [
     { label: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -59,6 +81,11 @@ export default function Layout({ children }: LayoutProps) {
       badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
     },
     { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
+    {
+      label: 'Usuários & Papéis',
+      path: '/usuarios',
+      icon: Users,
+    },
   ]
 
   // Resultados de busca rápida global
@@ -71,10 +98,14 @@ export default function Layout({ children }: LayoutProps) {
       )
     : []
 
-  const handleLogoutSimulado = () => {
-    toast.info('Sessão encerrada (simulado)', {
-      description: 'Você está no modo de demonstração local do AltGruas Control.',
-    })
+  const handleLogoutReal = async () => {
+    try {
+      await signOut()
+      toast.success('Você saiu com sucesso!')
+      navigate('/login', { replace: true })
+    } catch {
+      toast.error('Erro ao sair.')
+    }
   }
 
   const handleReset = () => {
@@ -94,6 +125,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path.startsWith('/obras/')) return 'Ficha da Obra'
     if (path === '/alertas') return 'Central de Alertas & Conformidade'
     if (path === '/relatorios') return 'Gerador de Relatórios e Laudos'
+    if (path === '/usuarios') return 'Gestão de Usuários & Papéis'
     return 'AltGruas Control'
   }
 
@@ -168,14 +200,17 @@ export default function Layout({ children }: LayoutProps) {
 
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-sm text-white shrink-0">
-                AG
+              <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-xs text-white shrink-0">
+                {iniciais}
               </div>
               <div className="truncate">
-                <p className="text-xs font-bold text-white truncate leading-tight">
-                  AltGruas Gestão
+                <p
+                  className="text-xs font-bold text-white truncate leading-tight"
+                  title={nomeExibicao}
+                >
+                  {nomeExibicao}
                 </p>
-                <p className="text-[11px] text-white/70 truncate">Gestor de Frota</p>
+                <p className="text-[11px] text-[#FF8C42] font-medium truncate">{papelExibicao}</p>
               </div>
             </div>
 
@@ -189,16 +224,18 @@ export default function Layout({ children }: LayoutProps) {
                   <ShieldCheck className="w-4 h-4" />
                 </button>
               )}
+              {isAdmin && (
+                <button
+                  onClick={handleReset}
+                  title="Resetar dados locais"
+                  className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+              )}
               <button
-                onClick={handleReset}
-                title="Resetar dados para fábrica"
-                className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-              <button
-                onClick={handleLogoutSimulado}
-                title="Sair do sistema"
+                onClick={handleLogoutReal}
+                title="Sair da conta"
                 className="p-1.5 text-white/70 hover:text-rose-300 hover:bg-white/10 rounded-lg transition-colors"
               >
                 <LogOut className="w-4 h-4" />
@@ -294,10 +331,21 @@ export default function Layout({ children }: LayoutProps) {
                 </Button>
               )}
 
-              <div className="flex items-center justify-between text-xs text-white/80 px-1">
-                <span>AltGruas Gestão</span>
-                <button onClick={handleReset} className="underline text-white/60">
-                  Resetar dados
+              <div className="flex items-center justify-between text-xs text-white/80 px-1 pt-1">
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs text-white shrink-0">
+                    {iniciais}
+                  </div>
+                  <div className="truncate">
+                    <p className="font-bold text-white truncate leading-tight">{nomeExibicao}</p>
+                    <p className="text-[10px] text-[#FF8C42]">{papelExibicao}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleLogoutReal}
+                  className="text-xs text-rose-300 hover:underline flex items-center gap-1 ml-2 shrink-0 font-semibold"
+                >
+                  <LogOut className="w-3.5 h-3.5" /> Sair
                 </button>
               </div>
             </div>

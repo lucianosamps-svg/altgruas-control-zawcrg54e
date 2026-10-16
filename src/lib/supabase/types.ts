@@ -9,6 +9,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          id: string
+          email: string
+          nome: string
+          papel: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          email?: string
+          nome?: string
+          papel?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          email?: string
+          nome?: string
+          papel?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       alerta_configs: {
         Row: {
           alertas_resolvidos: Json
@@ -310,7 +337,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_any_user: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      current_user_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

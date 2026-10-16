@@ -14,6 +14,7 @@ import {
   Layers,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
+import { useAuth } from '@/hooks/use-auth'
 import { TipoEquipamento, StatusEquipamento, Equipamento } from '@/types/prontuario'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -39,12 +40,16 @@ import { toast } from 'sonner'
 export default function Equipamentos() {
   const navigate = useNavigate()
   const { equipamentos, obras, alertasAtivos, adicionarEquipamento, adicionarObra } = useApp()
+  const { profile, canManageFleet } = useAuth()
 
   // Filtros
   const [busca, setBusca] = useState('')
   const [filtroTipo, setFiltroTipo] = useState<string>('todos')
   const [filtroStatus, setFiltroStatus] = useState<string>('todos')
   const [filtroFabricante, setFiltroFabricante] = useState<string>('todos')
+
+  // Responsável logado
+  const responsavelPadrao = profile?.nome || 'AltGruas Gestão'
 
   // Modal Novo Equipamento
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
@@ -57,8 +62,15 @@ export default function Equipamentos() {
   const [novoAno, setNovoAno] = useState(new Date().getFullYear())
   const [novoStatus, setNovoStatus] = useState<StatusEquipamento>('em_obra')
   const [novaObraId, setNovaObraId] = useState('')
-  const [novoResponsavel, setNovoResponsavel] = useState('AltGruas Gestão')
+  const [novoResponsavel, setNovoResponsavel] = useState(responsavelPadrao)
   const [novoHorimetro, setNovoHorimetro] = useState(0)
+
+  // Atualiza responsável padrão se profile carregar
+  React.useEffect(() => {
+    if (profile?.nome) {
+      setNovoResponsavel(profile.nome)
+    }
+  }, [profile?.nome])
 
   // Criar nova obra rápida no modal
   const [mostrarCriarObraRapida, setMostrarCriarObraRapida] = useState(false)
@@ -182,7 +194,7 @@ export default function Equipamentos() {
       anoFabricacao: Number(novoAno) || new Date().getFullYear(),
       status: novoStatus,
       obraId: finalObraId || (obras[0]?.id ?? ''),
-      responsavelTecnico: novoResponsavel.trim() || 'AltGruas Gestão',
+      responsavelTecnico: novoResponsavel.trim() || responsavelPadrao || 'AltGruas Gestão',
       horasUso: Number(novoHorimetro) || 0,
     })
 
@@ -215,13 +227,19 @@ export default function Equipamentos() {
           </p>
         </div>
 
-        <Button
-          onClick={() => setModalNovoOpen(true)}
-          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Novo Equipamento
-        </Button>
+        {canManageFleet ? (
+          <Button
+            onClick={() => setModalNovoOpen(true)}
+            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md self-start sm:self-auto"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Novo Equipamento
+          </Button>
+        ) : (
+          <div className="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+            Cadastros restritos a Gestores e Administradores
+          </div>
+        )}
       </div>
 
       {/* BARRA DE FILTROS COMBINÁVEIS */}

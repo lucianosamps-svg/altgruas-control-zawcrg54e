@@ -1,0 +1,273 @@
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useMemo,
+  ReactNode,
+  useCallback,
+} from 'react'
+import { User, Session } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase/client'
+import { PerfilUsuario, PapelUsuario } from '@/types/prontuario'
+
+interface AuthContextType {
+  user: User | null
+  session: Session | null
+  profile: PerfilUsuario | null
+  loading: boolean
+  hasAnyUser: boolean | null
+  checkHasAnyUser: () => Promise<boolean>
+  signUp: (
+    email: string,
+    password: string,
+    nome?: string,
+    papel?: PapelUsuario,
+  ) => Promise<{ error: any; data?: any }>
+  signIn: (email: string, password: string) => Promise<{ error: any }>
+  signOut: () => Promise<{ error: any }>
+  refreshProfile: () => Promise<void>
+  // Helpers de permissão
+  isAdmin: boolean
+  isGestor: boolean
+  isTecnico: boolean
+  canManageUsers: boolean
+  canManageFleet: boolean // Criar/editar obras, equipamentos, configs de alerta
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined)
+
+export const useAuth = () => {
+  const context = useContext(AuthContext)
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider')
+  }
+  return context
+}
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [user, setUser] = useState<User | null>(null)
+  const [session, setSession] = useState<Session | null>(null)
+  const [profile, setProfile] = useState<PerfilUsuario | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [hasAnyUser, setHasAnyUser] = useState<boolean | null>(null)
+
+  // Verifica se o banco já tem usuários cadastrados (útil para indicar o modo bootstrap na tela de login)
+  const checkHasAnyUser = useCallback(async (): Promise<boolean> => {
+    try {
+      const { data, error } = await supabase.rpc('has_any_user')
+      if (error) {
+        // Fallback: tentar consulta direta
+        const { count } = await supabase
+          .from('profiles')
+          .select('id', { count: 'exact', head: true })
+        const exists = Boolean(count && count > 0)
+        setHasAnyUser(exists)
+        return exists
+      }
+      const exists = Boolean(data)
+      setHasAnyUser(exists)
+      return exists
+    } catch {
+      setHasAnyUser(false)
+      return false
+    }
+  }, [])
+
+  // Carrega o perfil do usuário autenticado a partir de public.profiles
+  const fetchProfile = useCallback(
+    async (userId: string, userEmail?: string, userMetadata?: any) => {
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', userId)
+          .maybeSingle()
+
+        if (error) {
+          console.warn('Aviso ao carregar perfil do Supabase:', error.message)
+        }
+
+        if (data) {
+          setProfile({
+            id: data.id,
+            email: data.email || userEmail || '',
+            nome: data.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário'),
+            papel: (data.papel as PapelUsuario) || 'tecnico',
+            createdAt: data.created_at,
+            updatedAt: data.updated_at,
+          })
+        } else {
+          // Fallback transitório enquanto a trigger grava
+          const fallbackNome =
+            userMetadata?.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário')
+          const fallbackPapel = (userMetadata?.papel as PapelUsuario) || 'tecnico'
+          setProfile({
+            id: userId,
+            email: userEmail || '',
+            nome: fallbackNome,
+            papel: fallbackPapel,
+          })
+        }
+      } catch (err) {
+        console.warn('Erro ao carregar perfil:', err)
+      }
+    },
+    [],
+  )
+
+  const refreshProfile = useCallback(async () => {
+    if (user) {
+      await fetchProfile(user.id, user.email, user.user_metadata)
+    }
+  }, [user, fetchProfile])
+
+  useEffect(() => {
+    // 1. Ouvinte do estado de auth do Supabase (NUNCA async/await dentro do callback — sync only)
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+      setUser(newSession?.user ?? null)
+      if (newSession?.user) {
+        // Disparar busca de perfil fora da função síncrona
+        fetchProfile(
+          newSession.user.id,
+          newSession.user.email,
+          newSession.user.user_metadata,
+        ).finally(() => {
+          setLoading(false)
+        })
+      } else {
+        setProfile(null)
+        setLoading(false)
+      }
+    })
+
+    // 2. Leitura inicial da sessão
+    supabase.auth.getSession().then(({ data: { session: initialSession } }) => {
+      setSession(initialSession)
+      setUser(initialSession?.user ?? null)
+      if (initialSession?.user) {
+        fetchProfile(
+          initialSession.user.id,
+          initialSession.user.email,
+          initialSession.user.user_metadata,
+        ).finally(() => {
+          setLoading(false)
+        })
+      } else {
+        setProfile(null)
+        setLoading(false)
+      }
+    })
+
+    // Checa se há algum usuário no sistema
+    checkHasAnyUser()
+
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [fetchProfile, checkHasAnyUser])
+
+  // Cadastro de usuário
+  const signUp = async (
+    email: string,
+    password: string,
+    nome?: string,
+    papel: PapelUsuario = 'tecnico',
+  ) => {
+    const nomeNormalizado = nome?.trim() || email.split('@')[0]
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: {
+        data: {
+          nome: nomeNormalizado,
+          papel,
+        },
+        emailRedirectTo: `${window.location.origin}/`,
+      },
+    })
+
+    if (!error) {
+      // Se já obteve sessão imediata (e-mail sem confirmação obrigatória)
+      if (data?.session) {
+        setSession(data.session)
+        setUser(data.user)
+        if (data.user) {
+          await fetchProfile(data.user.id, data.user.email, data.user.user_metadata)
+        }
+      }
+      await checkHasAnyUser()
+    }
+
+    return { data, error }
+  }
+
+  const signIn = async (email: string, password: string) => {
+    const { error, data } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    })
+    if (!error && data?.user) {
+      setSession(data.session)
+      setUser(data.user)
+      await fetchProfile(data.user.id, data.user.email, data.user.user_metadata)
+      await checkHasAnyUser()
+    }
+    return { error }
+  }
+
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut()
+    setProfile(null)
+    setUser(null)
+    setSession(null)
+    return { error }
+  }
+
+  // Helpers de permissão derivados
+  const role = profile?.papel || 'tecnico'
+  const isAdmin = role === 'admin'
+  const isGestor = role === 'gestor'
+  const isTecnico = role === 'tecnico'
+  const canManageUsers = isAdmin
+  const canManageFleet = isAdmin || isGestor
+
+  const value = useMemo(
+    () => ({
+      user,
+      session,
+      profile,
+      loading,
+      hasAnyUser,
+      checkHasAnyUser,
+      signUp,
+      signIn,
+      signOut,
+      refreshProfile,
+      isAdmin,
+      isGestor,
+      isTecnico,
+      canManageUsers,
+      canManageFleet,
+    }),
+    [
+      user,
+      session,
+      profile,
+      loading,
+      hasAnyUser,
+      checkHasAnyUser,
+      refreshProfile,
+      isAdmin,
+      isGestor,
+      isTecnico,
+      canManageUsers,
+      canManageFleet,
+    ],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}

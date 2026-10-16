@@ -12,6 +12,7 @@ import {
   Calendar,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
+import { useAuth } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -30,13 +31,22 @@ import { toast } from 'sonner'
 export default function Obras() {
   const navigate = useNavigate()
   const { obras, equipamentos, alertasAtivos, adicionarObra } = useApp()
+  const { profile, canManageFleet } = useAuth()
+
+  const responsavelPadrao = profile?.nome || 'AltGruas Gestão'
 
   const [modalNovaObra, setModalNovaObra] = useState(false)
   const [nome, setNome] = useState('')
   const [cliente, setCliente] = useState('')
   const [endereco, setEndereco] = useState('')
   const [contato, setContato] = useState('')
-  const [responsavelTecnico, setResponsavelTecnico] = useState('AltGruas Gestão')
+  const [responsavelTecnico, setResponsavelTecnico] = useState(responsavelPadrao)
+
+  React.useEffect(() => {
+    if (profile?.nome) {
+      setResponsavelTecnico(profile.nome)
+    }
+  }, [profile?.nome])
 
   const handleSalvarObra = () => {
     if (!nome.trim() || !cliente.trim()) {
@@ -49,7 +59,7 @@ export default function Obras() {
       cliente: cliente.trim(),
       endereco: endereco.trim() || 'São Paulo - SP',
       contato: contato.trim() || '(11) 98000-0000',
-      responsavelTecnico: responsavelTecnico.trim() || 'AltGruas Gestão',
+      responsavelTecnico: responsavelTecnico.trim() || responsavelPadrao || 'AltGruas Gestão',
       dataInicio: new Date().toISOString().split('T')[0],
     })
 
@@ -75,13 +85,19 @@ export default function Obras() {
           </p>
         </div>
 
-        <Button
-          onClick={() => setModalNovaObra(true)}
-          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Nova Obra
-        </Button>
+        {canManageFleet ? (
+          <Button
+            onClick={() => setModalNovaObra(true)}
+            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md self-start sm:self-auto"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Nova Obra
+          </Button>
+        ) : (
+          <div className="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+            Cadastros restritos a Gestores e Administradores
+          </div>
+        )}
       </div>
 
       {/* GRADE DE CARDS POR OBRA */}

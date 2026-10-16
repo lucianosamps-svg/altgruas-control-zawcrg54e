@@ -16,6 +16,7 @@ import {
   CheckCircle,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
+import { useAuth } from '@/hooks/use-auth'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import {
   BarChart,
@@ -36,7 +37,11 @@ import { Badge } from '@/components/ui/badge'
 export default function Index() {
   const navigate = useNavigate()
   const { equipamentos, obras, eventos, alertasAtivos } = useApp()
+  const { profile } = useAuth()
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
+
+  // Nome do usuário logado para saudação
+  const primeiroNome = profile?.nome?.split(' ')[0] || 'Gestão'
 
   // Data atual por extenso em português
   const dataExtenso = useMemo(() => {
@@ -134,7 +139,7 @@ export default function Index() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-2xl md:text-3xl font-extrabold text-[#0F4C5C] tracking-tight">
-            AltGruas Gestão 👋
+            {profile?.nome ? `${profile.nome} 👋` : `Olá, ${primeiroNome} 👋`}
           </h2>
           <p className="text-xs md:text-sm text-slate-500 capitalize mt-0.5">{dataExtenso}</p>
           <p className="text-sm md:text-base font-medium text-slate-700 mt-1">

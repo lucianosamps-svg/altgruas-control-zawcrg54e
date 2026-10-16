@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useApp } from '@/context/AppContext'
+import { useAuth } from '@/hooks/use-auth'
 import { TipoEvento, PecaSubstituida, EventoFoto } from '@/types/prontuario'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
 import { toast } from 'sonner'
@@ -51,6 +52,10 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   equipamentoIdInicial,
 }) => {
   const { equipamentos, obras, adicionarEvento, getEquipamentoById, getObraById } = useApp()
+  const { profile } = useAuth()
+
+  // Nome do usuário logado como responsável padrão
+  const usuarioLogadoNome = profile?.nome || 'AltGruas Gestão'
 
   // Etapas: 1 (Equipamento), 2 (Tipo & Dados), 3 (Fotos & Revisão)
   const [etapa, setEtapa] = useState<1 | 2 | 3>(1)
@@ -60,7 +65,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   const [tipo, setTipo] = useState<TipoEvento>('preventiva')
   const [titulo, setTitulo] = useState('')
   const [descricao, setDescricao] = useState('')
-  const [tecnico, setTecnico] = useState('AltGruas Gestão')
+  const [tecnico, setTecnico] = useState(usuarioLogadoNome)
   const [data, setData] = useState(new Date().toISOString().split('T')[0])
   const [horasUso, setHorasUso] = useState<number>(0)
   const [custo, setCusto] = useState<number>(0)
@@ -94,9 +99,19 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
         setEquipamentoId(equipamentos[0].id)
         setHorasUso(equipamentos[0].horasUso)
       }
+      if (usuarioLogadoNome) {
+        setTecnico(usuarioLogadoNome)
+      }
       setEtapa(1)
     }
-  }, [open, equipamentoIdInicial, equipamentos, getEquipamentoById, equipamentoId])
+  }, [
+    open,
+    equipamentoIdInicial,
+    equipamentos,
+    getEquipamentoById,
+    equipamentoId,
+    usuarioLogadoNome,
+  ])
 
   const selectedEquipamento = getEquipamentoById(equipamentoId)
   const selectedObra = selectedEquipamento ? getObraById(selectedEquipamento.obraId) : undefined
@@ -227,7 +242,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       descricao:
         descricao.trim() ||
         'Serviço técnico realizado conforme diretrizes do fabricante e normas vigentes.',
-      tecnico: tecnico.trim() || 'AltGruas Gestão',
+      tecnico: tecnico.trim() || usuarioLogadoNome || 'AltGruas Gestão',
       horasUso: Number(horasUso) || (selectedEquipamento?.horasUso ?? 0),
       custo: Number(custo) || 0,
       problema: problema.trim() || undefined,

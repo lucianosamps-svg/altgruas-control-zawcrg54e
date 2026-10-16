@@ -85,6 +85,17 @@ export interface Documento {
   numeroRegistro?: string
 }
 
+export type PapelUsuario = 'tecnico' | 'gestor' | 'admin' | 'construtora'
+
+export interface PerfilUsuario {
+  id: string
+  email: string
+  nome: string
+  papel: PapelUsuario
+  createdAt?: string
+  updatedAt?: string
+}
+
 export type TipoAlerta =
   | 'vencimento_inspecao'
   | 'vencimento_laudo'

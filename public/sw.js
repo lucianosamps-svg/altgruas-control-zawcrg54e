@@ -1,7 +1,7 @@
 // Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets da aplicação, navegação resiliente e cache seguro
 
-const CACHE_NAME = 'altgruas-pwa-v4'
+const CACHE_NAME = 'altgruas-pwa-v5'
 
 // Assets críticos pre-cacheados na instalação
 const PRECACHE_ASSETS = [
@@ -78,6 +78,7 @@ self.addEventListener('fetch', (event) => {
   // Dados de conformidade e histórico de campo devem ir SEMPRE à rede direta
   const isApiRequest =
     url.hostname.includes('supabase.co') ||
+    url.hostname.includes('supabase') ||
     url.pathname.startsWith('/rest/') ||
     url.pathname.startsWith('/auth/') ||
     url.pathname.startsWith('/storage/v1/') ||

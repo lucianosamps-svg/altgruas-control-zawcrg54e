@@ -23,6 +23,7 @@ import {
   Upload,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
+import { useAuth } from '@/hooks/use-auth'
 import { TipoDocumento, Documento } from '@/types/prontuario'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { Card, CardContent } from '@/components/ui/card'
@@ -60,6 +61,7 @@ export default function EquipamentoDetalhe() {
     adicionarDocumento,
     removerDocumento,
   } = useApp()
+  const { canManageFleet } = useAuth()
 
   const equipamento = id ? getEquipamentoById(id) : undefined
   const obra = equipamento ? getObraById(equipamento.obraId) : undefined
@@ -509,13 +511,19 @@ export default function EquipamentoDetalhe() {
             <p className="text-xs text-slate-500 font-medium">
               Controle de ARTs, Certificados de Ensaio NDT, Laudos Estruturais e Manuais NR-18.
             </p>
-            <Button
-              size="sm"
-              onClick={() => setModalDocOpen(true)}
-              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"
-            >
-              + Adicionar Documento
-            </Button>
+            {canManageFleet ? (
+              <Button
+                size="sm"
+                onClick={() => setModalDocOpen(true)}
+                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"
+              >
+                + Adicionar Documento
+              </Button>
+            ) : (
+              <span className="text-xs text-slate-400 italic">
+                Inclusão restrita a Gestores/Admins
+              </span>
+            )}
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
@@ -581,18 +589,20 @@ export default function EquipamentoDetalhe() {
                             >
                               <Download className="w-4 h-4" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                removerDocumento(doc.id)
-                                toast.success('Documento removido da ficha do equipamento')
-                              }}
-                              className="text-red-500 hover:text-red-700 p-1.5 h-8"
-                              title="Remover"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
+                            {canManageFleet && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  removerDocumento(doc.id)
+                                  toast.success('Documento removido da ficha do equipamento')
+                                }}
+                                className="text-red-500 hover:text-red-700 p-1.5 h-8"
+                                title="Remover"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>

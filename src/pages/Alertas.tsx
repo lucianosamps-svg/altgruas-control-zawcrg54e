@@ -16,6 +16,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
+import { useAuth } from '@/hooks/use-auth'
 import { GravidadeAlerta, TipoAlerta } from '@/types/prontuario'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,6 +35,7 @@ import { toast } from 'sonner'
 export default function Alertas() {
   const navigate = useNavigate()
   const { alertas, alertasAtivos, alertaConfig, resolverAlerta, atualizarAlertaConfig } = useApp()
+  const { canManageFleet } = useAuth()
 
   // Filtros
   const [filtroTipo, setFiltroTipo] = useState<string>('todos')
@@ -296,7 +298,9 @@ export default function Alertas() {
                 </CardTitle>
               </div>
               <CardDescription className="text-xs text-slate-500 mt-1">
-                Ajuste os parâmetros matemáticos que geram os avisos automáticos para toda a frota.
+                {canManageFleet
+                  ? 'Ajuste os parâmetros matemáticos que geram os avisos automáticos para toda a frota.'
+                  : 'Parâmetros matemáticos configurados pela Gestão de Frota (Somente leitura para Técnicos).'}
               </CardDescription>
             </CardHeader>
 
@@ -402,15 +406,21 @@ export default function Alertas() {
                   </div>
                 </div>
 
-                <div className="pt-2">
-                  <Button
-                    type="submit"
-                    className="w-full bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-9 shadow-sm"
-                  >
-                    <Save className="w-4 h-4 mr-1.5" />
-                    Aplicar Novas Regras
-                  </Button>
-                </div>
+                {canManageFleet ? (
+                  <div className="pt-2">
+                    <Button
+                      type="submit"
+                      className="w-full bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-9 shadow-sm"
+                    >
+                      <Save className="w-4 h-4 mr-1.5" />
+                      Aplicar Novas Regras
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center text-[11px] text-slate-500 font-medium">
+                    Alteração de limiares restrita a Gestores e Administradores
+                  </div>
+                )}
               </form>
             </CardContent>
           </Card>
