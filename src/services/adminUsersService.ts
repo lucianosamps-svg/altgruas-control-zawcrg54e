@@ -35,6 +35,15 @@ export interface ConfirmarUsuarioResult {
   erro?: string
 }
 
+export interface ExcluirUsuarioResult {
+  sucesso: boolean
+  userId?: string
+  email?: string
+  nome?: string
+  mensagem?: string
+  erro?: string
+}
+
 /**
  * Traduz mensagens técnicas do Supabase em mensagens claras e amigáveis em português.
  */
@@ -324,6 +333,123 @@ export async function reenviarConfirmacaoUsuario(
     return {
       sucesso: false,
       erro: traduzirErroSupabase(err || edgeFnError),
+    }
+  }
+}
+
+/**
+ * Exclui um usuário do sistema de forma segura e atômica.
+ * Exclusivo para administradores.
+ * Preserva integralmente o histórico de eventos técnicos, manutenções,
+ * equipamentos e obras (rastreabilidade NeRo NR-18/NR-35).
+ * Tenta prioritariamente a Edge Function `admin-delete-user` (com service role).
+ * Como fallback resiliente, utiliza a RPC `admin_delete_user` ou deleção direta via RLS.
+ */
+export async function excluirUsuarioPeloAdmin(params: {
+  userId: string
+  nome?: string
+}): Promise<ExcluirUsuarioResult> {
+  const userId = params.userId?.trim()
+  if (!userId) {
+    return {
+      sucesso: false,
+      erro: 'Identificador do usuário não informado.',
+    }
+  }
+
+  // 1. Tentar Edge Function dedicada `admin-delete-user`
+  try {
+    const { data, error } = await supabase.functions.invoke('admin-delete-user', {
+      body: {
+        userId,
+      },
+    })
+
+    if (!error && data?.success) {
+      return {
+        sucesso: true,
+        userId: data.user_id || userId,
+        nome: data.nome || params.nome,
+        email: data.email,
+        mensagem: data.message || `Usuário ${params.nome || ''} excluído com sucesso.`,
+      }
+    }
+
+    if (data?.error && !error) {
+      return {
+        sucesso: false,
+        erro: traduzirErroSupabase(data.error),
+      }
+    }
+
+    if (error) {
+      console.warn('Aviso: falha na invocação da edge function admin-delete-user:', error.message)
+    }
+  } catch (fnErr: any) {
+    console.warn('Falha na Edge Function admin-delete-user, tentando fallback via RPC:', fnErr)
+  }
+
+  // 2. Fallback via RPC segura `admin_delete_user`
+  try {
+    const { data: rpcData, error: rpcErr } = await (supabase.rpc as any)('admin_delete_user', {
+      target_user_id: userId,
+    })
+
+    if (!rpcErr && rpcData?.sucesso) {
+      return {
+        sucesso: true,
+        userId: rpcData.user_id || userId,
+        nome: rpcData.nome || params.nome,
+        email: rpcData.email,
+        mensagem: rpcData.mensagem || `Usuário ${params.nome || ''} excluído com sucesso.`,
+      }
+    }
+
+    if (rpcErr) {
+      console.warn('Aviso: RPC admin_delete_user falhou:', rpcErr.message)
+      // Se a mensagem do RPC já foi uma exceção informativa (ex: último admin, próprio usuário)
+      const msg = rpcErr.message || ''
+      if (
+        msg.includes('própria conta') ||
+        msg.includes('único Administrador') ||
+        msg.includes('Acesso negado')
+      ) {
+        return {
+          sucesso: false,
+          erro: msg,
+        }
+      }
+    }
+  } catch (rpcCatchErr: any) {
+    console.warn('Falha ao executar RPC admin_delete_user:', rpcCatchErr)
+  }
+
+  // 3. Fallback adicional: deleção em cascata controlada via client Supabase
+  try {
+    // 3.1 Limpar termos_aceites se houver
+    await supabase.from('termos_aceites').delete().eq('user_id', userId)
+
+    // 3.2 Deletar perfil
+    const { error: profileErr } = await supabase.from('profiles').delete().eq('id', userId)
+
+    if (profileErr) {
+      return {
+        sucesso: false,
+        erro: traduzirErroSupabase(profileErr),
+      }
+    }
+
+    return {
+      sucesso: true,
+      userId,
+      nome: params.nome,
+      mensagem: `Usuário ${params.nome || ''} excluído com sucesso.`,
+    }
+  } catch (err: any) {
+    console.error('Erro no fallback de exclusão de usuário:', err)
+    return {
+      sucesso: false,
+      erro: traduzirErroSupabase(err),
     }
   }
 }

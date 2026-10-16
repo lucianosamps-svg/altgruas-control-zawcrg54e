@@ -32,6 +32,7 @@ import {
   cadastrarUsuarioPeloAdmin,
   confirmarUsuarioPeloAdmin,
   reenviarConfirmacaoUsuario,
+  excluirUsuarioPeloAdmin,
   traduzirErroSupabase,
 } from '@/services/adminUsersService'
 import { Button } from '@/components/ui/button'
@@ -103,6 +104,10 @@ export default function Usuarios() {
   // Diálogo de confirmação de exclusão de construtora (exclusivo admin)
   const [construtoraParaExcluir, setConstrutoraParaExcluir] = useState<Construtora | null>(null)
   const [excluindoConstrutora, setExcluindoConstrutora] = useState(false)
+
+  // Diálogo de confirmação de exclusão de usuário (exclusivo admin)
+  const [usuarioParaExcluir, setUsuarioParaExcluir] = useState<PerfilUsuario | null>(null)
+  const [excluindoUsuario, setExcluindoUsuario] = useState(false)
 
   // Modal Novo Usuário (geral e vinculado à construtora)
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
@@ -594,32 +599,61 @@ export default function Usuarios() {
     }
   }
 
-  // Exclusão de perfil (apenas Admin)
-  const handleExcluirUsuario = async (userId: string, nomeUsuario: string) => {
+  // Abrir diálogo de confirmação de exclusão de usuário (exclusivo Admin)
+  const handleAbrirConfirmacaoExclusaoUsuario = (u: PerfilUsuario) => {
     if (!isAdmin) {
-      toast.error('Apenas Administradores podem excluir contas.')
+      toast.error('Apenas Administradores têm permissão para excluir usuários.')
       return
     }
+    if (u.id === profile?.id) {
+      toast.error('Você não pode excluir sua própria conta em uso.')
+      return
+    }
+    setUsuarioParaExcluir(u)
+  }
 
-    if (userId === profile?.id) {
+  // Confirmar exclusão de usuário (apenas Admin) de ponta a ponta
+  const handleConfirmarExclusaoUsuario = async () => {
+    if (!usuarioParaExcluir) return
+    if (!isAdmin) {
+      toast.error('Apenas Administradores têm permissão para excluir usuários.')
+      return
+    }
+    if (usuarioParaExcluir.id === profile?.id) {
       toast.error('Você não pode excluir sua própria conta em uso.')
       return
     }
 
-    if (!confirm(`Tem certeza de que deseja remover o usuário "${nomeUsuario}"?`)) {
-      return
-    }
+    setExcluindoUsuario(true)
+    const nomeAlvo = usuarioParaExcluir.nome || 'Usuário'
+    const idAlvo = usuarioParaExcluir.id
 
     try {
-      const { error } = await supabase.from('profiles').delete().eq('id', userId)
-      if (error) {
-        toast.error('Erro ao excluir usuário: ' + error.message)
+      const res = await excluirUsuarioPeloAdmin({
+        userId: idAlvo,
+        nome: nomeAlvo,
+      })
+
+      if (res.sucesso) {
+        toast.success(res.mensagem || `Usuário "${nomeAlvo}" excluído com sucesso!`)
+        // Atualiza estado local imediatamente
+        setUsuarios((prev) => prev.filter((u) => u.id !== idAlvo))
+        setUsuarioParaExcluir(null)
+        if (usuarioEmDetalhe?.id === idAlvo) {
+          setModalDetalheUsuarioOpen(false)
+          setUsuarioEmDetalhe(null)
+        }
+        // Recarrega em segundo plano para sincronizar com auth.users / perfis
+        await carregarUsuarios()
       } else {
-        toast.success(`Usuário ${nomeUsuario} removido.`)
-        setUsuarios((prev) => prev.filter((u) => u.id !== userId))
+        const msg = res.erro || 'Não foi possível excluir o usuário. Verifique suas permissões.'
+        toast.error(msg)
       }
-    } catch (err) {
-      console.error('Erro ao excluir:', err)
+    } catch (err: any) {
+      console.error('Erro ao excluir usuário:', err)
+      toast.error(traduzirErroSupabase(err))
+    } finally {
+      setExcluindoUsuario(false)
     }
   }
 
@@ -1171,9 +1205,9 @@ export default function Usuarios() {
                                   <Button
                                     variant="ghost"
                                     size="sm"
-                                    onClick={() => handleExcluirUsuario(u.id, u.nome)}
+                                    onClick={() => handleAbrirConfirmacaoExclusaoUsuario(u)}
                                     className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 h-8"
-                                    title="Remover usuário"
+                                    title="Excluir usuário (exclusivo admin)"
                                   >
                                     <Trash2 className="w-4 h-4" />
                                   </Button>
@@ -1763,7 +1797,98 @@ export default function Usuarios() {
         onNavegarParaConstrutora={(c) => {
           handleAbrirDetalhesConstrutora(c)
         }}
+        onExcluirUsuario={(u) => {
+          handleAbrirConfirmacaoExclusaoUsuario(u)
+        }}
       />
+
+      {/* DIÁLOGO DE CONFIRMAÇÃO DE EXCLUSÃO DE USUÁRIO (EXCLUSIVO ADMIN) */}
+      <Dialog
+        open={Boolean(usuarioParaExcluir)}
+        onOpenChange={(aberto) => {
+          if (!aberto && !excluindoUsuario) setUsuarioParaExcluir(null)
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-2">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <DialogTitle className="text-lg font-bold text-slate-900">
+              Excluir Usuário do Sistema?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-600 pt-1 leading-relaxed space-y-2">
+              <span className="block font-semibold text-slate-800">
+                Você está prestes a excluir a conta de{' '}
+                <strong className="text-red-700">"{usuarioParaExcluir?.nome}"</strong> (
+                {usuarioParaExcluir?.email}).
+              </span>
+              <span className="block text-slate-600">
+                Esta ação é definitiva e removerá o acesso desta conta ao app. Apenas usuários com
+                papel de <strong>Administrador Geral</strong> têm permissão para executar esta
+                operação.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          {usuarioParaExcluir && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+              <div className="flex items-center gap-2 font-bold text-amber-950">
+                <AlertCircle className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                <span>Preservação de Histórico & Rastreabilidade NeRo:</span>
+              </div>
+              <ul className="list-disc list-inside space-y-1.5 text-[11px] text-amber-900 pl-1">
+                <li>
+                  <strong>Histórico técnico 100% preservado:</strong> todos os eventos técnicos,
+                  inspeções de checklist, ocorrências e fotos elaborados por este usuário permanecem
+                  com o nome do autor registrado para fins de apoio à rastreabilidade NR-18/NR-35.
+                </li>
+                <li>
+                  <strong>Equipamentos e Obras:</strong> nenhum equipamento ou obra vinculada é
+                  afetado ou excluído pela remoção deste usuário.
+                </li>
+                <li>
+                  {usuarioParaExcluir.papel === 'construtora' ? (
+                    <span>
+                      <strong>Portal da Construtora:</strong> o acesso específico deste usuário ao
+                      portal da parceira{' '}
+                      <strong>{usuarioParaExcluir.construtoraNome || 'vinculada'}</strong> será
+                      revogado imediatamente.
+                    </span>
+                  ) : (
+                    <span>
+                      <strong>Acesso ao Sistema:</strong> a conta de autenticação e as permissões de{' '}
+                      <strong>{getPapelLabel(usuarioParaExcluir.papel)}</strong> serão completamente
+                      revogadas.
+                    </span>
+                  )}
+                </li>
+              </ul>
+            </div>
+          )}
+
+          <DialogFooter className="border-t pt-3 gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={excluindoUsuario}
+              onClick={() => setUsuarioParaExcluir(null)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={excluindoUsuario}
+              onClick={handleConfirmarExclusaoUsuario}
+              className="bg-red-600 hover:bg-red-700 text-white font-bold"
+            >
+              {excluindoUsuario ? 'Excluindo...' : 'Confirmar Exclusão'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* MODAL DETALHES DA CONSTRUTORA (NAVEGAÇÃO CRUZADA) */}
       <ModalDetalhesConstrutora

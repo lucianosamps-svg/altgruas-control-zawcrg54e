@@ -1,6 +1,7 @@
 {
   "_versions": {
-    "admin-create-user": 44,
-    "admin-confirm-user": 13
+    "admin-create-user": 46,
+    "admin-confirm-user": 15,
+    "admin-delete-user": 1
   }
 }

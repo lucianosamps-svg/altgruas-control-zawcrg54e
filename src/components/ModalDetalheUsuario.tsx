@@ -57,6 +57,7 @@ export interface ModalDetalheUsuarioProps {
   ) => Promise<void>
   onAlterarConstrutoraVinculada?: (userId: string, construtoraId: string | null) => Promise<void>
   onNavegarParaConstrutora?: (construtora: Construtora) => void
+  onExcluirUsuario?: (usuario: PerfilUsuario) => void
 }
 
 export function ModalDetalheUsuario({
@@ -73,6 +74,7 @@ export function ModalDetalheUsuario({
   onAlterarPapel,
   onAlterarConstrutoraVinculada,
   onNavegarParaConstrutora,
+  onExcluirUsuario,
 }: ModalDetalheUsuarioProps) {
   const [confirmando, setConfirmando] = useState(false)
   const [reenviando, setReenviando] = useState(false)
@@ -492,7 +494,25 @@ export function ModalDetalheUsuario({
           )}
         </div>
 
-        <DialogFooter className="border-t pt-3 flex items-center justify-end">
+        <DialogFooter className="border-t pt-3 flex items-center justify-between">
+          {isAdmin && !isCurrent && onExcluirUsuario ? (
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => {
+                onOpenChange(false)
+                onExcluirUsuario(usuario)
+              }}
+              className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs"
+              title="Excluir este usuário (exclusivo para Administrador)"
+            >
+              Excluir Usuário
+            </Button>
+          ) : (
+            <div />
+          )}
+
           <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             Fechar
           </Button>
