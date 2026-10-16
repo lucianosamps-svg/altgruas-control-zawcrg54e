@@ -12,10 +12,12 @@ import {
   ChevronRight,
   Shield,
   Layers,
+  Factory,
+  Trash2,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
-import { TipoEquipamento, StatusEquipamento, Equipamento } from '@/types/prontuario'
+import { TipoEquipamento, StatusEquipamento, Equipamento, Fabricante } from '@/types/prontuario'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -39,7 +41,16 @@ import { toast } from 'sonner'
 
 export default function Equipamentos() {
   const navigate = useNavigate()
-  const { equipamentos, obras, alertasAtivos, adicionarEquipamento, adicionarObra } = useApp()
+  const {
+    equipamentos,
+    obras,
+    fabricantes,
+    alertasAtivos,
+    adicionarEquipamento,
+    adicionarObra,
+    adicionarFabricante,
+    removerFabricante,
+  } = useApp()
   const { profile, canManageFleet } = useAuth()
 
   // Filtros
@@ -50,6 +61,11 @@ export default function Equipamentos() {
 
   // Responsável logado
   const responsavelPadrao = profile?.nome || 'AltGruas Gestão'
+
+  // Modal Gerenciar Fabricantes
+  const [modalFabricantesOpen, setModalFabricantesOpen] = useState(false)
+  const [nomeNovoFabModal, setNomeNovoFabModal] = useState('')
+  const [salvandoFab, setSalvandoFab] = useState(false)
 
   // Modal Novo Equipamento
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
@@ -72,17 +88,80 @@ export default function Equipamentos() {
     }
   }, [profile?.nome])
 
+  // Criar novo fabricante rápido no modal de equipamento
+  const [mostrarCriarFabRapido, setMostrarCriarFabRapido] = useState(false)
+  const [nomeFabRapido, setNomeFabRapido] = useState('')
+
   // Criar nova obra rápida no modal
   const [mostrarCriarObraRapida, setMostrarCriarObraRapida] = useState(false)
   const [nomeNovaObra, setNomeNovaObra] = useState('')
   const [clienteNovaObra, setClienteNovaObra] = useState('')
   const [enderecoNovaObra, setEnderecoNovaObra] = useState('')
 
-  // Lista de fabricantes únicos para o dropdown
-  const fabricantesUnicos = useMemo(() => {
-    const list = Array.from(new Set(equipamentos.map((e) => e.fabricante)))
-    return list.sort()
-  }, [equipamentos])
+  // Lista consolidada de fabricantes (tabela fabricantes + fabricantes históricos)
+  const listaFabricantes = useMemo(() => {
+    const set = new Set<string>()
+    fabricantes.forEach((f) => {
+      if (f.nome && f.nome.trim()) set.add(f.nome.trim())
+    })
+    equipamentos.forEach((e) => {
+      if (e.fabricante && e.fabricante.trim()) set.add(e.fabricante.trim())
+    })
+    return Array.from(set).sort((a, b) => a.localeCompare(b))
+  }, [fabricantes, equipamentos])
+
+  // Submissão do novo fabricante dentro do modal de gerenciamento
+  const handleCriarFabricanteModal = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!nomeNovoFabModal.trim()) {
+      toast.error('Informe o nome do fabricante')
+      return
+    }
+    setSalvandoFab(true)
+    try {
+      const criado = await adicionarFabricante(nomeNovoFabModal.trim())
+      if (criado) {
+        toast.success(`Fabricante "${criado.nome}" cadastrado com sucesso!`)
+        setNomeNovoFabModal('')
+      } else {
+        toast.error('Não foi possível salvar o fabricante')
+      }
+    } finally {
+      setSalvandoFab(false)
+    }
+  }
+
+  // Ação de criar fabricante rápido na hora dentro do cadastro de equipamento
+  const handleCriarFabricanteRapido = async () => {
+    if (!nomeFabRapido.trim()) {
+      toast.error('Informe o nome do fabricante')
+      return
+    }
+    const nomeLimpo = nomeFabRapido.trim()
+    const criado = await adicionarFabricante(nomeLimpo)
+    if (criado) {
+      setNovoFabricante(criado.nome)
+      setNomeFabRapido('')
+      setMostrarCriarFabRapido(false)
+      toast.success(`Fabricante "${criado.nome}" adicionado e selecionado!`)
+    }
+  }
+
+  const handleExcluirFabricante = async (fab: Fabricante) => {
+    const emUso = equipamentos.some((eq) => eq.fabricante.toLowerCase() === fab.nome.toLowerCase())
+    if (emUso) {
+      toast.error(
+        `Não é possível excluir: existem equipamentos da frota com o fabricante "${fab.nome}".`,
+      )
+      return
+    }
+    const ok = await removerFabricante(fab.id)
+    if (ok) {
+      toast.success(`Fabricante "${fab.nome}" removido.`)
+    } else {
+      toast.error('Erro ao remover fabricante')
+    }
+  }
 
   // Mapa de obras
   const obrasMap = useMemo(() => new Map(obras.map((o) => [o.id, o])), [obras])
@@ -228,13 +307,23 @@ export default function Equipamentos() {
         </div>
 
         {canManageFleet ? (
-          <Button
-            onClick={() => setModalNovoOpen(true)}
-            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Novo Equipamento
-          </Button>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Button
+              onClick={() => setModalFabricantesOpen(true)}
+              variant="outline"
+              className="border-slate-300 text-[#0F4C5C] hover:bg-slate-50 font-semibold shadow-sm"
+            >
+              <Factory className="w-4 h-4 mr-1.5 text-[#FF8C42]" />
+              Fabricantes
+            </Button>
+            <Button
+              onClick={() => setModalNovoOpen(true)}
+              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md"
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
+              Novo Equipamento
+            </Button>
+          </div>
         ) : (
           <div className="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
             Cadastros restritos a Gestores e Administradores
@@ -295,7 +384,7 @@ export default function Equipamentos() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos os fabricantes</SelectItem>
-                {fabricantesUnicos.map((fab) => (
+                {listaFabricantes.map((fab) => (
                   <SelectItem key={fab} value={fab}>
                     {fab}
                   </SelectItem>
@@ -547,13 +636,47 @@ export default function Equipamentos() {
                 />
               </div>
               <div>
-                <Label className="text-xs font-semibold text-slate-700">Fabricante *</Label>
-                <Input
-                  value={novoFabricante}
-                  onChange={(e) => setNovoFabricante(e.target.value)}
-                  placeholder="Ex: Liebherr, Potain, Alemac"
-                  className="mt-1 text-xs"
-                />
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold text-slate-700">Fabricante *</Label>
+                  <button
+                    type="button"
+                    onClick={() => setMostrarCriarFabRapido((v) => !v)}
+                    className="text-[11px] text-[#FF8C42] hover:underline font-semibold"
+                  >
+                    {mostrarCriarFabRapido ? '« Selecionar' : '+ Novo'}
+                  </button>
+                </div>
+                {!mostrarCriarFabRapido ? (
+                  <select
+                    value={novoFabricante}
+                    onChange={(e) => setNovoFabricante(e.target.value)}
+                    className="mt-1 w-full h-9 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs shadow-sm focus:border-[#0F4C5C] focus:outline-none"
+                  >
+                    <option value="">Selecione o fabricante...</option>
+                    {listaFabricantes.map((fab) => (
+                      <option key={fab} value={fab}>
+                        {fab}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className="flex gap-1.5 mt-1">
+                    <Input
+                      value={nomeFabRapido}
+                      onChange={(e) => setNomeFabRapido(e.target.value)}
+                      placeholder="Nome do novo fabricante"
+                      className="text-xs h-9"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleCriarFabricanteRapido}
+                      className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs px-2.5 h-9 shrink-0"
+                    >
+                      Criar
+                    </Button>
+                  </div>
+                )}
               </div>
               <div>
                 <Label className="text-xs font-semibold text-slate-700">Modelo *</Label>
@@ -733,6 +856,104 @@ export default function Equipamentos() {
               className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
             >
               Salvar Equipamento
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL GERENCIAR FABRICANTES */}
+      <Dialog open={modalFabricantesOpen} onOpenChange={setModalFabricantesOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+              <Factory className="w-5 h-5 text-[#FF8C42]" />
+              Fabricantes de Equipamentos
+            </DialogTitle>
+            <DialogDescription>
+              Cadastre e gerencie as marcas homologadas de gruas e elevadores de cremalheira
+              (Potain, Liebherr, Alemac, Geda, etc.).
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            {/* Formulário de novo fabricante */}
+            <form onSubmit={handleCriarFabricanteModal} className="flex gap-2">
+              <Input
+                value={nomeNovoFabModal}
+                onChange={(e) => setNomeNovoFabModal(e.target.value)}
+                placeholder="Nome do novo fabricante (ex: Jaso, Comansa)..."
+                className="text-xs h-9 flex-1"
+                disabled={salvandoFab}
+              />
+              <Button
+                type="submit"
+                disabled={salvandoFab}
+                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold h-9 shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1" /> Adicionar
+              </Button>
+            </form>
+
+            {/* Lista de fabricantes cadastrados */}
+            <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1 border border-slate-200/80 rounded-xl p-2 bg-slate-50/50">
+              {fabricantes.length === 0 ? (
+                <p className="text-xs text-slate-400 text-center py-4 italic">
+                  Nenhum fabricante cadastrado.
+                </p>
+              ) : (
+                fabricantes.map((fab) => {
+                  const qtdEqs = equipamentos.filter(
+                    (eq) => eq.fabricante.toLowerCase() === fab.nome.toLowerCase(),
+                  ).length
+
+                  return (
+                    <div
+                      key={fab.id}
+                      className="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200/60 shadow-xs hover:border-slate-300 transition-colors"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#FF8C42]" />
+                        <span className="text-xs font-bold text-slate-800">{fab.nome}</span>
+                        {qtdEqs > 0 && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] bg-slate-50 text-slate-500 font-medium border-slate-200"
+                          >
+                            {qtdEqs} eq.
+                          </Badge>
+                        )}
+                      </div>
+
+                      {canManageFleet && (
+                        <button
+                          type="button"
+                          onClick={() => handleExcluirFabricante(fab)}
+                          className="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors"
+                          title="Excluir fabricante"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )
+                })
+              )}
+            </div>
+
+            <p className="text-[11px] text-slate-500 italic">
+              💡 Os fabricantes cadastrados alimentam o formulário de equipamentos e os relatórios
+              de confiabilidade da frota.
+            </p>
+          </div>
+
+          <DialogFooter className="border-t pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setModalFabricantesOpen(false)}
+            >
+              Fechar
             </Button>
           </DialogFooter>
         </DialogContent>

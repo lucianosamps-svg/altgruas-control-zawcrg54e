@@ -30,6 +30,13 @@ export interface Construtora {
   updatedAt?: string
 }
 
+export interface Fabricante {
+  id: string
+  nome: string
+  createdAt?: string
+  updatedAt?: string
+}
+
 export interface Obra {
   id: string
   nome: string

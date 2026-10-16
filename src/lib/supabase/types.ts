@@ -42,6 +42,42 @@ export type Database = {
         }
         Relationships: []
       }
+      construtoras: {
+        Row: {
+          cnpj: string | null
+          contato: string | null
+          created_at: string
+          email: string | null
+          endereco: string | null
+          id: string
+          nome: string
+          telefone: string | null
+          updated_at: string
+        }
+        Insert: {
+          cnpj?: string | null
+          contato?: string | null
+          created_at?: string
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          nome: string
+          telefone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cnpj?: string | null
+          contato?: string | null
+          created_at?: string
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          nome?: string
+          telefone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       documentos: {
         Row: {
           arquivo_url: string | null
@@ -272,6 +308,7 @@ export type Database = {
       obras: {
         Row: {
           cliente: string
+          construtora_id: string | null
           contato: string | null
           created_at: string | null
           data_inicio: string | null
@@ -283,6 +320,7 @@ export type Database = {
         }
         Insert: {
           cliente?: string
+          construtora_id?: string | null
           contato?: string | null
           created_at?: string | null
           data_inicio?: string | null
@@ -294,6 +332,7 @@ export type Database = {
         }
         Update: {
           cliente?: string
+          construtora_id?: string | null
           contato?: string | null
           created_at?: string | null
           data_inicio?: string | null
@@ -303,10 +342,19 @@ export type Database = {
           responsavel_tecnico?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'obras_construtora_id_fkey'
+            columns: ['construtora_id']
+            isOneToOne: false
+            referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+        ]
       }
       profiles: {
         Row: {
+          construtora_id: string | null
           created_at: string
           email: string
           id: string
@@ -315,6 +363,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          construtora_id?: string | null
           created_at?: string
           email?: string
           id: string
@@ -323,6 +372,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          construtora_id?: string | null
           created_at?: string
           email?: string
           id?: string
@@ -330,13 +380,22 @@ export type Database = {
           papel?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'profiles_construtora_id_fkey'
+            columns: ['construtora_id']
+            isOneToOne: false
+            referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      current_user_construtora_id: { Args: never; Returns: string }
       current_user_role: { Args: never; Returns: string }
       has_any_user: { Args: never; Returns: boolean }
     }

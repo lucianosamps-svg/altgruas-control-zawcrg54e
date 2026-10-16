@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import {
   Building2,
@@ -13,18 +13,78 @@ import {
   AlertTriangle,
   Clock,
   Layers,
+  Pencil,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
+import { useAuth } from '@/hooks/use-auth'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
 
 export default function ObraDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { getObraById, equipamentos, eventos, alertasAtivos } = useApp()
+  const { getObraById, equipamentos, eventos, alertasAtivos, atualizarObra, construtoras } =
+    useApp()
+  const { canManageFleet } = useAuth()
 
   const obra = id ? getObraById(id) : undefined
+
+  // Modal de edição da obra
+  const [modalEditarOpen, setModalEditarOpen] = useState(false)
+  const [editNome, setEditNome] = useState('')
+  const [editCliente, setEditCliente] = useState('')
+  const [editConstrutoraId, setEditConstrutoraId] = useState('')
+  const [editEndereco, setEditEndereco] = useState('')
+  const [editContato, setEditContato] = useState('')
+  const [editResponsavelTecnico, setEditResponsavelTecnico] = useState('')
+  const [editDataInicio, setEditDataInicio] = useState('')
+
+  const abrirModalEditar = () => {
+    if (!obra) return
+    setEditNome(obra.nome)
+    setEditCliente(obra.cliente)
+    setEditConstrutoraId(obra.construtoraId || '')
+    setEditEndereco(obra.endereco || '')
+    setEditContato(obra.contato || '')
+    setEditResponsavelTecnico(obra.responsavelTecnico || '')
+    setEditDataInicio(obra.dataInicio || '')
+    setModalEditarOpen(true)
+  }
+
+  const handleSalvarEdicao = () => {
+    if (!obra || !editNome.trim() || !editCliente.trim()) {
+      toast.error('Preencha o nome da obra e a construtora/cliente')
+      return
+    }
+
+    const construtoraVinculada = construtoras.find((c) => c.id === editConstrutoraId)
+    const clienteFinal = construtoraVinculada ? construtoraVinculada.nome : editCliente.trim()
+
+    atualizarObra(obra.id, {
+      nome: editNome.trim(),
+      cliente: clienteFinal,
+      construtoraId: editConstrutoraId || undefined,
+      endereco: editEndereco.trim() || 'São Paulo - SP',
+      contato: editContato.trim() || '(11) 98000-0000',
+      responsavelTecnico: editResponsavelTecnico.trim() || 'AltGruas Gestão',
+      dataInicio: editDataInicio || obra.dataInicio,
+    })
+
+    toast.success('Obra atualizada com sucesso!')
+    setModalEditarOpen(false)
+  }
 
   // Equipamentos alocados nesta obra
   const equipamentosDaObra = useMemo(() => {
@@ -72,9 +132,21 @@ export default function ObraDetalhe() {
       <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
-            <span className="text-xs font-bold text-[#FF8C42] uppercase tracking-wider block">
-              Cliente: {obra.cliente}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-[#FF8C42] uppercase tracking-wider">
+                Cliente: {obra.cliente}
+              </span>
+              {canManageFleet && (
+                <Button
+                  onClick={abrirModalEditar}
+                  variant="outline"
+                  size="sm"
+                  className="h-7 px-2.5 text-xs text-[#0F4C5C] border-slate-300 hover:bg-slate-50 font-semibold"
+                >
+                  <Pencil className="w-3.5 h-3.5 mr-1" /> Editar Obra
+                </Button>
+              )}
+            </div>
             <h2 className="text-2xl md:text-3xl font-extrabold text-[#0F4C5C] mt-1">{obra.nome}</h2>
             <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-[#FF8C42] shrink-0" />
@@ -255,6 +327,135 @@ export default function ObraDetalhe() {
           </div>
         )}
       </div>
+
+      {/* MODAL EDITAR OBRA */}
+      <Dialog open={modalEditarOpen} onOpenChange={setModalEditarOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-[#FF8C42]" />
+              Editar Obra
+            </DialogTitle>
+            <DialogDescription>
+              Edite as informações cadastrais e o vínculo com construtora desta obra.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2 text-xs">
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">Nome da Obra *</Label>
+              <Input
+                value={editNome}
+                onChange={(e) => setEditNome(e.target.value)}
+                placeholder="Ex: Residencial Alto das Palmeiras"
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold text-slate-700">
+                  Construtora Cadastrada
+                </Label>
+                <span className="text-[10px] text-slate-400">Vínculo para o Portal</span>
+              </div>
+              <select
+                value={editConstrutoraId}
+                onChange={(e) => {
+                  const val = e.target.value
+                  setEditConstrutoraId(val)
+                  const match = construtoras.find((c) => c.id === val)
+                  if (match) {
+                    setEditCliente(match.nome)
+                    if (match.contato && !editContato) setEditContato(match.contato)
+                  }
+                }}
+                className="mt-1 w-full h-9 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs shadow-sm focus:border-[#0F4C5C] focus:outline-none"
+              >
+                <option value="">Selecione ou digite abaixo manualmente...</option>
+                {construtoras.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">
+                Nome do Cliente / Construtora *
+              </Label>
+              <Input
+                value={editCliente}
+                onChange={(e) => setEditCliente(e.target.value)}
+                placeholder="Ex: Construtora Cyrela / Mendes & Cia"
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">Endereço Completo</Label>
+              <Input
+                value={editEndereco}
+                onChange={(e) => setEditEndereco(e.target.value)}
+                placeholder="Ex: Av. Nações Unidas, 1200 - Pinheiros, São Paulo - SP"
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Contato no Canteiro</Label>
+                <Input
+                  value={editContato}
+                  onChange={(e) => setEditContato(e.target.value)}
+                  placeholder="Ex: (11) 98765-4321"
+                  className="mt-1 text-xs"
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Data de Início</Label>
+                <Input
+                  type="date"
+                  value={editDataInicio}
+                  onChange={(e) => setEditDataInicio(e.target.value)}
+                  className="mt-1 text-xs"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">Responsável Técnico</Label>
+              <Input
+                value={editResponsavelTecnico}
+                onChange={(e) => setEditResponsavelTecnico(e.target.value)}
+                placeholder="Nome do engenheiro / CREA"
+                className="mt-1 text-xs"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="border-t pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setModalEditarOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleSalvarEdicao}
+              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+            >
+              Salvar Alterações
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

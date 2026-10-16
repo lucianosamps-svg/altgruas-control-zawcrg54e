@@ -10,9 +10,11 @@ import {
   ChevronRight,
   AlertTriangle,
   Calendar,
+  Pencil,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
+import { Obra } from '@/types/prontuario'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -30,24 +32,52 @@ import { toast } from 'sonner'
 
 export default function Obras() {
   const navigate = useNavigate()
-  const { obras, equipamentos, alertasAtivos, adicionarObra, construtoras } = useApp()
+  const { obras, equipamentos, alertasAtivos, adicionarObra, atualizarObra, construtoras } =
+    useApp()
   const { profile, canManageFleet } = useAuth()
 
   const responsavelPadrao = profile?.nome || 'AltGruas Gestão'
 
-  const [modalNovaObra, setModalNovaObra] = useState(false)
+  const [modalObraAberto, setModalObraAberto] = useState(false)
+  const [obraEmEdicao, setObraEmEdicao] = useState<Obra | null>(null)
   const [nome, setNome] = useState('')
   const [cliente, setCliente] = useState('')
   const [construtoraId, setConstrutoraId] = useState<string>('')
   const [endereco, setEndereco] = useState('')
   const [contato, setContato] = useState('')
   const [responsavelTecnico, setResponsavelTecnico] = useState(responsavelPadrao)
+  const [dataInicio, setDataInicio] = useState<string>('')
 
   React.useEffect(() => {
-    if (profile?.nome) {
+    if (profile?.nome && !obraEmEdicao) {
       setResponsavelTecnico(profile.nome)
     }
-  }, [profile?.nome])
+  }, [profile?.nome, obraEmEdicao])
+
+  const abrirModalNovaObra = () => {
+    setObraEmEdicao(null)
+    setNome('')
+    setCliente('')
+    setConstrutoraId('')
+    setEndereco('')
+    setContato('')
+    setResponsavelTecnico(profile?.nome || responsavelPadrao)
+    setDataInicio(new Date().toISOString().split('T')[0])
+    setModalObraAberto(true)
+  }
+
+  const abrirModalEditarObra = (e: React.MouseEvent, obra: Obra) => {
+    e.stopPropagation()
+    setObraEmEdicao(obra)
+    setNome(obra.nome)
+    setCliente(obra.cliente)
+    setConstrutoraId(obra.construtoraId || '')
+    setEndereco(obra.endereco || '')
+    setContato(obra.contato || '')
+    setResponsavelTecnico(obra.responsavelTecnico || profile?.nome || responsavelPadrao)
+    setDataInicio(obra.dataInicio || '')
+    setModalObraAberto(true)
+  }
 
   const handleSalvarObra = () => {
     if (!nome.trim() || !cliente.trim()) {
@@ -59,6 +89,23 @@ export default function Obras() {
     const construtoraVinculada = construtoras.find((c) => c.id === construtoraId)
     const clienteFinal = construtoraVinculada ? construtoraVinculada.nome : cliente.trim()
 
+    if (obraEmEdicao) {
+      atualizarObra(obraEmEdicao.id, {
+        nome: nome.trim(),
+        cliente: clienteFinal,
+        construtoraId: construtoraId || undefined,
+        endereco: endereco.trim() || 'São Paulo - SP',
+        contato: contato.trim() || '(11) 98000-0000',
+        responsavelTecnico: responsavelTecnico.trim() || responsavelPadrao || 'AltGruas Gestão',
+        dataInicio: dataInicio || obraEmEdicao.dataInicio,
+      })
+
+      toast.success('Obra atualizada com sucesso!')
+      setModalObraAberto(false)
+      setObraEmEdicao(null)
+      return
+    }
+
     const nova = adicionarObra({
       nome: nome.trim(),
       cliente: clienteFinal,
@@ -66,16 +113,11 @@ export default function Obras() {
       endereco: endereco.trim() || 'São Paulo - SP',
       contato: contato.trim() || '(11) 98000-0000',
       responsavelTecnico: responsavelTecnico.trim() || responsavelPadrao || 'AltGruas Gestão',
-      dataInicio: new Date().toISOString().split('T')[0],
+      dataInicio: dataInicio || new Date().toISOString().split('T')[0],
     })
 
     toast.success('Obra cadastrada com sucesso!')
-    setModalNovaObra(false)
-    setNome('')
-    setCliente('')
-    setConstrutoraId('')
-    setEndereco('')
-    setContato('')
+    setModalObraAberto(false)
     navigate(`/obras/${nova.id}`)
   }
 
@@ -94,10 +136,10 @@ export default function Obras() {
 
         {canManageFleet ? (
           <Button
-            onClick={() => setModalNovaObra(true)}
+            onClick={abrirModalNovaObra}
             className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md self-start sm:self-auto"
           >
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="w-4 h-4 mr-1.5" />
             Nova Obra
           </Button>
         ) : (
@@ -118,7 +160,7 @@ export default function Obras() {
             Cadastre os canteiros de obras e construtoras parceiras para alocar gruas e elevadores.
           </p>
           <Button
-            onClick={() => setModalNovaObra(true)}
+            onClick={abrirModalNovaObra}
             className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
           >
             <Plus className="w-4 h-4 mr-1.5" /> Cadastrar Primeira Obra
@@ -142,15 +184,27 @@ export default function Obras() {
               >
                 <CardContent className="p-6 space-y-4">
                   <div>
-                    <div className="flex items-start justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8C42]">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8C42] truncate">
                         {obra.cliente}
                       </span>
-                      <Badge variant="outline" className="text-[10px] bg-slate-50 text-slate-600">
-                        {eqsObra.length} equipamento(s)
-                      </Badge>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {canManageFleet && (
+                          <button
+                            type="button"
+                            onClick={(e) => abrirModalEditarObra(e, obra)}
+                            className="p-1 rounded-md text-slate-400 hover:text-[#0F4C5C] hover:bg-slate-100 transition-colors"
+                            title="Editar obra"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        <Badge variant="outline" className="text-[10px] bg-slate-50 text-slate-600">
+                          {eqsObra.length} eq.
+                        </Badge>
+                      </div>
                     </div>
-                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#0F4C5C] mt-1 transition-colors">
+                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#0F4C5C] mt-1 transition-colors line-clamp-1">
                       {obra.nome}
                     </h3>
                   </div>
@@ -214,16 +268,18 @@ export default function Obras() {
         </div>
       )}
 
-      {/* MODAL NOVA OBRA */}
-      <Dialog open={modalNovaObra} onOpenChange={setModalNovaObra}>
+      {/* MODAL NOVA / EDITAR OBRA */}
+      <Dialog open={modalObraAberto} onOpenChange={setModalObraAberto}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
               <Building2 className="w-5 h-5 text-[#FF8C42]" />
-              Cadastrar Nova Obra
+              {obraEmEdicao ? 'Editar Obra Cadastrada' : 'Cadastrar Nova Obra'}
             </DialogTitle>
             <DialogDescription>
-              Cadastre o canteiro de obras para alocação de gruas e elevadores.
+              {obraEmEdicao
+                ? 'Atualize as informações cadastrais e o vínculo com a construtora parceira.'
+                : 'Cadastre o canteiro de obras para alocação de gruas e elevadores.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -289,14 +345,26 @@ export default function Obras() {
               />
             </div>
 
-            <div>
-              <Label className="text-xs font-semibold text-slate-700">Contato no Canteiro</Label>
-              <Input
-                value={contato}
-                onChange={(e) => setContato(e.target.value)}
-                placeholder="Ex: (11) 98765-4321 - Eng. Rafael"
-                className="mt-1 text-xs"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Contato no Canteiro</Label>
+                <Input
+                  value={contato}
+                  onChange={(e) => setContato(e.target.value)}
+                  placeholder="Ex: (11) 98765-4321"
+                  className="mt-1 text-xs"
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Data de Início</Label>
+                <Input
+                  type="date"
+                  value={dataInicio}
+                  onChange={(e) => setDataInicio(e.target.value)}
+                  className="mt-1 text-xs"
+                />
+              </div>
             </div>
 
             <div>
@@ -315,7 +383,10 @@ export default function Obras() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setModalNovaObra(false)}
+              onClick={() => {
+                setModalObraAberto(false)
+                setObraEmEdicao(null)
+              }}
             >
               Cancelar
             </Button>
@@ -325,7 +396,7 @@ export default function Obras() {
               onClick={handleSalvarObra}
               className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
             >
-              Salvar Obra
+              {obraEmEdicao ? 'Salvar Alterações' : 'Salvar Obra'}
             </Button>
           </DialogFooter>
         </DialogContent>

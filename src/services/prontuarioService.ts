@@ -8,7 +8,69 @@ import {
   PecaSubstituida,
   AlertaConfig,
   Construtora,
+  Fabricante,
 } from '@/types/prontuario'
+
+// ----------------------------------------------------
+// FABRICANTES (Gestão da Frota)
+// ----------------------------------------------------
+export async function carregarFabricantes(): Promise<Fabricante[]> {
+  const client = supabase as any
+  const { data, error } = await client
+    .from('fabricantes')
+    .select('*')
+    .order('nome', { ascending: true })
+
+  if (error || !data) {
+    console.error('Erro ao carregar fabricantes:', error)
+    return []
+  }
+
+  return data.map((f: any) => ({
+    id: f.id,
+    nome: f.nome,
+    createdAt: f.created_at,
+    updatedAt: f.updated_at,
+  }))
+}
+
+export async function salvarFabricante(fabricante: {
+  id?: string
+  nome: string
+}): Promise<Fabricante | null> {
+  const client = supabase as any
+  const payload: any = {
+    nome: fabricante.nome.trim(),
+    updated_at: new Date().toISOString(),
+  }
+  if (fabricante.id) {
+    payload.id = fabricante.id
+  }
+
+  const { data, error } = await client.from('fabricantes').upsert(payload).select('*').single()
+
+  if (error) {
+    console.error('Erro ao salvar fabricante no Supabase:', error)
+    return null
+  }
+
+  return {
+    id: data.id,
+    nome: data.nome,
+    createdAt: data.created_at,
+    updatedAt: data.updated_at,
+  }
+}
+
+export async function excluirFabricante(id: string): Promise<boolean> {
+  const client = supabase as any
+  const { error } = await client.from('fabricantes').delete().eq('id', id)
+  if (error) {
+    console.error('Erro ao excluir fabricante:', error)
+    return false
+  }
+  return true
+}
 
 // ----------------------------------------------------
 // CONSTRUTORAS (Fase 3 - Portal da Construtora)
