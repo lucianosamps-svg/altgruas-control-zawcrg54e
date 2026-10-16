@@ -8,13 +8,7 @@ import {
   AlertaItem,
   GravidadeAlerta,
 } from '@/types/prontuario'
-import {
-  DEFAULT_ALERTA_CONFIG,
-  INITIAL_EQUIPAMENTOS,
-  INITIAL_OBRAS,
-  INITIAL_DOCUMENTOS,
-  INITIAL_EVENTOS,
-} from '@/data/mockData'
+import { DEFAULT_ALERTA_CONFIG } from '@/data/mockData'
 import {
   carregarEquipamentos,
   salvarEquipamento,
@@ -46,6 +40,7 @@ interface AppContextType {
   removerDocumento: (id: string) => void
   resolverAlerta: (alertaId: string) => void
   atualizarAlertaConfig: (cfg: Partial<AlertaConfig>) => void
+  carregando: boolean
   resetDados: () => void
   // Helpers
   getEquipamentoById: (id: string) => Equipamento | undefined
@@ -70,40 +65,29 @@ const STORAGE_KEY_PREFIX = 'altgruas_session_'
 const AppContext = createContext<AppContextType | null>(null)
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Inicialização de estados em memória (com fallback no sessionStorage para não perder navegação f5 se usuário quiser, mas mantendo a regra de dados locais de sessão)
-  const [equipamentos, setEquipamentos] = useState<Equipamento[]>(() => {
-    const saved = sessionStorage.getItem(`${STORAGE_KEY_PREFIX}equipamentos`)
-    return saved ? JSON.parse(saved) : INITIAL_EQUIPAMENTOS
-  })
+  // Limpeza de cache residual de sessões antigas que continham mockData
+  // Como o usuário solicitou reset completo da frota (banco zerado), o estado inicial é estritamente vazio.
+  const [equipamentos, setEquipamentos] = useState<Equipamento[]>([])
+  const [obras, setObras] = useState<Obra[]>([])
+  const [eventos, setEventos] = useState<Evento[]>([])
+  const [documentos, setDocumentos] = useState<Documento[]>([])
+  const [alertaConfig, setAlertaConfig] = useState<AlertaConfig>(DEFAULT_ALERTA_CONFIG)
+  const [alertasResolvidos, setAlertasResolvidos] = useState<string[]>([])
+  const [carregando, setCarregando] = useState<boolean>(true)
 
-  const [obras, setObras] = useState<Obra[]>(() => {
-    const saved = sessionStorage.getItem(`${STORAGE_KEY_PREFIX}obras`)
-    return saved ? JSON.parse(saved) : INITIAL_OBRAS
-  })
-
-  const [eventos, setEventos] = useState<Evento[]>(() => {
-    const saved = sessionStorage.getItem(`${STORAGE_KEY_PREFIX}eventos`)
-    return saved ? JSON.parse(saved) : INITIAL_EVENTOS
-  })
-
-  const [documentos, setDocumentos] = useState<Documento[]>(() => {
-    const saved = sessionStorage.getItem(`${STORAGE_KEY_PREFIX}documentos`)
-    return saved ? JSON.parse(saved) : INITIAL_DOCUMENTOS
-  })
-
-  const [alertaConfig, setAlertaConfig] = useState<AlertaConfig>(() => {
-    const saved = sessionStorage.getItem(`${STORAGE_KEY_PREFIX}alertaConfig`)
-    return saved ? JSON.parse(saved) : DEFAULT_ALERTA_CONFIG
-  })
-
-  const [alertasResolvidos, setAlertasResolvidos] = useState<string[]>(() => {
-    const saved = sessionStorage.getItem(`${STORAGE_KEY_PREFIX}alertasResolvidos`)
-    return saved ? JSON.parse(saved) : []
-  })
-
-  // Carregar dados reais do Supabase na inicialização
+  // Carregar dados reais do Supabase na inicialização — sem dados de exemplo
   useEffect(() => {
     let isMounted = true
+
+    // Limpa qualquer dado salvo anteriormente no sessionStorage para assegurar o reset real
+    try {
+      sessionStorage.removeItem(`${STORAGE_KEY_PREFIX}equipamentos`)
+      sessionStorage.removeItem(`${STORAGE_KEY_PREFIX}obras`)
+      sessionStorage.removeItem(`${STORAGE_KEY_PREFIX}eventos`)
+      sessionStorage.removeItem(`${STORAGE_KEY_PREFIX}documentos`)
+    } catch {
+      // Ignora erro se sessionStorage não estiver disponível
+    }
 
     async function carregarDadosDoBanco() {
       try {
@@ -117,24 +101,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         if (!isMounted) return
 
-        if (dbObras && dbObras.length > 0) {
-          setObras(dbObras)
-        }
-        if (dbEquipamentos && dbEquipamentos.length > 0) {
-          setEquipamentos(dbEquipamentos)
-        }
-        if (dbEventos && dbEventos.length > 0) {
-          setEventos(dbEventos)
-        }
-        if (dbDocumentos && dbDocumentos.length > 0) {
-          setDocumentos(dbDocumentos)
-        }
+        // Sempre sincroniza com o banco Supabase: se retornar vazio ([]), o estado será vazio []
+        setObras(dbObras || [])
+        setEquipamentos(dbEquipamentos || [])
+        setEventos(dbEventos || [])
+        setDocumentos(dbDocumentos || [])
         if (dbConfig) {
           setAlertaConfig(dbConfig.config)
-          setAlertasResolvidos(dbConfig.alertasResolvidos)
+          setAlertasResolvidos(dbConfig.alertasResolvidos || [])
         }
       } catch (err) {
         console.warn('Erro ao conectar ao banco Supabase:', err)
+      } finally {
+        if (isMounted) {
+          setCarregando(false)
+        }
       }
     }
 
@@ -288,13 +269,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   )
 
   const resetDados = useCallback(() => {
-    setEquipamentos(INITIAL_EQUIPAMENTOS)
-    setObras(INITIAL_OBRAS)
-    setEventos(INITIAL_EVENTOS)
-    setDocumentos(INITIAL_DOCUMENTOS)
+    setEquipamentos([])
+    setObras([])
+    setEventos([])
+    setDocumentos([])
     setAlertaConfig(DEFAULT_ALERTA_CONFIG)
     setAlertasResolvidos([])
-    sessionStorage.clear()
+    try {
+      sessionStorage.clear()
+    } catch {
+      // ignora
+    }
   }, [])
 
   // Geração dinâmica de alertas com base nos documentos, horímetros e datas
@@ -526,6 +511,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         alertaConfig,
         alertas,
         alertasAtivos,
+        carregando,
         adicionarEquipamento,
         atualizarEquipamento,
         adicionarObra,

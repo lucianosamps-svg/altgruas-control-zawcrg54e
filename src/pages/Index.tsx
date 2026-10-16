@@ -59,7 +59,7 @@ export default function Index() {
   const disponibilidade =
     totalEquipamentos > 0
       ? Math.round(((totalEquipamentos - emManutencao) / totalEquipamentos) * 100)
-      : 100
+      : 0
 
   const totalPendencias = alertasAtivos.length
 
@@ -293,44 +293,63 @@ export default function Index() {
             </div>
           </CardHeader>
           <CardContent className="pt-4">
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={chartHorasData}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 25 }}
-                >
-                  <XAxis
-                    dataKey="nome"
-                    tick={{ fontSize: 11, fill: '#5C6B73' }}
-                    interval={0}
-                    angle={-20}
-                    textAnchor="end"
-                  />
-                  <YAxis tick={{ fontSize: 11, fill: '#5C6B73' }} unit="h" />
-                  <RechartsTooltip
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        const data = payload[0].payload
-                        return (
-                          <div className="bg-white p-2.5 rounded-lg shadow-lg border border-slate-200 text-xs space-y-1">
-                            <p className="font-bold text-slate-900">{data.nomeCompleto}</p>
-                            <p className="text-[#0F4C5C] font-semibold">
-                              Horas de uso: {data.horas}h
-                            </p>
-                          </div>
-                        )
-                      }
-                      return null
-                    }}
-                  />
-                  <Bar
-                    dataKey="horas"
-                    fill="#0F4C5C"
-                    radius={[6, 6, 0, 0]}
-                    name="Horas de Operação"
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="h-72 w-full flex items-center justify-center">
+              {chartHorasData.length === 0 ? (
+                <div className="text-center p-6 space-y-2">
+                  <Layers className="w-8 h-8 text-slate-300 mx-auto" />
+                  <p className="text-xs font-semibold text-slate-600">
+                    Nenhum equipamento cadastrado
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Cadastre gruas ou elevadores para visualizar o comparativo de horímetros.
+                  </p>
+                  <Button
+                    asChild
+                    size="sm"
+                    className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs mt-2"
+                  >
+                    <Link to="/equipamentos">Cadastrar Equipamento</Link>
+                  </Button>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={chartHorasData}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 25 }}
+                  >
+                    <XAxis
+                      dataKey="nome"
+                      tick={{ fontSize: 11, fill: '#5C6B73' }}
+                      interval={0}
+                      angle={-20}
+                      textAnchor="end"
+                    />
+                    <YAxis tick={{ fontSize: 11, fill: '#5C6B73' }} unit="h" />
+                    <RechartsTooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const data = payload[0].payload
+                          return (
+                            <div className="bg-white p-2.5 rounded-lg shadow-lg border border-slate-200 text-xs space-y-1">
+                              <p className="font-bold text-slate-900">{data.nomeCompleto}</p>
+                              <p className="text-[#0F4C5C] font-semibold">
+                                Horas de uso: {data.horas}h
+                              </p>
+                            </div>
+                          )
+                        }
+                        return null
+                      }}
+                    />
+                    <Bar
+                      dataKey="horas"
+                      fill="#0F4C5C"
+                      radius={[6, 6, 0, 0]}
+                      name="Horas de Operação"
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -350,40 +369,50 @@ export default function Index() {
             </div>
           </CardHeader>
           <CardContent className="pt-4">
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={chartCustosData}
-                    cx="50%"
-                    cy="45%"
-                    innerRadius={55}
-                    outerRadius={85}
-                    paddingAngle={4}
-                    dataKey="value"
-                  >
-                    {chartCustosData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <RechartsTooltip
-                    formatter={(value: any, name: any) => {
-                      const valNum = Number(value) || 0
-                      const pct =
-                        totalCustosManutencao > 0
-                          ? ((valNum / totalCustosManutencao) * 100).toFixed(1)
-                          : '0'
-                      return [`R$ ${valNum.toLocaleString('pt-BR')} (${pct}%)`, name]
-                    }}
-                  />
-                  <Legend
-                    layout="horizontal"
-                    verticalAlign="bottom"
-                    align="center"
-                    wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+            <div className="h-72 w-full flex items-center justify-center">
+              {chartCustosData.length === 0 ? (
+                <div className="text-center p-6 space-y-2">
+                  <Wrench className="w-8 h-8 text-slate-300 mx-auto" />
+                  <p className="text-xs font-semibold text-slate-600">Nenhum custo registrado</p>
+                  <p className="text-[11px] text-slate-400">
+                    Os custos aparecerão aqui conforme manutenções com valores forem lançadas.
+                  </p>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={chartCustosData}
+                      cx="50%"
+                      cy="45%"
+                      innerRadius={55}
+                      outerRadius={85}
+                      paddingAngle={4}
+                      dataKey="value"
+                    >
+                      {chartCustosData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <RechartsTooltip
+                      formatter={(value: any, name: any) => {
+                        const valNum = Number(value) || 0
+                        const pct =
+                          totalCustosManutencao > 0
+                            ? ((valNum / totalCustosManutencao) * 100).toFixed(1)
+                            : '0'
+                        return [`R$ ${valNum.toLocaleString('pt-BR')} (${pct}%)`, name]
+                      }}
+                    />
+                    <Legend
+                      layout="horizontal"
+                      verticalAlign="bottom"
+                      align="center"
+                      wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </CardContent>
         </Card>

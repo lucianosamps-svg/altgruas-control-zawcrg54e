@@ -85,93 +85,111 @@ export default function Obras() {
       </div>
 
       {/* GRADE DE CARDS POR OBRA */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {obras.map((obra) => {
-          // Equipamentos alocados nesta obra
-          const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
-          // Alertas ativos nos equipamentos desta obra
-          const eqsIds = new Set(eqsObra.map((e) => e.id))
-          const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
-          const proximaPendencia = pendenciasObra[0]
+      {obras.length === 0 ? (
+        <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+          <div className="w-12 h-12 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
+            <Building2 className="w-6 h-6" />
+          </div>
+          <h4 className="text-base font-bold text-slate-800">Nenhuma obra cadastrada</h4>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Cadastre os canteiros de obras e construtoras parceiras para alocar gruas e elevadores.
+          </p>
+          <Button
+            onClick={() => setModalNovaObra(true)}
+            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
+          >
+            <Plus className="w-4 h-4 mr-1.5" /> Cadastrar Primeira Obra
+          </Button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {obras.map((obra) => {
+            // Equipamentos alocados nesta obra
+            const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
+            // Alertas ativos nos equipamentos desta obra
+            const eqsIds = new Set(eqsObra.map((e) => e.id))
+            const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
+            const proximaPendencia = pendenciasObra[0]
 
-          return (
-            <Card
-              key={obra.id}
-              onClick={() => navigate(`/obras/${obra.id}`)}
-              className="border border-slate-200/80 shadow-sm hover:shadow-md transition-all rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between"
-            >
-              <CardContent className="p-6 space-y-4">
-                <div>
-                  <div className="flex items-start justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8C42]">
-                      {obra.cliente}
+            return (
+              <Card
+                key={obra.id}
+                onClick={() => navigate(`/obras/${obra.id}`)}
+                className="border border-slate-200/80 shadow-sm hover:shadow-md transition-all rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between"
+              >
+                <CardContent className="p-6 space-y-4">
+                  <div>
+                    <div className="flex items-start justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8C42]">
+                        {obra.cliente}
+                      </span>
+                      <Badge variant="outline" className="text-[10px] bg-slate-50 text-slate-600">
+                        {eqsObra.length} equipamento(s)
+                      </Badge>
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#0F4C5C] mt-1 transition-colors">
+                      {obra.nome}
+                    </h3>
+                  </div>
+
+                  <div className="space-y-2 text-xs text-slate-600">
+                    <p className="flex items-start gap-2">
+                      <MapPin className="w-4 h-4 text-[#FF8C42] shrink-0 mt-0.5" />
+                      <span>{obra.endereco}</span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <HardHat className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                      <span>RT: {obra.responsavelTecnico}</span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                      <span>{obra.contato}</span>
+                    </p>
+                  </div>
+
+                  {/* Equipamentos Alocados */}
+                  <div className="pt-2 border-t border-slate-100">
+                    <span className="text-[11px] font-semibold text-slate-500 block mb-1.5">
+                      Equipamentos no Canteiro:
                     </span>
-                    <Badge variant="outline" className="text-[10px] bg-slate-50 text-slate-600">
-                      {eqsObra.length} equipamento(s)
-                    </Badge>
+                    <div className="flex flex-wrap gap-1.5">
+                      {eqsObra.length === 0 ? (
+                        <span className="text-xs text-slate-400 italic">Nenhum equipamento</span>
+                      ) : (
+                        eqsObra.map((eq) => (
+                          <span
+                            key={eq.id}
+                            className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700"
+                          >
+                            {eq.modelo}
+                          </span>
+                        ))
+                      )}
+                    </div>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#0F4C5C] mt-1 transition-colors">
-                    {obra.nome}
-                  </h3>
+
+                  {/* Próxima Pendência */}
+                  {proximaPendencia ? (
+                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                      <span className="truncate font-medium">{proximaPendencia.titulo}</span>
+                    </div>
+                  ) : (
+                    <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
+                      ✓ Todos os equipamentos regulares
+                    </div>
+                  )}
+                </CardContent>
+
+                <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0F4C5C] group-hover:bg-slate-100 transition-colors">
+                  <span>Acessar ficha da obra</span>
+                  <ChevronRight className="w-4 h-4 text-[#FF8C42] group-hover:translate-x-1 transition-transform" />
                 </div>
-
-                <div className="space-y-2 text-xs text-slate-600">
-                  <p className="flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-[#FF8C42] shrink-0 mt-0.5" />
-                    <span>{obra.endereco}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <HardHat className="w-4 h-4 text-[#0F4C5C] shrink-0" />
-                    <span>RT: {obra.responsavelTecnico}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>{obra.contato}</span>
-                  </p>
-                </div>
-
-                {/* Equipamentos Alocados */}
-                <div className="pt-2 border-t border-slate-100">
-                  <span className="text-[11px] font-semibold text-slate-500 block mb-1.5">
-                    Equipamentos no Canteiro:
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {eqsObra.length === 0 ? (
-                      <span className="text-xs text-slate-400 italic">Nenhum equipamento</span>
-                    ) : (
-                      eqsObra.map((eq) => (
-                        <span
-                          key={eq.id}
-                          className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700"
-                        >
-                          {eq.modelo}
-                        </span>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                {/* Próxima Pendência */}
-                {proximaPendencia ? (
-                  <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
-                    <span className="truncate font-medium">{proximaPendencia.titulo}</span>
-                  </div>
-                ) : (
-                  <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
-                    ✓ Todos os equipamentos regulares
-                  </div>
-                )}
-              </CardContent>
-
-              <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0F4C5C] group-hover:bg-slate-100 transition-colors">
-                <span>Acessar ficha da obra</span>
-                <ChevronRight className="w-4 h-4 text-[#FF8C42] group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Card>
-          )
-        })}
-      </div>
+              </Card>
+            )
+          })}
+        </div>
+      )}
 
       {/* MODAL NOVA OBRA */}
       <Dialog open={modalNovaObra} onOpenChange={setModalNovaObra}>

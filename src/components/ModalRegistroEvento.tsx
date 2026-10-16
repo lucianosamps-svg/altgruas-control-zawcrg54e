@@ -315,33 +315,44 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
         {/* ETAPA 1: EQUIPAMENTO */}
         {etapa === 1 && (
           <div className="space-y-4 py-2">
-            <div>
-              <Label className="text-sm font-semibold text-slate-700">
-                Selecione o Equipamento pelo Nº de Série ou Modelo *
-              </Label>
-              <Select
-                value={equipamentoId}
-                onValueChange={(val) => {
-                  setEquipamentoId(val)
-                  const eq = getEquipamentoById(val)
-                  if (eq) {
-                    setHorasUso(eq.horasUso)
-                  }
-                }}
-              >
-                <SelectTrigger className="mt-1 w-full">
-                  <SelectValue placeholder="Selecione um equipamento..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {equipamentos.map((eq) => (
-                    <SelectItem key={eq.id} value={eq.id}>
-                      <span className="font-semibold">{eq.numeroSerie}</span> — {eq.fabricante}{' '}
-                      {eq.modelo}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {equipamentos.length === 0 ? (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-2">
+                <Wrench className="w-8 h-8 text-slate-300 mx-auto" />
+                <h4 className="text-sm font-bold text-slate-800">Nenhum equipamento cadastrado</h4>
+                <p className="text-xs text-slate-500">
+                  Para registrar manutenções ou inspeções, primeiro cadastre um equipamento na
+                  frota.
+                </p>
+              </div>
+            ) : (
+              <div>
+                <Label className="text-sm font-semibold text-slate-700">
+                  Selecione o Equipamento pelo Nº de Série ou Modelo *
+                </Label>
+                <Select
+                  value={equipamentoId}
+                  onValueChange={(val) => {
+                    setEquipamentoId(val)
+                    const eq = getEquipamentoById(val)
+                    if (eq) {
+                      setHorasUso(eq.horasUso)
+                    }
+                  }}
+                >
+                  <SelectTrigger className="mt-1 w-full">
+                    <SelectValue placeholder="Selecione um equipamento..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {equipamentos.map((eq) => (
+                      <SelectItem key={eq.id} value={eq.id}>
+                        <span className="font-semibold">{eq.numeroSerie}</span> — {eq.fabricante}{' '}
+                        {eq.modelo}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {selectedEquipamento && (
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
