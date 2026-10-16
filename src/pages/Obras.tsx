@@ -30,7 +30,7 @@ import { toast } from 'sonner'
 
 export default function Obras() {
   const navigate = useNavigate()
-  const { obras, equipamentos, alertasAtivos, adicionarObra } = useApp()
+  const { obras, equipamentos, alertasAtivos, adicionarObra, construtoras } = useApp()
   const { profile, canManageFleet } = useAuth()
 
   const responsavelPadrao = profile?.nome || 'AltGruas Gestão'
@@ -38,6 +38,7 @@ export default function Obras() {
   const [modalNovaObra, setModalNovaObra] = useState(false)
   const [nome, setNome] = useState('')
   const [cliente, setCliente] = useState('')
+  const [construtoraId, setConstrutoraId] = useState<string>('')
   const [endereco, setEndereco] = useState('')
   const [contato, setContato] = useState('')
   const [responsavelTecnico, setResponsavelTecnico] = useState(responsavelPadrao)
@@ -54,9 +55,14 @@ export default function Obras() {
       return
     }
 
+    // Se houver uma construtora selecionada com nome correspondente ou ID
+    const construtoraVinculada = construtoras.find((c) => c.id === construtoraId)
+    const clienteFinal = construtoraVinculada ? construtoraVinculada.nome : cliente.trim()
+
     const nova = adicionarObra({
       nome: nome.trim(),
-      cliente: cliente.trim(),
+      cliente: clienteFinal,
+      construtoraId: construtoraId || undefined,
       endereco: endereco.trim() || 'São Paulo - SP',
       contato: contato.trim() || '(11) 98000-0000',
       responsavelTecnico: responsavelTecnico.trim() || responsavelPadrao || 'AltGruas Gestão',
@@ -67,6 +73,7 @@ export default function Obras() {
     setModalNovaObra(false)
     setNome('')
     setCliente('')
+    setConstrutoraId('')
     setEndereco('')
     setContato('')
     navigate(`/obras/${nova.id}`)
@@ -232,8 +239,37 @@ export default function Obras() {
             </div>
 
             <div>
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold text-slate-700">
+                  Construtora Cadastrada
+                </Label>
+                <span className="text-[10px] text-slate-400">Vínculo para o Portal</span>
+              </div>
+              <select
+                value={construtoraId}
+                onChange={(e) => {
+                  const val = e.target.value
+                  setConstrutoraId(val)
+                  const match = construtoras.find((c) => c.id === val)
+                  if (match) {
+                    setCliente(match.nome)
+                    if (match.contato && !contato) setContato(match.contato)
+                  }
+                }}
+                className="mt-1 w-full h-9 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs shadow-sm focus:border-[#0F4C5C] focus:outline-none"
+              >
+                <option value="">Selecione ou digite abaixo manualmente...</option>
+                {construtoras.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
               <Label className="text-xs font-semibold text-slate-700">
-                Cliente / Construtora *
+                Nome do Cliente / Construtora *
               </Label>
               <Input
                 value={cliente}

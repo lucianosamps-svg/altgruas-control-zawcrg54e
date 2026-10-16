@@ -18,10 +18,23 @@ export interface Equipamento {
   dataAquisicao?: string
 }
 
+export interface Construtora {
+  id: string
+  nome: string
+  cnpj?: string
+  contato?: string
+  email?: string
+  telefone?: string
+  endereco?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
 export interface Obra {
   id: string
   nome: string
   cliente: string
+  construtoraId?: string
   endereco: string
   contato: string
   responsavelTecnico: string
@@ -92,6 +105,8 @@ export interface PerfilUsuario {
   email: string
   nome: string
   papel: PapelUsuario
+  construtoraId?: string
+  construtoraNome?: string
   createdAt?: string
   updatedAt?: string
 }

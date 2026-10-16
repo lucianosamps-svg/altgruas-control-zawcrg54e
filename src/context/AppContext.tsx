@@ -7,6 +7,7 @@ import {
   AlertaConfig,
   AlertaItem,
   GravidadeAlerta,
+  Construtora,
 } from '@/types/prontuario'
 import { DEFAULT_ALERTA_CONFIG } from '@/data/mockData'
 import {
@@ -14,6 +15,9 @@ import {
   salvarEquipamento,
   carregarObras,
   salvarObra,
+  carregarConstrutoras,
+  salvarConstrutora,
+  excluirConstrutora,
   carregarEventos,
   salvarEvento,
   carregarDocumentos,
@@ -25,6 +29,7 @@ import {
 
 interface AppContextType {
   equipamentos: Equipamento[]
+  construtoras: Construtora[]
   obras: Obra[]
   eventos: Evento[]
   documentos: Documento[]
@@ -35,6 +40,13 @@ interface AppContextType {
   adicionarEquipamento: (eq: Omit<Equipamento, 'id'>) => Equipamento
   atualizarEquipamento: (id: string, eq: Partial<Equipamento>) => void
   adicionarObra: (ob: Omit<Obra, 'id'>) => Obra
+  atualizarObra: (id: string, ob: Partial<Obra>) => void
+  adicionarConstrutora: (
+    c: Omit<Construtora, 'id' | 'createdAt' | 'updatedAt'>,
+  ) => Promise<Construtora | null>
+  atualizarConstrutora: (id: string, c: Partial<Construtora>) => Promise<Construtora | null>
+  removerConstrutora: (id: string) => Promise<boolean>
+  recarregarConstrutoras: () => Promise<void>
   adicionarEvento: (evt: Omit<Evento, 'id'>) => Evento
   adicionarDocumento: (doc: Omit<Documento, 'id'>) => Documento
   removerDocumento: (id: string) => void
@@ -45,6 +57,7 @@ interface AppContextType {
   // Helpers
   getEquipamentoById: (id: string) => Equipamento | undefined
   getObraById: (id: string) => Obra | undefined
+  getConstrutoraById: (id: string) => Construtora | undefined
   getEventosByEquipamento: (equipamentoId: string) => Evento[]
   getDocumentosByEquipamento: (equipamentoId: string) => Documento[]
   getFotosByEquipamento: (equipamentoId: string) => {
@@ -67,6 +80,7 @@ const AppContext = createContext<AppContextType | null>(null)
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Limpeza de cache residual de sessões antigas que continham mockData
   // Como o usuário solicitou reset completo da frota (banco zerado), o estado inicial é estritamente vazio.
+  const [construtoras, setConstrutoras] = useState<Construtora[]>([])
   const [equipamentos, setEquipamentos] = useState<Equipamento[]>([])
   const [obras, setObras] = useState<Obra[]>([])
   const [eventos, setEventos] = useState<Evento[]>([])
@@ -91,17 +105,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     async function carregarDadosDoBanco() {
       try {
-        const [dbObras, dbEquipamentos, dbEventos, dbDocumentos, dbConfig] = await Promise.all([
-          carregarObras(),
-          carregarEquipamentos(),
-          carregarEventos(),
-          carregarDocumentos(),
-          carregarAlertaConfig(),
-        ])
+        const [dbConstrutoras, dbObras, dbEquipamentos, dbEventos, dbDocumentos, dbConfig] =
+          await Promise.all([
+            carregarConstrutoras(),
+            carregarObras(),
+            carregarEquipamentos(),
+            carregarEventos(),
+            carregarDocumentos(),
+            carregarAlertaConfig(),
+          ])
 
         if (!isMounted) return
 
         // Sempre sincroniza com o banco Supabase: se retornar vazio ([]), o estado será vazio []
+        setConstrutoras(dbConstrutoras || [])
         setObras(dbObras || [])
         setEquipamentos(dbEquipamentos || [])
         setEventos(dbEventos || [])
@@ -183,6 +200,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     })
   }, [])
 
+  const recarregarConstrutoras = useCallback(async () => {
+    const lista = await carregarConstrutoras()
+    setConstrutoras(lista)
+  }, [])
+
+  const adicionarConstrutora = useCallback(
+    async (
+      cData: Omit<Construtora, 'id' | 'createdAt' | 'updatedAt'>,
+    ): Promise<Construtora | null> => {
+      const criada = await salvarConstrutora(cData)
+      if (criada) {
+        setConstrutoras((prev) => [...prev, criada].sort((a, b) => a.nome.localeCompare(b.nome)))
+      }
+      return criada
+    },
+    [],
+  )
+
+  const atualizarConstrutora = useCallback(
+    async (id: string, cData: Partial<Construtora>): Promise<Construtora | null> => {
+      const atual = construtoras.find((c) => c.id === id)
+      if (!atual) return null
+      const mesclada = { ...atual, ...cData, id }
+      const salva = await salvarConstrutora(mesclada)
+      if (salva) {
+        setConstrutoras((prev) => prev.map((c) => (c.id === id ? salva : c)))
+      }
+      return salva
+    },
+    [construtoras],
+  )
+
+  const removerConstrutora = useCallback(async (id: string): Promise<boolean> => {
+    const ok = await excluirConstrutora(id)
+    if (ok) {
+      setConstrutoras((prev) => prev.filter((c) => c.id !== id))
+    }
+    return ok
+  }, [])
+
   const adicionarObra = useCallback((obData: Omit<Obra, 'id'>): Obra => {
     const id =
       typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `obr-${Date.now()}`
@@ -193,6 +250,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setObras((prev) => [nova, ...prev])
     salvarObra(nova).catch((err) => console.error('Erro ao persistir obra:', err))
     return nova
+  }, [])
+
+  const atualizarObra = useCallback((id: string, obData: Partial<Obra>) => {
+    setObras((prev) =>
+      prev.map((o) => {
+        if (o.id === id) {
+          const mod = { ...o, ...obData }
+          salvarObra(mod).catch((err) => console.error('Erro ao atualizar obra:', err))
+          return mod
+        }
+        return o
+      }),
+    )
   }, [])
 
   const adicionarEvento = useCallback((evtData: Omit<Evento, 'id'>): Evento => {
@@ -452,6 +522,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [obras],
   )
 
+  const getConstrutoraById = useCallback(
+    (id: string) => {
+      return construtoras.find((c) => c.id === id)
+    },
+    [construtoras],
+  )
+
   const getEventosByEquipamento = useCallback(
     (equipamentoId: string) => {
       return eventos
@@ -504,6 +581,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider
       value={{
+        construtoras,
         equipamentos,
         obras,
         eventos,
@@ -515,6 +593,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         adicionarEquipamento,
         atualizarEquipamento,
         adicionarObra,
+        atualizarObra,
+        adicionarConstrutora,
+        atualizarConstrutora,
+        removerConstrutora,
+        recarregarConstrutoras,
         adicionarEvento,
         adicionarDocumento,
         removerDocumento,
@@ -523,6 +606,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         resetDados,
         getEquipamentoById,
         getObraById,
+        getConstrutoraById,
         getEventosByEquipamento,
         getDocumentosByEquipamento,
         getFotosByEquipamento,

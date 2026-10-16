@@ -18,7 +18,53 @@ import Alertas from '@/pages/Alertas'
 import Relatorios from '@/pages/Relatorios'
 import Usuarios from '@/pages/Usuarios'
 import NotFound from '@/pages/NotFound'
+import PortalDashboard from '@/pages/portal/PortalDashboard'
+import PortalEquipamentos from '@/pages/portal/PortalEquipamentos'
+import PortalEquipamentoDetalhe from '@/pages/portal/PortalEquipamentoDetalhe'
+import PortalAlertas from '@/pages/portal/PortalAlertas'
+import PortalRelatorios from '@/pages/portal/PortalRelatorios'
 import { ShieldCheck, Loader2 } from 'lucide-react'
+
+// Guard para rota interna da AltGruas (admin, gestor, tecnico)
+// Se for papel 'construtora', redireciona para o portal /portal
+function InternoRoute({ children }: { children: React.ReactElement }) {
+  const { isConstrutora, loading } = useAuth()
+
+  if (loading) return null
+
+  if (isConstrutora) {
+    return <Navigate to="/portal" replace />
+  }
+
+  return children
+}
+
+// Guard para a rota raiz "/"
+// Redireciona construtora para "/portal", e técnicos/gestores/admin para o Dashboard interno
+function IndexRoute() {
+  const { isConstrutora } = useAuth()
+  if (isConstrutora) {
+    return <Navigate to="/portal" replace />
+  }
+  return <Index />
+}
+
+// Guard para rota de usuários (apenas admin e gestor)
+function AdminRoute({ children }: { children: React.ReactElement }) {
+  const { isAdmin, isGestor, isConstrutora, loading } = useAuth()
+
+  if (loading) return null
+
+  if (isConstrutora) {
+    return <Navigate to="/portal" replace />
+  }
+
+  if (!isAdmin && !isGestor) {
+    return <Navigate to="/" replace />
+  }
+
+  return children
+}
 
 // Rota protegida: se não estiver autenticado, vai para /login
 function ProtectedLayout() {
@@ -81,14 +127,73 @@ const App = () => (
 
           {/* Rotas protegidas dentro do Layout */}
           <Route element={<ProtectedLayout />}>
-            <Route path="/" element={<Index />} />
-            <Route path="/equipamentos" element={<Equipamentos />} />
-            <Route path="/equipamentos/:id" element={<EquipamentoDetalhe />} />
-            <Route path="/obras" element={<Obras />} />
-            <Route path="/obras/:id" element={<ObraDetalhe />} />
-            <Route path="/alertas" element={<Alertas />} />
-            <Route path="/relatorios" element={<Relatorios />} />
-            <Route path="/usuarios" element={<Usuarios />} />
+            {/* Raiz dinâmica */}
+            <Route path="/" element={<IndexRoute />} />
+
+            {/* Rotas operacionais internas (AltGruas) */}
+            <Route
+              path="/equipamentos"
+              element={
+                <InternoRoute>
+                  <Equipamentos />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/equipamentos/:id"
+              element={
+                <InternoRoute>
+                  <EquipamentoDetalhe />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/obras"
+              element={
+                <InternoRoute>
+                  <Obras />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/obras/:id"
+              element={
+                <InternoRoute>
+                  <ObraDetalhe />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/alertas"
+              element={
+                <InternoRoute>
+                  <Alertas />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/relatorios"
+              element={
+                <InternoRoute>
+                  <Relatorios />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/usuarios"
+              element={
+                <AdminRoute>
+                  <Usuarios />
+                </AdminRoute>
+              }
+            />
+
+            {/* Rotas do Portal da Construtora (Fase 3 - Somente Leitura) */}
+            <Route path="/portal" element={<PortalDashboard />} />
+            <Route path="/portal/equipamentos" element={<PortalEquipamentos />} />
+            <Route path="/portal/equipamentos/:id" element={<PortalEquipamentoDetalhe />} />
+            <Route path="/portal/alertas" element={<PortalAlertas />} />
+            <Route path="/portal/relatorios" element={<PortalRelatorios />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

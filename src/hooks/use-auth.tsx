@@ -23,6 +23,7 @@ interface AuthContextType {
     password: string,
     nome?: string,
     papel?: PapelUsuario,
+    construtoraId?: string,
   ) => Promise<{ error: any; data?: any }>
   signIn: (email: string, password: string) => Promise<{ error: any }>
   signOut: () => Promise<{ error: any }>
@@ -33,6 +34,7 @@ interface AuthContextType {
   isAdmin: boolean
   isGestor: boolean
   isTecnico: boolean
+  isConstrutora: boolean
   canManageUsers: boolean
   canManageFleet: boolean // Criar/editar obras, equipamentos, configs de alerta
 }
@@ -80,9 +82,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const fetchProfile = useCallback(
     async (userId: string, userEmail?: string, userMetadata?: any) => {
       try {
-        const { data, error } = await supabase
+        const client = supabase as any
+        const { data, error } = await client
           .from('profiles')
-          .select('*')
+          .select('*, construtoras(id, nome)')
           .eq('id', userId)
           .maybeSingle()
 
@@ -91,11 +94,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         if (data) {
+          const construtoraNome = data.construtoras?.nome || undefined
           setProfile({
             id: data.id,
             email: data.email || userEmail || '',
             nome: data.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário'),
             papel: (data.papel as PapelUsuario) || 'tecnico',
+            construtoraId: data.construtora_id || undefined,
+            construtoraNome,
             createdAt: data.created_at,
             updatedAt: data.updated_at,
           })
@@ -104,11 +110,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           const fallbackNome =
             userMetadata?.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário')
           const fallbackPapel = (userMetadata?.papel as PapelUsuario) || 'tecnico'
+          const fallbackCid = userMetadata?.construtora_id || undefined
           setProfile({
             id: userId,
             email: userEmail || '',
             nome: fallbackNome,
             papel: fallbackPapel,
+            construtoraId: fallbackCid,
           })
         }
       } catch (err) {
@@ -178,16 +186,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     password: string,
     nome?: string,
     papel: PapelUsuario = 'tecnico',
+    construtoraId?: string,
   ) => {
     const nomeNormalizado = nome?.trim() || email.split('@')[0]
+    const metadata: any = {
+      nome: nomeNormalizado,
+      papel,
+    }
+    if (construtoraId) {
+      metadata.construtora_id = construtoraId
+    }
+
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
       options: {
-        data: {
-          nome: nomeNormalizado,
-          papel,
-        },
+        data: metadata,
         emailRedirectTo: `${window.location.origin}/`,
       },
     })
@@ -254,6 +268,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isAdmin = role === 'admin'
   const isGestor = role === 'gestor'
   const isTecnico = role === 'tecnico'
+  const isConstrutora = role === 'construtora'
   const canManageUsers = isAdmin
   const canManageFleet = isAdmin || isGestor
 
@@ -274,6 +289,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isAdmin,
       isGestor,
       isTecnico,
+      isConstrutora,
       canManageUsers,
       canManageFleet,
     }),
@@ -290,6 +306,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isAdmin,
       isGestor,
       isTecnico,
+      isConstrutora,
       canManageUsers,
       canManageFleet,
     ],

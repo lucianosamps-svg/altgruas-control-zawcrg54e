@@ -7,7 +7,89 @@ import {
   EventoFoto,
   PecaSubstituida,
   AlertaConfig,
+  Construtora,
 } from '@/types/prontuario'
+
+// ----------------------------------------------------
+// CONSTRUTORAS (Fase 3 - Portal da Construtora)
+// ----------------------------------------------------
+export async function carregarConstrutoras(): Promise<Construtora[]> {
+  const client = supabase as any
+  const { data, error } = await client
+    .from('construtoras')
+    .select('*')
+    .order('nome', { ascending: true })
+
+  if (error || !data) {
+    console.error('Erro ao carregar construtoras:', error)
+    return []
+  }
+
+  return data.map((c: any) => ({
+    id: c.id,
+    nome: c.nome,
+    cnpj: c.cnpj || undefined,
+    contato: c.contato || undefined,
+    email: c.email || undefined,
+    telefone: c.telefone || undefined,
+    endereco: c.endereco || undefined,
+    createdAt: c.created_at,
+    updatedAt: c.updated_at,
+  }))
+}
+
+export async function salvarConstrutora(construtora: {
+  id?: string
+  nome: string
+  cnpj?: string
+  contato?: string
+  email?: string
+  telefone?: string
+  endereco?: string
+}): Promise<Construtora | null> {
+  const client = supabase as any
+  const payload: any = {
+    nome: construtora.nome,
+    cnpj: construtora.cnpj || null,
+    contato: construtora.contato || null,
+    email: construtora.email || null,
+    telefone: construtora.telefone || null,
+    endereco: construtora.endereco || null,
+    updated_at: new Date().toISOString(),
+  }
+  if (construtora.id) {
+    payload.id = construtora.id
+  }
+
+  const { data, error } = await client.from('construtoras').upsert(payload).select('*').single()
+
+  if (error) {
+    console.error('Erro ao salvar construtora no Supabase:', error)
+    return null
+  }
+
+  return {
+    id: data.id,
+    nome: data.nome,
+    cnpj: data.cnpj || undefined,
+    contato: data.contato || undefined,
+    email: data.email || undefined,
+    telefone: data.telefone || undefined,
+    endereco: data.endereco || undefined,
+    createdAt: data.created_at,
+    updatedAt: data.updated_at,
+  }
+}
+
+export async function excluirConstrutora(id: string): Promise<boolean> {
+  const client = supabase as any
+  const { error } = await client.from('construtoras').delete().eq('id', id)
+  if (error) {
+    console.error('Erro ao excluir construtora:', error)
+    return false
+  }
+  return true
+}
 
 // Upload de arquivos (fotos de eventos ou PDFs de documentos) para o bucket público do Supabase
 export async function uploadArquivoSupabase(
@@ -62,6 +144,7 @@ export async function carregarObras(): Promise<Obra[]> {
     id: o.id,
     nome: o.nome,
     cliente: o.cliente || '',
+    construtoraId: o.construtora_id || undefined,
     endereco: o.endereco || '',
     contato: o.contato || '',
     responsavelTecnico: o.responsavel_tecnico || '',
@@ -75,6 +158,7 @@ export async function salvarObra(obra: Obra): Promise<Obra> {
     id: obra.id,
     nome: obra.nome,
     cliente: obra.cliente,
+    construtora_id: obra.construtoraId || null,
     endereco: obra.endereco,
     contato: obra.contato,
     responsavel_tecnico: obra.responsavelTecnico,

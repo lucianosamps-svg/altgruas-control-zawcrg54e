@@ -43,7 +43,7 @@ export default function Layout({ children }: LayoutProps) {
   const location = useLocation()
   const navigate = useNavigate()
   const { equipamentos, alertasAtivos, resetDados } = useApp()
-  const { profile, signOut, isAdmin, isGestor } = useAuth()
+  const { profile, signOut, isAdmin, isGestor, isConstrutora } = useAuth()
   const { isStandalone } = useInstallPromptState()
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -60,7 +60,9 @@ export default function Layout({ children }: LayoutProps) {
         ? 'Gestor de Frota'
         : profile?.papel === 'tecnico'
           ? 'Técnico de Campo'
-          : 'Construtora'
+          : profile?.construtoraNome
+            ? `Construtora (${profile.construtoraNome})`
+            : 'Portal Construtora'
 
   const iniciais =
     nomeExibicao
@@ -70,23 +72,30 @@ export default function Layout({ children }: LayoutProps) {
       .map((p) => p[0].toUpperCase())
       .join('') || 'AG'
 
-  const navItems = [
-    { label: 'Dashboard', path: '/', icon: LayoutDashboard },
-    { label: 'Equipamentos', path: '/equipamentos', icon: Wrench },
-    { label: 'Obras & Clientes', path: '/obras', icon: Building2 },
-    {
-      label: 'Alertas',
-      path: '/alertas',
-      icon: Bell,
-      badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
-    },
-    { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
-    {
-      label: 'Usuários & Papéis',
-      path: '/usuarios',
-      icon: Users,
-    },
-  ]
+  const navItems = isConstrutora
+    ? [
+        { label: 'Meu Canteiro', path: '/portal', icon: LayoutDashboard },
+        { label: 'Equipamentos', path: '/portal/equipamentos', icon: Wrench },
+        { label: 'Alertas & Validades', path: '/portal/alertas', icon: Bell },
+        { label: 'Laudos NR-18/35', path: '/portal/relatorios', icon: FileText },
+      ]
+    : [
+        { label: 'Dashboard', path: '/', icon: LayoutDashboard },
+        { label: 'Equipamentos', path: '/equipamentos', icon: Wrench },
+        { label: 'Obras & Clientes', path: '/obras', icon: Building2 },
+        {
+          label: 'Alertas',
+          path: '/alertas',
+          icon: Bell,
+          badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
+        },
+        { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
+        {
+          label: 'Usuários & Construtoras',
+          path: '/usuarios',
+          icon: Users,
+        },
+      ]
 
   // Resultados de busca rápida global
   const searchResults = searchQuery.trim()
@@ -118,6 +127,11 @@ export default function Layout({ children }: LayoutProps) {
   // Título da página baseado na rota
   const getPageTitle = () => {
     const path = location.pathname
+    if (path === '/portal') return `Portal do Cliente — ${profile?.construtoraNome || 'Painel'}`
+    if (path === '/portal/equipamentos') return 'Equipamentos no Canteiro (Somente Leitura)'
+    if (path.startsWith('/portal/equipamentos/')) return 'Ficha do Equipamento (Somente Leitura)'
+    if (path === '/portal/alertas') return 'Alertas & Prazos da Sua Construtora'
+    if (path === '/portal/relatorios') return 'Relatórios Técnicos & Conformidade NR-18'
     if (path === '/') return 'Dashboard Geral'
     if (path === '/equipamentos') return 'Frota de Equipamentos'
     if (path.startsWith('/equipamentos/')) return 'Ficha do Equipamento'
@@ -125,7 +139,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path.startsWith('/obras/')) return 'Ficha da Obra'
     if (path === '/alertas') return 'Central de Alertas & Conformidade'
     if (path === '/relatorios') return 'Gerador de Relatórios e Laudos'
-    if (path === '/usuarios') return 'Gestão de Usuários & Papéis'
+    if (path === '/usuarios') return 'Gestão de Usuários & Construtoras'
     return 'AltGruas Control'
   }
 
@@ -140,13 +154,13 @@ export default function Layout({ children }: LayoutProps) {
               <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
             </div>
             <div>
-              <span className="font-extrabold text-xl tracking-tight text-white block leading-none">
+              <h1 className="text-xl font-black text-[#0F4C5C] tracking-tight leading-none">
                 AltGruas
+              </h1>
+              <span className="text-[10px] font-semibold text-[#FF8C42] uppercase tracking-wider block mt-0.5">
+                {isConstrutora ? 'Portal do Cliente' : 'Control'}
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-[#FF8C42] font-semibold">
-                Control
-              </span>
-            </div>
+            </div>{' '}
           </div>
 
           {/* Navegação */}
@@ -190,13 +204,15 @@ export default function Layout({ children }: LayoutProps) {
 
         {/* Rodapé da Sidebar - Usuário & Ações */}
         <div className="p-4 border-t border-white/10 bg-black/10 space-y-3">
-          <button
-            onClick={() => setModalEventoOpen(true)}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-[#FF8C42] hover:bg-[#E6782E] text-white rounded-xl font-bold text-xs shadow-md transition-transform hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>Registrar Serviço</span>
-          </button>
+          {!isConstrutora && (
+            <button
+              onClick={() => setModalEventoOpen(true)}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-[#FF8C42] hover:bg-[#E6782E] text-white rounded-xl font-bold text-xs shadow-md transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>Registrar Serviço</span>
+            </button>
+          )}
 
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2.5 overflow-hidden">
@@ -307,15 +323,17 @@ export default function Layout({ children }: LayoutProps) {
             </div>
 
             <div className="pt-4 border-t border-white/15 space-y-3">
-              <Button
-                onClick={() => {
-                  setMobileMenuOpen(false)
-                  setModalEventoOpen(true)
-                }}
-                className="w-full bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-sm h-11"
-              >
-                + Registrar Serviço
-              </Button>
+              {!isConstrutora && (
+                <Button
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    setModalEventoOpen(true)
+                  }}
+                  className="w-full bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-sm h-11"
+                >
+                  + Registrar Serviço
+                </Button>
+              )}
 
               {!isStandalone && (
                 <Button
@@ -502,13 +520,15 @@ export default function Layout({ children }: LayoutProps) {
             )}
 
             {/* Botão Registrar Serviço Desktop */}
-            <Button
-              onClick={() => setModalEventoOpen(true)}
-              className="hidden sm:inline-flex bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 px-3.5 rounded-lg shadow-sm"
-            >
-              <PlusCircle className="w-4 h-4 mr-1.5" />
-              Registrar Serviço
-            </Button>
+            {!isConstrutora && (
+              <Button
+                onClick={() => setModalEventoOpen(true)}
+                className="hidden sm:inline-flex bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 px-3.5 rounded-lg shadow-sm"
+              >
+                <PlusCircle className="w-4 h-4 mr-1.5" />
+                Registrar Serviço
+              </Button>
+            )}
           </div>
         </header>
 
@@ -523,19 +543,23 @@ export default function Layout({ children }: LayoutProps) {
         </footer>
       </div>
 
-      {/* FAB MOBILE (≤640px) - Botão Flutuante circular 60px no canto inferior direito */}
-      <div className="fixed bottom-6 right-6 z-40 sm:hidden">
-        <button
-          onClick={() => setModalEventoOpen(true)}
-          className="w-14 h-14 rounded-full bg-[#FF8C42] text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
-          aria-label="Registrar Serviço"
-        >
-          <PlusCircle className="w-7 h-7" />
-        </button>
-      </div>
+      {/* FAB MOBILE (≤640px) - Apenas para técnicos e gestores */}
+      {!isConstrutora && (
+        <div className="fixed bottom-6 right-6 z-40 sm:hidden">
+          <button
+            onClick={() => setModalEventoOpen(true)}
+            className="w-14 h-14 rounded-full bg-[#FF8C42] text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+            aria-label="Registrar Serviço"
+          >
+            <PlusCircle className="w-7 h-7" />
+          </button>
+        </div>
+      )}
 
       {/* MODAL GLOBAL DE REGISTRO DE EVENTO */}
-      <ModalRegistroEvento open={modalEventoOpen} onOpenChange={setModalEventoOpen} />
+      {!isConstrutora && (
+        <ModalRegistroEvento open={modalEventoOpen} onOpenChange={setModalEventoOpen} />
+      )}
     </div>
   )
 }

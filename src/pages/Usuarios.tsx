@@ -19,7 +19,8 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
-import { PerfilUsuario, PapelUsuario } from '@/types/prontuario'
+import { PerfilUsuario, PapelUsuario, Construtora } from '@/types/prontuario'
+import { useApp } from '@/context/AppContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -44,13 +45,26 @@ import { ModalModelosEmail } from '@/components/ModalModelosEmail'
 
 export default function Usuarios() {
   const { profile, isAdmin, isGestor, canManageUsers } = useAuth()
+  const { construtoras, adicionarConstrutora, recarregarConstrutoras } = useApp()
   const [usuarios, setUsuarios] = useState<PerfilUsuario[]>([])
   const [loading, setLoading] = useState(true)
   const [busca, setBusca] = useState('')
   const [filtroPapel, setFiltroPapel] = useState<string>('todos')
 
+  // Abas de visualização (Usuários / Gestão de Construtoras)
+  const [abaAtiva, setAbaAtiva] = useState<'usuarios' | 'construtoras'>('usuarios')
+
   // Modal Modelos de E-mail
   const [modalTemplatesOpen, setModalTemplatesOpen] = useState(false)
+
+  // Modal Nova Construtora rápida
+  const [modalNovaConstrutoraOpen, setModalNovaConstrutoraOpen] = useState(false)
+  const [novaConstrutoraNome, setNovaConstrutoraNome] = useState('')
+  const [novaConstrutoraCnpj, setNovaConstrutoraCnpj] = useState('')
+  const [novaConstrutoraContato, setNovaConstrutoraContato] = useState('')
+  const [novaConstrutoraEmail, setNovaConstrutoraEmail] = useState('')
+  const [novaConstrutoraTel, setNovaConstrutoraTel] = useState('')
+  const [salvandoConstrutora, setSalvandoConstrutora] = useState(false)
 
   // Modal Novo Usuário
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
@@ -58,6 +72,7 @@ export default function Usuarios() {
   const [novoEmail, setNovoEmail] = useState('')
   const [novaSenha, setNovaSenha] = useState('')
   const [novoPapel, setNovoPapel] = useState<PapelUsuario>('tecnico')
+  const [novoConstrutoraId, setNovoConstrutoraId] = useState<string>('')
   const [criando, setCriando] = useState(false)
   const [erroModal, setErroModal] = useState<string | null>(null)
 
@@ -67,21 +82,26 @@ export default function Usuarios() {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select('*, construtoras(id, nome)')
         .order('created_at', { ascending: true })
 
       if (error) {
         console.error('Erro ao listar perfis:', error)
         toast.error('Erro ao carregar lista de usuários')
       } else {
-        const formatados: PerfilUsuario[] = (data || []).map((row: any) => ({
-          id: row.id,
-          email: row.email,
-          nome: row.nome,
-          papel: row.papel as PapelUsuario,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-        }))
+        const formatados: PerfilUsuario[] = (data || []).map((row: any) => {
+          const cNome = row.construtoras?.nome || undefined
+          return {
+            id: row.id,
+            email: row.email,
+            nome: row.nome,
+            papel: row.papel as PapelUsuario,
+            construtoraId: row.construtora_id || undefined,
+            construtoraNome: cNome,
+            createdAt: row.created_at,
+            updatedAt: row.updated_at,
+          }
+        })
         setUsuarios(formatados)
       }
     } catch (err) {
@@ -110,19 +130,31 @@ export default function Usuarios() {
       return
     }
 
+    if (novoPapel === 'construtora' && !novoConstrutoraId) {
+      setErroModal(
+        'Para o papel Construtora, você deve selecionar qual construtora ela representa.',
+      )
+      return
+    }
+
     setCriando(true)
 
     try {
-      // Cria a conta no Supabase Auth com metadata de papel e nome
+      // Cria a conta no Supabase Auth com metadata de papel, nome e construtora_id
       const emailLimpo = novoEmail.trim().toLowerCase()
+      const metadata: any = {
+        nome: novoNome.trim(),
+        papel: novoPapel,
+      }
+      if (novoPapel === 'construtora' && novoConstrutoraId) {
+        metadata.construtora_id = novoConstrutoraId
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email: emailLimpo,
         password: novaSenha,
         options: {
-          data: {
-            nome: novoNome.trim(),
-            papel: novoPapel,
-          },
+          data: metadata,
         },
       })
 
@@ -134,12 +166,14 @@ export default function Usuarios() {
       // Se a conta foi criada, a trigger handle_new_user já cuida de inserir na tabela profiles.
       // Opcionalmente atualizamos caso tenha metadados específicos.
       if (data?.user) {
-        const { error: upsertErr } = await supabase.from('profiles').upsert({
+        const profilePayload: any = {
           id: data.user.id,
           email: emailLimpo,
           nome: novoNome.trim(),
           papel: novoPapel,
-        })
+          construtora_id: novoPapel === 'construtora' ? novoConstrutoraId : null,
+        }
+        const { error: upsertErr } = await supabase.from('profiles').upsert(profilePayload)
         if (upsertErr) {
           console.warn('Aviso upsert profile:', upsertErr)
         }
@@ -154,6 +188,7 @@ export default function Usuarios() {
       setNovoEmail('')
       setNovaSenha('')
       setNovoPapel('tecnico')
+      setNovoConstrutoraId('')
 
       // Recarrega lista
       await carregarUsuarios()
@@ -162,6 +197,44 @@ export default function Usuarios() {
       setErroModal(err.message || 'Falha inesperada ao cadastrar usuário.')
     } finally {
       setCriando(false)
+    }
+  }
+
+  // Criar construtora rápida
+  const handleCriarConstrutoraRapida = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!novaConstrutoraNome.trim()) {
+      toast.error('Informe o nome da construtora.')
+      return
+    }
+
+    setSalvandoConstrutora(true)
+    try {
+      const criada = await adicionarConstrutora({
+        nome: novaConstrutoraNome.trim(),
+        cnpj: novaConstrutoraCnpj.trim() || undefined,
+        contato: novaConstrutoraContato.trim() || undefined,
+        email: novaConstrutoraEmail.trim() || undefined,
+        telefone: novaConstrutoraTel.trim() || undefined,
+      })
+
+      if (criada) {
+        toast.success(`Construtora ${criada.nome} cadastrada com sucesso!`)
+        setModalNovaConstrutoraOpen(false)
+        setNovoConstrutoraId(criada.id)
+        setNovaConstrutoraNome('')
+        setNovaConstrutoraCnpj('')
+        setNovaConstrutoraContato('')
+        setNovaConstrutoraEmail('')
+        setNovaConstrutoraTel('')
+      } else {
+        toast.error('Erro ao cadastrar construtora.')
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error('Erro ao cadastrar construtora.')
+    } finally {
+      setSalvandoConstrutora(false)
     }
   }
 
@@ -231,7 +304,7 @@ export default function Usuarios() {
   })
 
   // Helpers visuais
-  const getPapelBadge = (papel: PapelUsuario) => {
+  const getPapelBadge = (papel: PapelUsuario, construtoraNome?: string) => {
     switch (papel) {
       case 'admin':
         return (
@@ -254,7 +327,8 @@ export default function Usuarios() {
       case 'construtora':
         return (
           <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-bold text-[11px] gap-1">
-            <Building className="w-3 h-3 text-amber-600" /> Construtora (Fase 3)
+            <Building className="w-3 h-3 text-amber-600" />
+            {construtoraNome ? `Construtora (${construtoraNome})` : 'Portal Construtora'}
           </Badge>
         )
       default:
@@ -326,6 +400,33 @@ export default function Usuarios() {
         </div>
       </div>
 
+      {/* ABAS: USUÁRIOS & PAPÉIS vs CADASTRO DE CONSTRUTORAS */}
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+        <button
+          onClick={() => setAbaAtiva('usuarios')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            abaAtiva === 'usuarios'
+              ? 'bg-[#0F4C5C] text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>Usuários do Sistema ({usuarios.length})</span>
+        </button>
+
+        <button
+          onClick={() => setAbaAtiva('construtoras')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            abaAtiva === 'construtoras'
+              ? 'bg-[#0F4C5C] text-white shadow-sm'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <Building className="w-4 h-4" />
+          <span>Construtoras Cadastradas ({construtoras.length})</span>
+        </button>
+      </div>
+
       {/* AVISO DE PERMISSÃO / PAPEL ATUAL */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
@@ -360,146 +461,251 @@ export default function Usuarios() {
         </div>
       </div>
 
-      {/* FILTROS E BUSCA */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="relative sm:col-span-2">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <Input
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar por nome ou e-mail..."
-              className="pl-9 h-9 text-xs"
-            />
+      {abaAtiva === 'usuarios' ? (
+        <>
+          {/* FILTROS E BUSCA */}
+          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="relative sm:col-span-2">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  value={busca}
+                  onChange={(e) => setBusca(e.target.value)}
+                  placeholder="Buscar por nome ou e-mail..."
+                  className="pl-9 h-9 text-xs"
+                />
+              </div>
+
+              <div>
+                <Select value={filtroPapel} onValueChange={setFiltroPapel}>
+                  <SelectTrigger className="h-9 text-xs">
+                    <SelectValue placeholder="Filtrar por Papel" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="todos">Todos os Papéis</SelectItem>
+                    <SelectItem value="admin">Administrador Geral</SelectItem>
+                    <SelectItem value="gestor">Gestor de Frota</SelectItem>
+                    <SelectItem value="tecnico">Técnico de Campo</SelectItem>
+                    <SelectItem value="construtora">Construtora (Portal)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </div>
 
-          <div>
-            <Select value={filtroPapel} onValueChange={setFiltroPapel}>
-              <SelectTrigger className="h-9 text-xs">
-                <SelectValue placeholder="Filtrar por Papel" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todos">Todos os Papéis</SelectItem>
-                <SelectItem value="admin">Administrador Geral</SelectItem>
-                <SelectItem value="gestor">Gestor de Frota</SelectItem>
-                <SelectItem value="tecnico">Técnico de Campo</SelectItem>
-                <SelectItem value="construtora">Construtora (Fase 3)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </div>
-
-      {/* TABELA DE USUÁRIOS */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
-              <tr>
-                <th className="py-3.5 px-6">Usuário</th>
-                <th className="py-3.5 px-6">E-mail</th>
-                <th className="py-3.5 px-6">Papel no Sistema</th>
-                <th className="py-3.5 px-6">Permissões Principais</th>
-                <th className="py-3.5 px-6">Data de Cadastro</th>
-                {isAdmin && <th className="py-3.5 px-6 text-right">Ações</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
-                    Carregando usuários cadastrados...
-                  </td>
-                </tr>
-              ) : usuariosFiltrados.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
-                    Nenhum usuário encontrado com os filtros informados.
-                  </td>
-                </tr>
-              ) : (
-                usuariosFiltrados.map((u) => {
-                  const isCurrent = u.id === profile?.id
-                  return (
-                    <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3.5 px-6">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] font-bold flex items-center justify-center shrink-0 text-xs">
-                            {u.nome ? u.nome.substring(0, 2).toUpperCase() : 'U'}
-                          </div>
-                          <div>
-                            <span className="font-bold text-slate-900 block leading-tight">
-                              {u.nome}
-                            </span>
-                            {isCurrent && (
-                              <span className="text-[10px] text-[#FF8C42] font-semibold">
-                                (Você)
-                              </span>
-                            )}
-                          </div>
-                        </div>
+          {/* TABELA DE USUÁRIOS */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
+                  <tr>
+                    <th className="py-3.5 px-6">Usuário</th>
+                    <th className="py-3.5 px-6">E-mail</th>
+                    <th className="py-3.5 px-6">Papel no Sistema</th>
+                    <th className="py-3.5 px-6">Construtora Vinculada</th>
+                    <th className="py-3.5 px-6">Data de Cadastro</th>
+                    {isAdmin && <th className="py-3.5 px-6 text-right">Ações</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                        Carregando usuários cadastrados...
                       </td>
-
-                      <td className="py-3.5 px-6 font-mono text-slate-700">{u.email}</td>
-
-                      <td className="py-3.5 px-6">
-                        {isAdmin && !isCurrent ? (
-                          <Select
-                            value={u.papel}
-                            onValueChange={(val: PapelUsuario) => handleAlterarPapel(u.id, val)}
-                          >
-                            <SelectTrigger className="h-7 text-xs w-44">
-                              <SelectValue>{getPapelBadge(u.papel)}</SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="admin">Administrador</SelectItem>
-                              <SelectItem value="gestor">Gestor de Frota</SelectItem>
-                              <SelectItem value="tecnico">Técnico de Campo</SelectItem>
-                              <SelectItem value="construtora">Construtora</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          getPapelBadge(u.papel)
-                        )}
-                      </td>
-
-                      <td className="py-3.5 px-6 text-[11px] text-slate-500">
-                        {u.papel === 'admin' && 'Tudo + Gestão de Usuários + Exclusões'}
-                        {u.papel === 'gestor' && 'Cadastra Equipamentos, Obras, Docs e Eventos'}
-                        {u.papel === 'tecnico' &&
-                          'Registra Serviços, Fotos e Consulta toda a frota'}
-                        {u.papel === 'construtora' &&
-                          'Visualização restrita da própria obra (Fase 3)'}
-                      </td>
-
-                      <td className="py-3.5 px-6 text-slate-500">
-                        {u.createdAt ? new Date(u.createdAt).toLocaleDateString('pt-BR') : '—'}
-                      </td>
-
-                      {isAdmin && (
-                        <td className="py-3.5 px-6 text-right">
-                          {!isCurrent && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleExcluirUsuario(u.id, u.nome)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 h-8"
-                              title="Remover usuário"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          )}
-                        </td>
-                      )}
                     </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                  ) : usuariosFiltrados.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                        Nenhum usuário encontrado com os filtros informados.
+                      </td>
+                    </tr>
+                  ) : (
+                    usuariosFiltrados.map((u) => {
+                      const isCurrent = u.id === profile?.id
+                      return (
+                        <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
+                          <td className="py-3.5 px-6">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] font-bold flex items-center justify-center shrink-0 text-xs">
+                                {u.nome ? u.nome.substring(0, 2).toUpperCase() : 'U'}
+                              </div>
+                              <div>
+                                <span className="font-bold text-slate-900 block leading-tight">
+                                  {u.nome}
+                                </span>
+                                {isCurrent && (
+                                  <span className="text-[10px] text-[#FF8C42] font-semibold">
+                                    (Você)
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </td>
 
+                          <td className="py-3.5 px-6 font-mono text-slate-700">{u.email}</td>
+
+                          <td className="py-3.5 px-6">
+                            {isAdmin && !isCurrent ? (
+                              <Select
+                                value={u.papel}
+                                onValueChange={(val: PapelUsuario) => handleAlterarPapel(u.id, val)}
+                              >
+                                <SelectTrigger className="h-7 text-xs w-44">
+                                  <SelectValue>
+                                    {getPapelBadge(u.papel, u.construtoraNome)}
+                                  </SelectValue>
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="admin">Administrador</SelectItem>
+                                  <SelectItem value="gestor">Gestor de Frota</SelectItem>
+                                  <SelectItem value="tecnico">Técnico de Campo</SelectItem>
+                                  <SelectItem value="construtora">Construtora</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            ) : (
+                              getPapelBadge(u.papel, u.construtoraNome)
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-6 text-slate-600">
+                            {u.papel === 'construtora' ? (
+                              u.construtoraNome ? (
+                                <span className="font-bold text-[#0F4C5C] flex items-center gap-1.5">
+                                  <Building className="w-3.5 h-3.5 text-[#FF8C42]" />
+                                  {u.construtoraNome}
+                                </span>
+                              ) : (
+                                <span className="text-amber-600 italic">Não vinculada</span>
+                              )
+                            ) : (
+                              <span className="text-slate-400">Uso interno AltGruas</span>
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-6 text-slate-500">
+                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString('pt-BR') : '—'}
+                          </td>
+
+                          {isAdmin && (
+                            <td className="py-3.5 px-6 text-right">
+                              {!isCurrent && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleExcluirUsuario(u.id, u.nome)}
+                                  className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 h-8"
+                                  title="Remover usuário"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      )
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      ) : (
+        /* ABA: GESTÃO DE CONSTRUTORAS */
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-slate-500">
+              Construtoras parceiras cadastradas. Cada construtora tem acesso somente leitura aos
+              equipamentos alocados em suas obras.
+            </p>
+            {canManageUsers && (
+              <Button
+                onClick={() => setModalNovaConstrutoraOpen(true)}
+                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
+              >
+                <Building className="w-4 h-4 mr-1.5" /> Nova Construtora
+              </Button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {construtoras.length === 0 ? (
+              <div className="col-span-full bg-white p-10 text-center rounded-2xl border border-slate-200">
+                <Building className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm font-bold text-slate-700">Nenhuma construtora cadastrada</p>
+                <p className="text-xs text-slate-500 mt-1">
+                  Cadastre as construtoras para vincular às obras e liberar o Portal da Construtora.
+                </p>
+                <Button
+                  onClick={() => setModalNovaConstrutoraOpen(true)}
+                  className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs mt-4"
+                >
+                  Cadastrar Primeira Construtora
+                </Button>
+              </div>
+            ) : (
+              construtoras.map((c) => {
+                const usuariosDesta = usuarios.filter((u) => u.construtoraId === c.id)
+                return (
+                  <div
+                    key={c.id}
+                    className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center font-bold">
+                          <Building className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-sm text-slate-900 leading-tight">
+                            {c.nome}
+                          </h4>
+                          {c.cnpj && (
+                            <span className="text-[11px] text-slate-500 font-mono">
+                              CNPJ: {c.cnpj}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-[10px]">
+                        {usuariosDesta.length} usuário(s)
+                      </Badge>
+                    </div>
+
+                    <div className="space-y-1 text-xs text-slate-600 border-t border-slate-100 pt-2">
+                      {c.contato && (
+                        <p>
+                          Contato: <strong>{c.contato}</strong>
+                        </p>
+                      )}
+                      {c.email && (
+                        <p>
+                          E-mail: <span className="font-mono">{c.email}</span>
+                        </p>
+                      )}
+                      {c.telefone && (
+                        <p>
+                          Telefone: <span>{c.telefone}</span>
+                        </p>
+                      )}
+                      {c.endereco && <p className="text-slate-500 text-[11px]">{c.endereco}</p>}
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                      <span className="text-[11px] text-slate-400">
+                        {usuariosDesta.length > 0
+                          ? `Acessos: ${usuariosDesta.map((u) => u.nome).join(', ')}`
+                          : 'Nenhum login criado'}
+                      </span>
+                    </div>
+                  </div>
+                )
+              })
+            )}
+          </div>
+        </div>
+      )}
       {/* MODAL NOVO USUÁRIO */}
       <Dialog open={modalNovoOpen} onOpenChange={setModalNovoOpen}>
         <DialogContent className="max-w-md">
@@ -589,11 +795,51 @@ export default function Usuarios() {
                     </SelectItem>
                   )}
                   <SelectItem value="construtora">
-                    Construtora (Portal da construtora - Fase 3)
+                    Construtora (Portal do Cliente — Somente Leitura)
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
+
+            {/* SE O PAPEL FOR CONSTRUTORA, EXIGE VÍNCULO A UMA CONSTRUTORA */}
+            {novoPapel === 'construtora' && (
+              <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200/80 space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-bold text-amber-900">
+                    Vincular à Construtora *
+                  </Label>
+                  <button
+                    type="button"
+                    onClick={() => setModalNovaConstrutoraOpen(true)}
+                    className="text-[11px] font-bold text-[#FF8C42] hover:underline"
+                  >
+                    + Criar nova agora
+                  </button>
+                </div>
+                <Select value={novoConstrutoraId} onValueChange={setNovoConstrutoraId}>
+                  <SelectTrigger className="text-xs h-9 bg-white">
+                    <SelectValue placeholder="Selecione a construtora..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {construtoras.length === 0 ? (
+                      <SelectItem value="none" disabled>
+                        Nenhuma construtora cadastrada
+                      </SelectItem>
+                    ) : (
+                      construtoras.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+                <span className="text-[11px] text-amber-800 block">
+                  Este usuário só poderá visualizar as obras e equipamentos alocados para esta
+                  construtora, sem permissão de edição.
+                </span>
+              </div>
+            )}
 
             <DialogFooter className="border-t pt-3 mt-4">
               <Button
@@ -611,6 +857,100 @@ export default function Usuarios() {
                 className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
               >
                 {criando ? 'Criando Conta...' : 'Cadastrar Usuário'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL NOVA CONSTRUTORA RÁPIDA */}
+      <Dialog open={modalNovaConstrutoraOpen} onOpenChange={setModalNovaConstrutoraOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+              <Building className="w-5 h-5 text-[#FF8C42]" />
+              Cadastrar Construtora
+            </DialogTitle>
+            <DialogDescription>
+              Cadastre a construtora para vincular às obras e permitir acessos ao portal.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleCriarConstrutoraRapida} className="space-y-3 py-1 text-xs">
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">
+                Razão Social / Nome Fantasia *
+              </Label>
+              <Input
+                required
+                value={novaConstrutoraNome}
+                onChange={(e) => setNovaConstrutoraNome(e.target.value)}
+                placeholder="Ex: Construtora Cyrela / Mendes & Cia"
+                className="mt-1 text-xs h-9"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">CNPJ</Label>
+                <Input
+                  value={novaConstrutoraCnpj}
+                  onChange={(e) => setNovaConstrutoraCnpj(e.target.value)}
+                  placeholder="00.000.000/0001-00"
+                  className="mt-1 text-xs h-9 font-mono"
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs font-semibold text-slate-700">Telefone / Ramal</Label>
+                <Input
+                  value={novaConstrutoraTel}
+                  onChange={(e) => setNovaConstrutoraTel(e.target.value)}
+                  placeholder="(11) 3000-0000"
+                  className="mt-1 text-xs h-9"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">
+                Contato / Engenheiro Responsável
+              </Label>
+              <Input
+                value={novaConstrutoraContato}
+                onChange={(e) => setNovaConstrutoraContato(e.target.value)}
+                placeholder="Ex: Eng. Rafael Almeida"
+                className="mt-1 text-xs h-9"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">E-mail de Contato</Label>
+              <Input
+                type="email"
+                value={novaConstrutoraEmail}
+                onChange={(e) => setNovaConstrutoraEmail(e.target.value)}
+                placeholder="engenharia@construtora.com.br"
+                className="mt-1 text-xs h-9"
+              />
+            </div>
+
+            <DialogFooter className="border-t pt-3 mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setModalNovaConstrutoraOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={salvandoConstrutora}
+                size="sm"
+                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+              >
+                {salvandoConstrutora ? 'Salvando...' : 'Salvar Construtora'}
               </Button>
             </DialogFooter>
           </form>
