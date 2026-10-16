@@ -365,30 +365,9 @@ function generateIconPng(size, isMaskable) {
 }
 
 function ensureIcons() {
-  const publicDir = path.resolve(__dirname, '../public')
-  if (!fs.existsSync(publicDir)) return
-
-  const target192 = path.join(publicDir, 'icon-192.png')
-  const target512 = path.join(publicDir, 'icon-512.png')
-  const targetMaskable512 = path.join(publicDir, 'icon-maskable-512.png')
-  const targetMaskable192 = path.join(publicDir, 'icon-maskable-192.png')
-  const targetApple = path.join(publicDir, 'apple-touch-icon.png')
-
-  if (!fs.existsSync(target192)) {
-    fs.writeFileSync(target192, generateIconPng(192, false))
-  }
-  if (!fs.existsSync(target512)) {
-    fs.writeFileSync(target512, generateIconPng(512, false))
-  }
-  if (!fs.existsSync(targetMaskable512)) {
-    fs.writeFileSync(targetMaskable512, generateIconPng(512, true))
-  }
-  if (!fs.existsSync(targetMaskable192)) {
-    fs.writeFileSync(targetMaskable192, generateIconPng(192, true))
-  }
-  if (!fs.existsSync(targetApple)) {
-    fs.writeFileSync(targetApple, generateIconPng(180, false))
-  }
+  // Os ícones PWA e favicons foram gerados a partir do asset oficial da AltGruas Control
+  // (src/assets/imagemgerada1792171310729-ef8e8.png)
+  // Mantemos o stub para compatibilidade sem sobrescrever os arquivos gerados.
 }
 
 try {

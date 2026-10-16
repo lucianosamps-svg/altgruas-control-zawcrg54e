@@ -193,9 +193,11 @@ export function InstallPrompt() {
           <div className="bg-[#0F4C5C] text-white p-4 rounded-2xl shadow-2xl border border-white/20 flex flex-col gap-3 backdrop-blur-md">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FF9F5A] to-[#FF8C42] flex items-center justify-center shrink-0 shadow-lg border border-white/20">
-                  <ShieldCheck className="w-6 h-6 text-white stroke-[2.2]" />
-                </div>
+                <img
+                  src="/icon-192.png"
+                  alt="AltGruas Control"
+                  className="w-11 h-11 rounded-xl object-contain shrink-0 shadow-lg border border-white/20 bg-[#0D3B45]"
+                />
                 <div>
                   <p className="font-bold text-sm text-white leading-tight">
                     Instalar AltGruas Control
@@ -253,9 +255,11 @@ export function InstallPrompt() {
       <Dialog open={showHelpModal} onOpenChange={setShowHelpModal}>
         <DialogContent className="max-w-md p-6 bg-white text-slate-800 rounded-2xl">
           <DialogHeader>
-            <div className="w-12 h-12 rounded-2xl bg-[#0F4C5C] text-[#FF8C42] flex items-center justify-center mb-2 mx-auto shadow-md">
-              <ShieldCheck className="w-7 h-7" />
-            </div>
+            <img
+              src="/icon-192.png"
+              alt="AltGruas Control"
+              className="w-14 h-14 rounded-2xl mx-auto mb-2 shadow-md border border-slate-200 bg-[#0D3B45] object-contain"
+            />
             <DialogTitle className="text-lg font-bold text-center text-[#0F4C5C]">
               Como instalar o AltGruas Control
             </DialogTitle>

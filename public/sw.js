@@ -1,7 +1,7 @@
 // Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets da aplicação, navegação resiliente e cache seguro
 
-const CACHE_NAME = 'altgruas-pwa-v17-ficha-obra-construtora'
+const CACHE_NAME = 'altgruas-pwa-v18-novo-favicon-icone-oficial'
 
 // Assets críticos pre-cacheados na instalação
 const PRECACHE_ASSETS = [
@@ -13,8 +13,8 @@ const PRECACHE_ASSETS = [
   '/icon-maskable-192.png',
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
-  '/icon.svg',
-  '/icon-maskable.svg',
+  '/favicon-32x32.png',
+  '/favicon-16x16.png',
   '/favicon.ico',
 ]
 
