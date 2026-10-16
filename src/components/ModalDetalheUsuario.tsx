@@ -47,6 +47,7 @@ export interface ModalDetalheUsuarioProps {
   isAdmin: boolean
   isGestor: boolean
   currentUserId?: string
+  onConfirmarEmailAgora?: (usuario: PerfilUsuario) => Promise<void>
   onReenviarConfirmacao?: (usuario: PerfilUsuario) => Promise<void>
   onAlterarPapel?: (
     userId: string,
@@ -65,11 +66,13 @@ export function ModalDetalheUsuario({
   isAdmin,
   isGestor,
   currentUserId,
+  onConfirmarEmailAgora,
   onReenviarConfirmacao,
   onAlterarPapel,
   onAlterarConstrutoraVinculada,
   onNavegarParaConstrutora,
 }: ModalDetalheUsuarioProps) {
+  const [confirmando, setConfirmando] = useState(false)
   const [reenviando, setReenviando] = useState(false)
   const [salvandoPapel, setSalvandoPapel] = useState(false)
   const [salvandoConstrutora, setSalvandoConstrutora] = useState(false)
@@ -86,6 +89,16 @@ export function ModalDetalheUsuario({
   const handleCopiarEmail = () => {
     navigator.clipboard.writeText(usuario.email)
     toast.success('E-mail copiado para a área de transferência!')
+  }
+
+  const handleDispararConfirmacaoManual = async () => {
+    if (!onConfirmarEmailAgora) return
+    setConfirmando(true)
+    try {
+      await onConfirmarEmailAgora(usuario)
+    } finally {
+      setConfirmando(false)
+    }
   }
 
   const handleDispararReenvio = async () => {
@@ -273,25 +286,43 @@ export function ModalDetalheUsuario({
               )}
             </div>
 
-            {/* Ação de reenvio de confirmação (apenas admin ou gestor) */}
+            {/* Ações de ativação / confirmação manual (apenas admin ou gestor) */}
             {podeGerenciar && (
-              <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between">
-                <span className="text-[11px] text-slate-600">
-                  {usuario.isConfirmed
-                    ? 'Deseja reenviar o link de ativação mesmo já confirmado?'
-                    : 'A conta aguarda validação do e-mail para primeiro acesso.'}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={reenviando}
-                  onClick={handleDispararReenvio}
-                  className="h-7 px-2.5 text-[11px] font-bold border-amber-300 text-amber-800 hover:bg-amber-50 gap-1.5"
-                >
-                  <Send className={`w-3 h-3 ${reenviando ? 'animate-pulse' : ''}`} />
-                  <span>{reenviando ? 'Enviando...' : 'Reenviar Confirmação'}</span>
-                </Button>
+              <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span className="text-[11px] text-slate-600">
+                    {usuario.isConfirmed
+                      ? 'Deseja reenviar o link de ativação mesmo já confirmado?'
+                      : 'O admin pode confirmar direto pelo botão, ou aguardar o e-mail automático.'}
+                  </span>
+                  <div className="flex items-center gap-1.5 self-end sm:self-auto flex-wrap justify-end">
+                    {!usuario.isConfirmed && onConfirmarEmailAgora && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={confirmando || reenviando}
+                        onClick={handleDispararConfirmacaoManual}
+                        className="h-7 px-2.5 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-sm"
+                        title="Confirmar imediatamente o e-mail deste usuário sem depender do e-mail chegar"
+                      >
+                        <CheckCircle2 className={`w-3 h-3 ${confirmando ? 'animate-spin' : ''}`} />
+                        <span>{confirmando ? 'Confirmando...' : 'Confirmar e-mail agora'}</span>
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={reenviando || confirmando}
+                      onClick={handleDispararReenvio}
+                      className="h-7 px-2.5 text-[11px] font-bold border-amber-300 text-amber-800 hover:bg-amber-50 gap-1.5"
+                      title="Reenviar e-mail de ativação automático"
+                    >
+                      <Send className={`w-3 h-3 ${reenviando ? 'animate-pulse' : ''}`} />
+                      <span>{reenviando ? 'Enviando...' : 'Reenviar Confirmação'}</span>
+                    </Button>
+                  </div>
+                </div>
               </div>
             )}
           </div>

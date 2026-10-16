@@ -137,7 +137,8 @@ export function ModalLinkAtivacao({ open, onOpenChange, usuarioInfo }: ModalLink
               <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <span>
                 O e-mail de confirmação foi despachado pelo sistema. Caso o destinatário não receba,
-                utilize o botão <strong>"Reenviar confirmação"</strong> na tabela de usuários.
+                o administrador pode clicar em <strong>"Confirmar e-mail agora"</strong> diretamente
+                na tabela de usuários para liberá-lo na hora, ou reenviar o e-mail automático.
               </span>
             </div>
           )}

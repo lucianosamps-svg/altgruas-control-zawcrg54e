@@ -26,6 +26,15 @@ export interface ReenviarConfirmacaoResult {
   erro?: string
 }
 
+export interface ConfirmarUsuarioResult {
+  sucesso: boolean
+  userId?: string
+  email?: string
+  emailConfirmedAt?: string
+  mensagem?: string
+  erro?: string
+}
+
 /**
  * Traduz mensagens técnicas do Supabase em mensagens claras e amigáveis em português.
  */
@@ -191,6 +200,69 @@ export async function cadastrarUsuarioPeloAdmin(
 /**
  * Reenvia o e-mail de confirmação ou gera novo link de ativação para um usuário existente.
  */
+/**
+ * Confirma manualmente o e-mail de um usuário pelo Administrador/Gestor
+ * invocando a Edge Function "admin-confirm-user" com privilégios de Service Role.
+ */
+export async function confirmarUsuarioPeloAdmin(params: {
+  userId?: string
+  email?: string
+}): Promise<ConfirmarUsuarioResult> {
+  const userId = params.userId?.trim()
+  const email = params.email?.trim().toLowerCase()
+
+  if (!userId && !email) {
+    return {
+      sucesso: false,
+      erro: 'Informe o ID ou o e-mail do usuário para confirmar.',
+    }
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke('admin-confirm-user', {
+      body: {
+        user_id: userId,
+        email,
+      },
+    })
+
+    if (!error && data?.success) {
+      return {
+        sucesso: true,
+        userId: data.user_id,
+        email: data.email,
+        emailConfirmedAt: data.email_confirmed_at,
+        mensagem: data.message || 'E-mail confirmado com sucesso! O usuário já pode entrar no app.',
+      }
+    }
+
+    if (data?.error && !error) {
+      return {
+        sucesso: false,
+        erro: traduzirErroSupabase(data.error),
+      }
+    }
+
+    if (error) {
+      return {
+        sucesso: false,
+        erro: traduzirErroSupabase(error.message || 'Falha ao confirmar e-mail do usuário.'),
+      }
+    }
+
+    return {
+      sucesso: false,
+      erro: 'Resposta inesperada ao confirmar o usuário.',
+    }
+  } catch (err: any) {
+    console.error('Erro ao invocar admin-confirm-user:', err)
+    return {
+      sucesso: false,
+      erro: traduzirErroSupabase(err),
+    }
+  }
+}
+
 export async function reenviarConfirmacaoUsuario(
   email: string,
 ): Promise<ReenviarConfirmacaoResult> {

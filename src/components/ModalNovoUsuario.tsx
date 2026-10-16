@@ -210,10 +210,10 @@ export function ModalNovoUsuario({
               <span className="font-semibold block">{erroModal}</span>
               {rateLimitAlerta && (
                 <p className="text-[11px] text-rose-700 leading-snug">
-                  Dica: o Supabase impõe limites temporários no envio de e-mails em lote. Caso
-                  precise que o usuário acesse imediatamente, você pode utilizar a opção{' '}
-                  <strong>"Reenviar confirmação"</strong> na lista de usuários assim que a cota
-                  liberar, ou copiar o link de ativação gerado.
+                  Dica: o Supabase impõe limites temporários no envio de e-mails em lote. Você pode
+                  confirmar o usuário imediatamente pelo botão{' '}
+                  <strong>"Confirmar e-mail agora"</strong> na lista de usuários sem depender do
+                  e-mail, ou utilizar o link de ativação gerado.
                 </p>
               )}
             </div>

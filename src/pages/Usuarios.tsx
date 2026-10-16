@@ -30,6 +30,7 @@ import { PerfilUsuario, PapelUsuario, Construtora } from '@/types/prontuario'
 import { useApp } from '@/context/AppContext'
 import {
   cadastrarUsuarioPeloAdmin,
+  confirmarUsuarioPeloAdmin,
   reenviarConfirmacaoUsuario,
   traduzirErroSupabase,
 } from '@/services/adminUsersService'
@@ -112,6 +113,8 @@ export default function Usuarios() {
 
   // Estado de reenvio de confirmação
   const [reenviandoEmail, setReenviandoEmail] = useState<string | null>(null)
+  // Estado de confirmação manual direta pelo admin
+  const [confirmandoEmail, setConfirmandoEmail] = useState<string | null>(null)
 
   // Modal de Detalhe de Usuário (navegação cruzada a partir da lista ou do card da construtora)
   const [modalDetalheUsuarioOpen, setModalDetalheUsuarioOpen] = useState(false)
@@ -256,6 +259,47 @@ export default function Usuarios() {
     } else {
       // Se não encontrou no cache, chaveia para a aba Construtoras
       setAbaAtiva('construtoras')
+    }
+  }
+
+  // Confirmação manual de e-mail pelo Administrador/Gestor (sem depender do e-mail chegar)
+  const handleConfirmarEmailAgora = async (u: PerfilUsuario) => {
+    setConfirmandoEmail(u.email)
+    try {
+      const res = await confirmarUsuarioPeloAdmin({ userId: u.id, email: u.email })
+      if (res.sucesso) {
+        toast.success('E-mail confirmado! O usuário já pode entrar no app.')
+        // Atualiza estado local imediatamente para refletir na lista
+        setUsuarios((prev) =>
+          prev.map((item) =>
+            item.id === u.id || item.email === u.email
+              ? {
+                  ...item,
+                  isConfirmed: true,
+                  emailConfirmedAt: res.emailConfirmedAt || new Date().toISOString(),
+                }
+              : item,
+          ),
+        )
+        // Se a ficha de detalhes estiver aberta para este usuário, atualiza também
+        setUsuarioEmDetalhe((prev) =>
+          prev && (prev.id === u.id || prev.email === u.email)
+            ? {
+                ...prev,
+                isConfirmed: true,
+                emailConfirmedAt: res.emailConfirmedAt || new Date().toISOString(),
+              }
+            : prev,
+        )
+        // Sincroniza em segundo plano com o banco
+        await carregarUsuarios()
+      } else {
+        toast.error(res.erro || 'Falha ao confirmar o e-mail do usuário.')
+      }
+    } catch (err: any) {
+      toast.error(traduzirErroSupabase(err))
+    } finally {
+      setConfirmandoEmail(null)
     }
   }
 
@@ -693,20 +737,27 @@ export default function Usuarios() {
           </div>
         </div>
 
-        <div className="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+        <div className="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1">
           {isAdmin ? (
-            <span className="text-purple-700 font-semibold">
-              ✓ Acesso total: Você pode criar novos usuários, alterar papéis e excluir contas.
+            <span className="text-purple-700 font-semibold block">
+              ✓ Acesso total: Você pode criar novos usuários, confirmar e-mails manualmente, alterar
+              papéis e excluir contas.
             </span>
           ) : isGestor ? (
-            <span className="text-blue-700 font-semibold">
-              ℹ Acesso de Gestor: Você pode visualizar a equipe e criar novas contas para técnicos.
+            <span className="text-blue-700 font-semibold block">
+              ℹ Acesso de Gestor: Você pode visualizar a equipe, confirmar e-mails pendentes e criar
+              contas para técnicos.
             </span>
           ) : (
-            <span className="text-slate-600">
+            <span className="text-slate-600 block">
               Modo Técnico: Consulta permitida para rastreabilidade de equipe.
             </span>
           )}
+          <span className="text-[10px] text-slate-500 block">
+            💡 Dica: O admin/gestor pode confirmar o usuário direto pelo botão{' '}
+            <strong>"Confirmar e-mail agora"</strong>, sem depender da entrega do e-mail. O envio de
+            e-mail é a alternativa automática.
+          </span>
         </div>
       </div>
 
@@ -787,6 +838,8 @@ export default function Usuarios() {
                     usuariosFiltrados.map((u) => {
                       const isCurrent = u.id === profile?.id
                       const isReenviando = reenviandoEmail === u.email
+                      const isConfirmando = confirmandoEmail === u.email
+                      const precisaConfirmar = u.isConfirmed === false
                       return (
                         <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
                           <td className="py-3.5 px-6">
@@ -943,11 +996,30 @@ export default function Usuarios() {
                                   <span className="hidden md:inline">Ver dados</span>
                                 </Button>
 
+                                {/* Botão Confirmar e-mail agora (apenas quando não confirmado) */}
+                                {precisaConfirmar && (
+                                  <Button
+                                    size="sm"
+                                    disabled={isConfirmando || isReenviando}
+                                    onClick={() => handleConfirmarEmailAgora(u)}
+                                    className="h-8 px-2.5 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1 shadow-sm"
+                                    title="Confirmar imediatamente o e-mail deste usuário sem depender do e-mail chegar"
+                                  >
+                                    <CheckCircle2
+                                      className={`w-3 h-3 ${isConfirmando ? 'animate-spin' : ''}`}
+                                    />
+                                    <span className="hidden sm:inline">
+                                      {isConfirmando ? 'Confirmando...' : 'Confirmar e-mail agora'}
+                                    </span>
+                                    <span className="sm:hidden">Confirmar</span>
+                                  </Button>
+                                )}
+
                                 {/* Botão Reenviar Confirmação de E-mail */}
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  disabled={isReenviando}
+                                  disabled={isReenviando || isConfirmando}
                                   onClick={() => handleReenviarConfirmacao(u)}
                                   className="h-8 px-2.5 text-[11px] font-bold border-amber-300 text-amber-800 hover:bg-amber-50 hover:border-amber-400 gap-1"
                                   title="Reenviar e-mail com link de confirmação/ativação oficial AltGruas"
@@ -1520,6 +1592,7 @@ export default function Usuarios() {
         isAdmin={isAdmin}
         isGestor={isGestor}
         currentUserId={profile?.id}
+        onConfirmarEmailAgora={handleConfirmarEmailAgora}
         onReenviarConfirmacao={handleReenviarConfirmacao}
         onAlterarPapel={async (uid, novoPapel, novoCid) => {
           await handleAlterarPapel(uid, novoPapel, novoCid)
