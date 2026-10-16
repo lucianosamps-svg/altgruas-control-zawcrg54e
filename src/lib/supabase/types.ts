@@ -209,6 +209,10 @@ export type Database = {
           equipamento_id: string
           horas_uso: number | null
           id: string
+          interrompido_em: string | null
+          interrompido_por: string | null
+          interrompido_por_papel: string | null
+          operacao_interrompida: boolean
           pecas: Json
           pops_associados: Json | null
           pops_versoes: Json | null
@@ -235,6 +239,10 @@ export type Database = {
           equipamento_id: string
           horas_uso?: number | null
           id?: string
+          interrompido_em?: string | null
+          interrompido_por?: string | null
+          interrompido_por_papel?: string | null
+          operacao_interrompida?: boolean
           pecas?: Json
           pops_associados?: Json | null
           pops_versoes?: Json | null
@@ -261,6 +269,10 @@ export type Database = {
           equipamento_id?: string
           horas_uso?: number | null
           id?: string
+          interrompido_em?: string | null
+          interrompido_por?: string | null
+          interrompido_por_papel?: string | null
+          operacao_interrompida?: boolean
           pecas?: Json
           pops_associados?: Json | null
           pops_versoes?: Json | null

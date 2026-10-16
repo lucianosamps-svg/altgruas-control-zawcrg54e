@@ -28,6 +28,7 @@ import {
   StatusItemChecklist,
   PopAssociado,
 } from '@/types/prontuario'
+import { supabase } from '@/lib/supabase/client'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
 import { instanciarChecklistInicial, calcularResumoChecklist } from '@/data/checklistsNR'
 import {
@@ -79,7 +80,6 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     getObraById,
     popsNeRo,
     isOnline,
-    obras,
   } = useApp()
   const {
     profile,
