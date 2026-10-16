@@ -80,10 +80,15 @@ export default function Layout({ children }: LayoutProps) {
           ? 'Técnico de Diagnóstico e Avaliação de Risco'
           : profile?.papel === 'tecnico_manutencao' || profile?.papel === 'tecnico'
             ? 'Técnico Especialista em Manutenção'
-            : profile?.construtoraNome
-              ? `Construtora (${profile.construtoraNome})`
-              : 'Portal Construtora'
-
+            : profile?.papel === 'operador'
+              ? 'Operador de Equipamento'
+              : profile?.papel === 'sinaleiro'
+                ? 'Sinaleiro'
+                : profile?.papel === 'sst'
+                  ? 'Profissional de SST'
+                  : profile?.construtoraNome
+                    ? `Construtora (${profile.construtoraNome})`
+                    : 'Portal Construtora'
   const iniciais =
     nomeExibicao
       .split(' ')

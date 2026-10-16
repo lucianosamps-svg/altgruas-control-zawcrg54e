@@ -510,6 +510,21 @@ export default function Relatorios() {
                     </div>
                     <p className="text-slate-600 leading-relaxed">{evt.descricao}</p>
 
+                    {/* Exigência NeRo: Alerta e Rastreabilidade de Operação Interrompida */}
+                    {evt.operacaoInterrompida && (
+                      <div className="text-[11px] bg-rose-50 border border-rose-200 text-rose-900 p-2 rounded-lg font-medium flex items-center gap-1.5">
+                        <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                        <span>
+                          <strong>Operação interrompida por:</strong>{' '}
+                          {evt.interrompidoPor || 'Profissional autorizado'}
+                          {evt.interrompidoPorPapel ? ` (${evt.interrompidoPorPapel})` : ''}
+                          {evt.interrompidoEm
+                            ? ` em ${new Date(evt.interrompidoEm).toLocaleString('pt-BR')}`
+                            : ''}
+                        </span>
+                      </div>
+                    )}
+
                     {/* POPs NeRo associados com controle de versão documental */}
                     {evt.popsAssociados && evt.popsAssociados.length > 0 && (
                       <div className="text-[11px] text-[#0F4C5C] bg-[#0F4C5C]/5 p-2 rounded-lg border border-[#0F4C5C]/15 flex items-start gap-1.5">

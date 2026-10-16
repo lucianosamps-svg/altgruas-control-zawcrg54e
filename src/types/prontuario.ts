@@ -159,6 +159,11 @@ export interface Evento {
   revisadoPor?: string
   validadoPor?: string
   aprovadoPor?: string
+  // Interrupção de Operação (NeRo)
+  operacaoInterrompida?: boolean
+  interrompidoPor?: string
+  interrompidoPorPapel?: string
+  interrompidoEm?: string
 }
 
 export type TipoDocumento = 'manual' | 'certificado_ensaio' | 'art' | 'laudo' | 'contrato'
@@ -181,6 +186,9 @@ export type PapelUsuario =
   | 'gestor'
   | 'admin'
   | 'construtora'
+  | 'operador'
+  | 'sinaleiro'
+  | 'sst'
 
 export interface PerfilUsuario {
   id: string

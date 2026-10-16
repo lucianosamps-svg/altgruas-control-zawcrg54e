@@ -37,10 +37,17 @@ interface AuthContextType {
   isTecnicoManutencao: boolean
   isTecnicoDiagnostico: boolean
   isConstrutora: boolean
+  isOperador: boolean
+  isSinaleiro: boolean
+  isSST: boolean
   canManageUsers: boolean
   canManageFleet: boolean // Criar/editar obras, equipamentos, configs de alerta
-  canRegistrarEventos: boolean // Apenas Técnico Especialista em Manutenção + admin/gestor
-  canAcessarMatrizPop: boolean // Apenas Técnico de Diagnóstico e Avaliação de Risco + admin/gestor
+  canRegistrarEventos: boolean // Admin, gestor, técnico de manutenção, operador, sinaleiro ou SST
+  canRegistrarChecklistPreOp: boolean // Operador, sinaleiro, técnico manutenção, gestor, admin
+  canRegistrarOcorrencia: boolean // Operador, sinaleiro, SST, técnico manutenção, gestor, admin
+  canRegistrarDesvioPlanoAcao: boolean // SST, técnico manutenção, gestor, admin
+  canInterromperOperacao: boolean // SST, operador, sinaleiro, técnico manutenção, gestor, admin
+  canAcessarMatrizPop: boolean // Admin, gestor, técnico de diagnóstico e SST
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -294,14 +301,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isTecnicoDiagnostico = role === 'tecnico_diagnostico'
   const isTecnico = isTecnicoManutencao || isTecnicoDiagnostico
   const isConstrutora = role === 'construtora'
+  const isOperador = role === 'operador'
+  const isSinaleiro = role === 'sinaleiro'
+  const isSST = role === 'sst'
   const canManageUsers = isAdmin
   const canManageFleet = isAdmin || isGestor
 
-  // Requisito 3: APENAS Técnico Especialista em Manutenção (+ admin/gestor) pode registrar serviços
-  const canRegistrarEventos = isAdmin || isGestor || isTecnicoManutencao
+  // Permissões granulares NeRo:
+  // - Checklist pré-operação: admin, gestor, tecnico_manutencao, operador, sinaleiro
+  const canRegistrarChecklistPreOp =
+    isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro
 
-  // Requisito 4: APENAS Técnico de Diagnóstico e Avaliação de Risco (+ admin/gestor) acessa matriz 56 POPs
-  const canAcessarMatrizPop = isAdmin || isGestor || isTecnicoDiagnostico
+  // - Ocorrência/anomalia: admin, gestor, tecnico_manutencao, operador, sinaleiro, sst
+  const canRegistrarOcorrencia =
+    isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST
+
+  // - Desvio/plano de ação: admin, gestor, tecnico_manutencao, sst
+  const canRegistrarDesvioPlanoAcao = isAdmin || isGestor || isTecnicoManutencao || isSST
+
+  // - Interromper operação (durante ocorrência ou desvio): admin, gestor, tecnico_manutencao, operador, sinaleiro, sst
+  const canInterromperOperacao =
+    isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST
+
+  // Pode registrar pelo menos um tipo de evento no sistema
+  const canRegistrarEventos =
+    isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST
+
+  // Matriz 56 POPs NeRo: admin, gestor, tecnico_diagnostico e SST (SST audita e acompanha os riscos)
+  const canAcessarMatrizPop = isAdmin || isGestor || isTecnicoDiagnostico || isSST
 
   const value = useMemo(
     () => ({
@@ -323,9 +350,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isTecnicoManutencao,
       isTecnicoDiagnostico,
       isConstrutora,
+      isOperador,
+      isSinaleiro,
+      isSST,
       canManageUsers,
       canManageFleet,
       canRegistrarEventos,
+      canRegistrarChecklistPreOp,
+      canRegistrarOcorrencia,
+      canRegistrarDesvioPlanoAcao,
+      canInterromperOperacao,
       canAcessarMatrizPop,
     }),
     [
@@ -344,9 +378,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isTecnicoManutencao,
       isTecnicoDiagnostico,
       isConstrutora,
+      isOperador,
+      isSinaleiro,
+      isSST,
       canManageUsers,
       canManageFleet,
       canRegistrarEventos,
+      canRegistrarChecklistPreOp,
+      canRegistrarOcorrencia,
+      canRegistrarDesvioPlanoAcao,
+      canInterromperOperacao,
       canAcessarMatrizPop,
     ],
   )

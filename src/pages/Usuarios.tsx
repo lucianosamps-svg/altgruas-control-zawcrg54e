@@ -543,6 +543,24 @@ export default function Usuarios() {
             <Layers className="w-3 h-3 text-cyan-600" /> Técnico de Diagnóstico e Avaliação de Risco
           </Badge>
         )
+      case 'operador':
+        return (
+          <Badge className="bg-amber-100 text-amber-900 border-amber-300 font-bold text-[11px] gap-1">
+            <Wrench className="w-3 h-3 text-amber-700" /> Operador de Equipamento
+          </Badge>
+        )
+      case 'sinaleiro':
+        return (
+          <Badge className="bg-orange-100 text-orange-900 border-orange-300 font-bold text-[11px] gap-1">
+            <Shield className="w-3 h-3 text-orange-700" /> Sinaleiro
+          </Badge>
+        )
+      case 'sst':
+        return (
+          <Badge className="bg-teal-100 text-teal-900 border-teal-300 font-bold text-[11px] gap-1">
+            <ShieldCheck className="w-3 h-3 text-teal-700" /> Profissional de SST
+          </Badge>
+        )
       case 'construtora':
         return (
           <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-bold text-[11px] gap-1">
@@ -566,6 +584,12 @@ export default function Usuarios() {
         return 'Técnico Especialista em Manutenção'
       case 'tecnico_diagnostico':
         return 'Técnico de Diagnóstico e Avaliação de Risco'
+      case 'operador':
+        return 'Operador de Equipamento'
+      case 'sinaleiro':
+        return 'Sinaleiro'
+      case 'sst':
+        return 'Profissional de SST'
       case 'construtora':
         return 'Portal Construtora'
       default:
@@ -716,7 +740,10 @@ export default function Usuarios() {
                     <SelectItem value="tecnico_diagnostico">
                       Técnico de Diagnóstico e Avaliação de Risco
                     </SelectItem>
-                    <SelectItem value="construtora">Construtora (Portal)</SelectItem>
+                    <SelectItem value="operador">Operador de Equipamento</SelectItem>
+                    <SelectItem value="sinaleiro">Sinaleiro</SelectItem>
+                    <SelectItem value="sst">Profissional de SST</SelectItem>
+                    <SelectItem value="construtora">Construtora (Portal)</SelectItem>{' '}
                   </SelectContent>{' '}
                 </Select>
               </div>
@@ -826,7 +853,12 @@ export default function Usuarios() {
                                   <SelectItem value="tecnico_diagnostico">
                                     Técnico de Diagnóstico e Avaliação de Risco
                                   </SelectItem>
-                                  <SelectItem value="construtora">Construtora (Portal)</SelectItem>
+                                  <SelectItem value="operador">Operador de Equipamento</SelectItem>
+                                  <SelectItem value="sinaleiro">Sinaleiro</SelectItem>
+                                  <SelectItem value="sst">Profissional de SST</SelectItem>
+                                  <SelectItem value="construtora">
+                                    Construtora (Portal)
+                                  </SelectItem>{' '}
                                 </SelectContent>
                               </Select>
                             ) : (

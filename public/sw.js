@@ -1,7 +1,7 @@
 // Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets da aplicação, navegação resiliente e cache seguro
 
-const CACHE_NAME = 'altgruas-pwa-v11-papeis-tecnicos-pop'
+const CACHE_NAME = 'altgruas-pwa-v12-papeis-extras-nero'
 
 // Assets críticos pre-cacheados na instalação
 const PRECACHE_ASSETS = [

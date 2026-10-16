@@ -490,6 +490,10 @@ export async function carregarEventos(): Promise<Evento[]> {
       revisadoPor: ev.revisado_por || undefined,
       validadoPor: ev.validado_por || undefined,
       aprovadoPor: ev.aprovado_por || undefined,
+      operacaoInterrompida: Boolean(ev.operacao_interrompida),
+      interrompidoPor: ev.interrompido_por || undefined,
+      interrompidoPorPapel: ev.interrompido_por_papel || undefined,
+      interrompidoEm: ev.interrompido_em || undefined,
     }
   })
 }
@@ -524,6 +528,14 @@ export async function salvarEvento(evento: Evento): Promise<Evento> {
     revisado_por: evento.revisadoPor || null,
     validado_por: evento.validadoPor || null,
     aprovado_por: evento.aprovadoPor || null,
+    operacao_interrompida: Boolean(evento.operacaoInterrompida),
+    interrompido_por: evento.operacaoInterrompida ? evento.interrompidoPor || null : null,
+    interrompido_por_papel: evento.operacaoInterrompida
+      ? evento.interrompidoPorPapel || null
+      : null,
+    interrompido_em: evento.operacaoInterrompida
+      ? evento.interrompidoEm || new Date().toISOString()
+      : null,
     updated_at: new Date().toISOString(),
   }
 

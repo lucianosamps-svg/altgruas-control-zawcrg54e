@@ -79,24 +79,110 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     getObraById,
     popsNeRo,
     isOnline,
+    obras,
   } = useApp()
-  const { profile, canRegistrarEventos } = useAuth()
+  const {
+    profile,
+    isAdmin,
+    isGestor,
+    isTecnicoManutencao,
+    isOperador,
+    isSinaleiro,
+    isSST,
+    canRegistrarEventos,
+    canRegistrarChecklistPreOp,
+    canRegistrarOcorrencia,
+    canRegistrarDesvioPlanoAcao,
+    canInterromperOperacao,
+  } = useAuth()
 
   // Nome do usuário logado como responsável padrão
   const usuarioLogadoNome = profile?.nome || 'Técnico AltGruas'
+
+  // Determina tipos de eventos permitidos para o papel atual
+  // - Admin, Gestor, Técnico de Manutenção: todos os tipos
+  // - Operador e Sinaleiro: apenas 'inspecao' (Checklist pré-operação) e 'avaria' (Ocorrência/anomalia)
+  // - SST: apenas 'avaria' (Ocorrência/anomalia) e 'inspecao' (Desvio/auditoria)
+  const tiposPermitidos = React.useMemo<
+    { value: TipoEvento; label: string; desc?: string }[]
+  >(() => {
+    if (isAdmin || isGestor || isTecnicoManutencao) {
+      return [
+        { value: 'inspecao', label: 'Inspeção Periódica / Checklist NR-18 / NR-35' },
+        { value: 'preventiva', label: 'Manutenção Preventiva' },
+        { value: 'corretiva', label: 'Manutenção Corretiva' },
+        { value: 'laudo', label: 'Emissão de Laudo Técnico / Entrega Técnica' },
+        { value: 'avaria', label: 'Ocorrência / Avaria / Incidente NeRo' },
+        { value: 'troca_peca', label: 'Troca de Peça' },
+        { value: 'montagem', label: 'Montagem / Ascensão (Frota)' },
+      ]
+    }
+    if (isOperador || isSinaleiro) {
+      return [
+        {
+          value: 'inspecao',
+          label: 'Checklist Pré-Operação (NR-18 / NR-35)',
+          desc: 'Inspeção diária/turno antes do início da movimentação de carga',
+        },
+        {
+          value: 'avaria',
+          label: 'Ocorrência / Anomalia Operacional',
+          desc: 'Registro imediato de condição insegura, ruído, folga ou interrupção',
+        },
+      ]
+    }
+    if (isSST) {
+      return [
+        {
+          value: 'avaria',
+          label: 'Ocorrência / Anomalia de Segurança (SST)',
+          desc: 'Desvio grave, quase-acidente ou paralisação de atividade',
+        },
+        {
+          value: 'inspecao',
+          label: 'Auditoria de Campo / Desvio e Plano de Ação',
+          desc: 'Inspeção de conformidade normativa NR-18/NR-35',
+        },
+      ]
+    }
+    return []
+  }, [isAdmin, isGestor, isTecnicoManutencao, isOperador, isSinaleiro, isSST])
 
   // Etapas: 1 (Equipamento), 2 (Tipo & Dados & Checklist), 3 (Fotos & Revisão)
   const [etapa, setEtapa] = useState<1 | 2 | 3>(1)
 
   // Estado do formulário
   const [equipamentoId, setEquipamentoId] = useState<string>(equipamentoIdInicial || '')
-  const [tipo, setTipo] = useState<TipoEvento>('preventiva')
+  const defaultTipo = tiposPermitidos[0]?.value || 'preventiva'
+  const [tipo, setTipo] = useState<TipoEvento>(defaultTipo)
   const [titulo, setTitulo] = useState('')
   const [descricao, setDescricao] = useState('')
   const [tecnico, setTecnico] = useState(usuarioLogadoNome)
   const [data, setData] = useState(new Date().toISOString().split('T')[0])
   const [horasUso, setHorasUso] = useState<number>(0)
   const [custo, setCusto] = useState<number>(0)
+
+  // Campo NeRo: Operação Interrompida
+  const [operacaoInterrompida, setOperacaoInterrompida] = useState(false)
+  const [interrompidoPor, setInterrompidoPor] = useState('')
+  const [interrompidoPorPapel, setInterrompidoPorPapel] = useState(
+    profile?.papel === 'operador'
+      ? 'Operador de Equipamento'
+      : profile?.papel === 'sinaleiro'
+        ? 'Sinaleiro'
+        : profile?.papel === 'sst'
+          ? 'Profissional de SST'
+          : profile?.papel === 'tecnico_manutencao' || profile?.papel === 'tecnico'
+            ? 'Técnico Especialista em Manutenção'
+            : profile?.papel === 'gestor'
+              ? 'Gestor Operacional'
+              : profile?.papel === 'admin'
+                ? 'Administrador Geral'
+                : 'Profissional Autorizado',
+  )
+  const [usuariosCanteiro, setUsuariosCanteiro] = useState<
+    { id: string; nome: string; papel: string }[]
+  >([])
 
   // Governança Documental e Matriz POP NeRo
   const [tipoRegistroNeRo, setTipoRegistroNeRo] = useState<string>('Checklist pré-operação')
@@ -141,6 +227,30 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   >([])
   const [fotoLegenda, setFotoLegenda] = useState('')
 
+  // Carregar lista de usuários ativos para sugestão no canteiro (com fallback offline)
+  React.useEffect(() => {
+    let montado = true
+    const carregarUsuariosAtivos = async () => {
+      try {
+        const { data: lista, error } = await supabase
+          .from('profiles')
+          .select('id, nome, papel')
+          .order('nome')
+        if (!error && lista && montado) {
+          setUsuariosCanteiro(lista as any)
+        }
+      } catch {
+        // Fallback em caso de erro/offline mantido silencioso
+      }
+    }
+    if (open) {
+      carregarUsuariosAtivos()
+    }
+    return () => {
+      montado = false
+    }
+  }, [open])
+
   // Sincronizar quando abrir com id inicial
   React.useEffect(() => {
     if (open) {
@@ -159,11 +269,41 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       if (usuarioLogadoNome) {
         setTecnico(usuarioLogadoNome)
         setElaboradoPor(usuarioLogadoNome)
+        setInterrompidoPor(usuarioLogadoNome)
       }
-      setTipoRegistroNeRo(mapearTipoEventoParaNeRo(tipo))
+
+      // Garantir que o tipo selecionado seja permitido para o papel atual
+      const tipoValido = tiposPermitidos.some((t) => t.value === tipo)
+        ? tipo
+        : tiposPermitidos[0]?.value || 'inspecao'
+      setTipo(tipoValido)
+
+      // Atualizar classificação NeRo coerente com o papel
+      if (isOperador || isSinaleiro) {
+        setTipoRegistroNeRo(
+          tipoValido === 'inspecao' ? 'Checklist pré-operação' : 'Ocorrência/anomalia',
+        )
+      } else if (isSST) {
+        setTipoRegistroNeRo(
+          tipoValido === 'inspecao' ? 'Desvio/plano de ação' : 'Ocorrência/anomalia',
+        )
+      } else {
+        setTipoRegistroNeRo(mapearTipoEventoParaNeRo(tipoValido))
+      }
+
       setEtapa(1)
     }
-  }, [open, equipamentoIdInicial, equipamentos, getEquipamentoById, usuarioLogadoNome, tipo])
+  }, [
+    open,
+    equipamentoIdInicial,
+    equipamentos,
+    getEquipamentoById,
+    usuarioLogadoNome,
+    tiposPermitidos,
+    isOperador,
+    isSinaleiro,
+    isSST,
+  ])
 
   const selectedEquipamento = getEquipamentoById(equipamentoId)
   const selectedObra = selectedEquipamento ? getObraById(selectedEquipamento.obraId) : undefined
@@ -383,6 +523,16 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   // Atualiza automaticamente tipo NeRo ao mudar tipo de evento
   const handleTrocaTipoEvento = (novoTipo: TipoEvento) => {
     setTipo(novoTipo)
+    if (isOperador || isSinaleiro) {
+      setTipoRegistroNeRo(
+        novoTipo === 'inspecao' ? 'Checklist pré-operação' : 'Ocorrência/anomalia',
+      )
+      return
+    }
+    if (isSST) {
+      setTipoRegistroNeRo(novoTipo === 'inspecao' ? 'Desvio/plano de ação' : 'Ocorrência/anomalia')
+      return
+    }
     const adaptado = mapearTipoEventoParaNeRo(novoTipo)
     setTipoRegistroNeRo(adaptado)
   }
@@ -420,8 +570,24 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   const handleSalvar = async () => {
     if (!canRegistrarEventos) {
       toast.error('Permissão negada', {
+        description: 'Seu usuário não possui permissão para registrar eventos no sistema.',
+      })
+      return
+    }
+
+    // Validação estrita por papel NeRo:
+    if ((isOperador || isSinaleiro) && tipo !== 'inspecao' && tipo !== 'avaria') {
+      toast.error('Tipo de registro não autorizado', {
         description:
-          'Apenas Técnicos Especialistas em Manutenção, Gestores e Administradores podem registrar serviços.',
+          'Operadores e Sinaleiros podem registrar apenas Checklist Pré-Operação e Ocorrências/Anomalias.',
+      })
+      return
+    }
+
+    if (isSST && tipo !== 'avaria' && tipo !== 'inspecao') {
+      toast.error('Tipo de registro não autorizado', {
+        description:
+          'Profissionais de SST podem registrar apenas Ocorrências e Desvios/Planos de Ação.',
       })
       return
     }
@@ -491,6 +657,17 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
           revisadoPor: revisadoPor.trim() || undefined,
           validadoPor: validadoPor.trim() || undefined,
           aprovadoPor: aprovadoPor.trim() || undefined,
+          operacaoInterrompida: tipo === 'avaria' ? operacaoInterrompida : false,
+          interrompidoPor:
+            tipo === 'avaria' && operacaoInterrompida
+              ? interrompidoPor.trim() || usuarioLogadoNome
+              : undefined,
+          interrompidoPorPapel:
+            tipo === 'avaria' && operacaoInterrompida
+              ? interrompidoPorPapel.trim() || 'Profissional Autorizado'
+              : undefined,
+          interrompidoEm:
+            tipo === 'avaria' && operacaoInterrompida ? new Date().toISOString() : undefined,
         },
         fotosLocaisBuffer,
       )
@@ -518,6 +695,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       setFotos([])
       setPopsAssociados([])
       setFotosLocaisBuffer([])
+      setOperacaoInterrompida(false)
     } catch (err: any) {
       console.error('Erro ao salvar evento:', err)
       toast.error('Erro ao salvar registro de serviço')
@@ -537,15 +715,16 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                 Acesso Restrito ao Registro de Serviços
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                O registro de serviços, manutenções e inspeções em campo é restrito a{' '}
-                <strong>Técnicos Especialistas em Manutenção</strong>, Gestores de Frota e
-                Administradores.
+                O registro de serviços é restrito a perfis autorizados de campo (Técnicos de
+                Manutenção, Operadores, Sinaleiros, SST, Gestores e Administradores).
                 <br />
                 Seu perfil atual (
                 {profile?.papel === 'tecnico_diagnostico'
                   ? 'Técnico de Diagnóstico e Avaliação de Risco'
-                  : 'somente leitura'}
-                ) possui foco em auditoria e rastreabilidade na Matriz POP NeRo.
+                  : profile?.papel === 'construtora'
+                    ? 'Usuário de Construtora (Somente Leitura)'
+                    : 'somente leitura'}
+                ) possui foco em consulta e auditoria.
               </DialogDescription>
             </div>
             <div className="pt-2">
@@ -716,19 +895,29 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="inspecao">
-                          Inspeção Periódica NR-18 / NR-35 (com Checklist)
-                        </SelectItem>
-                        <SelectItem value="preventiva">Manutenção Preventiva</SelectItem>
-                        <SelectItem value="corretiva">Manutenção Corretiva</SelectItem>
-                        <SelectItem value="laudo">
-                          Emissão de Laudo Técnico / Entrega Técnica
-                        </SelectItem>
-                        <SelectItem value="avaria">Avaria / Incidente</SelectItem>
-                        <SelectItem value="troca_peca">Troca de Peça</SelectItem>
-                        <SelectItem value="montagem">Montagem / Ascensão (Frota)</SelectItem>
+                        {tiposPermitidos.map((tp) => (
+                          <SelectItem key={tp.value} value={tp.value}>
+                            <div className="flex flex-col text-left py-0.5">
+                              <span className="font-medium text-xs">{tp.label}</span>
+                              {tp.desc && (
+                                <span className="text-[10px] text-slate-500">{tp.desc}</span>
+                              )}
+                            </div>
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
+                    {(isOperador || isSinaleiro || isSST) && (
+                      <span className="text-[10px] text-slate-500 block mt-1">
+                        Tipos restritos ao seu papel (
+                        {profile?.papel === 'operador'
+                          ? 'Operador'
+                          : profile?.papel === 'sinaleiro'
+                            ? 'Sinaleiro'
+                            : 'SST'}
+                        ) segundo a Matriz POP NeRo.
+                      </span>
+                    )}
                   </div>
 
                   <div>
@@ -1303,19 +1492,19 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                 )}
 
                 {tipo === 'avaria' && (
-                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-3">
                     <div className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 text-rose-600" /> Registro de Avaria /
-                      Incidente
+                      Ocorrência / Incidente
                     </div>
                     <div>
                       <Label className="text-xs text-rose-900 font-semibold">
-                        Descrição do Ocorrido
+                        Descrição do Ocorrido / Anomalia *
                       </Label>
                       <Input
                         value={problema}
                         onChange={(e) => setProblema(e.target.value)}
-                        placeholder="O que aconteceu no canteiro?"
+                        placeholder="O que aconteceu no canteiro? (ruído anormal, trava rompida, quase-acidente)"
                         className="mt-1 bg-white"
                       />
                     </div>
@@ -1326,10 +1515,88 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                       <Textarea
                         value={providencias}
                         onChange={(e) => setProvidencias(e.target.value)}
-                        placeholder="Isolamento de área, trava de segurança, comunicação à CIPA/Engenharia..."
+                        placeholder="Isolamento de área, trava de segurança, comunicação ao SST/Engenharia..."
                         rows={2}
                         className="mt-1 bg-white"
                       />
+                    </div>
+
+                    {/* Exigência NeRo: Operação Interrompida? */}
+                    <div className="p-3 bg-white border border-rose-300 rounded-xl space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <AlertTriangle className="w-4 h-4 text-rose-600" />
+                            Operação do equipamento interrompida? *
+                          </Label>
+                          <span className="text-[10px] text-slate-500 block">
+                            Paralisação preventiva ou emergencial conforme NR-18 / NR-35 / NeRo.
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={operacaoInterrompida ? 'destructive' : 'outline'}
+                            onClick={() => setOperacaoInterrompida(true)}
+                            className="h-7 text-xs font-bold"
+                          >
+                            Sim (Interrompida)
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={!operacaoInterrompida ? 'secondary' : 'outline'}
+                            onClick={() => setOperacaoInterrompida(false)}
+                            className="h-7 text-xs font-medium"
+                          >
+                            Não
+                          </Button>
+                        </div>
+                      </div>
+
+                      {operacaoInterrompida && (
+                        <div className="pt-2 border-t border-rose-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <Label className="text-[11px] font-semibold text-rose-950">
+                              Interrompida por (Responsável) *
+                            </Label>
+                            <Input
+                              value={interrompidoPor}
+                              onChange={(e) => setInterrompidoPor(e.target.value)}
+                              placeholder="Nome de quem determinou a paralisação"
+                              className="h-8 text-xs bg-rose-50/50 border-rose-300 mt-1"
+                              list="responsaveis-interrupcao-list"
+                            />
+                            <datalist id="responsaveis-interrupcao-list">
+                              {usuariosCanteiro.map((u) => (
+                                <option key={u.id} value={u.nome}>
+                                  {u.nome} ({u.papel})
+                                </option>
+                              ))}
+                            </datalist>
+                            <span className="text-[9px] text-slate-500 block mt-0.5">
+                              Sugestão de profissionais ativos no canteiro ou digitação livre se
+                              offline.
+                            </span>
+                          </div>
+
+                          <div>
+                            <Label className="text-[11px] font-semibold text-rose-950">
+                              Papel de quem interrompeu *
+                            </Label>
+                            <Input
+                              value={interrompidoPorPapel}
+                              onChange={(e) => setInterrompidoPorPapel(e.target.value)}
+                              placeholder="Ex: Operador de Equipamento, SST, Sinaleiro"
+                              className="h-8 text-xs bg-rose-50/50 border-rose-300 mt-1"
+                            />
+                            <span className="text-[9px] text-slate-500 block mt-0.5">
+                              Preenchido automaticamente com seu papel e editável.
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}

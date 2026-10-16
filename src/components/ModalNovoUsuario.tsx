@@ -94,6 +94,12 @@ export function ModalNovoUsuario({
         return 'Técnico Especialista em Manutenção'
       case 'tecnico_diagnostico':
         return 'Técnico de Diagnóstico e Avaliação de Risco'
+      case 'operador':
+        return 'Operador de Equipamento'
+      case 'sinaleiro':
+        return 'Sinaleiro'
+      case 'sst':
+        return 'Profissional de SST (Segurança e Saúde no Trabalho)'
       case 'construtora':
         return 'Portal Construtora'
       default:
@@ -313,6 +319,17 @@ export function ModalNovoUsuario({
                     <SelectItem value="tecnico_diagnostico">
                       Técnico de Diagnóstico e Avaliação de Risco (Acesso e auditoria na Matriz POP
                       NeRo de 56 POPs)
+                    </SelectItem>
+                    <SelectItem value="operador">
+                      Operador de Equipamento (Registra checklist diário pré-operação e ocorrências)
+                    </SelectItem>
+                    <SelectItem value="sinaleiro">
+                      Sinaleiro (Sinalização e comunicação em içamentos; registra checklist pré-op e
+                      ocorrências)
+                    </SelectItem>
+                    <SelectItem value="sst">
+                      Profissional de SST (Auditoria de campo, Matriz POP NeRo, desvios e
+                      interrupção de operação)
                     </SelectItem>
                     <SelectItem value="gestor">
                       Gestor de Frota (Cadastra equipamentos, obras, laudos e alertas)

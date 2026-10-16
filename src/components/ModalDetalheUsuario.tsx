@@ -158,6 +158,24 @@ export function ModalDetalheUsuario({
             Risco
           </Badge>
         )
+      case 'operador':
+        return (
+          <Badge className="bg-amber-100 text-amber-900 border-amber-300 font-bold text-xs gap-1">
+            <Wrench className="w-3.5 h-3.5 text-amber-700" /> Operador de Equipamento
+          </Badge>
+        )
+      case 'sinaleiro':
+        return (
+          <Badge className="bg-orange-100 text-orange-900 border-orange-300 font-bold text-xs gap-1">
+            <Shield className="w-3.5 h-3.5 text-orange-700" /> Sinaleiro
+          </Badge>
+        )
+      case 'sst':
+        return (
+          <Badge className="bg-teal-100 text-teal-900 border-teal-300 font-bold text-xs gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-teal-700" /> Profissional de SST
+          </Badge>
+        )
       case 'construtora':
         return (
           <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-bold text-xs gap-1">
@@ -309,6 +327,9 @@ export function ModalDetalheUsuario({
                   <SelectItem value="tecnico_diagnostico">
                     Técnico de Diagnóstico e Avaliação de Risco
                   </SelectItem>
+                  <SelectItem value="operador">Operador de Equipamento</SelectItem>
+                  <SelectItem value="sinaleiro">Sinaleiro</SelectItem>
+                  <SelectItem value="sst">Profissional de SST</SelectItem>
                   <SelectItem value="construtora">Construtora (Portal do Cliente)</SelectItem>
                 </SelectContent>
               </Select>

@@ -445,13 +445,14 @@ export default function EquipamentoDetalhe() {
                       {/* DETALHES EXPANSÍVEIS (peças, corretivas, fotos com lightbox) */}
                       {isExpanded && (
                         <div className="mt-3 pt-3 border-t border-slate-100 space-y-3 bg-slate-50/70 p-4 rounded-xl text-xs">
-                          {/* Governança documental NeRo */}
+                          {/* Governança documental NeRo & Interrupção de Operação */}
                           {(evt.elaboradoPor ||
                             evt.revisadoPor ||
                             evt.validadoPor ||
                             evt.aprovadoPor ||
-                            evt.tipoRegistroNeRo) && (
-                            <div className="p-2.5 bg-white rounded-lg border border-slate-200 space-y-1.5">
+                            evt.tipoRegistroNeRo ||
+                            evt.operacaoInterrompida) && (
+                            <div className="p-2.5 bg-white rounded-lg border border-slate-200 space-y-2">
                               <span className="font-bold text-[#0F4C5C] block text-[11px] uppercase tracking-wider">
                                 Governança Documental NeRo:
                               </span>
@@ -489,6 +490,27 @@ export default function EquipamentoDetalhe() {
                                   </div>
                                 )}
                               </div>
+
+                              {evt.operacaoInterrompida && (
+                                <div className="mt-1 pt-1.5 border-t border-rose-100 p-2 bg-rose-50 rounded-lg flex items-start gap-2 text-[11px] text-rose-900">
+                                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                                  <div>
+                                    <span className="font-bold block">
+                                      Operação do equipamento interrompida por determinação de
+                                      segurança
+                                    </span>
+                                    <span className="text-rose-800">
+                                      Interrompida por:{' '}
+                                      <strong>
+                                        {evt.interrompidoPor || 'Profissional de campo'}
+                                      </strong>
+                                      {evt.interrompidoPorPapel && ` (${evt.interrompidoPorPapel})`}
+                                      {evt.interrompidoEm &&
+                                        ` em ${new Date(evt.interrompidoEm).toLocaleString('pt-BR')}`}
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           )}
 

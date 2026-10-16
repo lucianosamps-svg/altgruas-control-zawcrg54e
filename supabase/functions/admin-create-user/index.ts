@@ -14,6 +14,9 @@ interface RequestBody {
     | 'gestor'
     | 'admin'
     | 'construtora'
+    | 'operador'
+    | 'sinaleiro'
+    | 'sst'
   construtora_id?: string | null
   emailRedirectTo?: string
 }

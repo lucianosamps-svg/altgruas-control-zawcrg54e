@@ -278,6 +278,25 @@ export default function PortalEquipamentoDetalhe() {
 
                   <p className="text-slate-700 leading-relaxed">{evt.descricao}</p>
 
+                  {/* Alerta de Operação Interrompida (Modo Leitura Construtora) */}
+                  {evt.operacaoInterrompida && (
+                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950 flex items-start gap-2.5">
+                      <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong className="block text-xs text-rose-900">
+                          Operação do equipamento interrompida por determinação de segurança
+                        </strong>
+                        <span className="text-[11px] text-rose-800">
+                          Interrompida por:{' '}
+                          <strong>{evt.interrompidoPor || 'Profissional de campo'}</strong>
+                          {evt.interrompidoPorPapel && ` (${evt.interrompidoPorPapel})`}
+                          {evt.interrompidoEm &&
+                            ` em ${new Date(evt.interrompidoEm).toLocaleString('pt-BR')}`}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
                   {(evt.problema || evt.solucao) && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs">
                       {evt.problema && (
