@@ -56,7 +56,7 @@ export function ModalNovoUsuario({
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [papel, setPapel] = useState<PapelUsuario>(
-    construtoraPredefinida ? 'construtora' : 'tecnico',
+    construtoraPredefinida ? 'construtora' : 'tecnico_manutencao',
   )
   const [construtoraId, setConstrutoraId] = useState<string>(
     construtoraPredefinida ? construtoraPredefinida.id : '',
@@ -77,7 +77,7 @@ export function ModalNovoUsuario({
         setPapel('construtora')
         setConstrutoraId(construtoraPredefinida.id)
       } else {
-        setPapel('tecnico')
+        setPapel('tecnico_manutencao')
         setConstrutoraId('')
       }
     }
@@ -89,10 +89,15 @@ export function ModalNovoUsuario({
         return 'Administrador Geral'
       case 'gestor':
         return 'Gestor de Frota'
+      case 'tecnico_manutencao':
       case 'tecnico':
-        return 'Técnico de Campo'
+        return 'Técnico Especialista em Manutenção'
+      case 'tecnico_diagnostico':
+        return 'Técnico de Diagnóstico e Avaliação de Risco'
       case 'construtora':
         return 'Portal Construtora'
+      default:
+        return p
     }
   }
 
@@ -301,8 +306,13 @@ export function ModalNovoUsuario({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="tecnico">
-                      Técnico de Campo (Registra serviços/fotos e consulta toda a frota)
+                    <SelectItem value="tecnico_manutencao">
+                      Técnico Especialista em Manutenção (Registra serviços, checklists NR e fotos
+                      em campo)
+                    </SelectItem>
+                    <SelectItem value="tecnico_diagnostico">
+                      Técnico de Diagnóstico e Avaliação de Risco (Acesso e auditoria na Matriz POP
+                      NeRo de 56 POPs)
                     </SelectItem>
                     <SelectItem value="gestor">
                       Gestor de Frota (Cadastra equipamentos, obras, laudos e alertas)

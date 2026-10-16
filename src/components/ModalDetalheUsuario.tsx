@@ -16,6 +16,7 @@ import {
   AlertCircle,
   KeyRound,
   ShieldAlert,
+  Layers,
 } from 'lucide-react'
 import { PerfilUsuario, Construtora, PapelUsuario } from '@/types/prontuario'
 import {
@@ -143,10 +144,18 @@ export function ModalDetalheUsuario({
             <Shield className="w-3.5 h-3.5 text-blue-600" /> Gestor de Frota
           </Badge>
         )
+      case 'tecnico_manutencao':
       case 'tecnico':
         return (
           <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 font-bold text-xs gap-1">
-            <Wrench className="w-3.5 h-3.5 text-emerald-600" /> Técnico de Campo
+            <Wrench className="w-3.5 h-3.5 text-emerald-600" /> Técnico Especialista em Manutenção
+          </Badge>
+        )
+      case 'tecnico_diagnostico':
+        return (
+          <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 font-bold text-xs gap-1">
+            <Layers className="w-3.5 h-3.5 text-cyan-600" /> Técnico de Diagnóstico e Avaliação de
+            Risco
           </Badge>
         )
       case 'construtora':
@@ -294,7 +303,12 @@ export function ModalDetalheUsuario({
                 <SelectContent>
                   <SelectItem value="admin">Administrador Geral</SelectItem>
                   <SelectItem value="gestor">Gestor de Frota</SelectItem>
-                  <SelectItem value="tecnico">Técnico de Campo</SelectItem>
+                  <SelectItem value="tecnico_manutencao">
+                    Técnico Especialista em Manutenção
+                  </SelectItem>
+                  <SelectItem value="tecnico_diagnostico">
+                    Técnico de Diagnóstico e Avaliação de Risco
+                  </SelectItem>
                   <SelectItem value="construtora">Construtora (Portal do Cliente)</SelectItem>
                 </SelectContent>
               </Select>

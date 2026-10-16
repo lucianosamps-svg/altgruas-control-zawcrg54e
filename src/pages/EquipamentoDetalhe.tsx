@@ -53,6 +53,7 @@ import { toast } from 'sonner'
 export default function EquipamentoDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { canRegistrarEventos } = useAuth()
   const {
     getEquipamentoById,
     getObraById,
@@ -193,12 +194,14 @@ export default function EquipamentoDetalhe() {
         >
           <ArrowLeft className="w-4 h-4" /> Voltar para Frota
         </Link>
-        <Button
-          onClick={() => setModalEventoOpen(true)}
-          className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 shadow-md"
-        >
-          <Plus className="w-4 h-4 mr-1.5" /> Novo Evento Técnico
-        </Button>
+        {canRegistrarEventos && (
+          <Button
+            onClick={() => setModalEventoOpen(true)}
+            className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 shadow-md"
+          >
+            <Plus className="w-4 h-4 mr-1.5" /> Novo Evento Técnico
+          </Button>
+        )}
       </div>
 
       {/* CABEÇALHO DA FICHA DO EQUIPAMENTO */}
@@ -321,13 +324,15 @@ export default function EquipamentoDetalhe() {
               Linha do tempo cronológica com rastreabilidade total de manutenções, laudos e
               intervenções.
             </p>
-            <Button
-              size="sm"
-              onClick={() => setModalEventoOpen(true)}
-              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"
-            >
-              + Registrar Evento
-            </Button>
+            {canRegistrarEventos && (
+              <Button
+                size="sm"
+                onClick={() => setModalEventoOpen(true)}
+                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"
+              >
+                + Registrar Evento
+              </Button>
+            )}
           </div>
 
           {eventos.length === 0 ? (

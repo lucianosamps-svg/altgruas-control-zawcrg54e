@@ -68,6 +68,23 @@ function AdminRoute({ children }: { children: React.ReactElement }) {
   return children
 }
 
+// Guard para rota da Matriz POP NeRo (admin, gestor e técnico de diagnóstico)
+function MatrizPopRoute({ children }: { children: React.ReactElement }) {
+  const { canAcessarMatrizPop, isConstrutora, loading } = useAuth()
+
+  if (loading) return null
+
+  if (isConstrutora) {
+    return <Navigate to="/portal" replace />
+  }
+
+  if (!canAcessarMatrizPop) {
+    return <Navigate to="/" replace />
+  }
+
+  return children
+}
+
 // Rota protegida: se não estiver autenticado, vai para /login
 function ProtectedLayout() {
   const { session, loading } = useAuth()
@@ -192,9 +209,9 @@ const App = () => (
             <Route
               path="/matriz-pop"
               element={
-                <AdminRoute>
+                <MatrizPopRoute>
                   <MatrizPopNero />
-                </AdminRoute>
+                </MatrizPopRoute>
               }
             />
 

@@ -39,7 +39,7 @@ import { Badge } from '@/components/ui/badge'
 export default function Index() {
   const navigate = useNavigate()
   const { equipamentos, obras, eventos, alertasAtivos } = useApp()
-  const { profile, isAdmin, isGestor } = useAuth()
+  const { profile, isAdmin, isGestor, canRegistrarEventos } = useAuth()
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
 
   // Nome do usuário logado para saudação
@@ -150,13 +150,15 @@ export default function Index() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button
-            onClick={() => setModalEventoOpen(true)}
-            className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold shadow-md hover:shadow-lg transition-all"
-          >
-            <PlusCircle className="w-4 h-4 mr-2" />
-            Registrar Serviço
-          </Button>
+          {canRegistrarEventos && (
+            <Button
+              onClick={() => setModalEventoOpen(true)}
+              className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold shadow-md hover:shadow-lg transition-all"
+            >
+              <PlusCircle className="w-4 h-4 mr-2" />
+              Registrar Serviço
+            </Button>
+          )}
           <Button
             asChild
             variant="outline"

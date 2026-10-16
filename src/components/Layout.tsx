@@ -53,7 +53,15 @@ export default function Layout({ children }: LayoutProps) {
     sincronizandoOffline,
     sincronizarAgora,
   } = useApp()
-  const { profile, signOut, isAdmin, isGestor, isConstrutora } = useAuth()
+  const {
+    profile,
+    signOut,
+    isAdmin,
+    isGestor,
+    isConstrutora,
+    canRegistrarEventos,
+    canAcessarMatrizPop,
+  } = useAuth()
   const { isStandalone } = useInstallPromptState()
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -68,11 +76,13 @@ export default function Layout({ children }: LayoutProps) {
       ? 'Administrador Geral'
       : profile?.papel === 'gestor'
         ? 'Gestor de Frota'
-        : profile?.papel === 'tecnico'
-          ? 'Técnico de Campo'
-          : profile?.construtoraNome
-            ? `Construtora (${profile.construtoraNome})`
-            : 'Portal Construtora'
+        : profile?.papel === 'tecnico_diagnostico'
+          ? 'Técnico de Diagnóstico e Avaliação de Risco'
+          : profile?.papel === 'tecnico_manutencao' || profile?.papel === 'tecnico'
+            ? 'Técnico Especialista em Manutenção'
+            : profile?.construtoraNome
+              ? `Construtora (${profile.construtoraNome})`
+              : 'Portal Construtora'
 
   const iniciais =
     nomeExibicao
@@ -101,13 +111,17 @@ export default function Layout({ children }: LayoutProps) {
           badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
         },
         { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
-        ...(isAdmin || isGestor
+        ...(canAcessarMatrizPop
           ? [
               {
                 label: 'Matriz POP NeRo',
                 path: '/matriz-pop',
                 icon: Layers,
               },
+            ]
+          : []),
+        ...(isAdmin || isGestor
+          ? [
               {
                 label: 'Usuários & Construtoras',
                 path: '/usuarios',
@@ -230,7 +244,7 @@ export default function Layout({ children }: LayoutProps) {
 
         {/* Rodapé da Sidebar - Usuário & Ações */}
         <div className="p-4 border-t border-white/10 bg-black/10 space-y-3">
-          {!isConstrutora && (
+          {canRegistrarEventos && (
             <button
               onClick={() => setModalEventoOpen(true)}
               className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-[#FF8C42] hover:bg-[#E6782E] text-white rounded-xl font-bold text-xs shadow-md transition-transform hover:scale-[1.02] active:scale-[0.98]"
@@ -353,7 +367,7 @@ export default function Layout({ children }: LayoutProps) {
             </div>
 
             <div className="pt-4 border-t border-white/15 space-y-3">
-              {!isConstrutora && (
+              {canRegistrarEventos && (
                 <Button
                   onClick={() => {
                     setMobileMenuOpen(false)
@@ -593,7 +607,7 @@ export default function Layout({ children }: LayoutProps) {
             )}
 
             {/* Botão Registrar Serviço Desktop */}
-            {!isConstrutora && (
+            {canRegistrarEventos && (
               <Button
                 onClick={() => setModalEventoOpen(true)}
                 className="hidden sm:inline-flex bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 px-3.5 rounded-lg shadow-sm"
@@ -635,15 +649,15 @@ export default function Layout({ children }: LayoutProps) {
             <div className="flex items-center gap-3">
               <span>NR-18 &bull; NR-35</span>
               <span>&bull;</span>
-              <span>v0.0.27</span>
+              <span>v0.0.28</span>
             </div>
           </div>
           <DisclaimerConformidade variant="footer" />
         </footer>
       </div>
 
-      {/* FAB MOBILE (≤640px) - Apenas para técnicos e gestores */}
-      {!isConstrutora && (
+      {/* FAB MOBILE (≤640px) - Apenas para técnicos habilitados (manutenção, gestor, admin) */}
+      {canRegistrarEventos && (
         <div className="fixed bottom-6 right-6 z-40 sm:hidden">
           <button
             onClick={() => setModalEventoOpen(true)}
@@ -656,9 +670,7 @@ export default function Layout({ children }: LayoutProps) {
       )}
 
       {/* MODAL GLOBAL DE REGISTRO DE EVENTO */}
-      {!isConstrutora && (
-        <ModalRegistroEvento open={modalEventoOpen} onOpenChange={setModalEventoOpen} />
-      )}
+      <ModalRegistroEvento open={modalEventoOpen} onOpenChange={setModalEventoOpen} />
     </div>
   )
 }

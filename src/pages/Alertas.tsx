@@ -136,7 +136,8 @@ export default function Alertas() {
         titulo: 'Registro Técnico Offline #1 (Anterior)',
         data: dataReg1,
         descricao: `Teste A de sincronização offline. Horímetro registrado: ${Number(eqAlvo.horasUso || 0) + 5}h.`,
-        tecnico: profile?.nome || user?.email?.split('@')[0] || 'Técnico Campo AltGruas',
+        tecnico:
+          profile?.nome || user?.email?.split('@')[0] || 'Técnico Especialista em Manutenção',
         horasUso: Number(eqAlvo.horasUso || 0) + 5,
         custo: 0,
         tipoRegistroNeRo: 'Checklist pré-operação',
@@ -149,7 +150,8 @@ export default function Alertas() {
         titulo: 'Registro Técnico Offline #2 (Mais Recente)',
         data: dataReg2,
         descricao: `Teste B de sincronização offline. Horímetro registrado: ${Number(eqAlvo.horasUso || 0) + 12}h.`,
-        tecnico: profile?.nome || user?.email?.split('@')[0] || 'Técnico Campo AltGruas',
+        tecnico:
+          profile?.nome || user?.email?.split('@')[0] || 'Técnico Especialista em Manutenção',
         horasUso: Number(eqAlvo.horasUso || 0) + 12,
         custo: 0,
         tipoRegistroNeRo: 'Checklist pré-operação',

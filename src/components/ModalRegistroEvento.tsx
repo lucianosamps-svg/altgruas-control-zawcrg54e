@@ -80,7 +80,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     popsNeRo,
     isOnline,
   } = useApp()
-  const { profile } = useAuth()
+  const { profile, canRegistrarEventos } = useAuth()
 
   // Nome do usuário logado como responsável padrão
   const usuarioLogadoNome = profile?.nome || 'Técnico AltGruas'
@@ -418,6 +418,14 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
 
   // Validação e Salvamento
   const handleSalvar = async () => {
+    if (!canRegistrarEventos) {
+      toast.error('Permissão negada', {
+        description:
+          'Apenas Técnicos Especialistas em Manutenção, Gestores e Administradores podem registrar serviços.',
+      })
+      return
+    }
+
     if (!equipamentoId) {
       toast.error('Selecione um equipamento válido')
       return
@@ -519,1035 +527,1094 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-center gap-2 text-[#0F4C5C]">
-            <Wrench className="w-5 h-5 text-[#FF8C42]" />
-            <DialogTitle className="text-xl font-bold text-[#0F4C5C]">
-              Registrar Serviço / Evento Técnico
-            </DialogTitle>
+        {!canRegistrarEventos ? (
+          <div className="py-8 px-4 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <div className="space-y-1.5">
+              <DialogTitle className="text-lg font-bold text-slate-900">
+                Acesso Restrito ao Registro de Serviços
+              </DialogTitle>
+              <DialogDescription className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+                O registro de serviços, manutenções e inspeções em campo é restrito a{' '}
+                <strong>Técnicos Especialistas em Manutenção</strong>, Gestores de Frota e
+                Administradores.
+                <br />
+                Seu perfil atual (
+                {profile?.papel === 'tecnico_diagnostico'
+                  ? 'Técnico de Diagnóstico e Avaliação de Risco'
+                  : 'somente leitura'}
+                ) possui foco em auditoria e rastreabilidade na Matriz POP NeRo.
+              </DialogDescription>
+            </div>
+            <div className="pt-2">
+              <Button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"
+              >
+                Compreendido / Fechar
+              </Button>
+            </div>
           </div>
-          <DialogDescription>
-            Workflow central de campo: registre manutenções, inspeções, avarias e trocas de peças
-            com comprovação.
-          </DialogDescription>
-        </DialogHeader>
-
-        {/* Indicador de etapas */}
-        <div className="flex items-center justify-between border-b pb-3 mb-2">
-          <button
-            type="button"
-            onClick={() => setEtapa(1)}
-            className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
-              etapa === 1
-                ? 'bg-[#0F4C5C] text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            <span>1.</span> Equipamento
-          </button>
-          <div className="w-8 h-0.5 bg-slate-200" />
-          <button
-            type="button"
-            onClick={() => equipamentoId && setEtapa(2)}
-            disabled={!equipamentoId}
-            className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
-              etapa === 2
-                ? 'bg-[#0F4C5C] text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 disabled:opacity-50'
-            }`}
-          >
-            <span>2.</span> Tipo & Dados
-          </button>
-          <div className="w-8 h-0.5 bg-slate-200" />
-          <button
-            type="button"
-            onClick={() => equipamentoId && setEtapa(3)}
-            disabled={!equipamentoId}
-            className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
-              etapa === 3
-                ? 'bg-[#0F4C5C] text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 disabled:opacity-50'
-            }`}
-          >
-            <span>3.</span> Fotos & Resumo
-          </button>
-        </div>
-
-        {/* ETAPA 1: EQUIPAMENTO */}
-        {etapa === 1 && (
-          <div className="space-y-4 py-2">
-            {!isOnline && (
-              <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center gap-2 text-xs text-amber-900">
-                <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>
-                  <strong>Trabalhando Offline:</strong> você pode registrar serviços, preencher o
-                  checklist NR-18/35 e anexar fotos tiradas na obra. Nada será perdido.
-                </span>
+        ) : (
+          <>
+            <DialogHeader>
+              <div className="flex items-center gap-2 text-[#0F4C5C]">
+                <Wrench className="w-5 h-5 text-[#FF8C42]" />
+                <DialogTitle className="text-xl font-bold text-[#0F4C5C]">
+                  Registrar Serviço / Evento Técnico
+                </DialogTitle>
               </div>
-            )}
+              <DialogDescription>
+                Workflow central de campo: registre manutenções, inspeções, avarias e trocas de
+                peças com comprovação.
+              </DialogDescription>
+            </DialogHeader>
 
-            {equipamentos.length === 0 ? (
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-2">
-                <Wrench className="w-8 h-8 text-slate-300 mx-auto" />
-                <h4 className="text-sm font-bold text-slate-800">Nenhum equipamento cadastrado</h4>
-                <p className="text-xs text-slate-500">
-                  Para registrar manutenções ou inspeções, primeiro cadastre um equipamento na
-                  frota.
-                </p>
-              </div>
-            ) : (
-              <div>
-                <Label className="text-sm font-semibold text-slate-700">
-                  Selecione o Equipamento pelo Nº de Série ou Modelo *
-                </Label>
-                <Select value={equipamentoId} onValueChange={handleSelecionarEquipamento}>
-                  <SelectTrigger className="mt-1 w-full">
-                    <SelectValue placeholder="Selecione um equipamento..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {equipamentos.map((eq) => (
-                      <SelectItem key={eq.id} value={eq.id}>
-                        <span className="font-semibold">{eq.numeroSerie}</span> — {eq.fabricante}{' '}
-                        {eq.modelo} ({eq.tipo.replace(/_/g, ' ')})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+            {/* Indicador de etapas */}
+            <div className="flex items-center justify-between border-b pb-3 mb-2">
+              <button
+                type="button"
+                onClick={() => setEtapa(1)}
+                className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
+                  etapa === 1
+                    ? 'bg-[#0F4C5C] text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                <span>1.</span> Equipamento
+              </button>
+              <div className="w-8 h-0.5 bg-slate-200" />
+              <button
+                type="button"
+                onClick={() => equipamentoId && setEtapa(2)}
+                disabled={!equipamentoId}
+                className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
+                  etapa === 2
+                    ? 'bg-[#0F4C5C] text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 disabled:opacity-50'
+                }`}
+              >
+                <span>2.</span> Tipo & Dados
+              </button>
+              <div className="w-8 h-0.5 bg-slate-200" />
+              <button
+                type="button"
+                onClick={() => equipamentoId && setEtapa(3)}
+                disabled={!equipamentoId}
+                className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
+                  etapa === 3
+                    ? 'bg-[#0F4C5C] text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 disabled:opacity-50'
+                }`}
+              >
+                <span>3.</span> Fotos & Resumo
+              </button>
+            </div>
 
-            {selectedEquipamento && (
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-slate-900 text-base">
-                    {selectedEquipamento.fabricante} {selectedEquipamento.modelo}
-                  </h4>
-                  <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-[#0F4C5C]/10 text-[#0F4C5C]">
-                    Série: {selectedEquipamento.numeroSerie}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                  <div>
-                    <span className="text-slate-500 block">Obra Atual:</span>
-                    <span className="font-semibold text-slate-800">
-                      {selectedObra?.nome || 'Não alocado'}
+            {/* ETAPA 1: EQUIPAMENTO */}
+            {etapa === 1 && (
+              <div className="space-y-4 py-2">
+                {!isOnline && (
+                  <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center gap-2 text-xs text-amber-900">
+                    <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>
+                      <strong>Trabalhando Offline:</strong> você pode registrar serviços, preencher
+                      o checklist NR-18/35 e anexar fotos tiradas na obra. Nada será perdido.
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 block">Horímetro Atual:</span>
-                    <span className="font-semibold text-slate-800">
-                      {selectedEquipamento.horasUso} horas
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 block">Capacidade:</span>
-                    <span className="font-semibold text-slate-800">
-                      {selectedEquipamento.capacidadeCarga}
-                    </span>
-                  </div>
-                </div>
+                )}
 
-                {selectedObra && (
-                  <div className="flex items-start gap-1.5 text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
-                    <MapPin className="w-4 h-4 text-[#FF8C42] shrink-0 mt-0.5" />
-                    <span>{selectedObra.endereco}</span>
+                {equipamentos.length === 0 ? (
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-2">
+                    <Wrench className="w-8 h-8 text-slate-300 mx-auto" />
+                    <h4 className="text-sm font-bold text-slate-800">
+                      Nenhum equipamento cadastrado
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      Para registrar manutenções ou inspeções, primeiro cadastre um equipamento na
+                      frota.
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <Label className="text-sm font-semibold text-slate-700">
+                      Selecione o Equipamento pelo Nº de Série ou Modelo *
+                    </Label>
+                    <Select value={equipamentoId} onValueChange={handleSelecionarEquipamento}>
+                      <SelectTrigger className="mt-1 w-full">
+                        <SelectValue placeholder="Selecione um equipamento..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {equipamentos.map((eq) => (
+                          <SelectItem key={eq.id} value={eq.id}>
+                            <span className="font-semibold">{eq.numeroSerie}</span> —{' '}
+                            {eq.fabricante} {eq.modelo} ({eq.tipo.replace(/_/g, ' ')})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                {selectedEquipamento && (
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-bold text-slate-900 text-base">
+                        {selectedEquipamento.fabricante} {selectedEquipamento.modelo}
+                      </h4>
+                      <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-[#0F4C5C]/10 text-[#0F4C5C]">
+                        Série: {selectedEquipamento.numeroSerie}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                      <div>
+                        <span className="text-slate-500 block">Obra Atual:</span>
+                        <span className="font-semibold text-slate-800">
+                          {selectedObra?.nome || 'Não alocado'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Horímetro Atual:</span>
+                        <span className="font-semibold text-slate-800">
+                          {selectedEquipamento.horasUso} horas
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Capacidade:</span>
+                        <span className="font-semibold text-slate-800">
+                          {selectedEquipamento.capacidadeCarga}
+                        </span>
+                      </div>
+                    </div>
+
+                    {selectedObra && (
+                      <div className="flex items-start gap-1.5 text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
+                        <MapPin className="w-4 h-4 text-[#FF8C42] shrink-0 mt-0.5" />
+                        <span>{selectedObra.endereco}</span>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
             )}
-          </div>
-        )}
 
-        {/* ETAPA 2: TIPO E DADOS */}
-        {etapa === 2 && (
-          <div className="space-y-4 py-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <Label className="text-xs font-semibold text-slate-700">Tipo de Evento *</Label>
-                <Select
-                  value={tipo}
-                  onValueChange={(val: TipoEvento) => handleTrocaTipoEvento(val)}
-                >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="inspecao">
-                      Inspeção Periódica NR-18 / NR-35 (com Checklist)
-                    </SelectItem>
-                    <SelectItem value="preventiva">Manutenção Preventiva</SelectItem>
-                    <SelectItem value="corretiva">Manutenção Corretiva</SelectItem>
-                    <SelectItem value="laudo">
-                      Emissão de Laudo Técnico / Entrega Técnica
-                    </SelectItem>
-                    <SelectItem value="avaria">Avaria / Incidente</SelectItem>
-                    <SelectItem value="troca_peca">Troca de Peça</SelectItem>
-                    <SelectItem value="montagem">Montagem / Ascensão (Frota)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label className="text-xs font-semibold text-slate-700">Data do Serviço *</Label>
-                <Input
-                  type="date"
-                  value={data}
-                  onChange={(e) => setData(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-            </div>
-
-            {/* SELEÇÃO DO TIPO DE REGISTRO NERO (10 TIPOS) */}
-            <div className="bg-slate-50 border border-slate-200/90 rounded-xl p-3 space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-[#0F4C5C]" />
-                  Classificação NeRo (10 Tipos de Registro)
-                </Label>
-                <span className="text-[10px] text-slate-400 font-medium">
-                  Mapeado automaticamente
-                </span>
-              </div>
-              <Select value={tipoRegistroNeRo} onValueChange={setTipoRegistroNeRo}>
-                <SelectTrigger className="bg-white text-xs h-9">
-                  <SelectValue placeholder="Selecione o tipo de registro NeRo" />
-                </SelectTrigger>
-                <SelectContent>
-                  {TIPOS_REGISTRO_NERO.map((item) => (
-                    <SelectItem key={item.tipo} value={item.tipo} className="text-xs">
-                      <span className="font-semibold">{item.tipo}</span> —{' '}
-                      <span className="text-slate-500 text-[11px]">{item.descricao}</span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* ASSOCIAÇÃO DE POPS NERO COM SUGESTÃO AUTOMÁTICA */}
-            <div className="bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 rounded-xl p-3.5 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-[#FF8C42]" />
-                    <h5 className="text-xs font-bold text-[#0F4C5C]">
-                      Matriz POP NeRo — Procedimentos com Potencial de Acidente
-                    </h5>
+            {/* ETAPA 2: TIPO E DADOS */}
+            {etapa === 2 && (
+              <div className="space-y-4 py-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-xs font-semibold text-slate-700">Tipo de Evento *</Label>
+                    <Select
+                      value={tipo}
+                      onValueChange={(val: TipoEvento) => handleTrocaTipoEvento(val)}
+                    >
+                      <SelectTrigger className="mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="inspecao">
+                          Inspeção Periódica NR-18 / NR-35 (com Checklist)
+                        </SelectItem>
+                        <SelectItem value="preventiva">Manutenção Preventiva</SelectItem>
+                        <SelectItem value="corretiva">Manutenção Corretiva</SelectItem>
+                        <SelectItem value="laudo">
+                          Emissão de Laudo Técnico / Entrega Técnica
+                        </SelectItem>
+                        <SelectItem value="avaria">Avaria / Incidente</SelectItem>
+                        <SelectItem value="troca_peca">Troca de Peça</SelectItem>
+                        <SelectItem value="montagem">Montagem / Ascensão (Frota)</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <p className="text-[11px] text-slate-600 mt-0.5">
-                    Vincule os POPs aplicáveis a esta operação para rastreabilidade NR-18/35.
-                  </p>
-                </div>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setModalPopsAberto(!modalPopsAberto)}
-                  className="h-8 text-xs font-semibold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 self-start sm:self-auto"
-                >
-                  <Search className="w-3.5 h-3.5 mr-1" />
-                  {modalPopsAberto ? 'Recolher Matriz' : 'Explorar Catálogo de 56 POPs'}
-                </Button>
-              </div>
-
-              {/* POPs selecionados atualmente */}
-              {popsAssociados.length > 0 ? (
-                <div className="space-y-1.5 pt-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">
-                    POPs Vinculados ({popsAssociados.length}):
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {popsAssociados.map((pop) => (
-                      <span
-                        key={pop.numero}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#0F4C5C]/30 text-[#0F4C5C] shadow-sm flex-wrap"
-                      >
-                        <span className="font-mono text-[11px] font-bold bg-[#0F4C5C] text-white px-1.5 py-0.2 rounded">
-                          {pop.codigo}
-                        </span>
-                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-900 border border-amber-200">
-                          {pop.revisao || 'Rev. 01'}
-                        </span>
-                        <span className="max-w-[200px] truncate" title={pop.titulo}>
-                          {pop.titulo}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePop(pop)}
-                          className="hover:text-rose-600 ml-1 text-slate-400 font-bold"
-                          title="Remover POP"
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
+                  <div>
+                    <Label className="text-xs font-semibold text-slate-700">
+                      Data do Serviço *
+                    </Label>
+                    <Input
+                      type="date"
+                      value={data}
+                      onChange={(e) => setData(e.target.value)}
+                      className="mt-1"
+                    />
                   </div>
                 </div>
-              ) : (
-                <div className="text-[11px] text-slate-500 italic bg-white/70 p-2 rounded-lg border border-slate-200/60">
-                  Nenhum POP vinculado até o momento. Selecione abaixo entre as sugestões ou explore
-                  o catálogo.
-                </div>
-              )}
 
-              {/* Sugestões inteligentes para o tipo de registro selecionado */}
-              {(() => {
-                const sugestoes = sugerirPopsPorTipoRegistro(tipoRegistroNeRo, popsNeRo).slice(0, 6)
-                if (sugestoes.length === 0) return null
-                return (
-                  <div className="pt-2 border-t border-[#0F4C5C]/15 space-y-1.5">
-                    <span className="text-[10px] font-bold text-slate-600 uppercase flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[#FF8C42]" /> Sugestões NeRo para{' '}
-                      <span className="text-[#0F4C5C] lowercase">"{tipoRegistroNeRo}"</span>:
+                {/* SELEÇÃO DO TIPO DE REGISTRO NERO (10 TIPOS) */}
+                <div className="bg-slate-50 border border-slate-200/90 rounded-xl p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                      Classificação NeRo (10 Tipos de Registro)
+                    </Label>
+                    <span className="text-[10px] text-slate-400 font-medium">
+                      Mapeado automaticamente
                     </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                      {sugestoes.map((pop) => {
-                        const selecionado = popsAssociados.some((p) => p.numero === pop.numero)
-                        return (
-                          <button
+                  </div>
+                  <Select value={tipoRegistroNeRo} onValueChange={setTipoRegistroNeRo}>
+                    <SelectTrigger className="bg-white text-xs h-9">
+                      <SelectValue placeholder="Selecione o tipo de registro NeRo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TIPOS_REGISTRO_NERO.map((item) => (
+                        <SelectItem key={item.tipo} value={item.tipo} className="text-xs">
+                          <span className="font-semibold">{item.tipo}</span> —{' '}
+                          <span className="text-slate-500 text-[11px]">{item.descricao}</span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* ASSOCIAÇÃO DE POPS NERO COM SUGESTÃO AUTOMÁTICA */}
+                <div className="bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 rounded-xl p-3.5 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-[#FF8C42]" />
+                        <h5 className="text-xs font-bold text-[#0F4C5C]">
+                          Matriz POP NeRo — Procedimentos com Potencial de Acidente
+                        </h5>
+                      </div>
+                      <p className="text-[11px] text-slate-600 mt-0.5">
+                        Vincule os POPs aplicáveis a esta operação para rastreabilidade NR-18/35.
+                      </p>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setModalPopsAberto(!modalPopsAberto)}
+                      className="h-8 text-xs font-semibold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 self-start sm:self-auto"
+                    >
+                      <Search className="w-3.5 h-3.5 mr-1" />
+                      {modalPopsAberto ? 'Recolher Matriz' : 'Explorar Catálogo de 56 POPs'}
+                    </Button>
+                  </div>
+
+                  {/* POPs selecionados atualmente */}
+                  {popsAssociados.length > 0 ? (
+                    <div className="space-y-1.5 pt-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">
+                        POPs Vinculados ({popsAssociados.length}):
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {popsAssociados.map((pop) => (
+                          <span
                             key={pop.numero}
-                            type="button"
-                            onClick={() => handleTogglePop(pop)}
-                            className={`p-2 rounded-lg text-left text-xs border transition-all flex items-center justify-between gap-2 ${
-                              selecionado
-                                ? 'bg-white border-[#0F4C5C] ring-1 ring-[#0F4C5C] text-[#0F4C5C] shadow-sm'
-                                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                            }`}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#0F4C5C]/30 text-[#0F4C5C] shadow-sm flex-wrap"
                           >
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1">
-                                <span className="font-mono text-[10px] font-bold px-1 rounded bg-slate-100 text-slate-800">
-                                  {pop.codigo}
-                                </span>
-                                <span className="font-mono text-[9px] font-bold px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
-                                  {pop.revisao || 'Rev. 01'}
-                                </span>
-                                <span className="text-[10px] text-slate-400">{pop.categoria}</span>
-                              </div>
-                              <p className="truncate text-[11px] font-medium mt-0.5">
-                                {pop.titulo}
-                              </p>
-                            </div>
-                            <span className="shrink-0 text-xs font-bold">
-                              {selecionado ? '✓' : '+'}
+                            <span className="font-mono text-[11px] font-bold bg-[#0F4C5C] text-white px-1.5 py-0.2 rounded">
+                              {pop.codigo}
                             </span>
-                          </button>
-                        )
-                      })}
+                            <span className="font-mono text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                              {pop.revisao || 'Rev. 01'}
+                            </span>
+                            <span className="max-w-[200px] truncate" title={pop.titulo}>
+                              {pop.titulo}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePop(pop)}
+                              className="hover:text-rose-600 ml-1 text-slate-400 font-bold"
+                              title="Remover POP"
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-[11px] text-slate-500 italic bg-white/70 p-2 rounded-lg border border-slate-200/60">
+                      Nenhum POP vinculado até o momento. Selecione abaixo entre as sugestões ou
+                      explore o catálogo.
+                    </div>
+                  )}
+
+                  {/* Sugestões inteligentes para o tipo de registro selecionado */}
+                  {(() => {
+                    const sugestoes = sugerirPopsPorTipoRegistro(tipoRegistroNeRo, popsNeRo).slice(
+                      0,
+                      6,
+                    )
+                    if (sugestoes.length === 0) return null
+                    return (
+                      <div className="pt-2 border-t border-[#0F4C5C]/15 space-y-1.5">
+                        <span className="text-[10px] font-bold text-slate-600 uppercase flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 text-[#FF8C42]" /> Sugestões NeRo para{' '}
+                          <span className="text-[#0F4C5C] lowercase">"{tipoRegistroNeRo}"</span>:
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                          {sugestoes.map((pop) => {
+                            const selecionado = popsAssociados.some((p) => p.numero === pop.numero)
+                            return (
+                              <button
+                                key={pop.numero}
+                                type="button"
+                                onClick={() => handleTogglePop(pop)}
+                                className={`p-2 rounded-lg text-left text-xs border transition-all flex items-center justify-between gap-2 ${
+                                  selecionado
+                                    ? 'bg-white border-[#0F4C5C] ring-1 ring-[#0F4C5C] text-[#0F4C5C] shadow-sm'
+                                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1">
+                                    <span className="font-mono text-[10px] font-bold px-1 rounded bg-slate-100 text-slate-800">
+                                      {pop.codigo}
+                                    </span>
+                                    <span className="font-mono text-[9px] font-bold px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                                      {pop.revisao || 'Rev. 01'}
+                                    </span>
+                                    <span className="text-[10px] text-slate-400">
+                                      {pop.categoria}
+                                    </span>
+                                  </div>
+                                  <p className="truncate text-[11px] font-medium mt-0.5">
+                                    {pop.titulo}
+                                  </p>
+                                </div>
+                                <span className="shrink-0 text-xs font-bold">
+                                  {selecionado ? '✓' : '+'}
+                                </span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )
+                  })()}
+
+                  {/* Seletor expandido completo da matriz */}
+                  {modalPopsAberto && (
+                    <div className="bg-white rounded-xl border border-slate-300 p-3 space-y-2 mt-2 shadow-sm">
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                        <Input
+                          value={buscaPop}
+                          onChange={(e) => setBuscaPop(e.target.value)}
+                          placeholder="Buscar por código ou descrição do POP..."
+                          className="text-xs pl-8 h-8 bg-slate-50"
+                        />
+                      </div>
+
+                      <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
+                        {popsNeRo
+                          .filter((p) => {
+                            if (!buscaPop.trim()) return true
+                            const q = buscaPop.toLowerCase()
+                            return (
+                              p.codigo.toLowerCase().includes(q) ||
+                              p.titulo.toLowerCase().includes(q) ||
+                              p.categoria.toLowerCase().includes(q) ||
+                              p.quandoRegistrar.toLowerCase().includes(q)
+                            )
+                          })
+                          .map((pop) => {
+                            const ativo = popsAssociados.some((p) => p.numero === pop.numero)
+                            return (
+                              <div
+                                key={pop.numero}
+                                onClick={() => handleTogglePop(pop)}
+                                className={`p-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 transition-colors ${
+                                  ativo
+                                    ? 'bg-blue-50 border-blue-300 text-blue-900 font-semibold'
+                                    : 'hover:bg-slate-50 border-slate-200 text-slate-700'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <span className="font-mono text-[10px] font-black mr-1.5 px-1 rounded bg-slate-100 text-slate-800">
+                                    {pop.codigo}
+                                  </span>
+                                  <span className="font-mono text-[9px] font-bold mr-1 px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                                    {pop.revisao || 'Rev. 01'}
+                                  </span>
+                                  <span className="text-slate-400 text-[10px] mr-1">
+                                    [{pop.categoria}]
+                                  </span>
+                                  <span>{pop.titulo}</span>
+                                  <span className="text-[10px] text-slate-400 block mt-0.5">
+                                    Quando: {pop.quandoRegistrar}
+                                  </span>
+                                </div>
+                                <span className="text-xs shrink-0 font-bold">
+                                  {ativo ? '✓ Vinculado' : '+ Vincular'}
+                                </span>
+                              </div>
+                            )
+                          })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* GOVERNANÇA DOCUMENTAL NERO (RESPONSABILIDADES E ASSINATURAS) */}
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <UserCheck className="w-4 h-4 text-[#0F4C5C]" />
+                      Governança Documental NeRo (Responsabilidades de Emissão)
+                    </span>
+                    <span className="text-[10px] text-slate-500">
+                      Exigido para relatórios técnicos e prontuário
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <Label className="text-[11px] font-semibold text-slate-700">
+                        Elaborado por *
+                      </Label>
+                      <Input
+                        value={elaboradoPor}
+                        onChange={(e) => setElaboradoPor(e.target.value)}
+                        placeholder="Nome do elaborador técnico"
+                        className="h-8 text-xs bg-white mt-0.5"
+                      />
+                    </div>
+
+                    <div>
+                      <Label className="text-[11px] font-semibold text-slate-700">
+                        Revisado por
+                      </Label>
+                      <Input
+                        value={revisadoPor}
+                        onChange={(e) => setRevisadoPor(e.target.value)}
+                        placeholder="Nome do revisor / encarregado"
+                        className="h-8 text-xs bg-white mt-0.5"
+                      />
+                    </div>
+
+                    <div>
+                      <Label className="text-[11px] font-semibold text-slate-700">
+                        Validado por
+                      </Label>
+                      <Input
+                        value={validadoPor}
+                        onChange={(e) => setValidadoPor(e.target.value)}
+                        placeholder="Coordenador ou responsável de obra"
+                        className="h-8 text-xs bg-white mt-0.5"
+                      />
+                    </div>
+
+                    <div>
+                      <Label className="text-[11px] font-semibold text-slate-700">
+                        Aprovado por (Engenharia / Gestão)
+                      </Label>
+                      <Input
+                        value={aprovadoPor}
+                        onChange={(e) => setAprovadoPor(e.target.value)}
+                        placeholder="Engenheiro mecânico / responsável técnico"
+                        className="h-8 text-xs bg-white mt-0.5"
+                      />
                     </div>
                   </div>
-                )
-              })()}
+                </div>
 
-              {/* Seletor expandido completo da matriz */}
-              {modalPopsAberto && (
-                <div className="bg-white rounded-xl border border-slate-300 p-3 space-y-2 mt-2 shadow-sm">
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <Label className="text-xs font-semibold text-slate-700">
+                      Horímetro no Evento (h) *
+                    </Label>
                     <Input
-                      value={buscaPop}
-                      onChange={(e) => setBuscaPop(e.target.value)}
-                      placeholder="Buscar por código ou descrição do POP..."
-                      className="text-xs pl-8 h-8 bg-slate-50"
+                      type="number"
+                      value={horasUso}
+                      onChange={(e) => setHorasUso(Number(e.target.value))}
+                      className="mt-1"
+                      placeholder="Ex: 1520"
                     />
                   </div>
 
-                  <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
-                    {popsNeRo
-                      .filter((p) => {
-                        if (!buscaPop.trim()) return true
-                        const q = buscaPop.toLowerCase()
-                        return (
-                          p.codigo.toLowerCase().includes(q) ||
-                          p.titulo.toLowerCase().includes(q) ||
-                          p.categoria.toLowerCase().includes(q) ||
-                          p.quandoRegistrar.toLowerCase().includes(q)
-                        )
-                      })
-                      .map((pop) => {
-                        const ativo = popsAssociados.some((p) => p.numero === pop.numero)
-                        return (
-                          <div
-                            key={pop.numero}
-                            onClick={() => handleTogglePop(pop)}
-                            className={`p-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 transition-colors ${
-                              ativo
-                                ? 'bg-blue-50 border-blue-300 text-blue-900 font-semibold'
-                                : 'hover:bg-slate-50 border-slate-200 text-slate-700'
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <span className="font-mono text-[10px] font-black mr-1.5 px-1 rounded bg-slate-100 text-slate-800">
-                                {pop.codigo}
-                              </span>
-                              <span className="font-mono text-[9px] font-bold mr-1 px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
-                                {pop.revisao || 'Rev. 01'}
-                              </span>
-                              <span className="text-slate-400 text-[10px] mr-1">
-                                [{pop.categoria}]
-                              </span>
-                              <span>{pop.titulo}</span>
-                              <span className="text-[10px] text-slate-400 block mt-0.5">
-                                Quando: {pop.quandoRegistrar}
-                              </span>
-                            </div>
-                            <span className="text-xs shrink-0 font-bold">
-                              {ativo ? '✓ Vinculado' : '+ Vincular'}
-                            </span>
-                          </div>
-                        )
-                      })}
+                  <div>
+                    <Label className="text-xs font-semibold text-slate-700">
+                      Técnico Responsável
+                    </Label>
+                    <Input
+                      value={tecnico}
+                      onChange={(e) => setTecnico(e.target.value)}
+                      className="mt-1"
+                      placeholder="Nome do técnico"
+                    />
+                  </div>
+
+                  <div>
+                    <Label className="text-xs font-semibold text-slate-700">Custo Total (R$)</Label>
+                    <Input
+                      type="number"
+                      value={custo}
+                      onChange={(e) => setCusto(Number(e.target.value))}
+                      className="mt-1"
+                      placeholder="0.00"
+                    />
                   </div>
                 </div>
-              )}
-            </div>
 
-            {/* GOVERNANÇA DOCUMENTAL NERO (RESPONSABILIDADES E ASSINATURAS) */}
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <UserCheck className="w-4 h-4 text-[#0F4C5C]" />
-                  Governança Documental NeRo (Responsabilidades de Emissão)
-                </span>
-                <span className="text-[10px] text-slate-500">
-                  Exigido para relatórios técnicos e prontuário
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
-                  <Label className="text-[11px] font-semibold text-slate-700">
-                    Elaborado por *
-                  </Label>
+                  <Label className="text-xs font-semibold text-slate-700">Título do Evento</Label>
                   <Input
-                    value={elaboradoPor}
-                    onChange={(e) => setElaboradoPor(e.target.value)}
-                    placeholder="Nome do elaborador técnico"
-                    className="h-8 text-xs bg-white mt-0.5"
+                    value={titulo}
+                    onChange={(e) => setTitulo(e.target.value)}
+                    placeholder="Ex: Revisão preventiva de 250h / Troca de óleo dos redutores"
+                    className="mt-1"
                   />
                 </div>
 
-                <div>
-                  <Label className="text-[11px] font-semibold text-slate-700">Revisado por</Label>
-                  <Input
-                    value={revisadoPor}
-                    onChange={(e) => setRevisadoPor(e.target.value)}
-                    placeholder="Nome do revisor / encarregado"
-                    className="h-8 text-xs bg-white mt-0.5"
-                  />
-                </div>
+                {/* SEÇÃO CHECKLIST NR-18 / NR-35 (DISPONÍVEL SEMPRE QUE TIPO = 'inspecao' OU SE EXPANDIDO) */}
+                {tipo === 'inspecao' && (
+                  <div className="p-4 bg-emerald-50/70 border border-emerald-300 rounded-xl space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-emerald-200 pb-3">
+                      <div className="flex items-center gap-2">
+                        <CheckSquare className="w-5 h-5 text-emerald-700 shrink-0" />
+                        <div>
+                          <h4 className="text-sm font-bold text-emerald-950">
+                            Checklist Digital de Inspeção NR-18 e NR-35
+                          </h4>
+                          <p className="text-[11px] text-emerald-800">
+                            Itens normativos aplicáveis a{' '}
+                            {selectedEquipamento?.tipo.replace(/_/g, ' ')}. Marque cada item.
+                          </p>
+                        </div>
+                      </div>
 
-                <div>
-                  <Label className="text-[11px] font-semibold text-slate-700">Validado por</Label>
-                  <Input
-                    value={validadoPor}
-                    onChange={(e) => setValidadoPor(e.target.value)}
-                    placeholder="Coordenador ou responsável de obra"
-                    className="h-8 text-xs bg-white mt-0.5"
-                  />
-                </div>
-
-                <div>
-                  <Label className="text-[11px] font-semibold text-slate-700">
-                    Aprovado por (Engenharia / Gestão)
-                  </Label>
-                  <Input
-                    value={aprovadoPor}
-                    onChange={(e) => setAprovadoPor(e.target.value)}
-                    placeholder="Engenheiro mecânico / responsável técnico"
-                    className="h-8 text-xs bg-white mt-0.5"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <Label className="text-xs font-semibold text-slate-700">
-                  Horímetro no Evento (h) *
-                </Label>
-                <Input
-                  type="number"
-                  value={horasUso}
-                  onChange={(e) => setHorasUso(Number(e.target.value))}
-                  className="mt-1"
-                  placeholder="Ex: 1520"
-                />
-              </div>
-
-              <div>
-                <Label className="text-xs font-semibold text-slate-700">Técnico Responsável</Label>
-                <Input
-                  value={tecnico}
-                  onChange={(e) => setTecnico(e.target.value)}
-                  className="mt-1"
-                  placeholder="Nome do técnico"
-                />
-              </div>
-
-              <div>
-                <Label className="text-xs font-semibold text-slate-700">Custo Total (R$)</Label>
-                <Input
-                  type="number"
-                  value={custo}
-                  onChange={(e) => setCusto(Number(e.target.value))}
-                  className="mt-1"
-                  placeholder="0.00"
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label className="text-xs font-semibold text-slate-700">Título do Evento</Label>
-              <Input
-                value={titulo}
-                onChange={(e) => setTitulo(e.target.value)}
-                placeholder="Ex: Revisão preventiva de 250h / Troca de óleo dos redutores"
-                className="mt-1"
-              />
-            </div>
-
-            {/* SEÇÃO CHECKLIST NR-18 / NR-35 (DISPONÍVEL SEMPRE QUE TIPO = 'inspecao' OU SE EXPANDIDO) */}
-            {tipo === 'inspecao' && (
-              <div className="p-4 bg-emerald-50/70 border border-emerald-300 rounded-xl space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-emerald-200 pb-3">
-                  <div className="flex items-center gap-2">
-                    <CheckSquare className="w-5 h-5 text-emerald-700 shrink-0" />
-                    <div>
-                      <h4 className="text-sm font-bold text-emerald-950">
-                        Checklist Digital de Inspeção NR-18 e NR-35
-                      </h4>
-                      <p className="text-[11px] text-emerald-800">
-                        Itens normativos aplicáveis a {selectedEquipamento?.tipo.replace(/_/g, ' ')}
-                        . Marque cada item.
-                      </p>
+                      <div className="flex items-center gap-1.5 text-xs font-semibold self-start sm:self-auto">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[11px]">
+                          {resumoChecklist.conformes} Conformes
+                        </span>
+                        {resumoChecklist.naoConformes > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px]">
+                            {resumoChecklist.naoConformes} Não Conformes
+                          </span>
+                        )}
+                        <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px]">
+                          {resumoChecklist.naoSeAplica} N/A
+                        </span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-1.5 text-xs font-semibold self-start sm:self-auto">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[11px]">
-                      {resumoChecklist.conformes} Conformes
-                    </span>
-                    {resumoChecklist.naoConformes > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px]">
-                        {resumoChecklist.naoConformes} Não Conformes
+                    {/* Filtro por Categoria */}
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+                      <span className="text-[11px] font-semibold text-emerald-900 shrink-0">
+                        Filtrar categoria:
                       </span>
-                    )}
-                    <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px]">
-                      {resumoChecklist.naoSeAplica} N/A
-                    </span>
-                  </div>
-                </div>
-
-                {/* Filtro por Categoria */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-                  <span className="text-[11px] font-semibold text-emerald-900 shrink-0">
-                    Filtrar categoria:
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setFiltroCategoriaChecklist('todas')}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-colors ${
-                      filtroCategoriaChecklist === 'todas'
-                        ? 'bg-emerald-800 text-white'
-                        : 'bg-white text-emerald-900 border border-emerald-200 hover:bg-emerald-100'
-                    }`}
-                  >
-                    Todas ({checklist.length})
-                  </button>
-                  {categoriasChecklist.map((cat) => {
-                    const totalCat = checklist.filter((i) => i.categoria === cat).length
-                    return (
                       <button
-                        key={cat}
                         type="button"
-                        onClick={() => setFiltroCategoriaChecklist(cat)}
+                        onClick={() => setFiltroCategoriaChecklist('todas')}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-colors ${
-                          filtroCategoriaChecklist === cat
+                          filtroCategoriaChecklist === 'todas'
                             ? 'bg-emerald-800 text-white'
                             : 'bg-white text-emerald-900 border border-emerald-200 hover:bg-emerald-100'
                         }`}
                       >
-                        {cat} ({totalCat})
+                        Todas ({checklist.length})
                       </button>
-                    )
-                  })}
-                </div>
+                      {categoriasChecklist.map((cat) => {
+                        const totalCat = checklist.filter((i) => i.categoria === cat).length
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setFiltroCategoriaChecklist(cat)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-colors ${
+                              filtroCategoriaChecklist === cat
+                                ? 'bg-emerald-800 text-white'
+                                : 'bg-white text-emerald-900 border border-emerald-200 hover:bg-emerald-100'
+                            }`}
+                          >
+                            {cat} ({totalCat})
+                          </button>
+                        )
+                      })}
+                    </div>
 
-                {/* Lista de Itens do Checklist */}
-                <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
-                  {checklist
-                    .filter((item) =>
-                      filtroCategoriaChecklist === 'todas'
-                        ? true
-                        : item.categoria === filtroCategoriaChecklist,
-                    )
-                    .map((item) => {
-                      const ehNaoConforme = item.status === 'nao_conforme'
+                    {/* Lista de Itens do Checklist */}
+                    <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+                      {checklist
+                        .filter((item) =>
+                          filtroCategoriaChecklist === 'todas'
+                            ? true
+                            : item.categoria === filtroCategoriaChecklist,
+                        )
+                        .map((item) => {
+                          const ehNaoConforme = item.status === 'nao_conforme'
 
-                      return (
-                        <div
-                          key={item.id}
-                          className={`p-3 rounded-xl border bg-white transition-all space-y-2 text-xs ${
-                            ehNaoConforme
-                              ? 'border-rose-300 ring-1 ring-rose-200 bg-rose-50/40'
-                              : item.status === 'conforme'
-                                ? 'border-emerald-200'
-                                : 'border-slate-200 bg-slate-50/50'
-                          }`}
-                        >
-                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-                            <div className="space-y-0.5">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
-                                  {item.norma}
-                                </span>
-                                <span className="text-[10px] font-semibold text-slate-500 uppercase">
-                                  {item.categoria}
-                                </span>
-                              </div>
-                              <p className="font-semibold text-slate-900 text-xs leading-snug pt-0.5">
-                                {item.item}
-                              </p>
-                            </div>
-
-                            {/* Botões Conforme / Não Conforme / N/A */}
-                            <div className="flex items-center gap-1 shrink-0 self-start sm:self-auto">
-                              <button
-                                type="button"
-                                onClick={() => handleAtualizarItemChecklist(item.id, 'conforme')}
-                                className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-colors ${
-                                  item.status === 'conforme'
-                                    ? 'bg-emerald-600 text-white shadow-sm'
-                                    : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
-                                }`}
-                              >
-                                <CheckCircle2 className="w-3 h-3" /> Conforme
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleAtualizarItemChecklist(item.id, 'nao_conforme')
-                                }
-                                className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-colors ${
-                                  item.status === 'nao_conforme'
-                                    ? 'bg-rose-600 text-white shadow-sm'
-                                    : 'bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700'
-                                }`}
-                              >
-                                <XCircle className="w-3 h-3" /> Não Conforme
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleAtualizarItemChecklist(item.id, 'nao_se_aplica')
-                                }
-                                className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                                  item.status === 'nao_se_aplica'
-                                    ? 'bg-slate-700 text-white shadow-sm'
-                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                }`}
-                              >
-                                N/A
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Campo de observação (obrigatório se não conforme) */}
-                          <div>
-                            <Input
-                              value={item.observacao || ''}
-                              onChange={(e) => handleAtualizarObsChecklist(item.id, e.target.value)}
-                              placeholder={
+                          return (
+                            <div
+                              key={item.id}
+                              className={`p-3 rounded-xl border bg-white transition-all space-y-2 text-xs ${
                                 ehNaoConforme
-                                  ? 'OBRIGATÓRIO: Descreva a não-conformidade detectada e providência exigida...'
-                                  : 'Observação técnica opcional (ex: desgaste leve observado, ajuste executado)...'
-                              }
-                              className={`h-7 text-xs bg-white ${
-                                ehNaoConforme && !item.observacao?.trim()
-                                  ? 'border-rose-400 focus:ring-rose-500 bg-rose-50'
-                                  : 'border-slate-200'
+                                  ? 'border-rose-300 ring-1 ring-rose-200 bg-rose-50/40'
+                                  : item.status === 'conforme'
+                                    ? 'border-emerald-200'
+                                    : 'border-slate-200 bg-slate-50/50'
                               }`}
-                            />
-                            {ehNaoConforme && !item.observacao?.trim() && (
-                              <span className="text-[10px] text-rose-600 font-bold block mt-0.5">
-                                * Não conformidades geram pendência na ficha e exigem observação
-                                explicativa.
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      )
-                    })}
-                </div>
-              </div>
-            )}
+                            >
+                              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                                <div className="space-y-0.5">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                                      {item.norma}
+                                    </span>
+                                    <span className="text-[10px] font-semibold text-slate-500 uppercase">
+                                      {item.categoria}
+                                    </span>
+                                  </div>
+                                  <p className="font-semibold text-slate-900 text-xs leading-snug pt-0.5">
+                                    {item.item}
+                                  </p>
+                                </div>
 
-            <div>
-              <Label className="text-xs font-semibold text-slate-700">
-                Descrição dos Trabalhos / Observações Gerais
-              </Label>
-              <Textarea
-                value={descricao}
-                onChange={(e) => setDescricao(e.target.value)}
-                placeholder="Descreva as verificações realizadas, testes operacionais e condições gerais do equipamento..."
-                rows={3}
-                className="mt-1"
-              />
-            </div>
+                                {/* Botões Conforme / Não Conforme / N/A */}
+                                <div className="flex items-center gap-1 shrink-0 self-start sm:self-auto">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleAtualizarItemChecklist(item.id, 'conforme')
+                                    }
+                                    className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-colors ${
+                                      item.status === 'conforme'
+                                        ? 'bg-emerald-600 text-white shadow-sm'
+                                        : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+                                    }`}
+                                  >
+                                    <CheckCircle2 className="w-3 h-3" /> Conforme
+                                  </button>
 
-            {/* Campos dinâmicos por tipo */}
-            {tipo === 'corretiva' && (
-              <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2.5">
-                <div className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-600" /> Detalhamento da Corretiva
-                </div>
-                <div>
-                  <Label className="text-xs text-amber-900 font-semibold">Problema Detectado</Label>
-                  <Input
-                    value={problema}
-                    onChange={(e) => setProblema(e.target.value)}
-                    placeholder="Sintomas, vibração, vazamento ou alarme de falha..."
-                    className="mt-1 bg-white"
-                  />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div>
-                    <Label className="text-xs text-amber-900 font-semibold">Causa Raiz</Label>
-                    <Input
-                      value={causa}
-                      onChange={(e) => setCausa(e.target.value)}
-                      placeholder="Origem do defeito"
-                      className="mt-1 bg-white"
-                    />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleAtualizarItemChecklist(item.id, 'nao_conforme')
+                                    }
+                                    className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-colors ${
+                                      item.status === 'nao_conforme'
+                                        ? 'bg-rose-600 text-white shadow-sm'
+                                        : 'bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700'
+                                    }`}
+                                  >
+                                    <XCircle className="w-3 h-3" /> Não Conforme
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleAtualizarItemChecklist(item.id, 'nao_se_aplica')
+                                    }
+                                    className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                                      item.status === 'nao_se_aplica'
+                                        ? 'bg-slate-700 text-white shadow-sm'
+                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    }`}
+                                  >
+                                    N/A
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* Campo de observação (obrigatório se não conforme) */}
+                              <div>
+                                <Input
+                                  value={item.observacao || ''}
+                                  onChange={(e) =>
+                                    handleAtualizarObsChecklist(item.id, e.target.value)
+                                  }
+                                  placeholder={
+                                    ehNaoConforme
+                                      ? 'OBRIGATÓRIO: Descreva a não-conformidade detectada e providência exigida...'
+                                      : 'Observação técnica opcional (ex: desgaste leve observado, ajuste executado)...'
+                                  }
+                                  className={`h-7 text-xs bg-white ${
+                                    ehNaoConforme && !item.observacao?.trim()
+                                      ? 'border-rose-400 focus:ring-rose-500 bg-rose-50'
+                                      : 'border-slate-200'
+                                  }`}
+                                />
+                                {ehNaoConforme && !item.observacao?.trim() && (
+                                  <span className="text-[10px] text-rose-600 font-bold block mt-0.5">
+                                    * Não conformidades geram pendência na ficha e exigem observação
+                                    explicativa.
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          )
+                        })}
+                    </div>
                   </div>
-                  <div>
-                    <Label className="text-xs text-amber-900 font-semibold">Solução Aplicada</Label>
-                    <Input
-                      value={solucao}
-                      onChange={(e) => setSolucao(e.target.value)}
-                      placeholder="Procedimento corretivo realizado"
-                      className="mt-1 bg-white"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
+                )}
 
-            {tipo === 'avaria' && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
-                <div className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-rose-600" /> Registro de Avaria / Incidente
-                </div>
                 <div>
-                  <Label className="text-xs text-rose-900 font-semibold">
-                    Descrição do Ocorrido
-                  </Label>
-                  <Input
-                    value={problema}
-                    onChange={(e) => setProblema(e.target.value)}
-                    placeholder="O que aconteceu no canteiro?"
-                    className="mt-1 bg-white"
-                  />
-                </div>
-                <div>
-                  <Label className="text-xs text-rose-900 font-semibold">
-                    Providências Imediatas Adotadas
+                  <Label className="text-xs font-semibold text-slate-700">
+                    Descrição dos Trabalhos / Observações Gerais
                   </Label>
                   <Textarea
-                    value={providencias}
-                    onChange={(e) => setProvidencias(e.target.value)}
-                    placeholder="Isolamento de área, trava de segurança, comunicação à CIPA/Engenharia..."
-                    rows={2}
-                    className="mt-1 bg-white"
+                    value={descricao}
+                    onChange={(e) => setDescricao(e.target.value)}
+                    placeholder="Descreva as verificações realizadas, testes operacionais e condições gerais do equipamento..."
+                    rows={3}
+                    className="mt-1"
                   />
                 </div>
-              </div>
-            )}
 
-            {/* Peças substituídas */}
-            {(tipo === 'troca_peca' || tipo === 'preventiva' || tipo === 'corretiva') && (
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-                <div className="text-xs font-bold text-slate-800 flex items-center justify-between">
-                  <span>Peças / Componentes Substituídos</span>
-                  <span className="text-xs font-normal text-slate-500">
-                    Total: R${' '}
-                    {pecas
-                      .reduce((acc, p) => acc + p.quantidade * p.valorUnitario, 0)
-                      .toLocaleString('pt-BR')}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-12 gap-2 items-end">
-                  <div className="col-span-12 sm:col-span-6">
-                    <Label className="text-[11px] text-slate-600">Peça / Insumo</Label>
-                    <Input
-                      value={pecaNome}
-                      onChange={(e) => setPecaNome(e.target.value)}
-                      placeholder="Ex: Cabo de aço 10mm"
-                      className="h-8 text-xs bg-white"
-                    />
-                  </div>
-                  <div className="col-span-4 sm:col-span-2">
-                    <Label className="text-[11px] text-slate-600">Qtd</Label>
-                    <Input
-                      type="number"
-                      min="1"
-                      value={pecaQtd}
-                      onChange={(e) => setPecaQtd(Number(e.target.value))}
-                      className="h-8 text-xs bg-white"
-                    />
-                  </div>
-                  <div className="col-span-5 sm:col-span-3">
-                    <Label className="text-[11px] text-slate-600">Valor Un. (R$)</Label>
-                    <Input
-                      type="number"
-                      min="0"
-                      value={pecaValor}
-                      onChange={(e) => setPecaValor(Number(e.target.value))}
-                      className="h-8 text-xs bg-white"
-                    />
-                  </div>
-                  <div className="col-span-3 sm:col-span-1">
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={handleAddPeca}
-                      className="h-8 w-full bg-[#0F4C5C] text-white p-0 hover:bg-[#0C3E4B]"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-
-                {pecas.length > 0 && (
-                  <div className="space-y-1.5 max-h-36 overflow-y-auto">
-                    {pecas.map((p, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs"
-                      >
-                        <div>
-                          <span className="font-semibold text-slate-800">{p.nome}</span>
-                          <span className="text-slate-500 text-[11px] ml-2">
-                            ({p.quantidade}x R$ {p.valorUnitario.toLocaleString('pt-BR')})
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-700">
-                            R$ {(p.quantidade * p.valorUnitario).toLocaleString('pt-BR')}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleRemovePeca(idx)}
-                            className="text-red-500 hover:text-red-700 p-0.5"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                {/* Campos dinâmicos por tipo */}
+                {tipo === 'corretiva' && (
+                  <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2.5">
+                    <div className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                      <AlertTriangle className="w-4 h-4 text-amber-600" /> Detalhamento da Corretiva
+                    </div>
+                    <div>
+                      <Label className="text-xs text-amber-900 font-semibold">
+                        Problema Detectado
+                      </Label>
+                      <Input
+                        value={problema}
+                        onChange={(e) => setProblema(e.target.value)}
+                        placeholder="Sintomas, vibração, vazamento ou alarme de falha..."
+                        className="mt-1 bg-white"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <Label className="text-xs text-amber-900 font-semibold">Causa Raiz</Label>
+                        <Input
+                          value={causa}
+                          onChange={(e) => setCausa(e.target.value)}
+                          placeholder="Origem do defeito"
+                          className="mt-1 bg-white"
+                        />
                       </div>
-                    ))}
+                      <div>
+                        <Label className="text-xs text-amber-900 font-semibold">
+                          Solução Aplicada
+                        </Label>
+                        <Input
+                          value={solucao}
+                          onChange={(e) => setSolucao(e.target.value)}
+                          placeholder="Procedimento corretivo realizado"
+                          className="mt-1 bg-white"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {tipo === 'avaria' && (
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
+                    <div className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+                      <AlertTriangle className="w-4 h-4 text-rose-600" /> Registro de Avaria /
+                      Incidente
+                    </div>
+                    <div>
+                      <Label className="text-xs text-rose-900 font-semibold">
+                        Descrição do Ocorrido
+                      </Label>
+                      <Input
+                        value={problema}
+                        onChange={(e) => setProblema(e.target.value)}
+                        placeholder="O que aconteceu no canteiro?"
+                        className="mt-1 bg-white"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs text-rose-900 font-semibold">
+                        Providências Imediatas Adotadas
+                      </Label>
+                      <Textarea
+                        value={providencias}
+                        onChange={(e) => setProvidencias(e.target.value)}
+                        placeholder="Isolamento de área, trava de segurança, comunicação à CIPA/Engenharia..."
+                        rows={2}
+                        className="mt-1 bg-white"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Peças substituídas */}
+                {(tipo === 'troca_peca' || tipo === 'preventiva' || tipo === 'corretiva') && (
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                    <div className="text-xs font-bold text-slate-800 flex items-center justify-between">
+                      <span>Peças / Componentes Substituídos</span>
+                      <span className="text-xs font-normal text-slate-500">
+                        Total: R${' '}
+                        {pecas
+                          .reduce((acc, p) => acc + p.quantidade * p.valorUnitario, 0)
+                          .toLocaleString('pt-BR')}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-2 items-end">
+                      <div className="col-span-12 sm:col-span-6">
+                        <Label className="text-[11px] text-slate-600">Peça / Insumo</Label>
+                        <Input
+                          value={pecaNome}
+                          onChange={(e) => setPecaNome(e.target.value)}
+                          placeholder="Ex: Cabo de aço 10mm"
+                          className="h-8 text-xs bg-white"
+                        />
+                      </div>
+                      <div className="col-span-4 sm:col-span-2">
+                        <Label className="text-[11px] text-slate-600">Qtd</Label>
+                        <Input
+                          type="number"
+                          min="1"
+                          value={pecaQtd}
+                          onChange={(e) => setPecaQtd(Number(e.target.value))}
+                          className="h-8 text-xs bg-white"
+                        />
+                      </div>
+                      <div className="col-span-5 sm:col-span-3">
+                        <Label className="text-[11px] text-slate-600">Valor Un. (R$)</Label>
+                        <Input
+                          type="number"
+                          min="0"
+                          value={pecaValor}
+                          onChange={(e) => setPecaValor(Number(e.target.value))}
+                          className="h-8 text-xs bg-white"
+                        />
+                      </div>
+                      <div className="col-span-3 sm:col-span-1">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handleAddPeca}
+                          className="h-8 w-full bg-[#0F4C5C] text-white p-0 hover:bg-[#0C3E4B]"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    {pecas.length > 0 && (
+                      <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                        {pecas.map((p, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs"
+                          >
+                            <div>
+                              <span className="font-semibold text-slate-800">{p.nome}</span>
+                              <span className="text-slate-500 text-[11px] ml-2">
+                                ({p.quantidade}x R$ {p.valorUnitario.toLocaleString('pt-BR')})
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-slate-700">
+                                R$ {(p.quantidade * p.valorUnitario).toLocaleString('pt-BR')}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemovePeca(idx)}
+                                className="text-red-500 hover:text-red-700 p-0.5"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
             )}
-          </div>
-        )}
 
-        {/* ETAPA 3: FOTOS E RESUMO */}
-        {etapa === 3 && (
-          <div className="space-y-4 py-2">
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <Camera className="w-4 h-4 text-[#FF8C42]" /> Comprovação Fotográfica (Data/Hora &
-                  Geo)
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleAddDemoPhoto}
-                  className="text-xs h-7 text-[#0F4C5C] border-[#0F4C5C]/30 hover:bg-[#0F4C5C]/10"
-                >
-                  + Inserir Foto Rápida
-                </Button>
-              </div>
-
-              <div>
-                <Label className="text-[11px] text-slate-600">Legenda da Foto</Label>
-                <Input
-                  value={fotoLegenda}
-                  onChange={(e) => setFotoLegenda(e.target.value)}
-                  placeholder="Ex: Foto do sensor de carga antes e após calibração"
-                  className="h-8 text-xs bg-white mt-1"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Label
-                  htmlFor="upload-fotos-modal"
-                  className="cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-1.5 bg-white border border-dashed border-[#0F4C5C] text-[#0F4C5C] rounded-lg text-xs font-medium hover:bg-slate-50 disabled:opacity-50"
-                >
-                  {fazendoUpload ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Upload className="w-3.5 h-3.5" />
-                  )}
-                  {fazendoUpload ? 'Enviando ao Storage...' : 'Carregar Fotos do Dispositivo'}
-                </Label>
-                <input
-                  id="upload-fotos-modal"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleSimularFoto}
-                  className="hidden"
-                />
-                <span className="text-[11px] text-slate-500">
-                  Metadados de data/hora e coordenadas da obra são aplicados automaticamente.
-                </span>
-              </div>
-
-              {fotos.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
-                  {fotos.map((f, idx) => (
-                    <div
-                      key={f.id || idx}
-                      className="relative rounded-lg overflow-hidden border border-slate-200 bg-white group shadow-sm"
-                    >
-                      <img src={f.url} alt="Evidência" className="w-full h-24 object-cover" />
-                      <div className="p-1.5 text-[10px] space-y-0.5">
-                        <p className="font-semibold text-slate-800 truncate">
-                          {f.legenda || 'Foto'}
-                        </p>
-                        <p className="text-slate-500 flex items-center gap-1">
-                          <Clock className="w-2.5 h-2.5" /> {f.dataHora}
-                        </p>
-                        <p className="text-slate-500 flex items-center gap-1 truncate">
-                          <MapPin className="w-2.5 h-2.5 text-[#FF8C42]" /> {f.local}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setFotos((prev) => prev.filter((_, i) => i !== idx))}
-                        className="absolute top-1 right-1 bg-black/60 text-white rounded p-1 hover:bg-red-600 transition-colors"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
+            {/* ETAPA 3: FOTOS E RESUMO */}
+            {etapa === 3 && (
+              <div className="space-y-4 py-2">
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <Camera className="w-4 h-4 text-[#FF8C42]" /> Comprovação Fotográfica
+                      (Data/Hora & Geo)
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleAddDemoPhoto}
+                      className="text-xs h-7 text-[#0F4C5C] border-[#0F4C5C]/30 hover:bg-[#0F4C5C]/10"
+                    >
+                      + Inserir Foto Rápida
+                    </Button>
+                  </div>
 
-            {/* Resumo Final antes de salvar */}
-            <div className="bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 rounded-xl p-3.5 space-y-2 text-xs">
-              <h5 className="font-bold text-[#0F4C5C] flex items-center gap-1.5 text-sm">
-                <FileCheck className="w-4 h-4 text-[#2A9D8F]" /> Resumo do Registro
-              </h5>
-              <div className="grid grid-cols-2 gap-2 text-slate-700">
-                <div>
-                  <span className="text-slate-500">Equipamento:</span>{' '}
-                  <span className="font-semibold">
-                    {selectedEquipamento?.fabricante} {selectedEquipamento?.modelo}
-                  </span>
+                  <div>
+                    <Label className="text-[11px] text-slate-600">Legenda da Foto</Label>
+                    <Input
+                      value={fotoLegenda}
+                      onChange={(e) => setFotoLegenda(e.target.value)}
+                      placeholder="Ex: Foto do sensor de carga antes e após calibração"
+                      className="h-8 text-xs bg-white mt-1"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Label
+                      htmlFor="upload-fotos-modal"
+                      className="cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-1.5 bg-white border border-dashed border-[#0F4C5C] text-[#0F4C5C] rounded-lg text-xs font-medium hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      {fazendoUpload ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5" />
+                      )}
+                      {fazendoUpload ? 'Enviando ao Storage...' : 'Carregar Fotos do Dispositivo'}
+                    </Label>
+                    <input
+                      id="upload-fotos-modal"
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleSimularFoto}
+                      className="hidden"
+                    />
+                    <span className="text-[11px] text-slate-500">
+                      Metadados de data/hora e coordenadas da obra são aplicados automaticamente.
+                    </span>
+                  </div>
+
+                  {fotos.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
+                      {fotos.map((f, idx) => (
+                        <div
+                          key={f.id || idx}
+                          className="relative rounded-lg overflow-hidden border border-slate-200 bg-white group shadow-sm"
+                        >
+                          <img src={f.url} alt="Evidência" className="w-full h-24 object-cover" />
+                          <div className="p-1.5 text-[10px] space-y-0.5">
+                            <p className="font-semibold text-slate-800 truncate">
+                              {f.legenda || 'Foto'}
+                            </p>
+                            <p className="text-slate-500 flex items-center gap-1">
+                              <Clock className="w-2.5 h-2.5" /> {f.dataHora}
+                            </p>
+                            <p className="text-slate-500 flex items-center gap-1 truncate">
+                              <MapPin className="w-2.5 h-2.5 text-[#FF8C42]" /> {f.local}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setFotos((prev) => prev.filter((_, i) => i !== idx))}
+                            className="absolute top-1 right-1 bg-black/60 text-white rounded p-1 hover:bg-red-600 transition-colors"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <span className="text-slate-500">Série:</span>{' '}
-                  <span className="font-semibold">{selectedEquipamento?.numeroSerie}</span>
+
+                {/* Resumo Final antes de salvar */}
+                <div className="bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 rounded-xl p-3.5 space-y-2 text-xs">
+                  <h5 className="font-bold text-[#0F4C5C] flex items-center gap-1.5 text-sm">
+                    <FileCheck className="w-4 h-4 text-[#2A9D8F]" /> Resumo do Registro
+                  </h5>
+                  <div className="grid grid-cols-2 gap-2 text-slate-700">
+                    <div>
+                      <span className="text-slate-500">Equipamento:</span>{' '}
+                      <span className="font-semibold">
+                        {selectedEquipamento?.fabricante} {selectedEquipamento?.modelo}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Série:</span>{' '}
+                      <span className="font-semibold">{selectedEquipamento?.numeroSerie}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Tipo NeRo:</span>{' '}
+                      <span className="font-bold text-[#0F4C5C]">{tipoRegistroNeRo}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">POPs NeRo:</span>{' '}
+                      <span className="font-semibold">
+                        {popsAssociados.length > 0
+                          ? `${popsAssociados.map((p) => p.codigo).join(', ')}`
+                          : 'Nenhum vinculado'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Horímetro:</span>{' '}
+                      <span className="font-semibold">{horasUso} horas</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Custo Total:</span>{' '}
+                      <span className="font-bold text-emerald-700">
+                        R$ {Number(custo).toLocaleString('pt-BR')}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Elaborador / Técnico:</span>{' '}
+                      <span className="font-semibold">{elaboradoPor || tecnico}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Checklist NR:</span>{' '}
+                      <span className="font-semibold">
+                        {resumoChecklist.conformes} C / {resumoChecklist.naoConformes} NC
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Fotos anexas:</span>{' '}
+                      <span className="font-semibold">{fotos.length} evidência(s)</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Modo de Salvamento:</span>{' '}
+                      <span className="font-bold text-[#0F4C5C]">
+                        {isOnline ? 'Online (Supabase)' : 'Offline (Fila Local)'}
+                      </span>
+                    </div>
+                  </div>{' '}
                 </div>
-                <div>
-                  <span className="text-slate-500">Tipo NeRo:</span>{' '}
-                  <span className="font-bold text-[#0F4C5C]">{tipoRegistroNeRo}</span>
-                </div>
-                <div>
-                  <span className="text-slate-500">POPs NeRo:</span>{' '}
-                  <span className="font-semibold">
-                    {popsAssociados.length > 0
-                      ? `${popsAssociados.map((p) => p.codigo).join(', ')}`
-                      : 'Nenhum vinculado'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500">Horímetro:</span>{' '}
-                  <span className="font-semibold">{horasUso} horas</span>
-                </div>
-                <div>
-                  <span className="text-slate-500">Custo Total:</span>{' '}
-                  <span className="font-bold text-emerald-700">
-                    R$ {Number(custo).toLocaleString('pt-BR')}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500">Elaborador / Técnico:</span>{' '}
-                  <span className="font-semibold">{elaboradoPor || tecnico}</span>
-                </div>
-                <div>
-                  <span className="text-slate-500">Checklist NR:</span>{' '}
-                  <span className="font-semibold">
-                    {resumoChecklist.conformes} C / {resumoChecklist.naoConformes} NC
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500">Fotos anexas:</span>{' '}
-                  <span className="font-semibold">{fotos.length} evidência(s)</span>
-                </div>
-                <div>
-                  <span className="text-slate-500">Modo de Salvamento:</span>{' '}
-                  <span className="font-bold text-[#0F4C5C]">
-                    {isOnline ? 'Online (Supabase)' : 'Offline (Fila Local)'}
-                  </span>
-                </div>
-              </div>{' '}
-            </div>
-          </div>
+              </div>
+            )}
+
+            <DialogFooter className="flex items-center justify-between sm:justify-between border-t pt-3">
+              <div>
+                {etapa > 1 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setEtapa((prev) => (prev - 1) as 1 | 2)}
+                  >
+                    Voltar
+                  </Button>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
+                  Cancelar
+                </Button>
+
+                {etapa < 3 ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setEtapa((prev) => (prev + 1) as 2 | 3)}
+                    disabled={!equipamentoId}
+                    className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white"
+                  >
+                    Avançar
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleSalvar}
+                    className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold flex items-center gap-1.5"
+                  >
+                    <CheckCircle2 className="w-4 h-4" /> Concluir e Salvar
+                  </Button>
+                )}
+              </div>
+            </DialogFooter>
+          </>
         )}
-
-        <DialogFooter className="flex items-center justify-between sm:justify-between border-t pt-3">
-          <div>
-            {etapa > 1 && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setEtapa((prev) => (prev - 1) as 1 | 2)}
-              >
-                Voltar
-              </Button>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-              Cancelar
-            </Button>
-
-            {etapa < 3 ? (
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setEtapa((prev) => (prev + 1) as 2 | 3)}
-                disabled={!equipamentoId}
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white"
-              >
-                Avançar
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                size="sm"
-                onClick={handleSalvar}
-                className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold flex items-center gap-1.5"
-              >
-                <CheckCircle2 className="w-4 h-4" /> Concluir e Salvar
-              </Button>
-            )}
-          </div>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

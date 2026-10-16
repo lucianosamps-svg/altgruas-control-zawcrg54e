@@ -595,7 +595,7 @@ export default function Relatorios() {
               <div className="space-y-1.5">
                 <div className="w-full border-b border-slate-400 h-8" />
                 <p className="font-bold text-slate-900 text-[11px]">
-                  {eventosPeriodo[0]?.elaboradoPor || 'Técnico de Campo'}
+                  {eventosPeriodo[0]?.elaboradoPor || 'Técnico Especialista em Manutenção'}
                 </p>
                 <p className="text-slate-500 text-[10px] uppercase font-semibold">
                   1. Elaborado por

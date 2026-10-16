@@ -48,10 +48,17 @@ export function ModalLinkAtivacao({ open, onOpenChange, usuarioInfo }: ModalLink
             <Shield className="w-3 h-3 text-blue-600" /> Gestor de Frota
           </Badge>
         )
+      case 'tecnico_manutencao':
       case 'tecnico':
         return (
           <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 font-bold text-[11px] gap-1">
-            <Wrench className="w-3 h-3 text-emerald-600" /> Técnico de Campo
+            <Wrench className="w-3 h-3 text-emerald-600" /> Técnico Especialista em Manutenção
+          </Badge>
+        )
+      case 'tecnico_diagnostico':
+        return (
+          <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 font-bold text-[11px] gap-1">
+            <Shield className="w-3 h-3 text-cyan-600" /> Técnico de Diagnóstico e Avaliação de Risco
           </Badge>
         )
       case 'construtora':
