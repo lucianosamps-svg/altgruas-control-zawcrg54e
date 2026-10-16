@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import React, { useMemo, useEffect } from 'react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   Building2,
   Wrench,
@@ -12,6 +12,14 @@ import {
   CheckCircle2,
   AlertCircle,
   Eye,
+  FileCheck,
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  HardHat,
+  Info,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -21,10 +29,28 @@ import { Button } from '@/components/ui/button'
 
 export default function PortalDashboard() {
   const navigate = useNavigate()
-  const { equipamentos, obras, alertasAtivos } = useApp()
+  const location = useLocation()
+  const { equipamentos, obras, alertasAtivos, construtoras } = useApp()
   const { profile } = useAuth()
 
+  // Se a rota tiver hash #obras, rolar suavemente até a seção
+  useEffect(() => {
+    if (location.hash === '#obras') {
+      const el = document.getElementById('obras')
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' })
+      }
+    }
+  }, [location.hash])
+
+  // Construtora vinculada ao perfil logado
+  const construtoraVinculada = useMemo(() => {
+    if (!profile?.construtoraId) return null
+    return construtoras.find((c) => c.id === profile.construtoraId) || null
+  }, [construtoras, profile?.construtoraId])
+
   const construtoraNome =
+    construtoraVinculada?.nome ||
     profile?.construtoraNome ||
     (profile?.construtoraId ? 'Sua Construtora' : 'Construtora Parceira')
 
@@ -91,6 +117,168 @@ export default function PortalDashboard() {
           </div>
         </div>
       </div>
+
+      {/* CARD EM DESTAQUE: DADOS DA CONSTRUTORA */}
+      <Card className="border border-slate-200/80 shadow-sm rounded-3xl overflow-hidden bg-white">
+        <CardHeader className="bg-slate-50/70 border-b border-slate-100 p-5 md:px-7 md:py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <div>
+                <CardTitle className="text-base font-bold text-[#0F4C5C]">
+                  Dados da Construtora
+                </CardTitle>
+                <CardDescription className="text-xs text-slate-500">
+                  Ficha cadastral da sua empresa registrada na AltGruas
+                </CardDescription>
+              </div>
+            </div>
+
+            <Badge
+              variant="outline"
+              className="text-[11px] font-semibold text-slate-600 bg-white border-slate-200 self-start sm:self-auto"
+            >
+              Somente Leitura
+            </Badge>
+          </div>
+        </CardHeader>
+
+        <CardContent className="p-5 md:p-7">
+          {construtoraVinculada ? (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 text-xs">
+                {/* Razão Social / Nome */}
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Building2 className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                    Razão Social / Nome Fantasia
+                  </span>
+                  <p className="text-sm font-bold text-slate-900 break-words">
+                    {construtoraVinculada.nome || '—'}
+                  </p>
+                </div>
+
+                {/* CNPJ */}
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <FileCheck className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                    CNPJ
+                  </span>
+                  <p className="text-sm font-mono font-bold text-slate-900">
+                    {construtoraVinculada.cnpj || '—'}
+                  </p>
+                </div>
+
+                {/* Contato / Engenheiro Responsável */}
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                    Contato / Responsável
+                  </span>
+                  <p className="text-sm font-semibold text-slate-900 break-words">
+                    {construtoraVinculada.contato || '—'}
+                  </p>
+                </div>
+
+                {/* E-mail */}
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-[#FF8C42]" />
+                    E-mail
+                  </span>
+                  <p className="text-sm text-slate-800 break-all font-medium">
+                    {construtoraVinculada.email ? (
+                      <a
+                        href={`mailto:${construtoraVinculada.email}`}
+                        className="hover:text-[#0F4C5C] hover:underline"
+                      >
+                        {construtoraVinculada.email}
+                      </a>
+                    ) : (
+                      '—'
+                    )}
+                  </p>
+                </div>
+
+                {/* Telefone */}
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5 text-[#FF8C42]" />
+                    Telefone
+                  </span>
+                  <p className="text-sm font-mono text-slate-900 font-semibold">
+                    {construtoraVinculada.telefone ? (
+                      <a
+                        href={`tel:${construtoraVinculada.telefone}`}
+                        className="hover:text-[#0F4C5C]"
+                      >
+                        {construtoraVinculada.telefone}
+                      </a>
+                    ) : (
+                      '—'
+                    )}
+                  </p>
+                </div>
+
+                {/* Endereço */}
+                <div className="space-y-1 sm:col-span-2 lg:col-span-1">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#FF8C42]" />
+                    Endereço
+                  </span>
+                  <p className="text-sm text-slate-800 break-words">
+                    {construtoraVinculada.endereco || '—'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : profile?.construtoraId ? (
+            /* Construtora vinculada pelo ID mas ainda carregando ou não encontrada na lista */
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                    Razão Social / Nome
+                  </span>
+                  <p className="text-sm font-bold text-slate-900">
+                    {profile.construtoraNome || 'Sua Construtora'}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                    E-mail do Usuário
+                  </span>
+                  <p className="text-sm text-slate-800">{profile.email || '—'}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                    Status do Vínculo
+                  </span>
+                  <p className="text-xs font-semibold text-emerald-700">
+                    ✓ Conectado à base AltGruas
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Estado vazio amigável se o usuário não tiver construtora vinculada */
+            <div className="p-6 text-center rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+              <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center mx-auto">
+                <Info className="w-5 h-5 text-slate-500" />
+              </div>
+              <h4 className="text-sm font-bold text-slate-800">
+                Nenhuma construtora vinculada à sua conta
+              </h4>
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
+                O seu perfil ainda não foi associado a uma empresa cadastrada. Solicite à equipe de
+                administração da AltGruas a vinculação do seu cadastro.
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* CARDS DE INDICADORES (KPIs DA CONSTRUTORA) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
@@ -192,6 +380,153 @@ export default function PortalDashboard() {
             </p>
           </CardContent>
         </Card>
+      </div>
+
+      {/* SEÇÃO: NOSSAS OBRAS */}
+      <div id="obras" className="space-y-4 scroll-mt-20">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-[#FF8C42]" />
+              Nossas Obras
+            </h3>
+            <p className="text-xs text-slate-500">
+              Canteiros ativos com equipamentos sob gestão e acompanhamento da AltGruas
+            </p>
+          </div>
+
+          <Badge
+            variant="outline"
+            className="text-xs font-semibold text-slate-600 bg-white border-slate-200"
+          >
+            {minhasObras.length} obra(s) cadastrada(s)
+          </Badge>
+        </div>
+
+        {minhasObras.length === 0 ? (
+          <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <div className="w-12 h-12 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
+              <Building2 className="w-6 h-6" />
+            </div>
+            <h4 className="text-base font-bold text-slate-800">
+              Nenhuma obra vinculada à sua construtora
+            </h4>
+            <p className="text-xs text-slate-500 max-w-md mx-auto">
+              Assim que a equipe da AltGruas cadastrar ou associar seus canteiros de obras, eles
+              aparecerão aqui com o status, endereço, responsáveis e equipamentos alocados.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {minhasObras.map((obra) => {
+              const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
+              const eqsIds = new Set(eqsObra.map((e) => e.id))
+              const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
+
+              return (
+                <Card
+                  key={obra.id}
+                  onClick={() => navigate(`/portal/obras/${obra.id}`)}
+                  className="border border-slate-200/80 shadow-sm hover:shadow-md transition-all rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between bg-white"
+                >
+                  <CardContent className="p-6 space-y-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8C42] truncate">
+                        {obra.cliente || construtoraNome}
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] bg-slate-50 text-slate-700 font-semibold shrink-0"
+                      >
+                        {eqsObra.length} eq. alocado{eqsObra.length !== 1 ? 's' : ''}
+                      </Badge>
+                    </div>
+
+                    <div>
+                      <h4 className="text-base md:text-lg font-bold text-slate-900 group-hover:text-[#0F4C5C] transition-colors line-clamp-1">
+                        {obra.nome}
+                      </h4>
+                      <p className="text-xs text-slate-500 mt-1 flex items-start gap-1.5 line-clamp-2">
+                        <MapPin className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 mt-0.5" />
+                        <span>{obra.endereco || '—'}</span>
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                      <p className="flex items-center gap-1.5 truncate">
+                        <HardHat className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
+                        <span className="truncate">
+                          RT: <strong>{obra.responsavelTecnico || '—'}</strong>
+                        </span>
+                      </p>
+                      <p className="flex items-center gap-1.5 truncate">
+                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate">
+                          Contato: <strong>{obra.contato || '—'}</strong>
+                        </span>
+                      </p>
+                      {obra.dataInicio && (
+                        <p className="flex items-center gap-1.5 text-slate-500 text-[11px]">
+                          <Calendar className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
+                          <span>
+                            Início:{' '}
+                            <strong>{new Date(obra.dataInicio).toLocaleDateString('pt-BR')}</strong>
+                          </span>
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Resumo de equipamentos */}
+                    <div className="pt-2 border-t border-slate-100">
+                      <span className="text-[11px] font-semibold text-slate-500 block mb-1.5">
+                        Equipamentos alocados:
+                      </span>
+                      {eqsObra.length === 0 ? (
+                        <span className="text-xs text-slate-400 italic">
+                          Nenhum equipamento alocado
+                        </span>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {eqsObra.slice(0, 3).map((eq) => (
+                            <span
+                              key={eq.id}
+                              className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700"
+                            >
+                              {eq.fabricante} {eq.modelo}
+                            </span>
+                          ))}
+                          {eqsObra.length > 3 && (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-600">
+                              +{eqsObra.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {pendenciasObra.length > 0 ? (
+                      <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
+                        <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                        <span className="truncate font-medium">{pendenciasObra[0].titulo}</span>
+                      </div>
+                    ) : (
+                      <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
+                        ✓ Conformidade NR-18 regular
+                      </div>
+                    )}
+                  </CardContent>
+
+                  <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0F4C5C] group-hover:bg-slate-100 transition-colors">
+                    <span className="flex items-center gap-1.5">
+                      <Eye className="w-3.5 h-3.5 text-[#FF8C42]" /> Acessar Ficha da Obra
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-[#FF8C42] group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </Card>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* EQUIPAMENTOS DA CONSTRUTORA */}

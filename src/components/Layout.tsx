@@ -83,6 +83,7 @@ export default function Layout({ children }: LayoutProps) {
   const navItems = isConstrutora
     ? [
         { label: 'Meu Canteiro', path: '/portal', icon: LayoutDashboard },
+        { label: 'Nossas Obras', path: '/portal#obras', icon: Building2 },
         { label: 'Equipamentos', path: '/portal/equipamentos', icon: Wrench },
         { label: 'Alertas & Validades', path: '/portal/alertas', icon: Bell },
         { label: 'Laudos NR-18/35', path: '/portal/relatorios', icon: FileText },
@@ -136,6 +137,7 @@ export default function Layout({ children }: LayoutProps) {
   const getPageTitle = () => {
     const path = location.pathname
     if (path === '/portal') return `Portal do Cliente — ${profile?.construtoraNome || 'Painel'}`
+    if (path.startsWith('/portal/obras/')) return 'Ficha da Obra (Somente Leitura)'
     if (path === '/portal/equipamentos') return 'Equipamentos no Canteiro (Somente Leitura)'
     if (path.startsWith('/portal/equipamentos/')) return 'Ficha do Equipamento (Somente Leitura)'
     if (path === '/portal/alertas') return 'Alertas & Prazos da Sua Construtora'
@@ -178,7 +180,11 @@ export default function Layout({ children }: LayoutProps) {
               const isActive =
                 item.path === '/'
                   ? location.pathname === '/'
-                  : location.pathname.startsWith(item.path)
+                  : item.path === '/portal#obras'
+                    ? location.pathname === '/portal' && location.hash === '#obras'
+                    : item.path === '/portal'
+                      ? location.pathname === '/portal' && !location.hash
+                      : location.pathname.startsWith(item.path)
 
               return (
                 <Link
@@ -302,7 +308,11 @@ export default function Layout({ children }: LayoutProps) {
                   const isActive =
                     item.path === '/'
                       ? location.pathname === '/'
-                      : location.pathname.startsWith(item.path)
+                      : item.path === '/portal#obras'
+                        ? location.pathname === '/portal' && location.hash === '#obras'
+                        : item.path === '/portal'
+                          ? location.pathname === '/portal' && !location.hash
+                          : location.pathname.startsWith(item.path)
 
                   return (
                     <Link
