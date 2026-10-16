@@ -199,6 +199,7 @@ export type Database = {
       eventos: {
         Row: {
           causa: string | null
+          checklist: Json | null
           created_at: string | null
           custo: number | null
           data: string
@@ -217,6 +218,7 @@ export type Database = {
         }
         Insert: {
           causa?: string | null
+          checklist?: Json | null
           created_at?: string | null
           custo?: number | null
           data: string
@@ -235,6 +237,7 @@ export type Database = {
         }
         Update: {
           causa?: string | null
+          checklist?: Json | null
           created_at?: string | null
           custo?: number | null
           data?: string

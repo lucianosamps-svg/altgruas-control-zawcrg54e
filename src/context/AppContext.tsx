@@ -345,11 +345,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const atualizarConstrutora = useCallback(
     async (id: string, cData: Partial<Construtora>): Promise<Construtora | null> => {
       const atual = construtoras.find((c) => c.id === id)
-      if (!atual) return null
-      const mesclada = { ...atual, ...cData, id }
+      const mesclada = atual ? { ...atual, ...cData, id } : ({ ...cData, id } as any)
       const salva = await salvarConstrutora(mesclada)
       if (salva) {
-        setConstrutoras((prev) => prev.map((c) => (c.id === id ? salva : c)))
+        setConstrutoras((prev) =>
+          prev.map((c) => (c.id === id ? salva : c)).sort((a, b) => a.nome.localeCompare(b.nome)),
+        )
       }
       return salva
     },

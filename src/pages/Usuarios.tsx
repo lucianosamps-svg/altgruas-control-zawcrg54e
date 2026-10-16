@@ -16,6 +16,7 @@ import {
   Lock,
   Search,
   RefreshCw,
+  Pencil,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
@@ -46,8 +47,14 @@ import { ModalGerenciarObras } from '@/components/ModalGerenciarObras'
 
 export default function Usuarios() {
   const { profile, isAdmin, isGestor, canManageUsers, canManageFleet } = useAuth()
-  const { construtoras, obras, equipamentos, adicionarConstrutora, recarregarConstrutoras } =
-    useApp()
+  const {
+    construtoras,
+    obras,
+    equipamentos,
+    adicionarConstrutora,
+    atualizarConstrutora,
+    recarregarConstrutoras,
+  } = useApp()
   const [usuarios, setUsuarios] = useState<PerfilUsuario[]>([])
   const [loading, setLoading] = useState(true)
   const [busca, setBusca] = useState('')
@@ -64,13 +71,15 @@ export default function Usuarios() {
   // Modal Modelos de E-mail
   const [modalTemplatesOpen, setModalTemplatesOpen] = useState(false)
 
-  // Modal Nova Construtora rápida
-  const [modalNovaConstrutoraOpen, setModalNovaConstrutoraOpen] = useState(false)
-  const [novaConstrutoraNome, setNovaConstrutoraNome] = useState('')
-  const [novaConstrutoraCnpj, setNovaConstrutoraCnpj] = useState('')
-  const [novaConstrutoraContato, setNovaConstrutoraContato] = useState('')
-  const [novaConstrutoraEmail, setNovaConstrutoraEmail] = useState('')
-  const [novaConstrutoraTel, setNovaConstrutoraTel] = useState('')
+  // Modal Nova / Edição de Construtora
+  const [modalConstrutoraOpen, setModalConstrutoraOpen] = useState(false)
+  const [construtoraEmEdicao, setConstrutoraEmEdicao] = useState<Construtora | null>(null)
+  const [formConstrutoraNome, setFormConstrutoraNome] = useState('')
+  const [formConstrutoraCnpj, setFormConstrutoraCnpj] = useState('')
+  const [formConstrutoraContato, setFormConstrutoraContato] = useState('')
+  const [formConstrutoraEmail, setFormConstrutoraEmail] = useState('')
+  const [formConstrutoraTel, setFormConstrutoraTel] = useState('')
+  const [formConstrutoraEndereco, setFormConstrutoraEndereco] = useState('')
   const [salvandoConstrutora, setSalvandoConstrutora] = useState(false)
 
   // Modal Novo Usuário
@@ -213,39 +222,82 @@ export default function Usuarios() {
     setModalObrasConstrutoraOpen(true)
   }
 
-  // Criar construtora rápida
-  const handleCriarConstrutoraRapida = async (e: React.FormEvent) => {
+  // Abrir modal para Nova Construtora
+  const handleAbrirNovaConstrutora = () => {
+    setConstrutoraEmEdicao(null)
+    setFormConstrutoraNome('')
+    setFormConstrutoraCnpj('')
+    setFormConstrutoraContato('')
+    setFormConstrutoraEmail('')
+    setFormConstrutoraTel('')
+    setFormConstrutoraEndereco('')
+    setModalConstrutoraOpen(true)
+  }
+
+  // Abrir modal para Editar Construtora existente
+  const handleAbrirEditarConstrutora = (c: Construtora) => {
+    setConstrutoraEmEdicao(c)
+    setFormConstrutoraNome(c.nome || '')
+    setFormConstrutoraCnpj(c.cnpj || '')
+    setFormConstrutoraContato(c.contato || '')
+    setFormConstrutoraEmail(c.email || '')
+    setFormConstrutoraTel(c.telefone || '')
+    setFormConstrutoraEndereco(c.endereco || '')
+    setModalConstrutoraOpen(true)
+  }
+
+  // Salvar Construtora (Criar ou Atualizar)
+  const handleSalvarConstrutora = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!novaConstrutoraNome.trim()) {
+    if (!formConstrutoraNome.trim()) {
       toast.error('Informe o nome da construtora.')
       return
     }
 
     setSalvandoConstrutora(true)
     try {
-      const criada = await adicionarConstrutora({
-        nome: novaConstrutoraNome.trim(),
-        cnpj: novaConstrutoraCnpj.trim() || undefined,
-        contato: novaConstrutoraContato.trim() || undefined,
-        email: novaConstrutoraEmail.trim() || undefined,
-        telefone: novaConstrutoraTel.trim() || undefined,
-      })
+      if (construtoraEmEdicao) {
+        // Atualização de construtora existente
+        const atualizada = await atualizarConstrutora(construtoraEmEdicao.id, {
+          nome: formConstrutoraNome.trim(),
+          cnpj: formConstrutoraCnpj.trim() || undefined,
+          contato: formConstrutoraContato.trim() || undefined,
+          email: formConstrutoraEmail.trim() || undefined,
+          telefone: formConstrutoraTel.trim() || undefined,
+          endereco: formConstrutoraEndereco.trim() || undefined,
+        })
 
-      if (criada) {
-        toast.success(`Construtora ${criada.nome} cadastrada com sucesso!`)
-        setModalNovaConstrutoraOpen(false)
-        setNovoConstrutoraId(criada.id)
-        setNovaConstrutoraNome('')
-        setNovaConstrutoraCnpj('')
-        setNovaConstrutoraContato('')
-        setNovaConstrutoraEmail('')
-        setNovaConstrutoraTel('')
+        if (atualizada) {
+          toast.success(`Construtora "${atualizada.nome}" atualizada com sucesso!`)
+          setModalConstrutoraOpen(false)
+          setConstrutoraEmEdicao(null)
+          // Se houver lista de usuários com esse nome exibido, atualiza a lista de usuários para sincronizar
+          await carregarUsuarios()
+        } else {
+          toast.error('Erro ao atualizar construtora.')
+        }
       } else {
-        toast.error('Erro ao cadastrar construtora.')
+        // Nova construtora
+        const criada = await adicionarConstrutora({
+          nome: formConstrutoraNome.trim(),
+          cnpj: formConstrutoraCnpj.trim() || undefined,
+          contato: formConstrutoraContato.trim() || undefined,
+          email: formConstrutoraEmail.trim() || undefined,
+          telefone: formConstrutoraTel.trim() || undefined,
+          endereco: formConstrutoraEndereco.trim() || undefined,
+        })
+
+        if (criada) {
+          toast.success(`Construtora "${criada.nome}" cadastrada com sucesso!`)
+          setModalConstrutoraOpen(false)
+          setNovoConstrutoraId(criada.id)
+        } else {
+          toast.error('Erro ao cadastrar construtora.')
+        }
       }
     } catch (err) {
       console.error(err)
-      toast.error('Erro ao cadastrar construtora.')
+      toast.error('Erro ao salvar construtora.')
     } finally {
       setSalvandoConstrutora(false)
     }
@@ -632,9 +684,9 @@ export default function Usuarios() {
               Construtoras parceiras cadastradas. Cada construtora tem acesso somente leitura aos
               equipamentos alocados em suas obras.
             </p>
-            {canManageUsers && (
+            {canManageFleet && (
               <Button
-                onClick={() => setModalNovaConstrutoraOpen(true)}
+                onClick={handleAbrirNovaConstrutora}
                 className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
               >
                 <Building className="w-4 h-4 mr-1.5" /> Nova Construtora
@@ -650,12 +702,14 @@ export default function Usuarios() {
                 <p className="text-xs text-slate-500 mt-1">
                   Cadastre as construtoras para vincular às obras e liberar o Portal da Construtora.
                 </p>
-                <Button
-                  onClick={() => setModalNovaConstrutoraOpen(true)}
-                  className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs mt-4"
-                >
-                  Cadastrar Primeira Construtora
-                </Button>
+                {canManageFleet && (
+                  <Button
+                    onClick={handleAbrirNovaConstrutora}
+                    className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs mt-4"
+                  >
+                    Cadastrar Primeira Construtora
+                  </Button>
+                )}
               </div>
             ) : (
               construtoras.map((c) => {
@@ -744,13 +798,25 @@ export default function Usuarios() {
                       </span>
 
                       {canManageFleet && (
-                        <Button
-                          onClick={() => handleAbrirGerenciadorObras(c)}
-                          size="sm"
-                          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-8 shadow-sm"
-                        >
-                          Gerenciar Obras ({obrasDesta.length})
-                        </Button>
+                        <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleAbrirEditarConstrutora(c)}
+                            className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold text-xs h-8 px-2.5"
+                            title={`Editar dados de ${c.nome}`}
+                          >
+                            <Pencil className="w-3.5 h-3.5 mr-1 text-[#FF8C42]" />
+                            Editar
+                          </Button>
+                          <Button
+                            onClick={() => handleAbrirGerenciadorObras(c)}
+                            size="sm"
+                            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-8 shadow-sm px-3"
+                          >
+                            Gerenciar Obras ({obrasDesta.length})
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -864,7 +930,7 @@ export default function Usuarios() {
                   </Label>
                   <button
                     type="button"
-                    onClick={() => setModalNovaConstrutoraOpen(true)}
+                    onClick={handleAbrirNovaConstrutora}
                     className="text-[11px] font-bold text-[#FF8C42] hover:underline"
                   >
                     + Criar nova agora
@@ -917,28 +983,45 @@ export default function Usuarios() {
         </DialogContent>
       </Dialog>
 
-      {/* MODAL NOVA CONSTRUTORA RÁPIDA */}
-      <Dialog open={modalNovaConstrutoraOpen} onOpenChange={setModalNovaConstrutoraOpen}>
+      {/* MODAL CADASTRAR / EDITAR CONSTRUTORA */}
+      <Dialog
+        open={modalConstrutoraOpen}
+        onOpenChange={(open) => {
+          setModalConstrutoraOpen(open)
+          if (!open) setConstrutoraEmEdicao(null)
+        }}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
-              <Building className="w-5 h-5 text-[#FF8C42]" />
-              Cadastrar Construtora
+              {construtoraEmEdicao ? (
+                <>
+                  <Pencil className="w-5 h-5 text-[#FF8C42]" />
+                  Editar Construtora
+                </>
+              ) : (
+                <>
+                  <Building className="w-5 h-5 text-[#FF8C42]" />
+                  Cadastrar Construtora
+                </>
+              )}
             </DialogTitle>
             <DialogDescription>
-              Cadastre a construtora para vincular às obras e permitir acessos ao portal.
+              {construtoraEmEdicao
+                ? 'Atualize os dados cadastrais da construtora. As alterações refletem imediatamente no sistema.'
+                : 'Cadastre a construtora para vincular às obras e permitir acessos ao portal.'}
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleCriarConstrutoraRapida} className="space-y-3 py-1 text-xs">
+          <form onSubmit={handleSalvarConstrutora} className="space-y-3 py-1 text-xs">
             <div>
               <Label className="text-xs font-semibold text-slate-700">
                 Razão Social / Nome Fantasia *
               </Label>
               <Input
                 required
-                value={novaConstrutoraNome}
-                onChange={(e) => setNovaConstrutoraNome(e.target.value)}
+                value={formConstrutoraNome}
+                onChange={(e) => setFormConstrutoraNome(e.target.value)}
                 placeholder="Ex: Construtora Cyrela / Mendes & Cia"
                 className="mt-1 text-xs h-9"
               />
@@ -948,8 +1031,8 @@ export default function Usuarios() {
               <div>
                 <Label className="text-xs font-semibold text-slate-700">CNPJ</Label>
                 <Input
-                  value={novaConstrutoraCnpj}
-                  onChange={(e) => setNovaConstrutoraCnpj(e.target.value)}
+                  value={formConstrutoraCnpj}
+                  onChange={(e) => setFormConstrutoraCnpj(e.target.value)}
                   placeholder="00.000.000/0001-00"
                   className="mt-1 text-xs h-9 font-mono"
                 />
@@ -958,8 +1041,8 @@ export default function Usuarios() {
               <div>
                 <Label className="text-xs font-semibold text-slate-700">Telefone / Ramal</Label>
                 <Input
-                  value={novaConstrutoraTel}
-                  onChange={(e) => setNovaConstrutoraTel(e.target.value)}
+                  value={formConstrutoraTel}
+                  onChange={(e) => setFormConstrutoraTel(e.target.value)}
                   placeholder="(11) 3000-0000"
                   className="mt-1 text-xs h-9"
                 />
@@ -971,8 +1054,8 @@ export default function Usuarios() {
                 Contato / Engenheiro Responsável
               </Label>
               <Input
-                value={novaConstrutoraContato}
-                onChange={(e) => setNovaConstrutoraContato(e.target.value)}
+                value={formConstrutoraContato}
+                onChange={(e) => setFormConstrutoraContato(e.target.value)}
                 placeholder="Ex: Eng. Rafael Almeida"
                 className="mt-1 text-xs h-9"
               />
@@ -982,9 +1065,21 @@ export default function Usuarios() {
               <Label className="text-xs font-semibold text-slate-700">E-mail de Contato</Label>
               <Input
                 type="email"
-                value={novaConstrutoraEmail}
-                onChange={(e) => setNovaConstrutoraEmail(e.target.value)}
+                value={formConstrutoraEmail}
+                onChange={(e) => setFormConstrutoraEmail(e.target.value)}
                 placeholder="engenharia@construtora.com.br"
+                className="mt-1 text-xs h-9"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">
+                Endereço / Sede (Opcional)
+              </Label>
+              <Input
+                value={formConstrutoraEndereco}
+                onChange={(e) => setFormConstrutoraEndereco(e.target.value)}
+                placeholder="Av. Paulista, 1000 - São Paulo/SP"
                 className="mt-1 text-xs h-9"
               />
             </div>
@@ -994,7 +1089,7 @@ export default function Usuarios() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setModalNovaConstrutoraOpen(false)}
+                onClick={() => setModalConstrutoraOpen(false)}
               >
                 Cancelar
               </Button>
@@ -1004,7 +1099,13 @@ export default function Usuarios() {
                 size="sm"
                 className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
               >
-                {salvandoConstrutora ? 'Salvando...' : 'Salvar Construtora'}
+                {salvandoConstrutora
+                  ? construtoraEmEdicao
+                    ? 'Salvando alterações...'
+                    : 'Salvando...'
+                  : construtoraEmEdicao
+                    ? 'Salvar Alterações'
+                    : 'Cadastrar Construtora'}
               </Button>
             </DialogFooter>
           </form>
