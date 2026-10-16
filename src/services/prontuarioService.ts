@@ -143,14 +143,40 @@ export async function salvarConstrutora(construtora: {
   }
 }
 
-export async function excluirConstrutora(id: string): Promise<boolean> {
+export async function excluirConstrutora(id: string): Promise<{ ok: boolean; error?: any }> {
   const client = supabase as any
+
+  // 1. Desvincula explicitamente as obras vinculadas a esta construtora (construtora_id = null)
+  // preservando as obras e todo o histórico
+  const { error: unbindObrasError } = await client
+    .from('obras')
+    .update({ construtora_id: null, updated_at: new Date().toISOString() })
+    .eq('construtora_id', id)
+
+  if (unbindObrasError) {
+    console.warn('Aviso ao desvincular obras da construtora antes de excluir:', unbindObrasError)
+  }
+
+  // 2. Desvincula explicitamente os perfis de usuários vinculados a esta construtora (construtora_id = null)
+  const { error: unbindProfilesError } = await client
+    .from('profiles')
+    .update({ construtora_id: null, updated_at: new Date().toISOString() })
+    .eq('construtora_id', id)
+
+  if (unbindProfilesError) {
+    console.warn(
+      'Aviso ao desvincular usuários da construtora antes de excluir:',
+      unbindProfilesError,
+    )
+  }
+
+  // 3. Exclui a construtora no Supabase (RLS garante que somente admin consegue)
   const { error } = await client.from('construtoras').delete().eq('id', id)
   if (error) {
-    console.error('Erro ao excluir construtora:', error)
-    return false
+    console.error('Erro ao excluir construtora no Supabase:', error)
+    return { ok: false, error }
   }
-  return true
+  return { ok: true }
 }
 
 // Upload de arquivos (fotos de eventos ou PDFs de documentos) para o bucket público do Supabase

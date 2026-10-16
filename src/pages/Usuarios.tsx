@@ -21,6 +21,7 @@ import {
   Copy,
   ExternalLink,
   Clock,
+  ShieldAlert,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
@@ -64,6 +65,7 @@ export default function Usuarios() {
     equipamentos,
     adicionarConstrutora,
     atualizarConstrutora,
+    removerConstrutora,
     recarregarConstrutoras,
   } = useApp()
   const [usuarios, setUsuarios] = useState<PerfilUsuario[]>([])
@@ -92,6 +94,10 @@ export default function Usuarios() {
   const [formConstrutoraTel, setFormConstrutoraTel] = useState('')
   const [formConstrutoraEndereco, setFormConstrutoraEndereco] = useState('')
   const [salvandoConstrutora, setSalvandoConstrutora] = useState(false)
+
+  // Diálogo de confirmação de exclusão de construtora (exclusivo admin)
+  const [construtoraParaExcluir, setConstrutoraParaExcluir] = useState<Construtora | null>(null)
+  const [excluindoConstrutora, setExcluindoConstrutora] = useState(false)
 
   // Modal Novo Usuário (geral e vinculado à construtora)
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
@@ -252,6 +258,46 @@ export default function Usuarios() {
     setFormConstrutoraTel(c.telefone || '')
     setFormConstrutoraEndereco(c.endereco || '')
     setModalConstrutoraOpen(true)
+  }
+
+  // Abrir confirmação de exclusão de construtora (apenas Admin)
+  const handleAbrirConfirmacaoExclusaoConstrutora = (c: Construtora) => {
+    if (!isAdmin) {
+      toast.error('Apenas Administradores podem excluir construtoras.')
+      return
+    }
+    setConstrutoraParaExcluir(c)
+  }
+
+  // Confirmar exclusão de construtora (apenas Admin)
+  const handleConfirmarExclusaoConstrutora = async () => {
+    if (!construtoraParaExcluir) return
+    if (!isAdmin) {
+      toast.error('Apenas Administradores têm permissão para excluir construtoras.')
+      return
+    }
+
+    setExcluindoConstrutora(true)
+    const nomeAlvo = construtoraParaExcluir.nome
+    try {
+      const res = await removerConstrutora(construtoraParaExcluir.id)
+      if (res.ok) {
+        toast.success(`Construtora "${nomeAlvo}" excluída com sucesso!`)
+        setConstrutoraParaExcluir(null)
+        // Atualiza lista de usuários para refletir a desvinculação em tempo real
+        await carregarUsuarios()
+      } else {
+        const msg = res.error
+          ? traduzirErroSupabase(res.error)
+          : 'Erro ao excluir a construtora. Verifique suas permissões de administrador.'
+        toast.error(msg)
+      }
+    } catch (err: any) {
+      console.error('Erro ao excluir construtora:', err)
+      toast.error(traduzirErroSupabase(err))
+    } finally {
+      setExcluindoConstrutora(false)
+    }
   }
 
   // Salvar Construtora (Criar ou Atualizar)
@@ -931,6 +977,20 @@ export default function Usuarios() {
                           >
                             Gerenciar Obras ({obrasDesta.length})
                           </Button>
+
+                          {/* Botão Excluir Construtora (Exclusivo Administrador) */}
+                          {isAdmin && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleAbrirConfirmacaoExclusaoConstrutora(c)}
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 h-8 w-8"
+                              title={`Excluir construtora "${c.nome}" (exclusivo admin)`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -941,6 +1001,90 @@ export default function Usuarios() {
           </div>
         </div>
       )}
+
+      {/* DIÁLOGO DE CONFIRMAÇÃO DE EXCLUSÃO DE CONSTRUTORA (EXCLUSIVO ADMIN) */}
+      <Dialog
+        open={Boolean(construtoraParaExcluir)}
+        onOpenChange={(aberto) => {
+          if (!aberto && !excluindoConstrutora) setConstrutoraParaExcluir(null)
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-2">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <DialogTitle className="text-lg font-bold text-slate-900">
+              Excluir Construtora Cadastrada?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-600 pt-1 leading-relaxed space-y-2">
+              <span className="block font-semibold text-slate-800">
+                Você está prestes a excluir permanentemente a construtora{' '}
+                <strong className="text-red-700">"{construtoraParaExcluir?.nome}"</strong>.
+              </span>
+              <span className="block text-slate-600">
+                Esta ação é definitiva e não pode ser desfeita. Apenas usuários com papel de{' '}
+                <strong>Administrador</strong> têm autorização para realizar esta operação.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          {construtoraParaExcluir &&
+            (() => {
+              const usuariosDesta = usuarios.filter(
+                (u) => u.construtoraId === construtoraParaExcluir.id,
+              )
+              const obrasDesta = obras.filter((o) => o.construtoraId === construtoraParaExcluir.id)
+              const obrasIdsDesta = new Set(obrasDesta.map((o) => o.id))
+              const equipamentosDesta = equipamentos.filter((eq) => obrasIdsDesta.has(eq.obraId))
+
+              return (
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+                  <div className="flex items-center gap-2 font-bold text-amber-950">
+                    <AlertCircle className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                    <span>O que acontecerá com os vínculos:</span>
+                  </div>
+                  <ul className="list-disc list-inside space-y-1.5 text-[11px] text-amber-900 pl-1">
+                    <li>
+                      <strong>{obrasDesta.length} obra(s) vinculada(s)</strong> serão desvinculadas
+                      desta construtora e mantidas no sistema normalmente.
+                    </li>
+                    <li>
+                      <strong>{usuariosDesta.length} usuário(s) vinculado(s)</strong> terão seu
+                      vínculo removido, perdendo o acesso específico a este portal.
+                    </li>
+                    <li>
+                      <strong>{equipamentosDesta.length} equipamento(s)</strong> alocado(s) nas
+                      obras permanecem totalmente seguros. Todo o histórico técnico (eventos,
+                      manutenções, laudos, fotos e documentos) continua 100% preservado.
+                    </li>
+                  </ul>
+                </div>
+              )
+            })()}
+
+          <DialogFooter className="border-t pt-3 gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={excluindoConstrutora}
+              onClick={() => setConstrutoraParaExcluir(null)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={excluindoConstrutora}
+              onClick={handleConfirmarExclusaoConstrutora}
+              className="bg-red-600 hover:bg-red-700 text-white font-bold"
+            >
+              {excluindoConstrutora ? 'Excluindo...' : 'Confirmar Exclusão'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {/* MODAL NOVO USUÁRIO (REUTILIZÁVEL: GERAL OU DIRETO PELO PAINEL DA CONSTRUTORA) */}
       <ModalNovoUsuario
         open={modalNovoOpen}
@@ -1058,29 +1202,51 @@ export default function Usuarios() {
               />
             </div>
 
-            <DialogFooter className="border-t pt-3 mt-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setModalConstrutoraOpen(false)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                disabled={salvandoConstrutora}
-                size="sm"
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
-              >
-                {salvandoConstrutora
-                  ? construtoraEmEdicao
-                    ? 'Salvando alterações...'
-                    : 'Salvando...'
-                  : construtoraEmEdicao
-                    ? 'Salvar Alterações'
-                    : 'Cadastrar Construtora'}
-              </Button>
+            <DialogFooter className="border-t pt-3 mt-4 flex items-center justify-between">
+              {construtoraEmEdicao && isAdmin ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    const target = construtoraEmEdicao
+                    setModalConstrutoraOpen(false)
+                    setConstrutoraEmEdicao(null)
+                    handleAbrirConfirmacaoExclusaoConstrutora(target)
+                  }}
+                  className="bg-red-600 hover:bg-red-700 text-white font-bold"
+                >
+                  <Trash2 className="w-3.5 h-3.5 mr-1" />
+                  Excluir Construtora
+                </Button>
+              ) : (
+                <div />
+              )}
+
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setModalConstrutoraOpen(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={salvandoConstrutora}
+                  size="sm"
+                  className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+                >
+                  {salvandoConstrutora
+                    ? construtoraEmEdicao
+                      ? 'Salvando alterações...'
+                      : 'Salvando...'
+                    : construtoraEmEdicao
+                      ? 'Salvar Alterações'
+                      : 'Cadastrar Construtora'}
+                </Button>
+              </div>
             </DialogFooter>
           </form>
         </DialogContent>

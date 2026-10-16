@@ -72,7 +72,7 @@ interface AppContextType {
     c: Omit<Construtora, 'id' | 'createdAt' | 'updatedAt'>,
   ) => Promise<Construtora | null>
   atualizarConstrutora: (id: string, c: Partial<Construtora>) => Promise<Construtora | null>
-  removerConstrutora: (id: string) => Promise<boolean>
+  removerConstrutora: (id: string) => Promise<{ ok: boolean; error?: any }>
   recarregarConstrutoras: () => Promise<void>
   adicionarFabricante: (nome: string) => Promise<Fabricante | null>
   removerFabricante: (id: string) => Promise<boolean>
@@ -359,13 +359,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [construtoras],
   )
 
-  const removerConstrutora = useCallback(async (id: string): Promise<boolean> => {
-    const ok = await excluirConstrutora(id)
-    if (ok) {
-      setConstrutoras((prev) => prev.filter((c) => c.id !== id))
-    }
-    return ok
-  }, [])
+  const removerConstrutora = useCallback(
+    async (id: string): Promise<{ ok: boolean; error?: any }> => {
+      const res = await excluirConstrutora(id)
+      if (res.ok) {
+        // 1. Remove a construtora do estado reativo
+        setConstrutoras((prev) => prev.filter((c) => c.id !== id))
+
+        // 2. Desvincula com segurança as obras da construtora no estado reativo
+        // preservando as obras e todos os equipamentos e histórico
+        setObras((prev) =>
+          prev.map((o) => (o.construtoraId === id ? { ...o, construtoraId: undefined } : o)),
+        )
+      }
+      return res
+    },
+    [],
+  )
 
   const recarregarFabricantes = useCallback(async () => {
     const lista = await carregarFabricantes()
