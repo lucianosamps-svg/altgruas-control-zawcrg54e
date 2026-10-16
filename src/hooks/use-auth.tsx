@@ -26,6 +26,8 @@ interface AuthContextType {
   ) => Promise<{ error: any; data?: any }>
   signIn: (email: string, password: string) => Promise<{ error: any }>
   signOut: () => Promise<{ error: any }>
+  resetPasswordForEmail: (email: string) => Promise<{ error: any }>
+  resendConfirmationEmail: (email: string) => Promise<{ error: any }>
   refreshProfile: () => Promise<void>
   // Helpers de permissão
   isAdmin: boolean
@@ -219,6 +221,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error }
   }
 
+  // Solicitação de redefinição de senha com redirect para a origem atual
+  const resetPasswordForEmail = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: `${window.location.origin}/`,
+    })
+    return { error }
+  }
+
+  // Reenvio de e-mail de confirmação de cadastro
+  const resendConfirmationEmail = async (email: string) => {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim().toLowerCase(),
+      options: {
+        emailRedirectTo: `${window.location.origin}/`,
+      },
+    })
+    return { error }
+  }
+
   const signOut = async () => {
     const { error } = await supabase.auth.signOut()
     setProfile(null)
@@ -246,6 +268,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signUp,
       signIn,
       signOut,
+      resetPasswordForEmail,
+      resendConfirmationEmail,
       refreshProfile,
       isAdmin,
       isGestor,
@@ -261,6 +285,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       hasAnyUser,
       checkHasAnyUser,
       refreshProfile,
+      resetPasswordForEmail,
+      resendConfirmationEmail,
       isAdmin,
       isGestor,
       isTecnico,

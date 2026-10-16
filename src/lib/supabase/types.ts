@@ -9,33 +9,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      profiles: {
-        Row: {
-          id: string
-          email: string
-          nome: string
-          papel: string
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id: string
-          email?: string
-          nome?: string
-          papel?: string
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          email?: string
-          nome?: string
-          papel?: string
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       alerta_configs: {
         Row: {
           alertas_resolvidos: Json
@@ -332,19 +305,40 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          nome: string
+          papel: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string
+          id: string
+          nome?: string
+          papel?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          nome?: string
+          papel?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      has_any_user: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      current_user_role: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      current_user_role: { Args: never; Returns: string }
+      has_any_user: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

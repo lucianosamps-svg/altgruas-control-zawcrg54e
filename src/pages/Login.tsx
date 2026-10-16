@@ -21,21 +21,92 @@ import { toast } from 'sonner'
 
 export default function Login() {
   const navigate = useNavigate()
-  const { signIn, signUp, hasAnyUser, loading: authLoading } = useAuth()
+  const {
+    signIn,
+    signUp,
+    hasAnyUser,
+    loading: authLoading,
+    resetPasswordForEmail,
+    resendConfirmationEmail,
+  } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
+
+  // Modos alternativos: Login normal, Esqueci minha senha, Reenviar confirmação
+  const [modoAuth, setModoAuth] = useState<'login' | 'esqueci' | 'reenviar'>('login')
+  const [solicitandoReset, setSolicitandoReset] = useState(false)
 
   // Modo bootstrap: se não houver nenhum usuário cadastrado no sistema
   const isBootstrapMode = hasAnyUser === false
   const [nomeAdmin, setNomeAdmin] = useState('')
 
+  // Handler para redefinição de senha
+  const handleEsqueciSenha = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErrorMessage(null)
+    setSuccessMessage(null)
+
+    if (!email.trim()) {
+      setErrorMessage('Informe seu e-mail para receber as instruções de recuperação.')
+      return
+    }
+
+    setSolicitandoReset(true)
+    try {
+      const { error } = await resetPasswordForEmail(email.trim())
+      if (error) {
+        setErrorMessage(error.message || 'Erro ao solicitar redefinição de senha.')
+      } else {
+        setSuccessMessage(
+          'E-mail de recuperação enviado com sucesso! Verifique sua caixa de entrada (e pasta de spam) e clique no link para redefinir sua senha.',
+        )
+        toast.success('Link de recuperação enviado!')
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Erro ao enviar e-mail de recuperação.')
+    } finally {
+      setSolicitandoReset(false)
+    }
+  }
+
+  // Handler para reenvio de confirmação de cadastro
+  const handleReenviarConfirmacao = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErrorMessage(null)
+    setSuccessMessage(null)
+
+    if (!email.trim()) {
+      setErrorMessage('Informe seu e-mail para reenviar a confirmação.')
+      return
+    }
+
+    setSolicitandoReset(true)
+    try {
+      const { error } = await resendConfirmationEmail(email.trim())
+      if (error) {
+        setErrorMessage(error.message || 'Erro ao reenviar confirmação.')
+      } else {
+        setSuccessMessage(
+          'Novo e-mail de confirmação enviado! Acesse o link recebido para ativar sua conta no AltGruas Control.',
+        )
+        toast.success('Confirmação reenviada com sucesso!')
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Erro ao reenviar e-mail de confirmação.')
+    } finally {
+      setSolicitandoReset(false)
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMessage(null)
+    setSuccessMessage(null)
 
     if (!email.trim() || !password) {
       setErrorMessage('Informe seu e-mail e sua senha.')
@@ -168,103 +239,269 @@ export default function Login() {
           <div className="p-7 md:p-8">
             <div className="mb-6">
               <h2 className="text-lg font-bold text-slate-900">
-                {isBootstrapMode ? 'Criar Conta de Administrador' : 'Entrar no AltGruas Control'}
+                {isBootstrapMode
+                  ? 'Criar Conta de Administrador'
+                  : modoAuth === 'esqueci'
+                    ? 'Redefinir Senha de Acesso'
+                    : modoAuth === 'reenviar'
+                      ? 'Reenviar E-mail de Confirmação'
+                      : 'Entrar no AltGruas Control'}
               </h2>
               <p className="text-xs text-slate-500 mt-1">
                 {isBootstrapMode
                   ? 'Defina o e-mail e senha para configurar a conta mestre da sua empresa.'
-                  : 'Acesse com seu e-mail corporativo para registrar ou consultar a frota.'}
+                  : modoAuth === 'esqueci'
+                    ? 'Enviaremos um link seguro para o seu e-mail corporativo para cadastrar uma nova senha.'
+                    : modoAuth === 'reenviar'
+                      ? 'Não recebeu o e-mail de ativação? Reenvie o link com o modelo oficial AltGruas.'
+                      : 'Acesse com seu e-mail corporativo para registrar ou consultar a frota.'}
               </p>
             </div>
 
             {errorMessage && (
               <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5 animate-shake">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <span className="font-medium leading-relaxed">{errorMessage}</span>
+                <div className="space-y-1">
+                  <p className="font-medium leading-relaxed">{errorMessage}</p>
+                  {errorMessage.includes('não confirmado') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setErrorMessage(null)
+                        setModoAuth('reenviar')
+                      }}
+                      className="text-xs font-bold underline text-[#0F4C5C] hover:text-[#FF8C42] block"
+                    >
+                      Clique aqui para reenviar e-mail de confirmação
+                    </button>
+                  )}
+                </div>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {isBootstrapMode && (
+            {successMessage && (
+              <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span className="font-medium leading-relaxed">{successMessage}</span>
+              </div>
+            )}
+
+            {modoAuth === 'esqueci' ? (
+              /* FORMULÁRIO DE ESQUECI MINHA SENHA */
+              <form onSubmit={handleEsqueciSenha} className="space-y-4">
                 <div>
-                  <Label className="text-xs font-semibold text-slate-700">Nome Completo *</Label>
+                  <Label className="text-xs font-semibold text-slate-700">
+                    E-mail Cadastrado *
+                  </Label>
                   <div className="relative mt-1">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <Input
-                      type="text"
+                      type="email"
                       required
-                      value={nomeAdmin}
-                      onChange={(e) => setNomeAdmin(e.target.value)}
-                      placeholder="Ex: Carlos Mota (Gestor Geral)"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="seu.email@altgruas.com.br"
                       className="pl-9 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
+                      autoComplete="email"
                     />
                   </div>
                 </div>
-              )}
 
-              <div>
-                <Label className="text-xs font-semibold text-slate-700">E-mail de Acesso *</Label>
-                <div className="relative mt-1">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <Input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="seu.email@altgruas.com.br"
-                    className="pl-9 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
-                    autoComplete="email"
-                  />
-                </div>
-              </div>
+                <Button
+                  type="submit"
+                  disabled={solicitandoReset}
+                  className="w-full h-11 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs rounded-xl shadow-md transition-all hover:shadow-lg mt-2 flex items-center justify-center gap-2"
+                >
+                  {solicitandoReset ? (
+                    <span>Enviando link...</span>
+                  ) : (
+                    <>
+                      <span>Enviar Link de Recuperação</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </Button>
 
-              <div>
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-semibold text-slate-700">Senha *</Label>
-                  <span className="text-[11px] text-slate-400">mínimo 6 caracteres</span>
-                </div>
-                <div className="relative mt-1">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <Input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="pl-9 pr-10 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
-                    autoComplete={isBootstrapMode ? 'new-password' : 'current-password'}
-                  />
+                <div className="text-center pt-2">
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
-                    tabIndex={-1}
+                    onClick={() => {
+                      setModoAuth('login')
+                      setErrorMessage(null)
+                      setSuccessMessage(null)
+                    }}
+                    className="text-xs font-semibold text-slate-500 hover:text-[#0F4C5C] transition-colors"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    &larr; Voltar para o Login
                   </button>
                 </div>
-              </div>
+              </form>
+            ) : modoAuth === 'reenviar' ? (
+              /* FORMULÁRIO DE REENVIAR CONFIRMAÇÃO */
+              <form onSubmit={handleReenviarConfirmacao} className="space-y-4">
+                <div>
+                  <Label className="text-xs font-semibold text-slate-700">
+                    E-mail de Cadastro *
+                  </Label>
+                  <div className="relative mt-1">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="seu.email@altgruas.com.br"
+                      className="pl-9 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
+                      autoComplete="email"
+                    />
+                  </div>
+                </div>
 
-              <Button
-                type="submit"
-                disabled={submitting || authLoading}
-                className="w-full h-11 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs rounded-xl shadow-md transition-all hover:shadow-lg mt-2 flex items-center justify-center gap-2"
-              >
-                {submitting ? (
-                  <span>Processando...</span>
-                ) : isBootstrapMode ? (
-                  <>
-                    <span>Criar Administrador & Acessar</span>
-                    <Sparkles className="w-4 h-4 text-[#FF8C42]" />
-                  </>
-                ) : (
-                  <>
-                    <span>Entrar no Sistema</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
+                <Button
+                  type="submit"
+                  disabled={solicitandoReset}
+                  className="w-full h-11 bg-[#FF8C42] hover:bg-[#E67831] text-white font-bold text-xs rounded-xl shadow-md transition-all hover:shadow-lg mt-2 flex items-center justify-center gap-2"
+                >
+                  {solicitandoReset ? (
+                    <span>Reenviando confirmação...</span>
+                  ) : (
+                    <>
+                      <span>Reenviar E-mail de Confirmação</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </Button>
+
+                <div className="text-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModoAuth('login')
+                      setErrorMessage(null)
+                      setSuccessMessage(null)
+                    }}
+                    className="text-xs font-semibold text-slate-500 hover:text-[#0F4C5C] transition-colors"
+                  >
+                    &larr; Voltar para o Login
+                  </button>
+                </div>
+              </form>
+            ) : (
+              /* FORMULÁRIO PADRÃO DE LOGIN OU BOOTSTRAP */
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {isBootstrapMode && (
+                  <div>
+                    <Label className="text-xs font-semibold text-slate-700">Nome Completo *</Label>
+                    <div className="relative mt-1">
+                      <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Input
+                        type="text"
+                        required
+                        value={nomeAdmin}
+                        onChange={(e) => setNomeAdmin(e.target.value)}
+                        placeholder="Ex: Carlos Mota (Gestor Geral)"
+                        className="pl-9 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
+                      />
+                    </div>
+                  </div>
                 )}
-              </Button>
-            </form>
+
+                <div>
+                  <Label className="text-xs font-semibold text-slate-700">E-mail de Acesso *</Label>
+                  <div className="relative mt-1">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="seu.email@altgruas.com.br"
+                      className="pl-9 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
+                      autoComplete="email"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-semibold text-slate-700">Senha *</Label>
+                    {!isBootstrapMode && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setErrorMessage(null)
+                          setSuccessMessage(null)
+                          setModoAuth('esqueci')
+                        }}
+                        className="text-[11px] font-semibold text-[#0F4C5C] hover:text-[#FF8C42] hover:underline transition-colors"
+                      >
+                        Esqueceu a senha?
+                      </button>
+                    )}
+                    {isBootstrapMode && (
+                      <span className="text-[11px] text-slate-400">mínimo 6 caracteres</span>
+                    )}
+                  </div>
+                  <div className="relative mt-1">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="pl-9 pr-10 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white focus:ring-[#0F4C5C]"
+                      autoComplete={isBootstrapMode ? 'new-password' : 'current-password'}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                      tabIndex={-1}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={submitting || authLoading}
+                  className="w-full h-11 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs rounded-xl shadow-md transition-all hover:shadow-lg mt-2 flex items-center justify-center gap-2"
+                >
+                  {submitting ? (
+                    <span>Processando...</span>
+                  ) : isBootstrapMode ? (
+                    <>
+                      <span>Criar Administrador & Acessar</span>
+                      <Sparkles className="w-4 h-4 text-[#FF8C42]" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Entrar no Sistema</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </Button>
+
+                {!isBootstrapMode && (
+                  <div className="text-center pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setErrorMessage(null)
+                        setSuccessMessage(null)
+                        setModoAuth('reenviar')
+                      }}
+                      className="text-[11px] text-slate-500 hover:text-[#0F4C5C] transition-colors"
+                    >
+                      Não recebeu a confirmação de cadastro?{' '}
+                      <span className="underline font-semibold text-[#0F4C5C]">Reenviar</span>
+                    </button>
+                  </div>
+                )}
+              </form>
+            )}
 
             {/* Aviso de segurança e política de cadastro */}
             <div className="mt-6 pt-5 border-t border-slate-100 space-y-2">

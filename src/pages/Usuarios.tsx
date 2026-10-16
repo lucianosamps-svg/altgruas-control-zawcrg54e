@@ -40,6 +40,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from 'sonner'
+import { ModalModelosEmail } from '@/components/ModalModelosEmail'
 
 export default function Usuarios() {
   const { profile, isAdmin, isGestor, canManageUsers } = useAuth()
@@ -47,6 +48,9 @@ export default function Usuarios() {
   const [loading, setLoading] = useState(true)
   const [busca, setBusca] = useState('')
   const [filtroPapel, setFiltroPapel] = useState<string>('todos')
+
+  // Modal Modelos de E-mail
+  const [modalTemplatesOpen, setModalTemplatesOpen] = useState(false)
 
   // Modal Novo Usuário
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
@@ -286,6 +290,19 @@ export default function Usuarios() {
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
+          {isAdmin && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setModalTemplatesOpen(true)}
+              className="text-xs border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold"
+              title="Visualizar e copiar modelos de e-mail personalizados"
+            >
+              <Mail className="w-3.5 h-3.5 mr-1.5 text-[#FF8C42]" />
+              Modelos de E-mail
+            </Button>
+          )}
+
           <Button
             variant="outline"
             size="sm"
@@ -599,6 +616,9 @@ export default function Usuarios() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* MODAL DE MODELOS DE E-MAIL (NÍVEL 1) */}
+      <ModalModelosEmail open={modalTemplatesOpen} onOpenChange={setModalTemplatesOpen} />
     </div>
   )
 }

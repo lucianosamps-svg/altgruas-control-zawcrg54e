@@ -1,0 +1,14 @@
+AltGruas Control — Convite para a Equipe
+=========================================
+
+Você foi convidado para ingressar no AltGruas Control com o e-mail: {{ .Email }}
+
+Para aceitar o convite e definir sua senha de acesso ao sistema de gestão de gruas e elevadores, clique no link abaixo:
+
+{{ .ConfirmationURL }}
+
+Se você não esperava por este convite, pode ignorar esta mensagem com total segurança.
+
+Atenciosamente,
+Equipe AltGruas Control
+Rastreabilidade e Manutenção de Equipamentos
