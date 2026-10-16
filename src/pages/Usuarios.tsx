@@ -1784,7 +1784,6 @@ export default function Usuarios() {
         onExcluir={(c) => handleAbrirConfirmacaoExclusaoConstrutora(c)}
         onSelecionarUsuario={(u) => handleAbrirDetalhesUsuario(u)}
       />
-
       {/* MODAL DE CONVITE PERSONALIZADO (NOVO FLUXO) */}
       <ModalConviteUsuario
         open={modalConviteOpen}

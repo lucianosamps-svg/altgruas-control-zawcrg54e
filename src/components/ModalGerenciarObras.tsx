@@ -18,8 +18,11 @@ import {
   Square,
   RefreshCw,
   FolderOpen,
+  FileSpreadsheet,
+  Info,
 } from 'lucide-react'
 import { Construtora, Obra } from '@/types/prontuario'
+import { ModalFichaObra } from '@/components/ModalFichaObra'
 import { useApp } from '@/context/AppContext'
 import {
   Dialog,
@@ -63,6 +66,9 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
   const [obraParaMover, setObraParaMover] = useState<Obra | null>(null)
   const [destinoConstrutoraId, setDestinoConstrutoraId] = useState<string>('')
   const [movendoObra, setMovendoObra] = useState(false)
+
+  // Modal para exibir a Ficha da Obra dentro de Gerenciar Obras
+  const [obraParaFicha, setObraParaFicha] = useState<Obra | null>(null)
 
   // Map rápido de construtoras por ID
   const construtorasMap = useMemo(() => {
@@ -485,9 +491,14 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
 
                           <div className="space-y-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="font-bold text-sm text-slate-900 leading-tight truncate">
+                              <button
+                                type="button"
+                                onClick={() => setObraParaFicha(obra)}
+                                className="font-bold text-sm text-slate-900 hover:text-[#0F4C5C] hover:underline leading-tight truncate text-left cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#0F4C5C] rounded"
+                                title="Clique para abrir a ficha completa da obra"
+                              >
                                 {obra.nome}
-                              </h4>
+                              </button>
                               <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-[10px] font-bold">
                                 Vinculada
                               </Badge>
@@ -526,7 +537,19 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                         </div>
 
                         {/* Botões de Ação para esta Obra */}
-                        <div className="flex items-center gap-2 self-end md:self-auto shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 w-full md:w-auto justify-end">
+                        <div className="flex items-center gap-1.5 self-end md:self-auto shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 w-full md:w-auto justify-end flex-wrap">
+                          {/* Botão para abrir a Ficha da Obra diretamente aqui */}
+                          <Button
+                            size="sm"
+                            variant="default"
+                            onClick={() => setObraParaFicha(obra)}
+                            className="h-8 text-xs bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold gap-1 shadow-sm"
+                            title="Abrir a ficha completa desta obra (dados, equipamentos, eventos, alertas)"
+                          >
+                            <FileSpreadsheet className="w-3.5 h-3.5 text-[#FF8C42]" />
+                            <span>Ver Ficha da Obra</span>
+                          </Button>
+
                           <Button
                             size="sm"
                             variant="outline"
@@ -534,7 +557,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                             className="h-8 text-xs border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold"
                             title="Mover esta obra para outra construtora parceira"
                           >
-                            <ArrowRightLeft className="w-3.5 h-3.5 mr-1.5 text-[#0F4C5C]" />
+                            <ArrowRightLeft className="w-3.5 h-3.5 mr-1 text-[#0F4C5C]" />
                             Mover
                           </Button>
 
@@ -546,7 +569,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                             className="h-8 text-xs border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold"
                             title="Desvincular da construtora (fica sem vínculo)"
                           >
-                            <Unlink className="w-3.5 h-3.5 mr-1.5 text-rose-600" />
+                            <Unlink className="w-3.5 h-3.5 mr-1 text-rose-600" />
                             {isProcessing ? 'Desvinculando...' : 'Desvincular'}
                           </Button>
                         </div>
@@ -624,9 +647,14 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
 
                         <div className="space-y-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="font-bold text-sm text-slate-900 leading-tight truncate">
+                            <button
+                              type="button"
+                              onClick={() => setObraParaFicha(obra)}
+                              className="font-bold text-sm text-slate-900 hover:text-[#0F4C5C] hover:underline leading-tight truncate text-left cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#0F4C5C] rounded"
+                              title="Clique para abrir a ficha completa da obra"
+                            >
                               {obra.nome}
-                            </h4>
+                            </button>
                             {construtorAtual ? (
                               <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-[10px] font-bold">
                                 Vinculada a: {construtorAtual.nome}
@@ -667,8 +695,19 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                         </div>
                       </div>
 
-                      {/* Botão Vincular a ESTA construtora */}
-                      <div className="flex items-center gap-2 self-end md:self-auto shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 w-full md:w-auto justify-end">
+                      {/* Botão Vincular a ESTA construtora + Ver Ficha */}
+                      <div className="flex items-center gap-1.5 self-end md:self-auto shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 w-full md:w-auto justify-end flex-wrap">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setObraParaFicha(obra)}
+                          className="h-8 text-xs border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold gap-1"
+                          title="Consultar ficha completa desta obra antes de vincular"
+                        >
+                          <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                          <span>Ver Ficha</span>
+                        </Button>
+
                         <Button
                           size="sm"
                           onClick={() => handleVincular(obra.id, obra.nome)}
@@ -783,6 +822,30 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* MODAL FICHA DA OBRA DENTRO DO GERENCIADOR DE OBRAS */}
+      <ModalFichaObra
+        open={Boolean(obraParaFicha)}
+        onOpenChange={(val) => {
+          if (!val) setObraParaFicha(null)
+        }}
+        obra={obraParaFicha}
+        onMover={(obra) => {
+          setObraParaFicha(null)
+          abrirModalMover(obra)
+        }}
+        onDesvincular={(obraId, nomeObra) => {
+          handleDesvincular(obraId, nomeObra)
+          setObraParaFicha(null)
+        }}
+        onObraExcluida={(obraId) => {
+          setObraParaFicha(null)
+          setSelecionadas((prev) => prev.filter((id) => id !== obraId))
+        }}
+        onObraAtualizada={(obraAtualizada) => {
+          setObraParaFicha(obraAtualizada)
+        }}
+      />
     </>
   )
 }
