@@ -60,17 +60,19 @@ export function DisclaimerConformidade({
 
   if (variant === 'footer') {
     return (
-      <p
+      <div
         className={cn(
-          'text-xs text-slate-700 font-medium leading-relaxed text-center bg-white/80 border border-slate-300 p-2.5 rounded-xl shadow-2xs',
+          'text-xs text-slate-900 font-medium leading-relaxed text-center bg-white border border-slate-400/80 p-3.5 rounded-xl shadow-xs',
           className,
         )}
       >
-        <strong className="text-slate-900 block font-bold mb-0.5">
-          Responsabilidade Técnica NR-18 / NR-35:
-        </strong>
-        {TEXTO_DISCLAIMER_CONFORMIDADE}
-      </p>
+        <span className="text-slate-950 block font-extrabold text-xs mb-1 uppercase tracking-wide">
+          Aviso Regulatório — Responsabilidade Técnica NR-18 / NR-35:
+        </span>
+        <p className="text-xs text-slate-800 leading-relaxed font-normal">
+          {TEXTO_DISCLAIMER_CONFORMIDADE}
+        </p>
+      </div>
     )
   }
 

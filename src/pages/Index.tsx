@@ -205,9 +205,10 @@ export default function Index() {
 
     // 2. Alertas ativos da central (manutenção preventiva vencida, inspeções)
     alertasAtivos.forEach((alerta) => {
+      const isPreventiva = alerta.tipo === 'preventiva_horas' || alerta.tipo === 'preventiva_meses'
       lista.push({
         id: `alerta-${alerta.id}`,
-        tipo: alerta.tipo === 'preventiva' ? 'manutencao' : 'alerta',
+        tipo: isPreventiva ? 'manutencao' : 'alerta',
         titulo: `${alerta.titulo} — ${alerta.equipamentoNome}`,
         descricao:
           alerta.diasRestantes !== undefined

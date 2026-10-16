@@ -154,13 +154,39 @@ export default function ObraDetalhe() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* BOTÃO VOLTAR */}
-      <Link
-        to="/obras"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0F4C5C] transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" /> Voltar para Obras
-      </Link>
+      {/* NAVEGAÇÃO HIERÁRQUICA (BREADCRUMBS) & VOLTAR */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1.5 text-xs text-slate-500 font-medium flex-wrap"
+        >
+          <Link
+            to="/obras"
+            className="hover:text-[#0F4C5C] transition-colors flex items-center gap-1"
+          >
+            <Building2 className="w-3.5 h-3.5 text-[#0F4C5C]" />
+            <span>Construtoras & Obras</span>
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <span
+            className="font-semibold text-slate-700 max-w-[200px] truncate"
+            title={obra.cliente}
+          >
+            {obra.cliente}
+          </span>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <span className="font-bold text-[#0F4C5C] max-w-[240px] truncate" title={obra.nome}>
+            {obra.nome}
+          </span>
+        </nav>
+
+        <Link
+          to="/obras"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0F4C5C] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" /> Voltar para Obras
+        </Link>
+      </div>
 
       {/* CABEÇALHO DA OBRA */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-4">

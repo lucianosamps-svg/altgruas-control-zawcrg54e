@@ -61,6 +61,44 @@ export default function Obras() {
   const [obraParaExcluir, setObraParaExcluir] = useState<Obra | null>(null)
   const [excluindo, setExcluindo] = useState(false)
 
+  // Agrupamento hierárquico: Construtora / Cliente -> Obras -> Equipamentos
+  const gruposConstrutoras = React.useMemo(() => {
+    // Mapa chave: nome normalizado ou construtoraId
+    type Grupo = {
+      id: string
+      nome: string
+      cnpj?: string
+      contato?: string
+      obras: Obra[]
+    }
+    const gruposMap = new Map<string, Grupo>()
+
+    // Primeiro, registrar construtoras oficiais cadastradas que possuem obras
+    obras.forEach((obra) => {
+      const match = obra.construtoraId
+        ? construtoras.find((c) => c.id === obra.construtoraId)
+        : construtoras.find(
+            (c) => c.nome.trim().toLowerCase() === (obra.cliente || '').trim().toLowerCase(),
+          )
+
+      const chave = match ? `id-${match.id}` : `nome-${(obra.cliente || 'Sem Construtora').trim()}`
+      const nomeGrupo = match?.nome || obra.cliente || 'Construtora / Cliente Não Informado'
+
+      if (!gruposMap.has(chave)) {
+        gruposMap.set(chave, {
+          id: match?.id || chave,
+          nome: nomeGrupo,
+          cnpj: match?.cnpj,
+          contato: match?.contato,
+          obras: [],
+        })
+      }
+      gruposMap.get(chave)!.obras.push(obra)
+    })
+
+    return Array.from(gruposMap.values()).sort((a, b) => a.nome.localeCompare(b.nome))
+  }, [obras, construtoras])
+
   React.useEffect(() => {
     if (profile?.nome && !obraEmEdicao) {
       setResponsavelTecnico(profile.nome)
@@ -187,7 +225,7 @@ export default function Obras() {
         )}
       </div>
 
-      {/* GRADE DE CARDS POR OBRA */}
+      {/* HIERARQUIA CONSTRUTORA (CLIENTE) -> OBRAS -> EQUIPAMENTOS */}
       {obras.length === 0 ? (
         <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
           <div className="w-12 h-12 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
@@ -205,112 +243,171 @@ export default function Obras() {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {obras.map((obra) => {
-            // Equipamentos alocados nesta obra
-            const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
-            // Alertas ativos nos equipamentos desta obra
-            const eqsIds = new Set(eqsObra.map((e) => e.id))
-            const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
-            const proximaPendencia = pendenciasObra[0]
+        <div className="space-y-6">
+          {gruposConstrutoras.map((grupo) => {
+            // Contagem de equipamentos sob esta construtora/cliente
+            const idsObrasGrupo = new Set(grupo.obras.map((o) => o.id))
+            const eqsGrupo = equipamentos.filter((e) => idsObrasGrupo.has(e.obraId))
 
             return (
-              <Card
-                key={obra.id}
-                onClick={() => navigate(`/obras/${obra.id}`)}
-                className="border border-slate-200/80 shadow-sm hover:shadow-md transition-all rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between"
+              <div
+                key={grupo.id}
+                className="bg-white border border-slate-200 rounded-3xl p-5 md:p-6 shadow-xs space-y-4"
               >
-                <CardContent className="p-6 space-y-4">
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8C42] truncate">
-                        {obra.cliente}
-                      </span>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {canManageFleet && (
-                          <button
-                            type="button"
-                            onClick={(e) => abrirModalEditarObra(e, obra)}
-                            className="p-1.5 rounded-md text-slate-400 hover:text-[#0F4C5C] hover:bg-slate-100 transition-colors"
-                            title="Editar obra"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        {isAdmin && (
-                          <button
-                            type="button"
-                            onClick={(e) => abrirConfirmacaoExclusao(e, obra)}
-                            className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                            title="Excluir obra (exclusivo admin)"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        <Badge variant="outline" className="text-[10px] bg-slate-50 text-slate-600">
-                          {eqsObra.length} eq.
-                        </Badge>
-                      </div>
+                {/* TOPO: CONSTRUTORA / CLIENTE AGRUPADOR */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-2xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center shrink-0">
+                      <Building2 className="w-6 h-6" />
                     </div>
-                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#0F4C5C] mt-1 transition-colors line-clamp-1">
-                      {obra.nome}
-                    </h3>
-                  </div>
-
-                  <div className="space-y-2 text-xs text-slate-600">
-                    <p className="flex items-start gap-2">
-                      <MapPin className="w-4 h-4 text-[#FF8C42] shrink-0 mt-0.5" />
-                      <span>{obra.endereco}</span>
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <HardHat className="w-4 h-4 text-[#0F4C5C] shrink-0" />
-                      <span>RT: {obra.responsavelTecnico}</span>
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <Phone className="w-4 h-4 text-slate-400 shrink-0" />
-                      <span>{obra.contato}</span>
-                    </p>
-                  </div>
-
-                  {/* Equipamentos Alocados */}
-                  <div className="pt-2 border-t border-slate-100">
-                    <span className="text-[11px] font-semibold text-slate-500 block mb-1.5">
-                      Equipamentos no Canteiro:
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {eqsObra.length === 0 ? (
-                        <span className="text-xs text-slate-400 italic">Nenhum equipamento</span>
-                      ) : (
-                        eqsObra.map((eq) => (
-                          <span
-                            key={eq.id}
-                            className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700"
-                          >
-                            {eq.modelo}
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#FF8C42]/10 text-[#FF8C42]">
+                          Construtora / Cliente
+                        </span>
+                        {grupo.cnpj && (
+                          <span className="text-[11px] font-mono text-slate-500">
+                            CNPJ: {grupo.cnpj}
                           </span>
-                        ))
-                      )}
+                        )}
+                      </div>
+                      <h3 className="text-lg md:text-xl font-extrabold text-[#0F4C5C] mt-0.5">
+                        {grupo.nome}
+                      </h3>
                     </div>
                   </div>
 
-                  {/* Próxima Pendência */}
-                  {proximaPendencia ? (
-                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
-                      <span className="truncate font-medium">{proximaPendencia.titulo}</span>
-                    </div>
-                  ) : (
-                    <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
-                      ✓ Todos os equipamentos regulares
-                    </div>
-                  )}
-                </CardContent>
-
-                <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0F4C5C] group-hover:bg-slate-100 transition-colors">
-                  <span>Acessar ficha da obra</span>
-                  <ChevronRight className="w-4 h-4 text-[#FF8C42] group-hover:translate-x-1 transition-transform" />
+                  <div className="flex items-center gap-2 text-xs font-semibold self-start sm:self-auto">
+                    <Badge
+                      variant="outline"
+                      className="border-slate-300 text-slate-700 bg-slate-50"
+                    >
+                      {grupo.obras.length} {grupo.obras.length === 1 ? 'obra' : 'obras'}
+                    </Badge>
+                    <Badge className="bg-[#0F4C5C] text-white">
+                      {eqsGrupo.length} {eqsGrupo.length === 1 ? 'equipamento' : 'equipamentos'}
+                    </Badge>
+                  </div>
                 </div>
-              </Card>
+
+                {/* SUB-ITENS: OBRAS DESTA CONSTRUTORA */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {grupo.obras.map((obra) => {
+                    const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
+                    const eqsIds = new Set(eqsObra.map((e) => e.id))
+                    const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
+                    const proximaPendencia = pendenciasObra[0]
+
+                    return (
+                      <Card
+                        key={obra.id}
+                        onClick={() => navigate(`/obras/${obra.id}`)}
+                        className="border border-slate-200/80 shadow-2xs hover:shadow-md transition-all rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between bg-gradient-to-b from-white to-slate-50/50"
+                      >
+                        <CardContent className="p-5 space-y-3.5">
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                Canteiro de Obra
+                              </span>
+                              <div className="flex items-center gap-1 shrink-0">
+                                {canManageFleet && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => abrirModalEditarObra(e, obra)}
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-[#0F4C5C] hover:bg-slate-100 transition-colors"
+                                    title="Editar obra"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                                {isAdmin && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => abrirConfirmacaoExclusao(e, obra)}
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                    title="Excluir obra (aciona confirmação - exclusivo admin)"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                                <Badge
+                                  variant="outline"
+                                  className="text-[10px] bg-white text-slate-700 border-slate-300 font-bold"
+                                >
+                                  {eqsObra.length} eq.
+                                </Badge>
+                              </div>
+                            </div>
+                            <h4 className="text-base font-bold text-slate-900 group-hover:text-[#0F4C5C] mt-1 transition-colors line-clamp-1">
+                              {obra.nome}
+                            </h4>
+                          </div>
+
+                          <div className="space-y-1.5 text-xs text-slate-600">
+                            <p className="flex items-start gap-2">
+                              <MapPin className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 mt-0.5" />
+                              <span className="line-clamp-1">{obra.endereco}</span>
+                            </p>
+                            <p className="flex items-center gap-2">
+                              <HardHat className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
+                              <span className="truncate">RT: {obra.responsavelTecnico}</span>
+                            </p>
+                            {obra.contato && (
+                              <p className="flex items-center gap-2">
+                                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>{obra.contato}</span>
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Equipamentos Alocados na Obra */}
+                          <div className="pt-2 border-t border-slate-100">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
+                              Equipamentos Alocados:
+                            </span>
+                            <div className="flex flex-wrap gap-1">
+                              {eqsObra.length === 0 ? (
+                                <span className="text-xs text-slate-400 italic">
+                                  Nenhum equipamento alocado
+                                </span>
+                              ) : (
+                                eqsObra.map((eq) => (
+                                  <span
+                                    key={eq.id}
+                                    className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200"
+                                  >
+                                    {eq.modelo} ({eq.numeroSerie})
+                                  </span>
+                                ))
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Status de Alerta */}
+                          {proximaPendencia ? (
+                            <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-1.5">
+                              <AlertTriangle className="w-3.5 h-3.5 text-[#FF8C42] shrink-0" />
+                              <span className="truncate text-[11px] font-semibold">
+                                {proximaPendencia.titulo}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="p-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-[10px] font-semibold text-center border border-emerald-200/60">
+                              ✓ Equipamentos regulares
+                            </div>
+                          )}
+                        </CardContent>
+
+                        <div className="px-5 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0F4C5C] group-hover:bg-slate-100 transition-colors">
+                          <span>Acessar canteiro &rarr;</span>
+                          <ChevronRight className="w-4 h-4 text-[#FF8C42] group-hover:translate-x-1 transition-transform" />
+                        </div>
+                      </Card>
+                    )
+                  })}
+                </div>
+              </div>
             )
           })}
         </div>

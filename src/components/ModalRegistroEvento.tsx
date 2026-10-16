@@ -1891,109 +1891,222 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
               </div>
             )}
 
-            {/* ETAPA 3: FORMULÁRIO DE CAMPO (Toque 3 — Campos Pré-preenchidos, Chips, Toggles e Fotos) */}
+            {/* ETAPA 3: FORMULÁRIO MOBILE ENXUTO & DIRETO DE CAMPO (Primeira Dobra: Equipamento, Serviço, Fotos e Observações) */}
             {etapa === 3 && (
-              <div className="space-y-4 py-2">
-                {/* Cabeçalho resumido com dados pré-preenchidos (obra, responsável, horímetro) */}
-                <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div>
-                    <span className="text-slate-500 block text-[11px]">Equipamento & Obra:</span>
-                    <strong className="text-slate-900 text-sm">
-                      {selectedEquipamento?.fabricante} {selectedEquipamento?.modelo} (
-                      {selectedEquipamento?.numeroSerie})
-                    </strong>
-                    <span className="text-slate-600 block text-[11px] mt-0.5">
-                      {selectedObra?.nome || 'Canteiro da Obra'} · Responsável:{' '}
-                      <strong>{elaboradoPor || tecnico}</strong>
-                    </span>
+              <div className="space-y-3.5 py-1">
+                {/* 1. PRIMEIRA DOBRA: RESUMO COMPACTO DE EQUIPAMENTO E SERVIÇO */}
+                <div className="p-3 bg-gradient-to-r from-[#0F4C5C]/10 via-[#0F4C5C]/5 to-slate-50 border border-[#0F4C5C]/20 rounded-2xl flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-[11px] font-black px-1.5 py-0.5 rounded bg-white text-slate-900 border border-slate-200">
+                        {selectedEquipamento?.numeroSerie}
+                      </span>
+                      <strong className="text-slate-900 text-xs sm:text-sm truncate">
+                        {selectedEquipamento?.fabricante} {selectedEquipamento?.modelo}
+                      </strong>
+                    </div>
+                    <p className="text-slate-600 text-[11px] mt-0.5 truncate">
+                      {selectedObra?.nome || 'Canteiro da Obra'} · {horasUso}h · RT:{' '}
+                      {elaboradoPor || tecnico}
+                    </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="bg-white text-xs border-slate-300">
-                      {horasUso}h
+                  <div className="shrink-0 flex flex-col items-end gap-1">
+                    <Badge className="bg-[#0F4C5C] text-white text-[11px] font-bold px-2 py-0.5">
+                      {tiposPermitidos
+                        .find((t) => t.value === tipo)
+                        ?.label.split('(')[0]
+                        .split('/')[0] || tipo}
                     </Badge>
-                    <Badge className="bg-[#0F4C5C] text-white text-xs">
-                      {tiposPermitidos.find((t) => t.value === tipo)?.label || tipo}
-                    </Badge>
+                    <span className="text-[10px] text-slate-500 font-mono">{data}</span>
                   </div>
                 </div>
 
-                {/* Seção de Checklist Digital NR-18/35 caso o tipo seja 'inspecao' */}
+                {/* 2. PRIMEIRA DOBRA: FOTOS E COMPROVAÇÃO DE CAMPO (EM DESTAQUE PARA O TÉCNICO) */}
+                <div className="p-3 bg-white border border-slate-200/90 rounded-2xl space-y-2.5 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <Camera className="w-4 h-4 text-[#FF8C42]" />
+                      <span>Evidência / Foto de Campo</span>
+                      <span className="text-[10px] text-slate-500 font-normal">
+                        ({fotos.length} anexada{fotos.length === 1 ? '' : 's'})
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddDemoPhoto}
+                      className="text-[11px] font-bold text-[#0F4C5C] hover:underline"
+                    >
+                      + Simular Foto
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Label
+                      htmlFor="upload-fotos-modal-etapa3"
+                      className="min-h-[46px] flex-1 cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-2 bg-[#0F4C5C]/5 border border-dashed border-[#0F4C5C] text-[#0F4C5C] rounded-xl text-xs font-bold hover:bg-[#0F4C5C]/10 transition-colors active:scale-98"
+                    >
+                      {fazendoUpload ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Camera className="w-4 h-4 text-[#FF8C42]" />
+                      )}
+                      <span>Tirar Foto na Obra / Galeria</span>
+                    </Label>
+                    <input
+                      id="upload-fotos-modal-etapa3"
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      multiple
+                      onChange={handleSimularFoto}
+                      className="hidden"
+                    />
+                  </div>
+
+                  {fotos.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                      {fotos.map((f, idx) => (
+                        <div
+                          key={f.id || idx}
+                          className="relative rounded-xl overflow-hidden border border-slate-200 bg-white shadow-2xs"
+                        >
+                          <img
+                            src={f.url}
+                            alt="Evidência"
+                            className="w-full h-16 sm:h-20 object-cover"
+                          />
+                          <div className="p-1 text-[10px] space-y-0.2">
+                            <p className="font-semibold text-slate-800 truncate">
+                              {f.legenda || 'Evidência de campo'}
+                            </p>
+                            <p className="text-slate-400 text-[9px] truncate">{f.dataHora}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setFotos((prev) => prev.filter((_, i) => i !== idx))}
+                            className="absolute top-1 right-1 bg-black/60 text-white rounded p-1 hover:bg-rose-600 transition-colors"
+                            title="Remover foto"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. PRIMEIRA DOBRA: OBSERVAÇÕES TÉCNICAS E CHIPS RÁPIDOS */}
+                <div className="p-3 bg-white border border-slate-200/90 rounded-2xl space-y-2 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#FF8C42]" />
+                      Observação de Campo & Atalhos Rápidos
+                    </span>
+                    <span className="text-[10px] text-slate-500">1 toque preenche</span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1">
+                    {[
+                      'Inspeção visual e teste de freios normais',
+                      'Fins de curso e cabos em conformidade',
+                      'Nível de óleo e lubrificação verificados',
+                      'Operação liberada para o turno de trabalho',
+                      'Ajuste das sapatas e roletes realizado',
+                    ].map((frase) => (
+                      <button
+                        key={frase}
+                        type="button"
+                        onClick={() => {
+                          setDescricao((prev) => (prev ? `${prev}. ${frase}` : frase))
+                        }}
+                        className="min-h-[36px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-slate-700 transition-colors text-left"
+                      >
+                        + {frase}
+                      </button>
+                    ))}
+                  </div>
+
+                  <Textarea
+                    value={descricao}
+                    onChange={(e) => setDescricao(e.target.value)}
+                    placeholder="Descreva as verificações técnicas realizadas no equipamento..."
+                    rows={2}
+                    className="text-xs bg-white mt-1 min-h-[56px]"
+                  />
+                </div>
+
+                {/* 4. CHECKLIST DIGITAL NR-18/35 (QUANDO FOR INSPEÇÃO) */}
                 {tipo === 'inspecao' && (
-                  <div className="p-4 bg-emerald-50/70 border border-emerald-300 rounded-xl space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-emerald-200 pb-2.5">
-                      <div>
-                        <h4 className="text-sm font-bold text-emerald-950 flex items-center gap-1.5">
-                          <CheckSquare className="w-4 h-4 text-emerald-700" />
-                          Checklist de Campo (NR-18 e NR-35)
-                        </h4>
-                        <p className="text-[11px] text-emerald-800">
-                          Toques rápidos nos botões: Conforme, Não Conforme ou N/A.
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-xs font-semibold">
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[11px]">
+                  <div className="p-3.5 bg-emerald-50/70 border border-emerald-300 rounded-2xl space-y-2.5">
+                    <div className="flex items-center justify-between border-b border-emerald-200 pb-2">
+                      <h4 className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                        <CheckSquare className="w-4 h-4 text-emerald-700" />
+                        Checklist NR-18 / NR-35
+                      </h4>
+                      <div className="flex items-center gap-1 text-[11px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white">
                           {resumoChecklist.conformes} C
                         </span>
                         {resumoChecklist.naoConformes > 0 && (
-                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px]">
+                          <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white">
                             {resumoChecklist.naoConformes} NC
                           </span>
                         )}
-                        <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px]">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
                           {resumoChecklist.naoSeAplica} N/A
                         </span>
                       </div>
                     </div>
 
-                    <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                       {checklist.map((item) => {
                         const ehNC = item.status === 'nao_conforme'
                         return (
                           <div
                             key={item.id}
-                            className={`p-3 rounded-xl border bg-white transition-all space-y-2 text-xs ${
+                            className={`p-2.5 rounded-xl border bg-white transition-all space-y-1.5 text-xs ${
                               ehNC
                                 ? 'border-rose-300 ring-1 ring-rose-200 bg-rose-50/40'
                                 : 'border-slate-200'
                             }`}
                           >
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                              <span className="font-semibold text-slate-900 leading-snug">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+                              <span className="font-semibold text-slate-900 leading-snug text-xs">
                                 {item.item}
                               </span>
-                              <div className="flex items-center gap-1.5 shrink-0">
+                              <div className="flex items-center gap-1 shrink-0">
                                 <button
                                   type="button"
                                   onClick={() => handleAtualizarItemChecklist(item.id, 'conforme')}
-                                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                                  className={`min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                                     item.status === 'conforme'
-                                      ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-700'
-                                      : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                                      ? 'bg-emerald-600 text-white shadow-xs'
+                                      : 'bg-slate-100 text-slate-700 hover:bg-emerald-50'
                                   }`}
                                 >
-                                  ✓ Conforme
+                                  ✓ C
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() =>
                                     handleAtualizarItemChecklist(item.id, 'nao_conforme')
                                   }
-                                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                                  className={`min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                                     item.status === 'nao_conforme'
-                                      ? 'bg-rose-600 text-white shadow-sm ring-1 ring-rose-700'
-                                      : 'bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-800'
+                                      ? 'bg-rose-600 text-white shadow-xs'
+                                      : 'bg-slate-100 text-slate-700 hover:bg-rose-50'
                                   }`}
                                 >
-                                  ✕ Não Conforme
+                                  ✕ NC
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() =>
                                     handleAtualizarItemChecklist(item.id, 'nao_se_aplica')
                                   }
-                                  className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                                  className={`min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                                     item.status === 'nao_se_aplica'
-                                      ? 'bg-slate-700 text-white shadow-sm'
+                                      ? 'bg-slate-700 text-white'
                                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                                   }`}
                                 >
@@ -2008,7 +2121,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                                   handleAtualizarObsChecklist(item.id, e.target.value)
                                 }
                                 placeholder="Descreva a não-conformidade observada..."
-                                className="h-9 text-xs bg-rose-50 border-rose-300"
+                                className="h-8 text-xs bg-rose-50 border-rose-300"
                               />
                             )}
                           </div>
@@ -2017,111 +2130,6 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                     </div>
                   </div>
                 )}
-
-                {/* Chips e Toggle de Condição Rápida de Campo (evita digitação longa no sol) */}
-                <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-2xl space-y-2.5">
-                  <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#FF8C42]" />
-                    Atalhos de Descrição Rápida (1 toque):
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      'Inspeção visual e teste de freios normais',
-                      'Verificação dos fins de curso e cabos em conformidade',
-                      'Nível de óleo e lubrificação verificados',
-                      'Ajuste das sapatas e roletes realizado',
-                      'Operação liberada para o turno de trabalho',
-                      'Anomalia identificada para correção preventiva',
-                    ].map((frase) => (
-                      <button
-                        key={frase}
-                        type="button"
-                        onClick={() => {
-                          setDescricao((prev) => (prev ? `${prev}. ${frase}` : frase))
-                        }}
-                        className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#0F4C5C] hover:bg-[#0F4C5C]/5 text-[11px] font-medium text-slate-700 transition-colors text-left"
-                      >
-                        + {frase}
-                      </button>
-                    ))}
-                  </div>
-                  <Textarea
-                    value={descricao}
-                    onChange={(e) => setDescricao(e.target.value)}
-                    placeholder="Descrição técnica das verificações (ou use os chips acima)..."
-                    rows={2}
-                    className="text-xs bg-white mt-1 min-h-[60px]"
-                  />
-                </div>
-
-                {/* Seção de Fotos de Campo com botão touch de 48px */}
-                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <Camera className="w-4 h-4 text-[#FF8C42]" /> Foto e Comprovação de Campo
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleAddDemoPhoto}
-                      className="min-h-[40px] text-xs h-8 text-[#0F4C5C] border-[#0F4C5C]/30 hover:bg-[#0F4C5C]/10"
-                    >
-                      + Inserir Foto Rápida
-                    </Button>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Label
-                      htmlFor="upload-fotos-modal-etapa3"
-                      className="min-h-[48px] cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 bg-white border border-dashed border-[#0F4C5C] text-[#0F4C5C] rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors"
-                    >
-                      {fazendoUpload ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Upload className="w-4 h-4" />
-                      )}
-                      <span>Tirar Foto / Carregar da Galeria</span>
-                    </Label>
-                    <input
-                      id="upload-fotos-modal-etapa3"
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={handleSimularFoto}
-                      className="hidden"
-                    />
-                    <span className="text-[11px] text-slate-500">
-                      Coordenadas e hora são carimbadas automaticamente.
-                    </span>
-                  </div>
-
-                  {fotos.length > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-                      {fotos.map((f, idx) => (
-                        <div
-                          key={f.id || idx}
-                          className="relative rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm"
-                        >
-                          <img src={f.url} alt="Evidência" className="w-full h-20 object-cover" />
-                          <div className="p-1.5 text-[10px] space-y-0.5">
-                            <p className="font-semibold text-slate-800 truncate">
-                              {f.legenda || 'Foto'}
-                            </p>
-                            <p className="text-slate-500 truncate">{f.dataHora}</p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setFotos((prev) => prev.filter((_, i) => i !== idx))}
-                            className="absolute top-1 right-1 bg-black/60 text-white rounded p-1 hover:bg-rose-600 transition-colors"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
               </div>
             )}
 

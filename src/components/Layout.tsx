@@ -648,22 +648,22 @@ export default function Layout({ children }: LayoutProps) {
         </main>
 
         {/* RODAPÉ COM ALTO CONTRASTE E LEGIBILIDADE (Item 7 UX) */}
-        <footer className="border-t border-slate-300 py-5 px-6 bg-slate-100/90 space-y-3.5">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-700 font-medium">
-            <p className="font-semibold text-slate-800">
+        <footer className="border-t-2 border-slate-300 py-6 px-6 bg-slate-100 text-slate-900 space-y-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-800 font-medium">
+            <p className="font-bold text-slate-900">
               © {new Date().getFullYear()} AltGruas Control — Gruas e Elevadores de Cremalheira
             </p>
             <div className="flex items-center gap-3">
               <Link
                 to="/termos?modo=leitura"
-                className="text-slate-800 hover:text-[#0F4C5C] hover:underline font-bold"
+                className="text-slate-900 hover:text-[#0F4C5C] underline font-bold"
               >
                 Termos de Uso & Confidencialidade
               </Link>
-              <span className="text-slate-400">&bull;</span>
-              <span className="font-bold text-slate-800">NR-18 &bull; NR-35</span>
-              <span className="text-slate-400">&bull;</span>
-              <span className="text-slate-600 font-mono text-[11px]">v0.0.28</span>
+              <span className="text-slate-500 font-bold">&bull;</span>
+              <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
+              <span className="text-slate-500 font-bold">&bull;</span>
+              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.28</span>
             </div>
           </div>
           <DisclaimerConformidade variant="footer" />
