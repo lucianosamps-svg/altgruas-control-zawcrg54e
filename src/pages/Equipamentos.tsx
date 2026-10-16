@@ -37,6 +37,8 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { ArrowUpDown, ChevronLeft, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 
 export default function Equipamentos() {
@@ -53,11 +55,17 @@ export default function Equipamentos() {
   } = useApp()
   const { profile, canManageFleet } = useAuth()
 
-  // Filtros
+  // Filtros, Ordenação e Paginação (Itens 4, 5, 9 e 13)
   const [busca, setBusca] = useState('')
   const [filtroTipo, setFiltroTipo] = useState<string>('todos')
   const [filtroStatus, setFiltroStatus] = useState<string>('todos')
   const [filtroFabricante, setFiltroFabricante] = useState<string>('todos')
+  const [sortField, setSortField] = useState<
+    'numeroSerie' | 'modelo' | 'tipo' | 'status' | 'horasUso'
+  >('numeroSerie')
+  const [sortAsc, setSortAsc] = useState<boolean>(true)
+  const [paginaAtual, setPaginaAtual] = useState<number>(1)
+  const itensPorPagina = 10
 
   // Responsável logado
   const responsavelPadrao = profile?.nome || 'AltGruas Gestão'
@@ -67,8 +75,10 @@ export default function Equipamentos() {
   const [nomeNovoFabModal, setNomeNovoFabModal] = useState('')
   const [salvandoFab, setSalvandoFab] = useState(false)
 
-  // Modal Novo Equipamento
+  // Modal Novo Equipamento / Edição rápida de cadastro
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
+  const [equipamentoCompletandoCadastro, setEquipamentoCompletandoCadastro] =
+    useState<Equipamento | null>(null)
   const [novoNumeroSerie, setNovoNumeroSerie] = useState('')
   const [novoFabricante, setNovoFabricante] = useState('')
   const [novoModelo, setNovoModelo] = useState('')
@@ -166,9 +176,9 @@ export default function Equipamentos() {
   // Mapa de obras
   const obrasMap = useMemo(() => new Map(obras.map((o) => [o.id, o])), [obras])
 
-  // Filtragem
+  // Filtragem e Ordenação com suporte a escala (Item 13)
   const equipamentosFiltrados = useMemo(() => {
-    return equipamentos.filter((eq) => {
+    const filtrados = equipamentos.filter((eq) => {
       const matchBusca =
         !busca.trim() ||
         eq.numeroSerie.toLowerCase().includes(busca.toLowerCase()) ||
@@ -181,7 +191,42 @@ export default function Equipamentos() {
 
       return matchBusca && matchTipo && matchStatus && matchFabricante
     })
-  }, [equipamentos, busca, filtroTipo, filtroStatus, filtroFabricante])
+
+    return filtrados.sort((a, b) => {
+      let comp = 0
+      if (sortField === 'horasUso') {
+        comp = (a.horasUso || 0) - (b.horasUso || 0)
+      } else {
+        const valA = (a[sortField] || '').toString().toLowerCase()
+        const valB = (b[sortField] || '').toString().toLowerCase()
+        comp = valA.localeCompare(valB)
+      }
+      return sortAsc ? comp : -comp
+    })
+  }, [equipamentos, busca, filtroTipo, filtroStatus, filtroFabricante, sortField, sortAsc])
+
+  // Paginação
+  const totalPaginas = Math.max(1, Math.ceil(equipamentosFiltrados.length / itensPorPagina))
+  const equipamentosPaginados = useMemo(() => {
+    const inicio = (paginaAtual - 1) * itensPorPagina
+    return equipamentosFiltrados.slice(inicio, inicio + itensPorPagina)
+  }, [equipamentosFiltrados, paginaAtual, itensPorPagina])
+
+  const toggleSort = (campo: 'numeroSerie' | 'modelo' | 'tipo' | 'status' | 'horasUso') => {
+    if (sortField === campo) {
+      setSortAsc(!sortAsc)
+    } else {
+      setSortField(campo)
+      setSortAsc(true)
+    }
+  }
+
+  // Verifica se o número de série é provisório/placeholder "VERIFICAR"
+  const isSerieIncompleta = (serie?: string) => {
+    if (!serie || serie.trim() === '') return true
+    const s = serie.trim().toUpperCase()
+    return s.includes('VERIFICAR') || s === 'S/N' || s === 'PENDENTE'
+  }
 
   // Helpers de badges e estilo
   const getTipoBadge = (tipo: TipoEquipamento) => {
@@ -263,23 +308,42 @@ export default function Equipamentos() {
       finalObraId = novaObra.id
     }
 
-    const criado = adicionarEquipamento({
-      numeroSerie: novoNumeroSerie.trim().toUpperCase(),
-      fabricante: novoFabricante.trim(),
-      modelo: novoModelo.trim(),
-      tipo: novoTipo,
-      capacidadeCarga: novaCapacidade.trim() || '5.000 kg',
-      alturaMaxima: novaAltura.trim() || '40 m',
-      anoFabricacao: Number(novoAno) || new Date().getFullYear(),
-      status: novoStatus,
-      obraId: finalObraId || (obras[0]?.id ?? ''),
-      responsavelTecnico: novoResponsavel.trim() || responsavelPadrao || 'AltGruas Gestão',
-      horasUso: Number(novoHorimetro) || 0,
-    })
+    if (equipamentoCompletandoCadastro) {
+      // Atualiza o existente mantendo id
+      equipamentoCompletandoCadastro.numeroSerie = novoNumeroSerie.trim().toUpperCase()
+      equipamentoCompletandoCadastro.fabricante = novoFabricante.trim()
+      equipamentoCompletandoCadastro.modelo = novoModelo.trim()
+      equipamentoCompletandoCadastro.tipo = novoTipo
+      equipamentoCompletandoCadastro.capacidadeCarga = novaCapacidade.trim() || '5.000 kg'
+      equipamentoCompletandoCadastro.alturaMaxima = novaAltura.trim() || '40 m'
+      equipamentoCompletandoCadastro.anoFabricacao = Number(novoAno) || new Date().getFullYear()
+      equipamentoCompletandoCadastro.status = novoStatus
+      equipamentoCompletandoCadastro.obraId = finalObraId || (obras[0]?.id ?? '')
+      equipamentoCompletandoCadastro.horasUso = Number(novoHorimetro) || 0
 
-    toast.success('Equipamento cadastrado com sucesso!', {
-      description: `${criado.fabricante} ${criado.modelo} adicionado à frota.`,
-    })
+      toast.success('Cadastro do equipamento atualizado com sucesso!', {
+        description: `Série ${equipamentoCompletandoCadastro.numeroSerie} confirmada para ${equipamentoCompletandoCadastro.modelo}.`,
+      })
+      setEquipamentoCompletandoCadastro(null)
+    } else {
+      const criado = adicionarEquipamento({
+        numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+        fabricante: novoFabricante.trim(),
+        modelo: novoModelo.trim(),
+        tipo: novoTipo,
+        capacidadeCarga: novaCapacidade.trim() || '5.000 kg',
+        alturaMaxima: novaAltura.trim() || '40 m',
+        anoFabricacao: Number(novoAno) || new Date().getFullYear(),
+        status: novoStatus,
+        obraId: finalObraId || (obras[0]?.id ?? ''),
+        responsavelTecnico: novoResponsavel.trim() || responsavelPadrao || 'AltGruas Gestão',
+        horasUso: Number(novoHorimetro) || 0,
+      })
+
+      toast.success('Equipamento cadastrado com sucesso!', {
+        description: `${criado.fabricante} ${criado.modelo} adicionado à frota.`,
+      })
+    }
 
     setModalNovoOpen(false)
     // Limpar
@@ -421,120 +485,287 @@ export default function Equipamentos() {
 
       {/* VISUALIZAÇÃO: TABELA DESKTOP / CARDS NO MOBILE */}
 
-      {/* Desktop (≥641px) */}
-      <div className="hidden sm:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
-              <tr>
-                <th className="py-3.5 px-6">Nº de Série</th>
-                <th className="py-3.5 px-6">Fabricante / Modelo</th>
-                <th className="py-3.5 px-6">Tipo</th>
-                <th className="py-3.5 px-6">Status</th>
-                <th className="py-3.5 px-6">Obra Atual</th>
-                <th className="py-3.5 px-6">Horímetro</th>
-                <th className="py-3.5 px-6">Próxima Pendência</th>
-                <th className="py-3.5 px-6 text-right">Ficha</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {equipamentos.length === 0 ? (
+      {/* Desktop (≥641px) — Com Ordenação por Colunas, Tooltips e Paginação (Itens 4, 5, 9, 13) */}
+      <TooltipProvider>
+        <div className="hidden sm:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
                 <tr>
-                  <td colSpan={8} className="py-16 text-center">
-                    <div className="max-w-sm mx-auto space-y-3">
-                      <div className="w-12 h-12 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
-                        <Wrench className="w-6 h-6" />
-                      </div>
-                      <h4 className="text-base font-bold text-slate-800">
-                        Nenhum equipamento cadastrado
-                      </h4>
-                      <p className="text-xs text-slate-500 leading-relaxed">
-                        Sua frota está atualmente vazia. Comece cadastrando sua primeira grua ou
-                        elevador de cremalheira.
-                      </p>
-                      <Button
-                        onClick={() => setModalNovoOpen(true)}
-                        className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
-                      >
-                        <Plus className="w-4 h-4 mr-1.5" /> Cadastrar Primeiro Equipamento
-                      </Button>
+                  <th
+                    onClick={() => toggleSort('numeroSerie')}
+                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[140px]"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span>Nº de Série</span>
+                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
                     </div>
-                  </td>
+                  </th>
+                  <th
+                    onClick={() => toggleSort('modelo')}
+                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[180px]"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span>Fabricante / Modelo</span>
+                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    </div>
+                  </th>
+                  <th
+                    onClick={() => toggleSort('tipo')}
+                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[140px]"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span>Tipo</span>
+                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    </div>
+                  </th>
+                  <th
+                    onClick={() => toggleSort('status')}
+                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[120px]"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span>Status</span>
+                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    </div>
+                  </th>
+                  <th className="py-3.5 px-6 min-w-[180px]">Obra Atual</th>
+                  <th
+                    onClick={() => toggleSort('horasUso')}
+                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[120px]"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span>Horímetro</span>
+                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                    </div>
+                  </th>
+                  <th className="py-3.5 px-6 min-w-[170px]">Próxima Pendência</th>
+                  <th className="py-3.5 px-6 text-right min-w-[110px]">Ficha</th>
                 </tr>
-              ) : equipamentosFiltrados.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
-                    Nenhum equipamento encontrado com os filtros aplicados.
-                  </td>
-                </tr>
-              ) : (
-                equipamentosFiltrados.map((eq) => {
-                  const obra = obrasMap.get(eq.obraId)
-                  const alerta = getAlertaEquipamento(eq.id)
-
-                  return (
-                    <tr
-                      key={eq.id}
-                      onClick={() => navigate(`/equipamentos/${eq.id}`)}
-                      className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
-                    >
-                      <td className="py-3.5 px-6 font-mono font-bold text-slate-900 group-hover:text-[#0F4C5C]">
-                        {eq.numeroSerie}
-                      </td>
-                      <td className="py-3.5 px-6">
-                        <span className="font-bold text-slate-900 block">{eq.modelo}</span>
-                        <span className="text-[11px] text-slate-500">{eq.fabricante}</span>
-                      </td>
-                      <td className="py-3.5 px-6">{getTipoBadge(eq.tipo)}</td>
-                      <td className="py-3.5 px-6">{getStatusBadge(eq.status)}</td>
-                      <td className="py-3.5 px-6">
-                        <span className="font-medium text-slate-800 line-clamp-1">
-                          {obra ? obra.nome : 'Pátio AltGruas'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-6 font-semibold text-slate-800">{eq.horasUso}h</td>
-                      <td className="py-3.5 px-6">
-                        {alerta ? (
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className={`w-2 h-2 rounded-full shrink-0 ${
-                                alerta.gravidade === 'critico'
-                                  ? 'bg-[#E76F51] animate-ping'
-                                  : alerta.gravidade === 'atencao'
-                                    ? 'bg-[#F4A261]'
-                                    : 'bg-blue-400'
-                              }`}
-                            />
-                            <span
-                              className="text-[11px] font-semibold text-slate-700 truncate max-w-[170px]"
-                              title={alerta.titulo}
-                            >
-                              {alerta.titulo}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-                            ✓ Regular
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-6 text-right">
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {equipamentos.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="py-16 text-center">
+                      <div className="max-w-sm mx-auto space-y-3">
+                        <div className="w-12 h-12 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
+                          <Wrench className="w-6 h-6" />
+                        </div>
+                        <h4 className="text-base font-bold text-slate-800">
+                          Nenhum equipamento cadastrado
+                        </h4>
+                        <p className="text-xs text-slate-500 leading-relaxed">
+                          Sua frota está atualmente vazia. Comece cadastrando sua primeira grua ou
+                          elevador de cremalheira.
+                        </p>
                         <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 text-[#0F4C5C] hover:bg-slate-200 text-xs font-semibold"
+                          onClick={() => setModalNovoOpen(true)}
+                          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
                         >
-                          Ficha técnica <ChevronRight className="w-4 h-4 ml-0.5" />
+                          <Plus className="w-4 h-4 mr-1.5" /> Cadastrar Primeiro Equipamento
                         </Button>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
+                      </div>
+                    </td>
+                  </tr>
+                ) : equipamentosFiltrados.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="py-12 text-center text-slate-400">
+                      Nenhum equipamento encontrado com os filtros aplicados.
+                    </td>
+                  </tr>
+                ) : (
+                  equipamentosPaginados.map((eq) => {
+                    const obra = obrasMap.get(eq.obraId)
+                    const alerta = getAlertaEquipamento(eq.id)
+                    const temSerieIncompleta = isSerieIncompleta(eq.numeroSerie)
+                    const horimetroZerado = !eq.horasUso || eq.horasUso === 0
+
+                    return (
+                      <tr
+                        key={eq.id}
+                        onClick={() => navigate(`/equipamentos/${eq.id}`)}
+                        className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
+                      >
+                        {/* Nº DE SÉRIE — Item 5: VERIFICAR vira badge Cadastro Incompleto com ação direta */}
+                        <td className="py-3.5 px-6">
+                          {temSerieIncompleta ? (
+                            <div
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setEquipamentoCompletandoCadastro(eq)
+                                setNovoNumeroSerie('')
+                                setNovoFabricante(eq.fabricante)
+                                setNovoModelo(eq.modelo)
+                                setNovoTipo(eq.tipo)
+                                setNovaCapacidade(eq.capacidadeCarga)
+                                setNovaAltura(eq.alturaMaxima)
+                                setNovoHorimetro(eq.horasUso)
+                                setNovoStatus(eq.status)
+                                setNovaObraId(eq.obraId)
+                                setModalNovoOpen(true)
+                              }}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-[11px] transition-colors"
+                              title="Clique para completar o número de série deste equipamento"
+                            >
+                              <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                              <span>Cadastro incompleto</span>
+                            </div>
+                          ) : (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="font-mono font-bold text-slate-900 group-hover:text-[#0F4C5C] truncate max-w-[130px] block">
+                                  {eq.numeroSerie}
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p className="font-mono text-xs">{eq.numeroSerie}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+                        </td>
+
+                        {/* FABRICANTE / MODELO — Item 4: Tooltip no hover */}
+                        <td className="py-3.5 px-6 max-w-[220px]">
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="truncate">
+                                <span className="font-bold text-slate-900 block truncate">
+                                  {eq.modelo}
+                                </span>
+                                <span className="text-[11px] text-slate-500 truncate block">
+                                  {eq.fabricante}
+                                </span>
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="text-xs font-semibold">
+                                {eq.fabricante} — {eq.modelo}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </td>
+
+                        <td className="py-3.5 px-6">{getTipoBadge(eq.tipo)}</td>
+                        <td className="py-3.5 px-6">{getStatusBadge(eq.status)}</td>
+
+                        {/* OBRA ATUAL — Item 4: Tooltip para textos longos de cliente/obra */}
+                        <td className="py-3.5 px-6 max-w-[200px]">
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span className="font-medium text-slate-800 truncate block">
+                                {obra ? `${obra.nome} (${obra.cliente})` : 'Pátio AltGruas'}
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="text-xs">
+                                Obra: {obra?.nome || 'Pátio AltGruas'}
+                                <br />
+                                Cliente: {obra?.cliente || 'Interno'}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </td>
+
+                        {/* HORÍMETRO — Item 9: 0h sinalizado como pendência com badge amarelo */}
+                        <td className="py-3.5 px-6">
+                          {horimetroZerado ? (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="inline-flex items-center gap-1 font-bold text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
+                                  <Clock className="w-3 h-3 text-amber-700" />
+                                  0h (pendente)
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p className="text-xs">Horímetro ainda não informado no sistema.</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            <span className="font-semibold text-slate-800">{eq.horasUso}h</span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-6">
+                          {alerta ? (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div className="flex items-center gap-1.5 truncate max-w-[170px]">
+                                  <span
+                                    className={`w-2 h-2 rounded-full shrink-0 ${
+                                      alerta.gravidade === 'critico'
+                                        ? 'bg-[#E76F51] animate-ping'
+                                        : alerta.gravidade === 'atencao'
+                                          ? 'bg-[#F4A261]'
+                                          : 'bg-blue-400'
+                                    }`}
+                                  />
+                                  <span className="text-[11px] font-semibold text-slate-700 truncate">
+                                    {alerta.titulo}
+                                  </span>
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p className="text-xs font-semibold">{alerta.titulo}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                              ✓ Regular
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-6 text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 text-[#0F4C5C] hover:bg-slate-200 text-xs font-semibold"
+                          >
+                            Ficha técnica <ChevronRight className="w-4 h-4 ml-0.5" />
+                          </Button>
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Paginação Desktop (Item 13 - Teste de Escala) */}
+          {equipamentosFiltrados.length > itensPorPagina && (
+            <div className="p-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
+              <span>
+                Exibindo {(paginaAtual - 1) * itensPorPagina + 1} a{' '}
+                {Math.min(paginaAtual * itensPorPagina, equipamentosFiltrados.length)} de{' '}
+                {equipamentosFiltrados.length} equipamentos
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPaginaAtual((p) => Math.max(1, p - 1))}
+                  disabled={paginaAtual === 1}
+                  className="h-8 px-2 text-xs"
+                >
+                  <ChevronLeft className="w-4 h-4 mr-1" /> Anterior
+                </Button>
+                <span className="text-xs font-semibold px-2">
+                  Página {paginaAtual} de {totalPaginas}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPaginaAtual((p) => Math.min(totalPaginas, p + 1))}
+                  disabled={paginaAtual === totalPaginas}
+                  className="h-8 px-2 text-xs"
+                >
+                  Próxima <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
-      </div>
+      </TooltipProvider>
 
       {/* Mobile Cards (≤640px) */}
       <div className="sm:hidden space-y-3">

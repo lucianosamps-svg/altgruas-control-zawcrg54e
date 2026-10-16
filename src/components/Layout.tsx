@@ -198,8 +198,8 @@ export default function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] flex flex-col md:flex-row text-[#1D2A32] font-sans antialiased">
-      {/* SIDEBAR DESKTOP (Fixa, 260px, azul-petróleo #0F4C5C) */}
-      <aside className="hidden md:flex flex-col w-[260px] bg-[#0F4C5C] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-xl justify-between">
+      {/* SIDEBAR DESKTOP (Fixa, 260px, azul-petróleo #0D3B45 padronizado) */}
+      <aside className="hidden md:flex flex-col w-[260px] bg-[#0D3B45] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-xl justify-between">
         {/* Topo / Logo */}
         <div>
           <div className="h-16 flex items-center px-6 border-b border-white/10 gap-3">
@@ -207,7 +207,7 @@ export default function Layout({ children }: LayoutProps) {
               <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
             </div>
             <div>
-              <h1 className="text-xl font-black text-[#0F4C5C] tracking-tight leading-none">
+              <h1 className="text-xl font-black text-white tracking-tight leading-none">
                 AltGruas
               </h1>
               <span className="text-[10px] font-semibold text-[#FF8C42] uppercase tracking-wider block mt-0.5">
@@ -259,18 +259,8 @@ export default function Layout({ children }: LayoutProps) {
           </nav>
         </div>
 
-        {/* Rodapé da Sidebar - Usuário & Ações */}
+        {/* Rodapé da Sidebar - Usuário & Ações (Ação de registro unificada no header/FAB) */}
         <div className="p-4 border-t border-white/10 bg-black/10 space-y-3">
-          {canRegistrarEventos && (
-            <button
-              onClick={() => abrirModalRegistro()}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-[#FF8C42] hover:bg-[#E6782E] text-white rounded-xl font-bold text-xs shadow-md transition-transform hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>Registrar Serviço</span>
-            </button>
-          )}
-
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2.5 overflow-hidden">
               <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-xs text-white shrink-0">
@@ -325,7 +315,7 @@ export default function Layout({ children }: LayoutProps) {
             className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-4/5 max-w-xs bg-[#0F4C5C] text-white h-full flex flex-col justify-between shadow-2xl p-4 z-10">
+          <div className="relative w-4/5 max-w-xs bg-[#0D3B45] text-white h-full flex flex-col justify-between shadow-2xl p-4 z-10">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-white/15">
                 <div className="flex items-center gap-2">
@@ -384,18 +374,6 @@ export default function Layout({ children }: LayoutProps) {
             </div>
 
             <div className="pt-4 border-t border-white/15 space-y-3">
-              {canRegistrarEventos && (
-                <Button
-                  onClick={() => {
-                    setMobileMenuOpen(false)
-                    abrirModalRegistro()
-                  }}
-                  className="w-full bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-sm h-11"
-                >
-                  + Registrar Serviço
-                </Button>
-              )}
-
               {!isStandalone && (
                 <Button
                   variant="outline"
@@ -669,21 +647,23 @@ export default function Layout({ children }: LayoutProps) {
           {children}
         </main>
 
-        {/* RODAPÉ DISCRETO */}
-        <footer className="border-t border-slate-200 py-4 px-6 bg-white space-y-3">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>© {new Date().getFullYear()} AltGruas Control — Gruas e Elevadores de Cremalheira</p>
+        {/* RODAPÉ COM ALTO CONTRASTE E LEGIBILIDADE (Item 7 UX) */}
+        <footer className="border-t border-slate-300 py-5 px-6 bg-slate-100/90 space-y-3.5">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-700 font-medium">
+            <p className="font-semibold text-slate-800">
+              © {new Date().getFullYear()} AltGruas Control — Gruas e Elevadores de Cremalheira
+            </p>
             <div className="flex items-center gap-3">
               <Link
                 to="/termos?modo=leitura"
-                className="text-slate-600 hover:text-[#0F4C5C] hover:underline font-medium"
+                className="text-slate-800 hover:text-[#0F4C5C] hover:underline font-bold"
               >
                 Termos de Uso & Confidencialidade
               </Link>
-              <span>&bull;</span>
-              <span>NR-18 &bull; NR-35</span>
-              <span>&bull;</span>
-              <span>v0.0.28</span>
+              <span className="text-slate-400">&bull;</span>
+              <span className="font-bold text-slate-800">NR-18 &bull; NR-35</span>
+              <span className="text-slate-400">&bull;</span>
+              <span className="text-slate-600 font-mono text-[11px]">v0.0.28</span>
             </div>
           </div>
           <DisclaimerConformidade variant="footer" />

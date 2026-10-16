@@ -60,7 +60,15 @@ export function DisclaimerConformidade({
 
   if (variant === 'footer') {
     return (
-      <p className={cn('text-[10px] text-slate-400 leading-relaxed text-center', className)}>
+      <p
+        className={cn(
+          'text-xs text-slate-700 font-medium leading-relaxed text-center bg-white/80 border border-slate-300 p-2.5 rounded-xl shadow-2xs',
+          className,
+        )}
+      >
+        <strong className="text-slate-900 block font-bold mb-0.5">
+          Responsabilidade Técnica NR-18 / NR-35:
+        </strong>
         {TEXTO_DISCLAIMER_CONFORMIDADE}
       </p>
     )

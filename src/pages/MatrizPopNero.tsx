@@ -40,12 +40,11 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import { toast } from 'sonner'
 
 export default function MatrizPopNero() {
@@ -215,139 +214,129 @@ export default function MatrizPopNero() {
         <DisclaimerConformidade variant="box" />
       </div>
 
-      {/* GUIA RESUMIDO DOS 10 TIPOS DE REGISTRO */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#FF8C42]" /> 10 Tipos de Registro do Ecossistema NeRo
-          </h3>
-          <span className="text-[11px] text-slate-400">
-            Adaptação operacional 1:1 integrada ao AltGruas Control
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 pt-1">
-          {TIPOS_REGISTRO_NERO.map((item) => {
-            const isSelected = tipoRegistroFiltro === item.tipo
-            return (
-              <button
-                key={item.tipo}
-                type="button"
-                onClick={() => setTipoRegistroFiltro(isSelected ? 'todos' : item.tipo)}
-                className={`p-2 rounded-xl text-left border transition-all text-xs flex flex-col justify-between ${
-                  isSelected
-                    ? 'border-[#0F4C5C] bg-[#0F4C5C]/5 shadow-sm ring-1 ring-[#0F4C5C]'
-                    : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                }`}
-              >
-                <div>
-                  <span className="font-bold text-slate-900 block leading-tight text-[11px]">
-                    {item.tipo}
-                  </span>
-                  <p className="text-[10px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">
-                    {item.descricao}
-                  </p>
-                </div>
-                {isSelected && (
-                  <span className="text-[10px] font-bold text-[#0F4C5C] mt-1.5 flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> Filtrando
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
+      {/* GUIA RESUMIDO DOS 10 TIPOS DE REGISTRO (COLAPSADO EM ACORDEÃO - Item 11 UX) */}
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm">
+        <Accordion type="single" collapsible defaultValue="">
+          <AccordionItem value="tipos-registro" className="border-none">
+            <AccordionTrigger className="py-1 hover:no-underline">
+              <div className="flex items-center justify-between w-full pr-3 text-left">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#FF8C42]" /> 10 Tipos de Registro do
+                  Ecossistema NeRo
+                  {tipoRegistroFiltro !== 'todos' && (
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] border-[#0D3B45] text-[#0D3B45] bg-[#0D3B45]/5"
+                    >
+                      Filtro ativo: {tipoRegistroFiltro}
+                    </Badge>
+                  )}
+                </h3>
+                <span className="text-[11px] text-slate-400 hidden sm:inline">
+                  Clique para abrir/fechar o catálogo dos 10 tipos
+                </span>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="pt-3 pb-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {TIPOS_REGISTRO_NERO.map((item) => {
+                  const isSelected = tipoRegistroFiltro === item.tipo
+                  return (
+                    <button
+                      key={item.tipo}
+                      type="button"
+                      onClick={() => setTipoRegistroFiltro(isSelected ? 'todos' : item.tipo)}
+                      className={`p-2 rounded-xl text-left border transition-all text-xs flex flex-col justify-between ${
+                        isSelected
+                          ? 'border-[#0D3B45] bg-[#0D3B45]/5 shadow-sm ring-1 ring-[#0D3B45]'
+                          : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div>
+                        <span className="font-bold text-slate-900 block leading-tight text-[11px]">
+                          {item.tipo}
+                        </span>
+                        <p className="text-[10px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">
+                          {item.descricao}
+                        </p>
+                      </div>
+                      {isSelected && (
+                        <span className="text-[10px] font-bold text-[#0D3B45] mt-1.5 flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3" /> Filtrando
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </div>
 
-      {/* BARRA DE BUSCA E FILTROS */}
+      {/* BARRA UNIFICADA: CHIPS PRIMÁRIOS + BUSCA COMO REFINAMENTO (Item 2 UX - Dropdowns removidos) */}
       <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-          {/* Busca por texto */}
-          <div className="sm:col-span-6 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <Input
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar por número (ex: 01, 14), título, situação ou palavra-chave..."
-              className="pl-9 text-xs h-9 bg-slate-50 focus:bg-white"
-            />
-            {busca && (
-              <button
-                type="button"
-                onClick={() => setBusca('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
-              >
-                Limpar
-              </button>
-            )}
+        {/* Chips de categoria como filtro primário */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Categorias (filtro primário)
+            </span>
+            <span className="text-xs font-semibold text-[#0D3B45]">
+              {popsFiltrados.length} {popsFiltrados.length === 1 ? 'de 56 POP' : 'de 56 POPs'}
+            </span>
           </div>
-
-          {/* Filtro por Categoria */}
-          <div className="sm:col-span-3">
-            <Select value={categoriaFiltro} onValueChange={setCategoriaFiltro}>
-              <SelectTrigger className="h-9 text-xs bg-slate-50">
-                <SelectValue placeholder="Todas as categorias" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todas">Todas as categorias ({popsNeRo.length})</SelectItem>
-                {CATEGORIAS_POP.map((cat) => (
-                  <SelectItem key={cat} value={cat}>
-                    {cat} ({contadoresPorCategoria[cat] || 0})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Filtro por Tipo de Registro */}
-          <div className="sm:col-span-3">
-            <Select value={tipoRegistroFiltro} onValueChange={setTipoRegistroFiltro}>
-              <SelectTrigger className="h-9 text-xs bg-slate-50">
-                <SelectValue placeholder="Todos os tipos" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todos">Todos os registros</SelectItem>
-                {TIPOS_REGISTRO_NERO.map((item) => (
-                  <SelectItem key={item.tipo} value={item.tipo}>
-                    {item.tipo}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            <button
+              type="button"
+              onClick={() => setCategoriaFiltro('todas')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all ${
+                categoriaFiltro === 'todas'
+                  ? 'bg-[#0D3B45] text-white shadow-sm font-bold ring-2 ring-[#0D3B45]/20'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              Todas ({popsNeRo.length})
+            </button>
+            {CATEGORIAS_POP.map((cat) => {
+              const count = contadoresPorCategoria[cat] || 0
+              const active = categoriaFiltro === cat
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoriaFiltro(cat)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all ${
+                    active
+                      ? 'bg-[#0D3B45] text-white shadow-sm font-bold ring-2 ring-[#0D3B45]/20'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {cat} ({count})
+                </button>
+              )
+            })}
           </div>
         </div>
 
-        {/* Abas rápidas de Categoria */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 text-xs">
-          <button
-            type="button"
-            onClick={() => setCategoriaFiltro('todas')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors ${
-              categoriaFiltro === 'todas'
-                ? 'bg-[#0F4C5C] text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            Todas ({popsNeRo.length})
-          </button>
-          {CATEGORIAS_POP.map((cat) => {
-            const count = contadoresPorCategoria[cat] || 0
-            const active = categoriaFiltro === cat
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategoriaFiltro(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors ${
-                  active
-                    ? 'bg-[#0F4C5C] text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                {cat} ({count})
-              </button>
-            )
-          })}
+        {/* Busca por texto como refinamento */}
+        <div className="relative pt-1 border-t border-slate-100">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-[calc(50%+2px)] -translate-y-1/2" />
+          <Input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Refinar busca por número (ex: 01, 14), título, situação ou palavra-chave..."
+            className="pl-9 pr-20 text-xs h-10 bg-slate-50 focus:bg-white rounded-xl"
+          />
+          {busca && (
+            <button
+              type="button"
+              onClick={() => setBusca('')}
+              className="absolute right-3 top-[calc(50%+2px)] -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-600 bg-slate-200/60 px-2 py-0.5 rounded-md"
+            >
+              Limpar
+            </button>
+          )}
         </div>
       </div>
 

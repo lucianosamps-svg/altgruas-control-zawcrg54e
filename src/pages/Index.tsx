@@ -155,6 +155,77 @@ export default function Index() {
       })
   }, [eventos, equipamentos])
 
+  // Próximas pendências e vencimentos (Item 3 da análise de UX: Horímetro a atualizar, manutenções programadas, alertas ativos)
+  const proximasPendencias = useMemo(() => {
+    const lista: Array<{
+      id: string
+      tipo: 'horimetro' | 'manutencao' | 'alerta' | 'cadastro'
+      titulo: string
+      descricao: string
+      prioridade: 'critica' | 'atencao' | 'info'
+      equipamentoId?: string
+      equipamentoNome?: string
+      link: string
+      acaoLabel: string
+    }> = []
+
+    // 1. Equipamentos com horímetro 0h (pendência de atualização)
+    equipamentos.forEach((eq) => {
+      if (!eq.horasUso || eq.horasUso === 0) {
+        lista.push({
+          id: `horimetro-${eq.id}`,
+          tipo: 'horimetro',
+          titulo: `Horímetro zerado (0h) — ${eq.fabricante} ${eq.modelo}`,
+          descricao: `Série: ${eq.numeroSerie}. Horímetro ainda não informado ou sem atualização recente.`,
+          prioridade: 'atencao',
+          equipamentoId: eq.id,
+          equipamentoNome: `${eq.fabricante} ${eq.modelo}`,
+          link: `/equipamentos/${eq.id}`,
+          acaoLabel: 'Atualizar Horímetro',
+        })
+      }
+      if (
+        !eq.numeroSerie ||
+        eq.numeroSerie.trim() === '' ||
+        eq.numeroSerie.toUpperCase().includes('VERIFICAR')
+      ) {
+        lista.push({
+          id: `cadastro-${eq.id}`,
+          tipo: 'cadastro',
+          titulo: `Cadastro Incompleto — ${eq.fabricante} ${eq.modelo}`,
+          descricao: `Número de série pendente de confirmação na ficha técnica.`,
+          prioridade: 'critica',
+          equipamentoId: eq.id,
+          equipamentoNome: `${eq.fabricante} ${eq.modelo}`,
+          link: `/equipamentos/${eq.id}`,
+          acaoLabel: 'Completar Cadastro',
+        })
+      }
+    })
+
+    // 2. Alertas ativos da central (manutenção preventiva vencida, inspeções)
+    alertasAtivos.forEach((alerta) => {
+      lista.push({
+        id: `alerta-${alerta.id}`,
+        tipo: alerta.tipo === 'preventiva' ? 'manutencao' : 'alerta',
+        titulo: `${alerta.titulo} — ${alerta.equipamentoNome}`,
+        descricao:
+          alerta.diasRestantes !== undefined
+            ? alerta.diasRestantes < 0
+              ? `Vencido há ${Math.abs(alerta.diasRestantes)} dia(s)`
+              : `Vence em ${alerta.diasRestantes} dia(s)`
+            : 'Controle de manutenção e conformidade pendente',
+        prioridade: alerta.gravidade === 'critico' ? 'critica' : 'atencao',
+        equipamentoId: alerta.equipamentoId,
+        equipamentoNome: alerta.equipamentoNome,
+        link: alerta.equipamentoId ? `/equipamentos/${alerta.equipamentoId}` : '/alertas',
+        acaoLabel: 'Tratar Pendência',
+      })
+    })
+
+    return lista.slice(0, 6)
+  }, [equipamentos, alertasAtivos])
+
   // Indicadores de Governança NeRo (Item 11 da análise de UX)
   const kpisNero = useMemo(() => {
     const totalInspecoes = eventos.filter((ev) => ev.tipo === 'inspecao').length
@@ -197,15 +268,6 @@ export default function Index() {
         </div>
 
         <div className="flex items-center gap-3">
-          {canRegistrarEventos && (
-            <Button
-              onClick={() => setModalEventoOpen(true)}
-              className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold shadow-md hover:shadow-lg transition-all"
-            >
-              <PlusCircle className="w-4 h-4 mr-2" />
-              Registrar Serviço
-            </Button>
-          )}
           <Button
             asChild
             variant="outline"
@@ -236,16 +298,6 @@ export default function Index() {
           </div>
 
           <div className="flex items-center gap-2">
-            {canRegistrarEventos && (
-              <Button
-                size="sm"
-                onClick={() => setModalEventoOpen(true)}
-                className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-10 px-4 rounded-xl shadow-sm"
-              >
-                <PlusCircle className="w-4 h-4 mr-1.5" />
-                Registrar no Campo
-              </Button>
-            )}
             <Button
               asChild
               variant="outline"
@@ -370,6 +422,107 @@ export default function Index() {
         )}
       </div>
 
+      {/* BLOCO: PRÓXIMAS PENDÊNCIAS E VENCIMENTOS (Item 3 UX — Orientado à ação, acima dos gráficos) */}
+      <div className="bg-white border border-slate-200/90 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-700">
+                <Clock className="w-5 h-5 text-[#FF8C42]" />
+              </span>
+              <h3 className="text-base md:text-lg font-black text-[#0D3B45] tracking-tight">
+                Próximas Pendências & Vencimentos (O Que Fazer Hoje)
+              </h3>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Horímetro a atualizar, manutenções programadas a vencer e alertas de conformidade que
+              exigem ação do gestor e técnicos.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Badge
+              variant="secondary"
+              className={`text-xs font-bold ${
+                proximasPendencias.length > 0
+                  ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                  : 'bg-emerald-100 text-emerald-800'
+              }`}
+            >
+              {proximasPendencias.length}{' '}
+              {proximasPendencias.length === 1 ? 'pendência ativa' : 'pendências ativas'}
+            </Badge>
+          </div>
+        </div>
+
+        {proximasPendencias.length === 0 ? (
+          <div className="p-6 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-center space-y-1">
+            <CheckCircle className="w-8 h-8 text-emerald-600 mx-auto" />
+            <h4 className="text-sm font-bold text-emerald-900">Nenhuma pendência crítica hoje</h4>
+            <p className="text-xs text-emerald-700 max-w-md mx-auto">
+              Todos os horímetros estão atualizados e não há alertas de manutenção imediatos para a
+              frota cadastrada.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {proximasPendencias.map((pend) => {
+              const isCritica = pend.prioridade === 'critica'
+              return (
+                <div
+                  key={pend.id}
+                  className={`p-3.5 rounded-2xl border transition-all flex flex-col justify-between space-y-2.5 ${
+                    isCritica
+                      ? 'bg-rose-50/50 border-rose-200 hover:border-rose-300'
+                      : 'bg-amber-50/40 border-amber-200 hover:border-amber-300'
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                          isCritica ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'
+                        }`}
+                      >
+                        {pend.tipo === 'horimetro'
+                          ? 'Horímetro 0h'
+                          : pend.tipo === 'cadastro'
+                            ? 'Cadastro Incompleto'
+                            : pend.tipo === 'manutencao'
+                              ? 'Manutenção'
+                              : 'Alerta Ativo'}
+                      </span>
+                      <span className="text-[10px] text-slate-500 font-medium">Urgência</span>
+                    </div>
+                    <h5 className="font-bold text-xs text-slate-900 leading-snug line-clamp-1">
+                      {pend.titulo}
+                    </h5>
+                    <p className="text-[11px] text-slate-600 leading-relaxed line-clamp-2">
+                      {pend.descricao}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-black/5 flex items-center justify-between">
+                    <span className="text-[10px] text-slate-500">Ação imediata:</span>
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 px-2.5 text-xs font-bold text-[#0D3B45] hover:text-[#0D3B45] hover:bg-white/80 gap-1 rounded-lg"
+                    >
+                      <Link to={pend.link}>
+                        <span>{pend.acaoLabel}</span>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#FF8C42]" />
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
       {/* 4 CARDS DE INDICADORES (KPIs) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
         {/* Card 1: Frota Total */}
@@ -385,11 +538,19 @@ export default function Index() {
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-3xl font-extrabold text-[#0F4C5C]">{totalEquipamentos}</span>
-              <span className="text-xs font-medium text-slate-500">equipamentos</span>
+              <span className="text-xs font-medium text-slate-500">
+                {totalEquipamentos === 1 ? 'equipamento' : 'equipamentos'}
+              </span>
             </div>
             <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
               <ArrowUpRight className="w-4 h-4" />
-              <span>100% rastreados no sistema</span>
+              <span>
+                {totalEquipamentos === 1
+                  ? '100% rastreado no sistema'
+                  : totalEquipamentos === 0
+                    ? 'Nenhum equipamento cadastrado'
+                    : '100% rastreados no sistema'}
+              </span>
             </div>
           </CardContent>
         </Card>
@@ -407,12 +568,18 @@ export default function Index() {
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-3xl font-extrabold text-slate-900">{emObra}</span>
-              <span className="text-xs font-medium text-slate-500">alocados</span>
+              <span className="text-xs font-medium text-slate-500">
+                {emObra === 1 ? 'alocado' : 'alocados'}
+              </span>
             </div>
             <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-amber-600">
               <span className="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span>{emManutencao} em manutenção</span>
-              <span className="text-slate-400">· {parados} pátio</span>
+              <span>
+                {emManutencao} {emManutencao === 1 ? 'em manutenção' : 'em manutenção'}
+              </span>
+              <span className="text-slate-400">
+                · {parados} {parados === 1 ? 'pátio' : 'pátio'}
+              </span>
             </div>
           </CardContent>
         </Card>
@@ -471,7 +638,9 @@ export default function Index() {
               >
                 {totalPendencias}
               </span>
-              <span className="text-xs font-medium text-slate-500">alertas</span>
+              <span className="text-xs font-medium text-slate-500">
+                {totalPendencias === 1 ? 'alerta ativo' : 'alertas'}
+              </span>
             </div>
             <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold">
               <Link to="/alertas" className="text-[#FF8C42] hover:underline flex items-center">
