@@ -14,6 +14,8 @@ import {
   Clock,
   Layers,
   Pencil,
+  Trash2,
+  ShieldAlert,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -35,9 +37,16 @@ import { toast } from 'sonner'
 export default function ObraDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { getObraById, equipamentos, eventos, alertasAtivos, atualizarObra, construtoras } =
-    useApp()
-  const { canManageFleet } = useAuth()
+  const {
+    getObraById,
+    equipamentos,
+    eventos,
+    alertasAtivos,
+    atualizarObra,
+    removerObra,
+    construtoras,
+  } = useApp()
+  const { canManageFleet, isAdmin } = useAuth()
 
   const obra = id ? getObraById(id) : undefined
 
@@ -50,6 +59,10 @@ export default function ObraDetalhe() {
   const [editContato, setEditContato] = useState('')
   const [editResponsavelTecnico, setEditResponsavelTecnico] = useState('')
   const [editDataInicio, setEditDataInicio] = useState('')
+
+  // Modal de confirmação de exclusão da obra (exclusivo admin)
+  const [modalExcluirOpen, setModalExcluirOpen] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
 
   const abrirModalEditar = () => {
     if (!obra) return
@@ -84,6 +97,27 @@ export default function ObraDetalhe() {
 
     toast.success('Obra atualizada com sucesso!')
     setModalEditarOpen(false)
+  }
+
+  const handleConfirmarExclusao = async () => {
+    if (!obra) return
+    setExcluindo(true)
+    try {
+      const nomeObra = obra.nome
+      const ok = await removerObra(obra.id)
+      if (ok) {
+        toast.success(`Obra "${nomeObra}" excluída com sucesso!`)
+        setModalExcluirOpen(false)
+        navigate('/obras')
+      } else {
+        toast.error('Erro ao excluir a obra. Verifique suas permissões de administrador.')
+      }
+    } catch (err) {
+      console.error('Erro ao excluir obra:', err)
+      toast.error('Ocorreu um erro ao tentar excluir a obra.')
+    } finally {
+      setExcluindo(false)
+    }
   }
 
   // Equipamentos alocados nesta obra
@@ -144,6 +178,16 @@ export default function ObraDetalhe() {
                   className="h-7 px-2.5 text-xs text-[#0F4C5C] border-slate-300 hover:bg-slate-50 font-semibold"
                 >
                   <Pencil className="w-3.5 h-3.5 mr-1" /> Editar Obra
+                </Button>
+              )}
+              {isAdmin && (
+                <Button
+                  onClick={() => setModalExcluirOpen(true)}
+                  variant="outline"
+                  size="sm"
+                  className="h-7 px-2.5 text-xs text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 font-semibold"
+                >
+                  <Trash2 className="w-3.5 h-3.5 mr-1 text-red-500" /> Excluir Obra
                 </Button>
               )}
             </div>
@@ -436,22 +480,111 @@ export default function ObraDetalhe() {
             </div>
           </div>
 
-          <DialogFooter className="border-t pt-3">
+          <DialogFooter className="border-t pt-3 flex items-center justify-between">
+            {isAdmin ? (
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={() => {
+                  setModalEditarOpen(false)
+                  setModalExcluirOpen(true)
+                }}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold"
+              >
+                <Trash2 className="w-3.5 h-3.5 mr-1" />
+                Excluir Obra
+              </Button>
+            ) : (
+              <div />
+            )}
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setModalEditarOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleSalvarEdicao}
+                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+              >
+                Salvar Alterações
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* DIÁLOGO DE CONFIRMAÇÃO DE EXCLUSÃO (EXCLUSIVO ADMIN) */}
+      <Dialog
+        open={modalExcluirOpen}
+        onOpenChange={(aberto) => {
+          if (!aberto && !excluindo) setModalExcluirOpen(false)
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-2">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <DialogTitle className="text-lg font-bold text-slate-900">
+              Excluir Obra Cadastrada?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-600 pt-1 leading-relaxed space-y-2">
+              <span className="block font-semibold text-slate-800">
+                Você está prestes a excluir permanentemente a obra{' '}
+                <strong className="text-red-700">"{obra?.nome}"</strong>.
+              </span>
+              <span className="block text-slate-600">
+                Esta ação é definitiva e não pode ser desfeita. Apenas usuários com papel de{' '}
+                <strong>Administrador</strong> têm autorização para realizar esta operação.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
+            <div className="flex items-center gap-2 font-bold text-amber-950">
+              <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
+              <span>O que acontecerá com os registros vinculados:</span>
+            </div>
+            <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-900 pl-1">
+              <li>
+                <strong>{equipamentosDaObra.length} equipamento(s)</strong> atualmente alocado(s)
+                neste canteiro ficarão <strong>sem obra atribuída</strong> na frota (desvinculados
+                com segurança).
+              </li>
+              <li>
+                <strong>Nenhum dado do equipamento será perdido:</strong> todos os eventos técnicos,
+                manutenções, checklists, laudos, documentos e fotos vinculados aos equipamentos
+                permanecem integralmente preservados no histórico.
+              </li>
+            </ul>
+          </div>
+
+          <DialogFooter className="border-t pt-3 gap-2 sm:gap-0">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setModalEditarOpen(false)}
+              disabled={excluindo}
+              onClick={() => setModalExcluirOpen(false)}
             >
               Cancelar
             </Button>
             <Button
               type="button"
               size="sm"
-              onClick={handleSalvarEdicao}
-              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+              disabled={excluindo}
+              onClick={handleConfirmarExclusao}
+              className="bg-red-600 hover:bg-red-700 text-white font-bold"
             >
-              Salvar Alterações
+              {excluindo ? 'Excluindo...' : 'Confirmar Exclusão'}
             </Button>
           </DialogFooter>
         </DialogContent>

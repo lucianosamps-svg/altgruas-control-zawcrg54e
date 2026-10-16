@@ -11,6 +11,8 @@ import {
   AlertTriangle,
   Calendar,
   Pencil,
+  Trash2,
+  ShieldAlert,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -32,9 +34,16 @@ import { toast } from 'sonner'
 
 export default function Obras() {
   const navigate = useNavigate()
-  const { obras, equipamentos, alertasAtivos, adicionarObra, atualizarObra, construtoras } =
-    useApp()
-  const { profile, canManageFleet } = useAuth()
+  const {
+    obras,
+    equipamentos,
+    alertasAtivos,
+    adicionarObra,
+    atualizarObra,
+    removerObra,
+    construtoras,
+  } = useApp()
+  const { profile, canManageFleet, isAdmin } = useAuth()
 
   const responsavelPadrao = profile?.nome || 'AltGruas Gestão'
 
@@ -47,6 +56,10 @@ export default function Obras() {
   const [contato, setContato] = useState('')
   const [responsavelTecnico, setResponsavelTecnico] = useState(responsavelPadrao)
   const [dataInicio, setDataInicio] = useState<string>('')
+
+  // Diálogo de confirmação de exclusão da obra (exclusivo admin)
+  const [obraParaExcluir, setObraParaExcluir] = useState<Obra | null>(null)
+  const [excluindo, setExcluindo] = useState(false)
 
   React.useEffect(() => {
     if (profile?.nome && !obraEmEdicao) {
@@ -121,6 +134,31 @@ export default function Obras() {
     navigate(`/obras/${nova.id}`)
   }
 
+  const abrirConfirmacaoExclusao = (e: React.MouseEvent, obra: Obra) => {
+    e.stopPropagation()
+    setObraParaExcluir(obra)
+  }
+
+  const handleConfirmarExclusao = async () => {
+    if (!obraParaExcluir) return
+    setExcluindo(true)
+    try {
+      const nomeObra = obraParaExcluir.nome
+      const ok = await removerObra(obraParaExcluir.id)
+      if (ok) {
+        toast.success(`Obra "${nomeObra}" excluída com sucesso!`)
+        setObraParaExcluir(null)
+      } else {
+        toast.error('Erro ao excluir a obra. Verifique suas permissões de administrador.')
+      }
+    } catch (err) {
+      console.error('Erro ao excluir obra:', err)
+      toast.error('Ocorreu um erro ao tentar excluir a obra.')
+    } finally {
+      setExcluindo(false)
+    }
+  }
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* CABEÇALHO */}
@@ -193,10 +231,20 @@ export default function Obras() {
                           <button
                             type="button"
                             onClick={(e) => abrirModalEditarObra(e, obra)}
-                            className="p-1 rounded-md text-slate-400 hover:text-[#0F4C5C] hover:bg-slate-100 transition-colors"
+                            className="p-1.5 rounded-md text-slate-400 hover:text-[#0F4C5C] hover:bg-slate-100 transition-colors"
                             title="Editar obra"
                           >
                             <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={(e) => abrirConfirmacaoExclusao(e, obra)}
+                            className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                            title="Excluir obra (exclusivo admin)"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         )}
                         <Badge variant="outline" className="text-[10px] bg-slate-50 text-slate-600">
@@ -378,25 +426,122 @@ export default function Obras() {
             </div>
           </div>
 
-          <DialogFooter className="border-t pt-3">
+          <DialogFooter className="border-t pt-3 flex items-center justify-between">
+            {obraEmEdicao && isAdmin ? (
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={(e) => {
+                  const target = obraEmEdicao
+                  setModalObraAberto(false)
+                  setObraEmEdicao(null)
+                  abrirConfirmacaoExclusao(e, target)
+                }}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold"
+              >
+                <Trash2 className="w-3.5 h-3.5 mr-1" />
+                Excluir Obra
+              </Button>
+            ) : (
+              <div />
+            )}
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setModalObraAberto(false)
+                  setObraEmEdicao(null)
+                }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleSalvarObra}
+                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+              >
+                {obraEmEdicao ? 'Salvar Alterações' : 'Salvar Obra'}
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* DIÁLOGO DE CONFIRMAÇÃO DE EXCLUSÃO (EXCLUSIVO ADMIN) */}
+      <Dialog
+        open={Boolean(obraParaExcluir)}
+        onOpenChange={(aberto) => {
+          if (!aberto && !excluindo) setObraParaExcluir(null)
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-2">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <DialogTitle className="text-lg font-bold text-slate-900">
+              Excluir Obra Cadastrada?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-600 pt-1 leading-relaxed space-y-2">
+              <span className="block font-semibold text-slate-800">
+                Você está prestes a excluir permanentemente a obra{' '}
+                <strong className="text-red-700">"{obraParaExcluir?.nome}"</strong>.
+              </span>
+              <span className="block text-slate-600">
+                Esta ação é definitiva e não pode ser desfeita. Apenas usuários com papel de{' '}
+                <strong>Administrador</strong> têm autorização para realizar esta operação.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          {obraParaExcluir &&
+            (() => {
+              const eqsNestaObra = equipamentos.filter((e) => e.obraId === obraParaExcluir.id)
+              return (
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
+                  <div className="flex items-center gap-2 font-bold text-amber-950">
+                    <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                    <span>O que acontecerá com os registros vinculados:</span>
+                  </div>
+                  <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-900 pl-1">
+                    <li>
+                      <strong>{eqsNestaObra.length} equipamento(s)</strong> atualmente alocado(s)
+                      neste canteiro ficarão <strong>sem obra atribuída</strong> na frota
+                      (desvinculados com segurança).
+                    </li>
+                    <li>
+                      <strong>Nenhum dado do equipamento será perdido:</strong> todos os eventos
+                      técnicos, manutenções, checklists, laudos, documentos e fotos vinculados aos
+                      equipamentos permanecem integralmente preservados no histórico.
+                    </li>
+                  </ul>
+                </div>
+              )
+            })()}
+
+          <DialogFooter className="border-t pt-3 gap-2 sm:gap-0">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => {
-                setModalObraAberto(false)
-                setObraEmEdicao(null)
-              }}
+              disabled={excluindo}
+              onClick={() => setObraParaExcluir(null)}
             >
               Cancelar
             </Button>
             <Button
               type="button"
               size="sm"
-              onClick={handleSalvarObra}
-              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+              disabled={excluindo}
+              onClick={handleConfirmarExclusao}
+              className="bg-red-600 hover:bg-red-700 text-white font-bold"
             >
-              {obraEmEdicao ? 'Salvar Alterações' : 'Salvar Obra'}
+              {excluindo ? 'Excluindo...' : 'Confirmar Exclusão'}
             </Button>
           </DialogFooter>
         </DialogContent>

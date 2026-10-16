@@ -280,6 +280,28 @@ export async function vincularObrasEmLote(
   return true
 }
 
+export async function excluirObra(id: string): Promise<boolean> {
+  const client = supabase as any
+  // 1. Desvincula explicitamente qualquer equipamento alocado nesta obra (obra_atual_id = null)
+  // para garantir consistência imediata no backend antes da exclusão da obra
+  const { error: unbindError } = await client
+    .from('equipamentos')
+    .update({ obra_atual_id: null, updated_at: new Date().toISOString() })
+    .eq('obra_atual_id', id)
+
+  if (unbindError) {
+    console.warn('Aviso ao desvincular equipamentos da obra antes de excluir:', unbindError)
+  }
+
+  // 2. Exclui a obra no Supabase (RLS garante que somente admin consegue)
+  const { error } = await client.from('obras').delete().eq('id', id)
+  if (error) {
+    console.error('Erro ao excluir obra no Supabase:', error)
+    return false
+  }
+  return true
+}
+
 // ----------------------------------------------------
 // EQUIPAMENTOS
 // ----------------------------------------------------

@@ -16,6 +16,7 @@ import {
   salvarEquipamento,
   carregarObras,
   salvarObra,
+  excluirObra,
   vincularObraConstrutora,
   vincularObrasEmLote,
   carregarConstrutoras,
@@ -63,6 +64,7 @@ interface AppContextType {
   atualizarEquipamento: (id: string, eq: Partial<Equipamento>) => void
   adicionarObra: (ob: Omit<Obra, 'id'>) => Obra
   atualizarObra: (id: string, ob: Partial<Obra>) => void
+  removerObra: (id: string) => Promise<boolean>
   vincularObra: (obraId: string, construtoraId: string | null) => Promise<boolean>
   vincularLoteObras: (obrasIds: string[], construtoraId: string | null) => Promise<boolean>
   recarregarObras: () => Promise<void>
@@ -424,6 +426,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
       return atualizados
     })
+  }, [])
+
+  const removerObra = useCallback(async (id: string): Promise<boolean> => {
+    const ok = await excluirObra(id)
+    if (ok) {
+      // 1. Remove a obra do estado reativo
+      setObras((prev) => prev.filter((o) => o.id !== id))
+
+      // 2. Desvincula com segurança os equipamentos alocados nesta obra no estado reativo
+      // mantendo todo o equipamento, histórico de eventos, fotos e documentos intactos
+      setEquipamentos((prev) =>
+        prev.map((eq) => {
+          if (eq.obraId === id) {
+            return { ...eq, obraId: '' }
+          }
+          return eq
+        }),
+      )
+    }
+    return ok
   }, [])
 
   const vincularObra = useCallback(
@@ -938,6 +960,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         atualizarEquipamento,
         adicionarObra,
         atualizarObra,
+        removerObra,
         vincularObra,
         vincularLoteObras,
         recarregarObras,
