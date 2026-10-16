@@ -11,6 +11,7 @@ import { InstallPrompt } from '@/components/InstallPrompt'
 import Login from '@/pages/Login'
 import Termos from '@/pages/Termos'
 import Index from '@/pages/Index'
+import { TelaSemPerfil } from '@/components/TelaSemPerfil'
 import Equipamentos from '@/pages/Equipamentos'
 import EquipamentoDetalhe from '@/pages/EquipamentoDetalhe'
 import Obras from '@/pages/Obras'
@@ -31,12 +32,17 @@ import PortalRelatorios from '@/pages/portal/PortalRelatorios'
 import PortalObraDetalhe from '@/pages/portal/PortalObraDetalhe'
 import { ShieldCheck, Loader2 } from 'lucide-react'
 
-// Guard para rota interna da AltGruas (admin, gestor, tecnico)
+// Guard para rota interna da AltGruas (admin, gestor, tecnico, etc.)
+// Se for conta sem perfil: bloqueado (ProtectedLayout já intercepta, mas defesa em profundidade)
 // Se for papel 'construtora', redireciona para o portal /portal
 function InternoRoute({ children }: { children: React.ReactElement }) {
-  const { isConstrutora, loading } = useAuth()
+  const { isConstrutora, hasProfile, loading } = useAuth()
 
   if (loading) return null
+
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
 
   if (isConstrutora) {
     return <Navigate to="/portal" replace />
@@ -46,9 +52,13 @@ function InternoRoute({ children }: { children: React.ReactElement }) {
 }
 
 // Guard para a rota raiz "/"
-// Redireciona construtora para "/portal", e técnicos/gestores/admin para o Dashboard interno
+// Se conta sem perfil: bloqueado
+// Redireciona construtora para "/portal", e equipe interna para o Dashboard
 function IndexRoute() {
-  const { isConstrutora } = useAuth()
+  const { isConstrutora, hasProfile } = useAuth()
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
   if (isConstrutora) {
     return <Navigate to="/portal" replace />
   }
@@ -56,10 +66,15 @@ function IndexRoute() {
 }
 
 // Guard para rota de usuários (apenas admin e gestor)
+// Conta sem perfil: NUNCA autorizada
 function AdminRoute({ children }: { children: React.ReactElement }) {
-  const { isAdmin, isGestor, isConstrutora, loading } = useAuth()
+  const { isAdmin, isGestor, isConstrutora, hasProfile, loading } = useAuth()
 
   if (loading) return null
+
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
 
   if (isConstrutora) {
     return <Navigate to="/portal" replace />
@@ -72,11 +87,16 @@ function AdminRoute({ children }: { children: React.ReactElement }) {
   return children
 }
 
-// Guard para rota da Matriz POP NeRo (admin, gestor e técnico de diagnóstico)
+// Guard para rota da Matriz POP NeRo (admin, gestor, técnico de diagnóstico e SST)
+// Conta sem perfil: NUNCA autorizada
 function MatrizPopRoute({ children }: { children: React.ReactElement }) {
-  const { canAcessarMatrizPop, isConstrutora, loading } = useAuth()
+  const { canAcessarMatrizPop, isConstrutora, hasProfile, loading } = useAuth()
 
   if (loading) return null
+
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
 
   if (isConstrutora) {
     return <Navigate to="/portal" replace />
@@ -89,10 +109,29 @@ function MatrizPopRoute({ children }: { children: React.ReactElement }) {
   return children
 }
 
+// Guard para rotas do Portal da Construtora
+// Apenas contas com perfil explicitamente configurado como 'construtora'
+function ConstrutoraPortalRoute({ children }: { children: React.ReactElement }) {
+  const { isConstrutora, hasProfile, loading } = useAuth()
+
+  if (loading) return null
+
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
+
+  if (!isConstrutora) {
+    return <Navigate to="/" replace />
+  }
+
+  return children
+}
+
 // Rota protegida: se não estiver autenticado, vai para /login
-// Se autenticado MAS ainda não aceitou os termos vigentes, redireciona para /termos
+// Se autenticado MAS sem perfil em public.profiles: TELA DE BLOQUEIO AMIGÁVEL
+// Se autenticado e com perfil MAS ainda não aceitou os termos vigentes, redireciona para /termos
 function ProtectedLayout() {
-  const { session, loading, termosAceitos, verificandoTermos } = useAuth()
+  const { session, loading, hasProfile, termosAceitos, verificandoTermos } = useAuth()
 
   if (loading || (session && verificandoTermos && termosAceitos === null)) {
     return (
@@ -110,6 +149,12 @@ function ProtectedLayout() {
 
   if (!session) {
     return <Navigate to="/login" replace />
+  }
+
+  // GATE CRÍTICO DE SEGURANÇA: Conta autenticada SEM perfil em public.profiles
+  // Bloqueio centralizado absoluto: não renderiza nenhuma rota interna, nem Layout, nem Portal.
+  if (!hasProfile) {
+    return <TelaSemPerfil />
   }
 
   // Gate obrigatório de Termos de Uso & Confidencialidade
@@ -275,12 +320,54 @@ const App = () => (
             />
 
             {/* Rotas do Portal da Construtora (Fase 3 - Somente Leitura) */}
-            <Route path="/portal" element={<PortalDashboard />} />
-            <Route path="/portal/obras/:id" element={<PortalObraDetalhe />} />
-            <Route path="/portal/equipamentos" element={<PortalEquipamentos />} />
-            <Route path="/portal/equipamentos/:id" element={<PortalEquipamentoDetalhe />} />
-            <Route path="/portal/alertas" element={<PortalAlertas />} />
-            <Route path="/portal/relatorios" element={<PortalRelatorios />} />
+            <Route
+              path="/portal"
+              element={
+                <ConstrutoraPortalRoute>
+                  <PortalDashboard />
+                </ConstrutoraPortalRoute>
+              }
+            />
+            <Route
+              path="/portal/obras/:id"
+              element={
+                <ConstrutoraPortalRoute>
+                  <PortalObraDetalhe />
+                </ConstrutoraPortalRoute>
+              }
+            />
+            <Route
+              path="/portal/equipamentos"
+              element={
+                <ConstrutoraPortalRoute>
+                  <PortalEquipamentos />
+                </ConstrutoraPortalRoute>
+              }
+            />
+            <Route
+              path="/portal/equipamentos/:id"
+              element={
+                <ConstrutoraPortalRoute>
+                  <PortalEquipamentoDetalhe />
+                </ConstrutoraPortalRoute>
+              }
+            />
+            <Route
+              path="/portal/alertas"
+              element={
+                <ConstrutoraPortalRoute>
+                  <PortalAlertas />
+                </ConstrutoraPortalRoute>
+              }
+            />
+            <Route
+              path="/portal/relatorios"
+              element={
+                <ConstrutoraPortalRoute>
+                  <PortalRelatorios />
+                </ConstrutoraPortalRoute>
+              }
+            />
           </Route>
 
           <Route path="*" element={<NotFound />} />

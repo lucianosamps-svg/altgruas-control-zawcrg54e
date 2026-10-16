@@ -37,17 +37,16 @@ import {
 import { toast } from 'sonner'
 
 export interface ConviteUsuarioTarget {
-  id?: string
+  id: string
   nome: string
   email: string
-  papel: PapelUsuario
+  papel?: PapelUsuario | null
   construtoraId?: string
   construtoraNome?: string
+  telefone?: string
   isConfirmed?: boolean
   linkAtivacao?: string | null
-  telefone?: string
 }
-
 export interface ModalConviteUsuarioProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -57,7 +56,8 @@ export interface ModalConviteUsuarioProps {
   onUsuarioConfirmado?: (userId: string, email: string) => void
 }
 
-export function formatarPapelParaConvite(papel: PapelUsuario): string {
+export function formatarPapelParaConvite(papel?: PapelUsuario | null): string {
+  if (!papel) return 'Sem perfil definido'
   switch (papel) {
     case 'admin':
       return 'Administrador Geral'

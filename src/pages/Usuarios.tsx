@@ -521,11 +521,12 @@ export default function Usuarios() {
     }
   }
 
-  // Alteração de papel (apenas Admin)
+  // Alteração de papel (apenas Admin) — cria ou atualiza perfil em public.profiles
   const handleAlterarPapel = async (
     userId: string,
     novoPapelVal: PapelUsuario,
     novoConstrutoraIdVal?: string | null,
+    dadosUsuario?: { nome?: string; email?: string },
   ) => {
     if (!isAdmin) {
       toast.error('Apenas Administradores podem alterar papéis de usuários.')
@@ -533,21 +534,32 @@ export default function Usuarios() {
     }
 
     try {
-      const payload: { papel: PapelUsuario; construtora_id?: string | null } = {
-        papel: novoPapelVal,
-      }
-      if (novoPapelVal !== 'construtora') {
-        payload.construtora_id = null
-      } else if (novoConstrutoraIdVal !== undefined) {
-        payload.construtora_id = novoConstrutoraIdVal
-      }
+      const alvo = usuarios.find((u) => u.id === userId)
+      const nomeFinal = dadosUsuario?.nome || alvo?.nome || 'Usuário'
+      const emailFinal = dadosUsuario?.email || alvo?.email || ''
+      const cidFinal =
+        novoPapelVal === 'construtora'
+          ? novoConstrutoraIdVal !== undefined
+            ? novoConstrutoraIdVal
+            : alvo?.construtoraId || null
+          : null
 
-      const { error } = await supabase.from('profiles').update(payload).eq('id', userId)
+      // Usar upsert para garantir que contas criadas sem perfil agora recebam um perfil em public.profiles
+      const { error } = await supabase.from('profiles').upsert(
+        {
+          id: userId,
+          nome: nomeFinal,
+          email: emailFinal,
+          papel: novoPapelVal,
+          construtora_id: cidFinal,
+        },
+        { onConflict: 'id' },
+      )
 
       if (error) {
         toast.error('Erro ao atualizar papel do usuário: ' + error.message)
       } else {
-        toast.success('Papel atualizado com sucesso!')
+        toast.success('Papel definido com sucesso! Acesso concedido ao usuário.')
         await carregarUsuarios()
       }
     } catch (err) {
@@ -615,14 +627,24 @@ export default function Usuarios() {
   const usuariosFiltrados = usuarios.filter((u) => {
     const matchBusca =
       !busca.trim() ||
-      u.nome.toLowerCase().includes(busca.toLowerCase()) ||
-      u.email.toLowerCase().includes(busca.toLowerCase())
-    const matchPapel = filtroPapel === 'todos' || u.papel === filtroPapel
+      (u.nome || '').toLowerCase().includes(busca.toLowerCase()) ||
+      (u.email || '').toLowerCase().includes(busca.toLowerCase())
+    const matchPapel =
+      filtroPapel === 'todos' ||
+      filtroPapel === 'all' ||
+      (filtroPapel === 'sem_perfil' ? !u.papel : u.papel === filtroPapel)
     return matchBusca && matchPapel
   })
 
   // Helpers visuais
-  const getPapelBadge = (papel: PapelUsuario, construtoraNome?: string) => {
+  const getPapelBadge = (papel?: PapelUsuario | null, construtoraNome?: string) => {
+    if (!papel) {
+      return (
+        <Badge className="bg-rose-100 text-rose-800 border-rose-300 font-bold text-[11px] gap-1">
+          <ShieldAlert className="w-3 h-3 text-rose-600" /> Sem perfil
+        </Badge>
+      )
+    }
     switch (papel) {
       case 'admin':
         return (
@@ -679,7 +701,8 @@ export default function Usuarios() {
     }
   }
 
-  const getPapelLabel = (papel: PapelUsuario) => {
+  const getPapelLabel = (papel?: PapelUsuario | null) => {
+    if (!papel) return 'Sem perfil definido'
     switch (papel) {
       case 'admin':
         return 'Administrador Geral'
@@ -799,6 +822,21 @@ export default function Usuarios() {
           </div>
         </div>
 
+        {/* Resumo e alerta de contas sem perfil */}
+        <div className="flex flex-wrap items-center gap-2">
+          {usuarios.filter((u) => !u.papel).length > 0 && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
+              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>
+                {usuarios.filter((u) => !u.papel).length}{' '}
+                {usuarios.filter((u) => !u.papel).length === 1
+                  ? 'conta sem perfil'
+                  : 'contas sem perfil'}
+              </span>
+            </div>
+          )}
+        </div>
+
         <div className="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1">
           {isAdmin ? (
             <span className="text-purple-700 font-semibold block">
@@ -845,6 +883,7 @@ export default function Usuarios() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos os papéis</SelectItem>
+                    <SelectItem value="sem_perfil">Sem perfil (pendente)</SelectItem>
                     <SelectItem value="admin">Administrador Geral</SelectItem>
                     <SelectItem value="gestor">Gestor de Frota</SelectItem>
                     <SelectItem value="tecnico_manutencao">
@@ -950,32 +989,54 @@ export default function Usuarios() {
 
                           <td className="py-3.5 px-6">
                             {isAdmin && !isCurrent ? (
-                              <Select
-                                value={u.papel}
-                                onValueChange={(val: PapelUsuario) => handleAlterarPapel(u.id, val)}
-                              >
-                                <SelectTrigger className="h-7 text-xs w-44">
-                                  <SelectValue>
-                                    {getPapelBadge(u.papel, u.construtoraNome)}
-                                  </SelectValue>
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="admin">Administrador Geral</SelectItem>
-                                  <SelectItem value="gestor">Gestor de Frota</SelectItem>
-                                  <SelectItem value="tecnico_manutencao">
-                                    Técnico Especialista em Manutenção
-                                  </SelectItem>
-                                  <SelectItem value="tecnico_diagnostico">
-                                    Técnico de Diagnóstico e Avaliação de Risco
-                                  </SelectItem>
-                                  <SelectItem value="operador">Operador de Equipamento</SelectItem>
-                                  <SelectItem value="sinaleiro">Sinaleiro</SelectItem>
-                                  <SelectItem value="sst">Profissional de SST</SelectItem>
-                                  <SelectItem value="construtora">
-                                    Construtora (Portal)
-                                  </SelectItem>{' '}
-                                </SelectContent>
-                              </Select>
+                              <div className="flex items-center gap-1.5">
+                                <Select
+                                  value={u.papel || 'sem_perfil'}
+                                  onValueChange={(val: string) => {
+                                    if (val !== 'sem_perfil') {
+                                      handleAlterarPapel(u.id, val as PapelUsuario, undefined, {
+                                        nome: u.nome,
+                                        email: u.email,
+                                      })
+                                    }
+                                  }}
+                                >
+                                  <SelectTrigger
+                                    className={`h-7 text-xs w-48 ${!u.papel ? 'border-rose-300 bg-rose-50/50' : ''}`}
+                                  >
+                                    <SelectValue>
+                                      {getPapelBadge(u.papel, u.construtoraNome)}
+                                    </SelectValue>
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {!u.papel && (
+                                      <SelectItem
+                                        value="sem_perfil"
+                                        disabled
+                                        className="text-rose-700 font-bold"
+                                      >
+                                        Definir papel abaixo...
+                                      </SelectItem>
+                                    )}
+                                    <SelectItem value="admin">Administrador Geral</SelectItem>
+                                    <SelectItem value="gestor">Gestor de Frota</SelectItem>
+                                    <SelectItem value="tecnico_manutencao">
+                                      Técnico Especialista em Manutenção
+                                    </SelectItem>
+                                    <SelectItem value="tecnico_diagnostico">
+                                      Técnico de Diagnóstico e Avaliação de Risco
+                                    </SelectItem>
+                                    <SelectItem value="operador">
+                                      Operador de Equipamento
+                                    </SelectItem>
+                                    <SelectItem value="sinaleiro">Sinaleiro</SelectItem>
+                                    <SelectItem value="sst">Profissional de SST</SelectItem>
+                                    <SelectItem value="construtora">
+                                      Construtora (Portal)
+                                    </SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
                             ) : (
                               getPapelBadge(u.papel, u.construtoraNome)
                             )}
@@ -1683,7 +1744,10 @@ export default function Usuarios() {
         onConfirmarEmailAgora={handleConfirmarEmailAgora}
         onReenviarConfirmacao={handleReenviarConfirmacao}
         onAlterarPapel={async (uid, novoPapel, novoCid) => {
-          await handleAlterarPapel(uid, novoPapel, novoCid)
+          await handleAlterarPapel(uid, novoPapel, novoCid, {
+            nome: usuarioEmDetalhe?.nome,
+            email: usuarioEmDetalhe?.email,
+          })
           // Atualiza estado do modal
           setUsuarioEmDetalhe((prev) =>
             prev ? { ...prev, papel: novoPapel, construtoraId: novoCid || undefined } : null,

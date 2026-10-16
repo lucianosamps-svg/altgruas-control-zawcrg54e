@@ -145,7 +145,14 @@ export function ModalDetalheUsuario({
     }
   }
 
-  const getPapelBadge = (papel: PapelUsuario, cNome?: string) => {
+  const getPapelBadge = (papel?: PapelUsuario | null, cNome?: string) => {
+    if (!papel) {
+      return (
+        <Badge className="bg-rose-100 text-rose-800 border-rose-300 font-bold text-xs gap-1">
+          <ShieldAlert className="w-3.5 h-3.5 text-rose-600" /> Sem perfil definido
+        </Badge>
+      )
+    }
     switch (papel) {
       case 'admin':
         return (
@@ -359,14 +366,25 @@ export function ModalDetalheUsuario({
 
             {isAdmin && !isCurrent ? (
               <Select
-                value={usuario.papel}
+                value={usuario.papel || 'sem_perfil'}
                 disabled={salvandoPapel}
-                onValueChange={(val: PapelUsuario) => handleMudarPapel(val)}
+                onValueChange={(val: string) => {
+                  if (val !== 'sem_perfil') {
+                    handleMudarPapel(val as PapelUsuario)
+                  }
+                }}
               >
-                <SelectTrigger className="h-9 text-xs">
+                <SelectTrigger
+                  className={`h-9 text-xs ${!usuario.papel ? 'border-rose-300 bg-rose-50/50' : ''}`}
+                >
                   <SelectValue>{getPapelBadge(usuario.papel, usuario.construtoraNome)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
+                  {!usuario.papel && (
+                    <SelectItem value="sem_perfil" disabled className="text-rose-700 font-bold">
+                      Selecione um papel para ativar...
+                    </SelectItem>
+                  )}
                   <SelectItem value="admin">Administrador Geral</SelectItem>
                   <SelectItem value="gestor">Gestor de Frota</SelectItem>
                   <SelectItem value="tecnico_manutencao">

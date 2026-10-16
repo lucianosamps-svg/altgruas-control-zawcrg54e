@@ -21,6 +21,7 @@ interface AuthContextType {
   user: User | null
   session: Session | null
   profile: PerfilUsuario | null
+  hasProfile: boolean
   loading: boolean
   hasAnyUser: boolean | null
   checkHasAnyUser: () => Promise<boolean>
@@ -109,52 +110,44 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [])
 
   // Carrega o perfil do usuário autenticado a partir de public.profiles
-  const fetchProfile = useCallback(
-    async (userId: string, userEmail?: string, userMetadata?: any) => {
-      try {
-        const client = supabase as any
-        const { data, error } = await client
-          .from('profiles')
-          .select('*, construtoras(id, nome)')
-          .eq('id', userId)
-          .maybeSingle()
+  // Regra de segurança: Se NÃO houver linha em public.profiles, profile deve ser NULL.
+  // Nenhum fallback permissivo: conta sem perfil tem acesso a NADA.
+  const fetchProfile = useCallback(async (userId: string, userEmail?: string) => {
+    try {
+      const client = supabase as any
+      const { data, error } = await client
+        .from('profiles')
+        .select('*, construtoras(id, nome)')
+        .eq('id', userId)
+        .maybeSingle()
 
-        if (error) {
-          console.warn('Aviso ao carregar perfil do Supabase:', error.message)
-        }
-
-        if (data) {
-          const construtoraNome = data.construtoras?.nome || undefined
-          setProfile({
-            id: data.id,
-            email: data.email || userEmail || '',
-            nome: data.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário'),
-            papel: (data.papel as PapelUsuario) || 'tecnico_manutencao',
-            construtoraId: data.construtora_id || undefined,
-            construtoraNome,
-            createdAt: data.created_at,
-            updatedAt: data.updated_at,
-          })
-        } else {
-          // Fallback transitório enquanto a trigger grava
-          const fallbackNome =
-            userMetadata?.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário')
-          const fallbackPapel = (userMetadata?.papel as PapelUsuario) || 'tecnico_manutencao'
-          const fallbackCid = userMetadata?.construtora_id || undefined
-          setProfile({
-            id: userId,
-            email: userEmail || '',
-            nome: fallbackNome,
-            papel: fallbackPapel,
-            construtoraId: fallbackCid,
-          })
-        }
-      } catch (err) {
-        console.warn('Erro ao carregar perfil:', err)
+      if (error) {
+        console.warn('Aviso ao carregar perfil do Supabase:', error.message)
       }
-    },
-    [],
-  )
+
+      if (data) {
+        const construtoraNome = data.construtoras?.nome || undefined
+        setProfile({
+          id: data.id,
+          email: data.email || userEmail || '',
+          nome: data.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário'),
+          papel: (data.papel as PapelUsuario) || null,
+          construtoraId: data.construtora_id || undefined,
+          construtoraNome,
+          createdAt: data.created_at,
+          updatedAt: data.updated_at,
+          hasProfile: true,
+        })
+      } else {
+        // Conta autenticada sem linha em public.profiles.
+        // Padrão seguro estrito: perfil nulo, sem acesso a rotas do app.
+        setProfile(null)
+      }
+    } catch (err) {
+      console.warn('Erro ao carregar perfil:', err)
+      setProfile(null)
+    }
+  }, [])
 
   // Checa se o usuário atual já aceitou a versão vigente dos termos
   const checarTermosUsuario = useCallback(async (userId: string): Promise<boolean> => {
@@ -205,7 +198,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const refreshProfile = useCallback(async () => {
     if (user) {
-      await fetchProfile(user.id, user.email, user.user_metadata)
+      await fetchProfile(user.id, user.email)
     }
   }, [user, fetchProfile])
 
@@ -219,7 +212,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (newSession?.user) {
         // Disparar busca de perfil fora da função síncrona
         Promise.all([
-          fetchProfile(newSession.user.id, newSession.user.email, newSession.user.user_metadata),
+          fetchProfile(newSession.user.id, newSession.user.email),
           checarTermosUsuario(newSession.user.id),
         ]).finally(() => {
           setLoading(false)
@@ -238,11 +231,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(initialSession?.user ?? null)
       if (initialSession?.user) {
         Promise.all([
-          fetchProfile(
-            initialSession.user.id,
-            initialSession.user.email,
-            initialSession.user.user_metadata,
-          ),
+          fetchProfile(initialSession.user.id, initialSession.user.email),
           checarTermosUsuario(initialSession.user.id),
         ]).finally(() => {
           setLoading(false)
@@ -295,7 +284,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setSession(data.session)
         setUser(data.user)
         if (data.user) {
-          await fetchProfile(data.user.id, data.user.email, data.user.user_metadata)
+          await fetchProfile(data.user.id, data.user.email)
         }
       }
       await checkHasAnyUser()
@@ -313,7 +302,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSession(data.session)
       setUser(data.user)
       await Promise.all([
-        fetchProfile(data.user.id, data.user.email, data.user.user_metadata),
+        fetchProfile(data.user.id, data.user.email),
         checarTermosUsuario(data.user.id),
       ])
       await checkHasAnyUser()
@@ -373,47 +362,52 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   // Helpers de permissão derivados
-  const role = profile?.papel || 'tecnico_manutencao'
-  const isAdmin = role === 'admin'
-  const isGestor = role === 'gestor'
-  const isTecnicoManutencao = role === 'tecnico_manutencao' || role === 'tecnico'
-  const isTecnicoDiagnostico = role === 'tecnico_diagnostico'
+  // PADRÃO SEGURO: se profile for null ou não tiver papel, NENHUMA permissão é concedida (acesso a NADA).
+  const hasProfile = Boolean(profile && profile.papel)
+  const role = profile?.papel || null
+
+  const isAdmin = hasProfile && role === 'admin'
+  const isGestor = hasProfile && role === 'gestor'
+  const isTecnicoManutencao = hasProfile && (role === 'tecnico_manutencao' || role === 'tecnico')
+  const isTecnicoDiagnostico = hasProfile && role === 'tecnico_diagnostico'
   const isTecnico = isTecnicoManutencao || isTecnicoDiagnostico
-  const isConstrutora = role === 'construtora'
-  const isOperador = role === 'operador'
-  const isSinaleiro = role === 'sinaleiro'
-  const isSST = role === 'sst'
+  const isConstrutora = hasProfile && role === 'construtora'
+  const isOperador = hasProfile && role === 'operador'
+  const isSinaleiro = hasProfile && role === 'sinaleiro'
+  const isSST = hasProfile && role === 'sst'
   const canManageUsers = isAdmin
   const canManageFleet = isAdmin || isGestor
 
   // Permissões granulares NeRo:
   // - Checklist pré-operação: admin, gestor, tecnico_manutencao, operador, sinaleiro
   const canRegistrarChecklistPreOp =
-    isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro
+    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro)
 
   // - Ocorrência/anomalia: admin, gestor, tecnico_manutencao, operador, sinaleiro, sst
   const canRegistrarOcorrencia =
-    isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST
+    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST)
 
   // - Desvio/plano de ação: admin, gestor, tecnico_manutencao, sst
-  const canRegistrarDesvioPlanoAcao = isAdmin || isGestor || isTecnicoManutencao || isSST
+  const canRegistrarDesvioPlanoAcao =
+    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isSST)
 
   // - Interromper operação (durante ocorrência ou desvio): admin, gestor, tecnico_manutencao, operador, sinaleiro, sst
   const canInterromperOperacao =
-    isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST
+    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST)
 
   // Pode registrar pelo menos um tipo de evento no sistema
   const canRegistrarEventos =
-    isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST
+    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST)
 
   // Matriz 56 POPs NeRo: admin, gestor, tecnico_diagnostico e SST (SST audita e acompanha os riscos)
-  const canAcessarMatrizPop = isAdmin || isGestor || isTecnicoDiagnostico || isSST
+  const canAcessarMatrizPop = hasProfile && (isAdmin || isGestor || isTecnicoDiagnostico || isSST)
 
   const value = useMemo(
     () => ({
       user,
       session,
       profile,
+      hasProfile,
       loading,
       hasAnyUser,
       checkHasAnyUser,
@@ -452,6 +446,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       user,
       session,
       profile,
+      hasProfile,
       loading,
       hasAnyUser,
       checkHasAnyUser,

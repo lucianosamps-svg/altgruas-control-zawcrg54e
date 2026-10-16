@@ -199,7 +199,7 @@ export interface PerfilUsuario {
   id: string
   email: string
   nome: string
-  papel: PapelUsuario
+  papel?: PapelUsuario | null
   construtoraId?: string
   construtoraNome?: string
   createdAt?: string
@@ -207,6 +207,7 @@ export interface PerfilUsuario {
   isConfirmed?: boolean
   emailConfirmedAt?: string | null
   lastSignInAt?: string | null
+  hasProfile?: boolean
 }
 
 export type TipoAlerta =
