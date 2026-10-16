@@ -210,8 +210,8 @@ export default function Equipamentos() {
             Frota de Equipamentos
           </h2>
           <p className="text-xs md:text-sm text-slate-500">
-            {equipamentos.length} gruas e elevadores de cremalheira sob gestão com prontuário
-            digital
+            {equipamentos.length} gruas e elevadores de cremalheira sob gestão e rastreabilidade
+            técnica
           </p>
         </div>
 
@@ -394,7 +394,7 @@ export default function Equipamentos() {
                           size="sm"
                           className="h-8 text-[#0F4C5C] hover:bg-slate-200 text-xs font-semibold"
                         >
-                          Prontuário <ChevronRight className="w-4 h-4 ml-0.5" />
+                          Ficha técnica <ChevronRight className="w-4 h-4 ml-0.5" />
                         </Button>
                       </td>
                     </tr>
@@ -472,7 +472,7 @@ export default function Equipamentos() {
               Cadastrar Novo Equipamento
             </DialogTitle>
             <DialogDescription>
-              Insira as informações técnicas para abertura do prontuário digital e controle de
+              Insira as informações técnicas para abertura da ficha técnica e controle de
               conformidade NR-18.
             </DialogDescription>
           </DialogHeader>

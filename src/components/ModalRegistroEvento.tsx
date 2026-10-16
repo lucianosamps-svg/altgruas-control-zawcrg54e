@@ -239,7 +239,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     })
 
     toast.success('Evento registrado com sucesso!', {
-      description: `${tituloFinal} cadastrado no prontuário.`,
+      description: `${tituloFinal} cadastrado na ficha do equipamento.`,
     })
 
     // Reset

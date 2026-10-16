@@ -491,7 +491,7 @@ export default function Index() {
                               navigate(`/equipamentos/${item.equipamentoId}`)
                             }}
                           >
-                            Ver Prontuário
+                            Ver Ficha
                           </Button>
                         </td>
                       </tr>

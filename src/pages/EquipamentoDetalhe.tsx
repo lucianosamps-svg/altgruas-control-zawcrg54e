@@ -198,7 +198,7 @@ export default function EquipamentoDetalhe() {
         </Button>
       </div>
 
-      {/* CABEÇALHO DO PRONTUÁRIO */}
+      {/* CABEÇALHO DA FICHA DO EQUIPAMENTO */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
@@ -288,7 +288,7 @@ export default function EquipamentoDetalhe() {
         </div>
       </div>
 
-      {/* ABAS DO PRONTUÁRIO: HISTÓRICO, DOCUMENTOS, FOTOS */}
+      {/* ABAS DA FICHA: HISTÓRICO, DOCUMENTOS, FOTOS */}
       <Tabs defaultValue="historico" className="w-full space-y-4">
         <TabsList className="bg-white border border-slate-200 p-1 rounded-xl">
           <TabsTrigger
@@ -586,7 +586,7 @@ export default function EquipamentoDetalhe() {
                               size="sm"
                               onClick={() => {
                                 removerDocumento(doc.id)
-                                toast.success('Documento removido do prontuário')
+                                toast.success('Documento removido da ficha do equipamento')
                               }}
                               className="text-red-500 hover:text-red-700 p-1.5 h-8"
                               title="Remover"
@@ -712,7 +712,7 @@ export default function EquipamentoDetalhe() {
               Adicionar Documento / ART / Laudo
             </DialogTitle>
             <DialogDescription>
-              Vincule documentos técnicos ao prontuário deste equipamento para monitoramento de
+              Vincule documentos técnicos à ficha deste equipamento para monitoramento de
               vencimento.
             </DialogDescription>
           </DialogHeader>

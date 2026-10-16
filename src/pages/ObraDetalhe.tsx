@@ -186,7 +186,7 @@ export default function ObraDetalhe() {
                   </div>
 
                   <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#FF8C42]">
-                    <span>Ver Prontuário Digital</span>
+                    <span>Ver Ficha do Equipamento</span>
                     <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </CardContent>
@@ -246,7 +246,7 @@ export default function ObraDetalhe() {
                       onClick={() => navigate(`/equipamentos/${evt.equipamentoId}`)}
                       className="text-[#0F4C5C] hover:text-[#FF8C42] font-semibold underline text-[11px]"
                     >
-                      Acessar Prontuário
+                      Acessar Ficha
                     </button>
                   </div>
                 </div>

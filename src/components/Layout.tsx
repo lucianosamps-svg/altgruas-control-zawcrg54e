@@ -71,7 +71,7 @@ export default function Layout({ children }: LayoutProps) {
 
   const handleLogoutSimulado = () => {
     toast.info('Sessão encerrada (simulado)', {
-      description: 'Você está no modo de demonstração local do Prontuário AltGruas.',
+      description: 'Você está no modo de demonstração local do AltGruas Control.',
     })
   }
 
@@ -87,12 +87,12 @@ export default function Layout({ children }: LayoutProps) {
     const path = location.pathname
     if (path === '/') return 'Dashboard Geral'
     if (path === '/equipamentos') return 'Frota de Equipamentos'
-    if (path.startsWith('/equipamentos/')) return 'Prontuário do Equipamento'
+    if (path.startsWith('/equipamentos/')) return 'Ficha do Equipamento'
     if (path === '/obras') return 'Gestão de Obras & Clientes'
     if (path.startsWith('/obras/')) return 'Ficha da Obra'
     if (path === '/alertas') return 'Central de Alertas & Conformidade'
     if (path === '/relatorios') return 'Gerador de Relatórios e Laudos'
-    return 'AltGruas'
+    return 'AltGruas Control'
   }
 
   return (
@@ -109,8 +109,8 @@ export default function Layout({ children }: LayoutProps) {
               <span className="font-extrabold text-xl tracking-tight text-white block leading-none">
                 AltGruas
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-white/70 font-medium">
-                Prontuário Digital
+              <span className="text-[10px] uppercase tracking-wider text-[#FF8C42] font-semibold">
+                Control
               </span>
             </div>
           </div>
@@ -209,7 +209,10 @@ export default function Layout({ children }: LayoutProps) {
                   <div className="w-8 h-8 rounded-lg bg-[#FF8C42] flex items-center justify-center text-white">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
-                  <span className="font-bold text-lg text-white">AltGruas</span>
+                  <div className="flex items-baseline gap-1">
+                    <span className="font-bold text-lg text-white">AltGruas</span>
+                    <span className="text-xs font-semibold text-[#FF8C42]">Control</span>
+                  </div>
                 </div>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
@@ -427,8 +430,7 @@ export default function Layout({ children }: LayoutProps) {
 
         {/* RODAPÉ DISCRETO */}
         <footer className="border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500 bg-white">
-          © 2024 AltGruas — Prontuário de Gruas e Elevadores de Cremalheira · Conformidade NR-18 e
-          NR-35
+          © 2024 AltGruas Control — Gruas e Elevadores de Cremalheira · Conformidade NR-18 e NR-35
         </footer>
       </div>
 

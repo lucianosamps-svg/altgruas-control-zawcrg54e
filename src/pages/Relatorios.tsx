@@ -101,7 +101,7 @@ export default function Relatorios() {
     return [
       {
         norma: 'NR-18.10.1',
-        item: 'Prontuário técnico com manual de instruções e montagem do fabricante mantido no canteiro',
+        item: 'Livro de registro / ficha técnica com manual de instruções e montagem do fabricante mantido no canteiro',
         status: temManual ? 'cumprido' : 'pendente',
         detalhe: temManual
           ? 'Manual técnico digital arquivado no sistema'
@@ -111,7 +111,9 @@ export default function Relatorios() {
         norma: 'NR-18.10.4',
         item: 'ART (Anotação de Responsabilidade Técnica) de montagem/operação vigente perante o CREA',
         status: temART ? 'cumprido' : 'pendente',
-        detalhe: temART ? 'ART vigente anexada ao prontuário' : 'ART vencida ou não localizada',
+        detalhe: temART
+          ? 'ART vigente anexada à ficha do equipamento'
+          : 'ART vencida ou não localizada',
       },
       {
         norma: 'NR-18.10.7',
@@ -177,7 +179,7 @@ export default function Relatorios() {
               Gerador de Relatórios e Laudos
             </h2>
             <p className="text-xs md:text-sm text-slate-500">
-              Emissão de prontuários completos e relatórios de conformidade técnica NR-18 e NR-35
+              Emissão de relatórios técnicos completos e conformidade normativa NR-18 e NR-35
             </p>
           </div>
 
@@ -234,7 +236,7 @@ export default function Relatorios() {
                     Relatório de Inspeção e Serviços Técnicos
                   </SelectItem>
                   <SelectItem value="historico_completo">
-                    Prontuário & Histórico Completo de Manutenções
+                    Histórico Completo de Manutenções & Intervenções
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -273,10 +275,10 @@ export default function Relatorios() {
             </div>
             <div>
               <h1 className="text-2xl font-black text-[#0F4C5C] tracking-tight">
-                AltGruas Engenharia
+                AltGruas Control
               </h1>
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Prontuário Digital · NR-18 & NR-35 · Rastreabilidade Operacional
+                Gestão Técnica · NR-18 & NR-35 · Rastreabilidade Operacional
               </p>
             </div>
           </div>
@@ -309,7 +311,7 @@ export default function Relatorios() {
               ? 'Laudo de Conformidade Normativa NR-18 e NR-35'
               : tipoRelatorio === 'inspecao_servico'
                 ? 'Relatório Técnico de Serviços & Inspeção Periódica'
-                : 'Prontuário Consolidado e Histórico de Intervenções'}
+                : 'Histórico Consolidado de Intervenções & Manutenções'}
           </span>
           <h2 className="text-lg md:text-xl font-bold text-[#0F4C5C]">
             {equipamentoSelecionado?.fabricante} {equipamentoSelecionado?.modelo} — Série{' '}
@@ -522,8 +524,8 @@ export default function Relatorios() {
 
         {/* Rodapé da folha */}
         <div className="pt-4 text-center text-[10px] text-slate-400 border-t border-slate-100">
-          Este prontuário atende aos requisitos do item 18.10 da NR-18 (Segurança e Saúde no
-          Trabalho na Indústria da Construção) e NR-35 (Trabalho em Altura).
+          Este relatório e histórico técnico atendem aos requisitos do item 18.10 da NR-18
+          (Segurança e Saúde no Trabalho na Indústria da Construção) e NR-35 (Trabalho em Altura).
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-// Service Worker para o PWA Prontuário AltGruas
+// Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets da aplicação, navegação resiliente e cache seguro
 
 const CACHE_NAME = 'altgruas-pwa-v1'
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 2. NUNCA cachear requisições de API (Supabase / REST / GraphQL / backend externo)
-  // Dados de conformidade e prontuário em campo devem ir SEMPRE à rede direta
+  // Dados de conformidade e histórico de campo devem ir SEMPRE à rede direta
   const isApiRequest =
     url.hostname.includes('supabase.co') ||
     url.pathname.startsWith('/rest/') ||

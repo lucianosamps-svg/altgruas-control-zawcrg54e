@@ -1,7 +1,7 @@
 {
-  "name": "Prontuário AltGruas",
+  "name": "AltGruas Control",
   "short_name": "AltGruas",
-  "description": "Prontuário digital de gruas de torre e elevadores de cremalheira em conformidade com as normas NR-18 e NR-35.",
+  "description": "Gestão e controle operacional de gruas de torre e elevadores de cremalheira em conformidade com as normas NR-18 e NR-35.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

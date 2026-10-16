@@ -117,7 +117,7 @@ export function InstallPrompt() {
             </div>
             <div>
               <p className="font-bold text-sm text-white leading-tight">
-                Instalar Prontuário AltGruas
+                Instalar AltGruas Control
               </p>
               <p className="text-xs text-white/80 leading-snug mt-0.5">
                 Acesse rápido em campo, direto da sua tela inicial e sem barra de navegação.
