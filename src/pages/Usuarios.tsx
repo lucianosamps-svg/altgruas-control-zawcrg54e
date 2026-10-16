@@ -56,6 +56,8 @@ import { ModalModelosEmail } from '@/components/ModalModelosEmail'
 import { ModalGerenciarObras } from '@/components/ModalGerenciarObras'
 import { ModalNovoUsuario, UsuarioCriadoSucessoInfo } from '@/components/ModalNovoUsuario'
 import { ModalLinkAtivacao } from '@/components/ModalLinkAtivacao'
+import { ModalDetalheUsuario } from '@/components/ModalDetalheUsuario'
+import { ModalDetalhesConstrutora } from '@/components/ModalDetalhesConstrutora'
 
 export default function Usuarios() {
   const { profile, isAdmin, isGestor, canManageUsers, canManageFleet } = useAuth()
@@ -110,11 +112,45 @@ export default function Usuarios() {
   // Estado de reenvio de confirmação
   const [reenviandoEmail, setReenviandoEmail] = useState<string | null>(null)
 
-  // Carregar lista de perfis do Supabase
+  // Modal de Detalhe de Usuário (navegação cruzada a partir da lista ou do card da construtora)
+  const [modalDetalheUsuarioOpen, setModalDetalheUsuarioOpen] = useState(false)
+  const [usuarioEmDetalhe, setUsuarioEmDetalhe] = useState<PerfilUsuario | null>(null)
+
+  // Modal de Detalhes da Construtora (visão detalhada a partir do clique na construtora vinculada)
+  const [modalDetalheConstrutoraOpen, setModalDetalheConstrutoraOpen] = useState(false)
+  const [construtoraEmDetalhe, setConstrutoraEmDetalhe] = useState<Construtora | null>(null)
+
+  // Carregar lista de perfis do Supabase com status de confirmação
   const carregarUsuarios = useCallback(async () => {
     setLoading(true)
     try {
-      // Busca perfis com relacionamento para construtoras
+      // 1. Tentar RPC enriquecido com status de confirmação de e-mail (auth.users)
+      const { data: rpcData, error: rpcError } = await (supabase.rpc as any)(
+        'listar_usuarios_com_status',
+      )
+
+      if (!rpcError && Array.isArray(rpcData) && rpcData.length > 0) {
+        const formatados: PerfilUsuario[] = rpcData.map((row: any) => {
+          const constrObj = construtoras.find((c) => c.id === row.construtora_id)
+          return {
+            id: row.id,
+            email: row.email,
+            nome: row.nome,
+            papel: row.papel as PapelUsuario,
+            construtoraId: row.construtora_id || undefined,
+            construtoraNome: row.construtora_nome || constrObj?.nome,
+            createdAt: row.created_at,
+            updatedAt: row.updated_at,
+            isConfirmed: Boolean(row.is_confirmed),
+            emailConfirmedAt: row.email_confirmed_at,
+            lastSignInAt: row.last_sign_in_at,
+          }
+        })
+        setUsuarios(formatados)
+        return
+      }
+
+      // 2. Fallback caso a RPC não esteja disponível: busca profiles com join em construtoras
       const { data, error } = await supabase
         .from('profiles')
         .select('*, construtoras(id, nome)')
@@ -122,7 +158,7 @@ export default function Usuarios() {
 
       if (error) {
         console.error('Erro ao listar perfis:', error)
-        // Fallback: tentar consulta simples em profiles sem join caso o join falhe
+        // Fallback secundário simples
         const { data: fallbackData, error: fallbackErr } = await supabase
           .from('profiles')
           .select('*')
@@ -148,7 +184,6 @@ export default function Usuarios() {
         }
       } else {
         const formatados: PerfilUsuario[] = (data || []).map((row: any) => {
-          // Se o join não trouxe o nome (ex.: cache local de construtoras), faz fallback no estado local
           const cNome =
             row.construtoras?.nome ||
             (row.construtora_id
@@ -198,6 +233,29 @@ export default function Usuarios() {
   const handleAbrirModalNovoParaConstrutora = (c: Construtora) => {
     setConstrutoraAlvoUsuario(c)
     setModalNovoOpen(true)
+  }
+
+  // Abrir modal de detalhes do usuário
+  const handleAbrirDetalhesUsuario = (u: PerfilUsuario) => {
+    setUsuarioEmDetalhe(u)
+    setModalDetalheUsuarioOpen(true)
+  }
+
+  // Abrir detalhes de uma construtora (navegação a partir do usuário ou do card)
+  const handleAbrirDetalhesConstrutora = (c: Construtora) => {
+    setConstrutoraEmDetalhe(c)
+    setModalDetalheConstrutoraOpen(true)
+  }
+
+  // Navegar da lista de usuários para os dados da construtora pelo ID
+  const handleClicarConstrutoraDoUsuario = (construtoraId: string) => {
+    const alvo = construtoras.find((c) => c.id === construtoraId)
+    if (alvo) {
+      handleAbrirDetalhesConstrutora(alvo)
+    } else {
+      // Se não encontrou no cache, chaveia para a aba Construtoras
+      setAbaAtiva('construtoras')
+    }
   }
 
   // Reenviar confirmação de e-mail a partir da listagem
@@ -690,15 +748,39 @@ export default function Usuarios() {
                               <div className="w-8 h-8 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] font-bold flex items-center justify-center shrink-0 text-xs">
                                 {u.nome ? u.nome.substring(0, 2).toUpperCase() : 'U'}
                               </div>
-                              <div>
-                                <span className="font-bold text-slate-900 block leading-tight">
-                                  {u.nome}
-                                </span>
-                                {isCurrent && (
-                                  <span className="text-[10px] text-[#FF8C42] font-semibold">
-                                    (Você)
+                              <div className="min-w-0">
+                                {canManageUsers || isGestor ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAbrirDetalhesUsuario(u)}
+                                    className="font-bold text-slate-900 hover:text-[#0F4C5C] hover:underline text-left block leading-tight focus:outline-none focus:ring-2 focus:ring-[#0F4C5C] rounded"
+                                    title="Clique para ver os dados completos do usuário"
+                                  >
+                                    {u.nome}
+                                  </button>
+                                ) : (
+                                  <span className="font-bold text-slate-900 block leading-tight">
+                                    {u.nome}
                                   </span>
                                 )}
+                                <div className="flex items-center gap-1.5 mt-0.5">
+                                  {isCurrent && (
+                                    <span className="text-[10px] text-[#FF8C42] font-semibold">
+                                      (Você)
+                                    </span>
+                                  )}
+                                  {u.isConfirmed !== undefined && (
+                                    <span
+                                      className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full ${
+                                        u.isConfirmed
+                                          ? 'bg-emerald-100 text-emerald-800'
+                                          : 'bg-amber-100 text-amber-800'
+                                      }`}
+                                    >
+                                      {u.isConfirmed ? 'Confirmado' : 'Pendente'}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           </td>
@@ -730,49 +812,56 @@ export default function Usuarios() {
 
                           <td className="py-3.5 px-6 text-slate-600">
                             {u.papel === 'construtora' ? (
-                              isAdmin ? (
-                                <Select
-                                  value={u.construtoraId || 'none'}
-                                  onValueChange={(val) =>
-                                    handleAlterarConstrutoraVinculada(
-                                      u.id,
-                                      val === 'none' ? null : val,
-                                    )
-                                  }
-                                >
-                                  <SelectTrigger className="h-7 text-xs w-48 font-medium">
-                                    <SelectValue placeholder="Selecione a construtora">
-                                      {u.construtoraNome ? (
-                                        <span className="flex items-center gap-1 text-[#0F4C5C] font-semibold truncate">
-                                          <Building className="w-3 h-3 text-[#FF8C42] shrink-0" />
-                                          <span className="truncate">{u.construtoraNome}</span>
-                                        </span>
-                                      ) : (
-                                        <span className="text-amber-600 italic">
-                                          Selecionar construtora...
-                                        </span>
-                                      )}
-                                    </SelectValue>
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="none" className="text-slate-400 italic">
-                                      Nenhuma (desvincular)
-                                    </SelectItem>
-                                    {construtoras.map((c) => (
-                                      <SelectItem key={c.id} value={c.id}>
-                                        {c.nome}
+                              <div className="flex items-center gap-2">
+                                {u.construtoraId ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      u.construtoraId &&
+                                      handleClicarConstrutoraDoUsuario(u.construtoraId)
+                                    }
+                                    className="font-bold text-[#0F4C5C] hover:text-[#FF8C42] hover:underline flex items-center gap-1.5 group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C] rounded px-1 -ml-1 transition-colors"
+                                    title={`Abrir detalhes da construtora "${u.construtoraNome || 'vinculada'}"`}
+                                  >
+                                    <Building className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 group-hover:scale-110 transition-transform" />
+                                    <span className="underline decoration-slate-300 group-hover:decoration-[#FF8C42] underline-offset-2">
+                                      {u.construtoraNome || 'Construtora vinculada'}
+                                    </span>
+                                    <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-[#FF8C42] shrink-0 opacity-70 group-hover:opacity-100" />
+                                  </button>
+                                ) : (
+                                  <span className="text-amber-600 italic">Não vinculada</span>
+                                )}
+
+                                {isAdmin && (
+                                  <Select
+                                    value={u.construtoraId || 'none'}
+                                    onValueChange={(val) =>
+                                      handleAlterarConstrutoraVinculada(
+                                        u.id,
+                                        val === 'none' ? null : val,
+                                      )
+                                    }
+                                  >
+                                    <SelectTrigger
+                                      className="h-6 w-6 p-0 border-slate-200 text-slate-400 hover:text-slate-700 ml-1 shrink-0"
+                                      title="Alterar vínculo de construtora"
+                                    >
+                                      <Pencil className="w-3 h-3" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="none" className="text-slate-400 italic">
+                                        Nenhuma (desvincular)
                                       </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              ) : u.construtoraNome ? (
-                                <span className="font-bold text-[#0F4C5C] flex items-center gap-1.5">
-                                  <Building className="w-3.5 h-3.5 text-[#FF8C42]" />
-                                  {u.construtoraNome}
-                                </span>
-                              ) : (
-                                <span className="text-amber-600 italic">Não vinculada</span>
-                              )
+                                      {construtoras.map((c) => (
+                                        <SelectItem key={c.id} value={c.id}>
+                                          {c.nome}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                )}
+                              </div>
                             ) : (
                               <span className="text-slate-400">Uso interno AltGruas</span>
                             )}
@@ -785,6 +874,19 @@ export default function Usuarios() {
                           {canManageUsers && (
                             <td className="py-3.5 px-6 text-right">
                               <div className="flex items-center justify-end gap-1.5">
+                                {/* Botão Abrir Detalhes do Usuário */}
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleAbrirDetalhesUsuario(u)}
+                                  className="h-8 px-2.5 text-[11px] font-bold border-slate-300 text-slate-700 hover:bg-slate-100 gap-1"
+                                  title="Ver ficha e dados completos do usuário"
+                                >
+                                  <User className="w-3 h-3 text-[#0F4C5C]" />
+                                  <span className="hidden md:inline">Ver dados</span>
+                                </Button>
+
                                 {/* Botão Reenviar Confirmação de E-mail */}
                                 <Button
                                   variant="outline"
@@ -798,7 +900,7 @@ export default function Usuarios() {
                                     className={`w-3 h-3 ${isReenviando ? 'animate-pulse' : ''}`}
                                   />
                                   <span className="hidden sm:inline">
-                                    {isReenviando ? 'Enviando...' : 'Reenviar confirmação'}
+                                    {isReenviando ? 'Enviando...' : 'Reenviar'}
                                   </span>
                                 </Button>
 
@@ -875,21 +977,36 @@ export default function Usuarios() {
                     <div className="space-y-3">
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center font-bold">
+                          <button
+                            type="button"
+                            onClick={() => handleAbrirDetalhesConstrutora(c)}
+                            className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 hover:bg-[#0F4C5C]/20 text-[#0F4C5C] flex items-center justify-center font-bold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
+                            title={`Ver dados completos de ${c.nome}`}
+                          >
                             <Building className="w-5 h-5" />
-                          </div>
+                          </button>
                           <div>
-                            <h4 className="font-bold text-sm text-slate-900 leading-tight">
+                            <button
+                              type="button"
+                              onClick={() => handleAbrirDetalhesConstrutora(c)}
+                              className="font-bold text-sm text-slate-900 hover:text-[#0F4C5C] hover:underline leading-tight text-left block cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C] rounded"
+                              title={`Abrir dados e resumo de ${c.nome}`}
+                            >
                               {c.nome}
-                            </h4>
+                            </button>
                             {c.cnpj && (
-                              <span className="text-[11px] text-slate-500 font-mono">
+                              <span className="text-[11px] text-slate-500 font-mono block">
                                 CNPJ: {c.cnpj}
                               </span>
                             )}
                           </div>
                         </div>
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge
+                          variant="outline"
+                          onClick={() => handleAbrirDetalhesConstrutora(c)}
+                          className="text-[10px] cursor-pointer hover:bg-slate-100"
+                          title="Ver lista de usuários no modal de detalhes"
+                        >
                           {usuariosDesta.length} usuário(s)
                         </Badge>
                       </div>
@@ -936,15 +1053,78 @@ export default function Usuarios() {
                       </div>
                     </div>
 
+                    {/* Lista interativa dos usuários vinculados a esta construtora */}
+                    <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                          <Users className="w-3 h-3 text-[#FF8C42]" />
+                          Usuários do Portal ({usuariosDesta.length})
+                        </span>
+                        {canManageFleet && (
+                          <button
+                            type="button"
+                            onClick={() => handleAbrirModalNovoParaConstrutora(c)}
+                            className="text-[10px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline"
+                            title={`Cadastrar novo usuário para ${c.nome}`}
+                          >
+                            + Adicionar
+                          </button>
+                        )}
+                      </div>
+
+                      {usuariosDesta.length === 0 ? (
+                        <p className="text-[11px] text-slate-400 italic">
+                          Nenhum usuário cadastrado para esta construtora.
+                        </p>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {usuariosDesta.map((u) =>
+                            canManageUsers || isGestor ? (
+                              <button
+                                key={u.id}
+                                type="button"
+                                onClick={() => handleAbrirDetalhesUsuario(u)}
+                                className="group inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100/90 border border-amber-200/80 text-amber-950 text-[11px] font-semibold transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
+                                title={`Abrir dados de ${u.nome} (${u.email}) — ${
+                                  u.isConfirmed ? 'Confirmado' : 'Confirmação pendente'
+                                }`}
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#FF8C42] group-hover:scale-125 transition-transform" />
+                                <span className="underline decoration-amber-300 group-hover:decoration-amber-600 underline-offset-2 truncate max-w-[140px]">
+                                  {u.nome}
+                                </span>
+                                {u.isConfirmed === false && (
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full bg-amber-500"
+                                    title="Pendente de confirmação"
+                                  />
+                                )}
+                              </button>
+                            ) : (
+                              <span
+                                key={u.id}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px]"
+                              >
+                                {u.nome}
+                              </span>
+                            ),
+                          )}
+                        </div>
+                      )}
+                    </div>
+
                     <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                      <span
-                        className="text-[11px] text-slate-400 truncate max-w-[170px]"
-                        title={usuariosDesta.map((u) => u.nome).join(', ')}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleAbrirDetalhesConstrutora(c)}
+                        className="text-[11px] font-bold text-[#0F4C5C] hover:text-[#0C3E4B] hover:bg-[#0F4C5C]/10 h-7 px-2 -ml-1 gap-1"
+                        title="Ver todos os detalhes da construtora"
                       >
-                        {usuariosDesta.length > 0
-                          ? `Acessos: ${usuariosDesta.map((u) => u.nome).join(', ')}`
-                          : 'Nenhum login criado'}
-                      </span>
+                        <ExternalLink className="w-3 h-3 text-[#FF8C42]" />
+                        <span>Ver Ficha Completa</span>
+                      </Button>
 
                       {canManageFleet && (
                         <div className="flex items-center gap-1.5 self-end sm:self-auto flex-wrap justify-end">
@@ -1270,6 +1450,58 @@ export default function Usuarios() {
         open={modalLinkOpen}
         onOpenChange={setModalLinkOpen}
         usuarioInfo={usuarioCriadoInfo}
+      />
+
+      {/* MODAL DETALHE DE USUÁRIO (NAVEGAÇÃO CRUZADA) */}
+      <ModalDetalheUsuario
+        open={modalDetalheUsuarioOpen}
+        onOpenChange={(aberto) => {
+          setModalDetalheUsuarioOpen(aberto)
+          if (!aberto) setUsuarioEmDetalhe(null)
+        }}
+        usuario={usuarioEmDetalhe}
+        construtoras={construtoras}
+        isAdmin={isAdmin}
+        isGestor={isGestor}
+        currentUserId={profile?.id}
+        onReenviarConfirmacao={handleReenviarConfirmacao}
+        onAlterarPapel={async (uid, novoPapel, novoCid) => {
+          await handleAlterarPapel(uid, novoPapel, novoCid)
+          // Atualiza estado do modal
+          setUsuarioEmDetalhe((prev) =>
+            prev ? { ...prev, papel: novoPapel, construtoraId: novoCid || undefined } : null,
+          )
+        }}
+        onAlterarConstrutoraVinculada={async (uid, cid) => {
+          await handleAlterarConstrutoraVinculada(uid, cid)
+          const cNome = cid ? construtoras.find((c) => c.id === cid)?.nome : undefined
+          setUsuarioEmDetalhe((prev) =>
+            prev ? { ...prev, construtoraId: cid || undefined, construtoraNome: cNome } : null,
+          )
+        }}
+        onNavegarParaConstrutora={(c) => {
+          handleAbrirDetalhesConstrutora(c)
+        }}
+      />
+
+      {/* MODAL DETALHES DA CONSTRUTORA (NAVEGAÇÃO CRUZADA) */}
+      <ModalDetalhesConstrutora
+        open={modalDetalheConstrutoraOpen}
+        onOpenChange={(aberto) => {
+          setModalDetalheConstrutoraOpen(aberto)
+          if (!aberto) setConstrutoraEmDetalhe(null)
+        }}
+        construtora={construtoraEmDetalhe}
+        obras={obras}
+        equipamentos={equipamentos}
+        usuarios={usuarios}
+        canManageFleet={canManageFleet}
+        isAdmin={isAdmin}
+        onEditar={(c) => handleAbrirEditarConstrutora(c)}
+        onGerenciarObras={(c) => handleAbrirGerenciadorObras(c)}
+        onNovoUsuario={(c) => handleAbrirModalNovoParaConstrutora(c)}
+        onExcluir={(c) => handleAbrirConfirmacaoExclusaoConstrutora(c)}
+        onSelecionarUsuario={(u) => handleAbrirDetalhesUsuario(u)}
       />
     </div>
   )

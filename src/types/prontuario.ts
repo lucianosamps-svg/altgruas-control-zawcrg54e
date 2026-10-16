@@ -135,6 +135,9 @@ export interface PerfilUsuario {
   construtoraNome?: string
   createdAt?: string
   updatedAt?: string
+  isConfirmed?: boolean
+  emailConfirmedAt?: string | null
+  lastSignInAt?: string | null
 }
 
 export type TipoAlerta =
