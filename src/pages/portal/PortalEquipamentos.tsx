@@ -225,7 +225,7 @@ export default function PortalEquipamentos() {
                     </div>
                   ) : (
                     <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
-                      ✓ Ficha técnica e conformidade NR-18 em dia
+                      ✓ Ficha técnica e controles NR-18 em dia
                     </div>
                   )}
                 </CardContent>

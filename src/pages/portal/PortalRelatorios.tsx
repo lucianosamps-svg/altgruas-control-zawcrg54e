@@ -204,8 +204,8 @@ export default function PortalRelatorios() {
               Relatórios Técnicos & NR-18/35
             </h2>
             <p className="text-xs md:text-sm text-slate-500">
-              Gere e imprima laudos oficiais de conformidade técnica e o histórico dos seus
-              equipamentos
+              Gere e imprima relatórios técnicos de rastreabilidade, controles e o histórico dos
+              seus equipamentos
             </p>
           </div>
 
@@ -255,7 +255,7 @@ export default function PortalRelatorios() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="conformidade_nr">
-                    Relatório de Conformidade NR-18 / NR-35
+                    Relatório de Controles & Rastreabilidade NR-18 / NR-35
                   </SelectItem>
                   <SelectItem value="inspecao_servico">
                     Relatório de Inspeção e Serviços Técnicos
@@ -299,7 +299,7 @@ export default function PortalRelatorios() {
           <h3 className="text-base font-bold text-slate-800">Nenhum equipamento alocado</h3>
           <p className="text-xs text-slate-500">
             Assim que a AltGruas alocar uma grua ou elevador para sua obra, você poderá gerar os
-            laudos e históricos aqui.
+            relatórios e históricos aqui.
           </p>
         </div>
       ) : (
@@ -316,7 +316,7 @@ export default function PortalRelatorios() {
                   AltGruas Control
                 </h1>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Portal do Cliente · Conformidade Normativa NR-18 & NR-35
+                  Portal do Cliente · Apoio a Controles e Rastreabilidade NR-18 & NR-35
                 </p>
               </div>
             </div>
@@ -343,7 +343,7 @@ export default function PortalRelatorios() {
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-1">
             <span className="text-xs uppercase font-extrabold text-[#FF8C42] tracking-wider block">
               {tipoRelatorio === 'conformidade_nr'
-                ? 'Laudo de Conformidade Normativa NR-18 e NR-35'
+                ? 'Relatório Técnico de Controles & Rastreabilidade NR-18 / NR-35'
                 : tipoRelatorio === 'inspecao_servico'
                   ? 'Relatório Técnico de Serviços & Inspeção Periódica'
                   : 'Histórico Consolidado de Intervenções & Manutenções'}
@@ -553,6 +553,19 @@ export default function PortalRelatorios() {
                 {profile?.construtoraNome || obraSelecionada?.cliente || 'Construtora'}
               </p>
             </div>
+          </div>
+
+          {/* Rodapé da folha com Disclaimer Regulatório Formal */}
+          <div className="pt-4 text-center text-[10px] text-slate-500 border-t border-slate-200/80 space-y-1.5 leading-relaxed">
+            <p className="font-semibold text-slate-600">
+              Apoio à rastreabilidade e organização de controles em atendimento ao item 18.10 da
+              NR-18 e à NR-35.
+            </p>
+            <p className="text-slate-500 italic max-w-2xl mx-auto">
+              Os registros deste sistema são apoio à rastreabilidade e à organização de controles
+              conforme NR-18/NR-35. A liberação do equipamento para operação depende de avaliação e
+              responsabilidade de profissional legalmente habilitado e de entrega técnica formal.
+            </p>
           </div>
         </div>
       )}

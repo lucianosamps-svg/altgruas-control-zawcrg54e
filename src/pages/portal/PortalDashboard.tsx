@@ -21,6 +21,7 @@ import {
   HardHat,
   Info,
 } from 'lucide-react'
+import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -99,8 +100,9 @@ export default function PortalDashboard() {
             </div>
             <h2 className="text-2xl md:text-3xl font-black tracking-tight">{construtoraNome}</h2>
             <p className="text-xs md:text-sm text-white/80 max-w-xl">
-              Acompanhamento em tempo real da conformidade NR-18/NR-35, manutenções técnicas e
-              documentos válidos das gruas e elevadores alocados nos seus canteiros.
+              Acompanhamento em tempo real de controles operacionais conforme NR-18/NR-35,
+              manutenções técnicas e documentos rastreados das gruas e elevadores alocados nos seus
+              canteiros.
             </p>
           </div>
 
@@ -111,7 +113,7 @@ export default function PortalDashboard() {
             >
               <Link to="/portal/relatorios">
                 <FileText className="w-4 h-4 mr-1.5" />
-                Laudos & Relatórios
+                Relatórios Técnicos
               </Link>
             </Button>
           </div>
@@ -375,7 +377,7 @@ export default function PortalDashboard() {
                 to="/portal/alertas"
                 className="text-[#FF8C42] hover:underline flex items-center"
               >
-                Ver prazos e laudos <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
+                Ver prazos e manutenções <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
               </Link>
             </p>
           </CardContent>
@@ -511,7 +513,7 @@ export default function PortalDashboard() {
                       </div>
                     ) : (
                       <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
-                        ✓ Conformidade NR-18 regular
+                        ✓ Controles NR-18 em dia
                       </div>
                     )}
                   </CardContent>
@@ -623,7 +625,7 @@ export default function PortalDashboard() {
                       </div>
                     ) : (
                       <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
-                        ✓ Documentação e NR-18 conformes
+                        ✓ Controles e documentos em dia
                       </div>
                     )}
                   </CardContent>
@@ -640,6 +642,9 @@ export default function PortalDashboard() {
           </div>
         )}
       </div>
+
+      {/* AVISO REGULATÓRIO / DISCLAIMER PORTAL */}
+      <DisclaimerConformidade variant="box" />
     </div>
   )
 }

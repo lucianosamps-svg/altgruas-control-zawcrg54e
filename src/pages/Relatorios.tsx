@@ -200,10 +200,10 @@ export default function Relatorios() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-2xl font-extrabold text-[#0F4C5C] tracking-tight">
-              Gerador de Relatórios e Laudos
+              Gerador de Relatórios Técnicos
             </h2>
             <p className="text-xs md:text-sm text-slate-500">
-              Emissão de relatórios técnicos completos e conformidade normativa NR-18 e NR-35
+              Apoio à rastreabilidade e organização de controles operacionais conforme NR-18 e NR-35
             </p>
           </div>
 
@@ -260,7 +260,7 @@ export default function Relatorios() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="conformidade_nr">
-                    Relatório de Conformidade NR-18 / NR-35
+                    Relatório de Controles & Rastreabilidade NR-18 / NR-35
                   </SelectItem>
                   <SelectItem value="inspecao_servico">
                     Relatório de Inspeção e Serviços Técnicos
@@ -303,7 +303,7 @@ export default function Relatorios() {
           </div>
           <h3 className="text-base font-bold text-slate-800">Nenhum equipamento cadastrado</h3>
           <p className="text-xs text-slate-500">
-            Para gerar laudos de conformidade NR-18 e relatórios de inspeção, cadastre ao menos um
+            Para gerar relatórios de controles NR-18 e histórico de inspeção, cadastre ao menos um
             equipamento na frota.
           </p>
         </div>
@@ -351,7 +351,7 @@ export default function Relatorios() {
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-1">
             <span className="text-xs uppercase font-extrabold text-[#FF8C42] tracking-wider block">
               {tipoRelatorio === 'conformidade_nr'
-                ? 'Laudo de Conformidade Normativa NR-18 e NR-35'
+                ? 'Relatório Técnico de Controles & Rastreabilidade NR-18 / NR-35'
                 : tipoRelatorio === 'inspecao_servico'
                   ? 'Relatório Técnico de Serviços & Inspeção Periódica'
                   : 'Histórico Consolidado de Intervenções & Manutenções'}
@@ -568,10 +568,17 @@ export default function Relatorios() {
             </div>
           </div>
 
-          {/* Rodapé da folha */}
-          <div className="pt-4 text-center text-[10px] text-slate-400 border-t border-slate-100">
-            Este relatório e histórico técnico atendem aos requisitos do item 18.10 da NR-18
-            (Segurança e Saúde no Trabalho na Indústria da Construção) e NR-35 (Trabalho em Altura).
+          {/* Rodapé da folha com Disclaimer Regulatório Formal */}
+          <div className="pt-4 text-center text-[10px] text-slate-500 border-t border-slate-200/80 space-y-1.5 leading-relaxed">
+            <p className="font-semibold text-slate-600">
+              Apoio à rastreabilidade e organização de controles em atendimento ao item 18.10 da
+              NR-18 e à NR-35.
+            </p>
+            <p className="text-slate-500 italic max-w-2xl mx-auto">
+              Os registros deste sistema são apoio à rastreabilidade e à organização de controles
+              conforme NR-18/NR-35. A liberação do equipamento para operação depende de avaliação e
+              responsabilidade de profissional legalmente habilitado e de entrega técnica formal.
+            </p>
           </div>
         </div>
       )}

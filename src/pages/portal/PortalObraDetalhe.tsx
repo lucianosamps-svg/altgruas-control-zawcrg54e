@@ -250,7 +250,7 @@ export default function PortalObraDetalhe() {
                       </div>
                     ) : (
                       <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
-                        ✓ Conformidade NR-18 regular
+                        ✓ Controles NR-18 em dia
                       </div>
                     )}
                   </CardContent>

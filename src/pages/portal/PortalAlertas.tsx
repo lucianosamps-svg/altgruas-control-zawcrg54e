@@ -89,9 +89,10 @@ export default function PortalAlertas() {
       <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex items-start gap-3 text-xs text-slate-600">
         <ShieldCheck className="w-5 h-5 text-[#0F4C5C] shrink-0 mt-0.5" />
         <p>
-          Os prazos e alertas exibidos aqui são monitorados continuamente pelo corpo de engenharia
-          da <strong>AltGruas</strong> para garantir total conformidade com a NR-18 e NR-35 em seu
-          canteiro de obras. Todas as intervenções preventivas são planejadas antecipadamente.
+          Os prazos e alertas exibidos aqui são monitorados pela equipe técnica da{' '}
+          <strong>AltGruas</strong> como apoio à rastreabilidade e organização de controles conforme
+          NR-18 e NR-35 em seu canteiro de obras. Todas as intervenções preventivas são planejadas
+          antecipadamente.
         </p>
       </div>
 
@@ -136,8 +137,8 @@ export default function PortalAlertas() {
           </div>
           <h4 className="text-base font-bold text-slate-800">Nenhum alerta pendente no momento</h4>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Todos os equipamentos em seus canteiros estão com laudos, ensaios e manutenções dentro
-            do prazo de validade legal.
+            Todos os equipamentos em seus canteiros estão com relatórios, ensaios e manutenções
+            dentro do prazo previsto de controle.
           </p>
         </div>
       ) : (

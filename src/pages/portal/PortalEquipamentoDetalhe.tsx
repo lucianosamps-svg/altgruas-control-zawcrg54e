@@ -116,7 +116,7 @@ export default function PortalEquipamentoDetalhe() {
             className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-8 shadow-sm"
           >
             <Link to="/portal/relatorios">
-              <FileText className="w-3.5 h-3.5 mr-1.5" /> Gerar Laudo PDF
+              <FileText className="w-3.5 h-3.5 mr-1.5" /> Relatório Técnico PDF
             </Link>
           </Button>
         </div>
