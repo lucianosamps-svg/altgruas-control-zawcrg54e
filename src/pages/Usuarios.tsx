@@ -570,7 +570,8 @@ export default function Usuarios() {
             Gestão de Usuários & Papéis
           </h2>
           <p className="text-xs md:text-sm text-slate-500">
-            Controle de acesso por papel: Técnico de Campo, Gestor de Frota e Administrador Geral.
+            Controle de acesso por papel: Técnico Especialista em Manutenção, Técnico de Diagnóstico
+            e Avaliação de Risco, Gestor de Frota e Administrador Geral.
           </p>
         </div>
 
@@ -693,12 +694,17 @@ export default function Usuarios() {
                     <SelectValue placeholder="Filtrar por Papel" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="todos">Todos os Papéis</SelectItem>
+                    <SelectItem value="all">Todos os papéis</SelectItem>
                     <SelectItem value="admin">Administrador Geral</SelectItem>
                     <SelectItem value="gestor">Gestor de Frota</SelectItem>
-                    <SelectItem value="tecnico">Técnico de Campo</SelectItem>
+                    <SelectItem value="tecnico_manutencao">
+                      Técnico Especialista em Manutenção
+                    </SelectItem>
+                    <SelectItem value="tecnico_diagnostico">
+                      Técnico de Diagnóstico e Avaliação de Risco
+                    </SelectItem>
                     <SelectItem value="construtora">Construtora (Portal)</SelectItem>
-                  </SelectContent>
+                  </SelectContent>{' '}
                 </Select>
               </div>
             </div>
@@ -801,7 +807,12 @@ export default function Usuarios() {
                                 <SelectContent>
                                   <SelectItem value="admin">Administrador Geral</SelectItem>
                                   <SelectItem value="gestor">Gestor de Frota</SelectItem>
-                                  <SelectItem value="tecnico">Técnico de Campo</SelectItem>
+                                  <SelectItem value="tecnico_manutencao">
+                                    Técnico Especialista em Manutenção
+                                  </SelectItem>
+                                  <SelectItem value="tecnico_diagnostico">
+                                    Técnico de Diagnóstico e Avaliação de Risco
+                                  </SelectItem>
                                   <SelectItem value="construtora">Construtora (Portal)</SelectItem>
                                 </SelectContent>
                               </Select>

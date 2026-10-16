@@ -174,7 +174,13 @@ export interface Documento {
   numeroRegistro?: string
 }
 
-export type PapelUsuario = 'tecnico' | 'gestor' | 'admin' | 'construtora'
+export type PapelUsuario =
+  | 'tecnico_manutencao'
+  | 'tecnico_diagnostico'
+  | 'tecnico' // Compatibilidade retroativa
+  | 'gestor'
+  | 'admin'
+  | 'construtora'
 
 export interface PerfilUsuario {
   id: string

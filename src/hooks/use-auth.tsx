@@ -34,9 +34,13 @@ interface AuthContextType {
   isAdmin: boolean
   isGestor: boolean
   isTecnico: boolean
+  isTecnicoManutencao: boolean
+  isTecnicoDiagnostico: boolean
   isConstrutora: boolean
   canManageUsers: boolean
   canManageFleet: boolean // Criar/editar obras, equipamentos, configs de alerta
+  canRegistrarEventos: boolean // Apenas Técnico Especialista em Manutenção + admin/gestor
+  canAcessarMatrizPop: boolean // Apenas Técnico de Diagnóstico e Avaliação de Risco + admin/gestor
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -99,7 +103,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             id: data.id,
             email: data.email || userEmail || '',
             nome: data.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário'),
-            papel: (data.papel as PapelUsuario) || 'tecnico',
+            papel: (data.papel as PapelUsuario) || 'tecnico_manutencao',
             construtoraId: data.construtora_id || undefined,
             construtoraNome,
             createdAt: data.created_at,
@@ -109,7 +113,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           // Fallback transitório enquanto a trigger grava
           const fallbackNome =
             userMetadata?.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário')
-          const fallbackPapel = (userMetadata?.papel as PapelUsuario) || 'tecnico'
+          const fallbackPapel = (userMetadata?.papel as PapelUsuario) || 'tecnico_manutencao'
           const fallbackCid = userMetadata?.construtora_id || undefined
           setProfile({
             id: userId,
@@ -185,7 +189,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     email: string,
     password: string,
     nome?: string,
-    papel: PapelUsuario = 'tecnico',
+    papel: PapelUsuario = 'tecnico_manutencao',
     construtoraId?: string,
   ) => {
     const nomeNormalizado = nome?.trim() || email.split('@')[0]
@@ -283,13 +287,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   // Helpers de permissão derivados
-  const role = profile?.papel || 'tecnico'
+  const role = profile?.papel || 'tecnico_manutencao'
   const isAdmin = role === 'admin'
   const isGestor = role === 'gestor'
-  const isTecnico = role === 'tecnico'
+  const isTecnicoManutencao = role === 'tecnico_manutencao' || role === 'tecnico'
+  const isTecnicoDiagnostico = role === 'tecnico_diagnostico'
+  const isTecnico = isTecnicoManutencao || isTecnicoDiagnostico
   const isConstrutora = role === 'construtora'
   const canManageUsers = isAdmin
   const canManageFleet = isAdmin || isGestor
+
+  // Requisito 3: APENAS Técnico Especialista em Manutenção (+ admin/gestor) pode registrar serviços
+  const canRegistrarEventos = isAdmin || isGestor || isTecnicoManutencao
+
+  // Requisito 4: APENAS Técnico de Diagnóstico e Avaliação de Risco (+ admin/gestor) acessa matriz 56 POPs
+  const canAcessarMatrizPop = isAdmin || isGestor || isTecnicoDiagnostico
 
   const value = useMemo(
     () => ({
@@ -308,9 +320,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isAdmin,
       isGestor,
       isTecnico,
+      isTecnicoManutencao,
+      isTecnicoDiagnostico,
       isConstrutora,
       canManageUsers,
       canManageFleet,
+      canRegistrarEventos,
+      canAcessarMatrizPop,
     }),
     [
       user,
@@ -325,9 +341,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isAdmin,
       isGestor,
       isTecnico,
+      isTecnicoManutencao,
+      isTecnicoDiagnostico,
       isConstrutora,
       canManageUsers,
       canManageFleet,
+      canRegistrarEventos,
+      canAcessarMatrizPop,
     ],
   )
 

@@ -7,7 +7,13 @@ interface RequestBody {
   email: string
   password?: string
   nome?: string
-  papel?: 'tecnico' | 'gestor' | 'admin' | 'construtora'
+  papel?:
+    | 'tecnico_manutencao'
+    | 'tecnico_diagnostico'
+    | 'tecnico'
+    | 'gestor'
+    | 'admin'
+    | 'construtora'
   construtora_id?: string | null
   emailRedirectTo?: string
 }
@@ -159,7 +165,10 @@ Deno.serve(async (req: Request) => {
     // AÇÃO: CREATE (Cadastrar novo usuário)
     // ==========================================
     const nome = (body.nome || '').trim() || emailLimpo.split('@')[0]
-    const papel = body.papel || 'tecnico'
+    let papel = body.papel || 'tecnico_manutencao'
+    if (papel === 'tecnico') {
+      papel = 'tecnico_manutencao'
+    }
     const construtoraId = body.construtora_id || null
     const senha = body.password
 
