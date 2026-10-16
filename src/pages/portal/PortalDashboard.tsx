@@ -645,6 +645,18 @@ export default function PortalDashboard() {
 
       {/* AVISO REGULATÓRIO / DISCLAIMER PORTAL */}
       <DisclaimerConformidade variant="box" />
+
+      {/* RODAPÉ DO PORTAL COM LINK PARA OS TERMOS DE USO */}
+      <div className="pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span>© {new Date().getFullYear()} AltGruas Control — Portal da Construtora</span>
+        <Link
+          to="/termos?modo=leitura"
+          className="text-[#0F4C5C] hover:text-[#FF8C42] hover:underline font-semibold flex items-center gap-1.5"
+        >
+          <FileCheck className="w-3.5 h-3.5 text-[#0F4C5C]" />
+          <span>Termos de Uso & Confidencialidade</span>
+        </Link>
+      </div>
     </div>
   )
 }

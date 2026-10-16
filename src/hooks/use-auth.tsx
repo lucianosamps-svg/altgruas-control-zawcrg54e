@@ -10,6 +10,12 @@ import React, {
 import { User, Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase/client'
 import { PerfilUsuario, PapelUsuario } from '@/types/prontuario'
+import {
+  verificarAceiteTermos,
+  registrarAceiteTermos as registrarAceiteTermosService,
+  limparCacheTermos,
+} from '@/services/termosService'
+import { VERSAO_TERMOS_ATUAL } from '@/data/termosUsoData'
 
 interface AuthContextType {
   user: User | null
@@ -30,6 +36,14 @@ interface AuthContextType {
   resetPasswordForEmail: (email: string) => Promise<{ error: any }>
   resendConfirmationEmail: (email: string) => Promise<{ error: any }>
   refreshProfile: () => Promise<void>
+  // Controle de aceite de Termos de Uso & Confidencialidade
+  termosAceitos: boolean | null
+  termosAceitosEm: string | null
+  verificandoTermos: boolean
+  erroVerificacaoTermos: string | null
+  versaoTermosVigente: string
+  aceitarTermos: () => Promise<{ sucesso: boolean; error?: string | null }>
+  reverificarTermos: () => Promise<boolean>
   // Helpers de permissão
   isAdmin: boolean
   isGestor: boolean
@@ -66,6 +80,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<PerfilUsuario | null>(null)
   const [loading, setLoading] = useState(true)
   const [hasAnyUser, setHasAnyUser] = useState<boolean | null>(null)
+  // Estado de aceite dos termos
+  const [termosAceitos, setTermosAceitos] = useState<boolean | null>(null)
+  const [termosAceitosEm, setTermosAceitosEm] = useState<string | null>(null)
+  const [verificandoTermos, setVerificandoTermos] = useState(false)
+  const [erroVerificacaoTermos, setErroVerificacaoTermos] = useState<string | null>(null)
 
   // Verifica se o banco já tem usuários cadastrados (útil para indicar o modo bootstrap na tela de login)
   const checkHasAnyUser = useCallback(async (): Promise<boolean> => {
@@ -137,6 +156,53 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     [],
   )
 
+  // Checa se o usuário atual já aceitou a versão vigente dos termos
+  const checarTermosUsuario = useCallback(async (userId: string): Promise<boolean> => {
+    setVerificandoTermos(true)
+    setErroVerificacaoTermos(null)
+    try {
+      const res = await verificarAceiteTermos(userId, VERSAO_TERMOS_ATUAL)
+      if (res.error) {
+        setErroVerificacaoTermos(
+          'Não foi possível verificar a assinatura dos Termos de Uso no servidor. Verifique sua conexão à internet.',
+        )
+        setTermosAceitos(false)
+        return false
+      }
+      setTermosAceitos(res.aceito)
+      setTermosAceitosEm(res.dataAceite || null)
+      return res.aceito
+    } catch (err: any) {
+      setErroVerificacaoTermos('Falha ao validar Termos de Uso com o servidor AltGruas.')
+      setTermosAceitos(false)
+      return false
+    } finally {
+      setVerificandoTermos(false)
+    }
+  }, [])
+
+  const reverificarTermos = useCallback(async (): Promise<boolean> => {
+    if (!user) return false
+    return await checarTermosUsuario(user.id)
+  }, [user, checarTermosUsuario])
+
+  const aceitarTermos = useCallback(async (): Promise<{
+    sucesso: boolean
+    error?: string | null
+  }> => {
+    if (!user) {
+      return { sucesso: false, error: 'Sessão de usuário não encontrada.' }
+    }
+    const res = await registrarAceiteTermosService(user.id, VERSAO_TERMOS_ATUAL)
+    if (res.sucesso) {
+      setTermosAceitos(true)
+      setTermosAceitosEm(res.dataAceite || new Date().toISOString())
+      setErroVerificacaoTermos(null)
+      return { sucesso: true }
+    }
+    return { sucesso: false, error: res.error }
+  }, [user])
+
   const refreshProfile = useCallback(async () => {
     if (user) {
       await fetchProfile(user.id, user.email, user.user_metadata)
@@ -152,15 +218,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(newSession?.user ?? null)
       if (newSession?.user) {
         // Disparar busca de perfil fora da função síncrona
-        fetchProfile(
-          newSession.user.id,
-          newSession.user.email,
-          newSession.user.user_metadata,
-        ).finally(() => {
+        Promise.all([
+          fetchProfile(newSession.user.id, newSession.user.email, newSession.user.user_metadata),
+          checarTermosUsuario(newSession.user.id),
+        ]).finally(() => {
           setLoading(false)
         })
       } else {
         setProfile(null)
+        setTermosAceitos(null)
+        setTermosAceitosEm(null)
         setLoading(false)
       }
     })
@@ -170,15 +237,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSession(initialSession)
       setUser(initialSession?.user ?? null)
       if (initialSession?.user) {
-        fetchProfile(
-          initialSession.user.id,
-          initialSession.user.email,
-          initialSession.user.user_metadata,
-        ).finally(() => {
+        Promise.all([
+          fetchProfile(
+            initialSession.user.id,
+            initialSession.user.email,
+            initialSession.user.user_metadata,
+          ),
+          checarTermosUsuario(initialSession.user.id),
+        ]).finally(() => {
           setLoading(false)
         })
       } else {
         setProfile(null)
+        setTermosAceitos(null)
+        setTermosAceitosEm(null)
         setLoading(false)
       }
     })
@@ -189,7 +261,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       subscription.unsubscribe()
     }
-  }, [fetchProfile, checkHasAnyUser])
+  }, [fetchProfile, checarTermosUsuario, checkHasAnyUser])
 
   // Cadastro de usuário
   const signUp = async (
@@ -240,7 +312,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!error && data?.user) {
       setSession(data.session)
       setUser(data.user)
-      await fetchProfile(data.user.id, data.user.email, data.user.user_metadata)
+      await Promise.all([
+        fetchProfile(data.user.id, data.user.email, data.user.user_metadata),
+        checarTermosUsuario(data.user.id),
+      ])
       await checkHasAnyUser()
     }
     return { error }
@@ -286,10 +361,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const signOut = async () => {
+    limparCacheTermos(user?.id)
     const { error } = await supabase.auth.signOut()
     setProfile(null)
     setUser(null)
     setSession(null)
+    setTermosAceitos(null)
+    setTermosAceitosEm(null)
+    setErroVerificacaoTermos(null)
     return { error }
   }
 
@@ -344,6 +423,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       resetPasswordForEmail,
       resendConfirmationEmail,
       refreshProfile,
+      termosAceitos,
+      termosAceitosEm,
+      verificandoTermos,
+      erroVerificacaoTermos,
+      versaoTermosVigente: VERSAO_TERMOS_ATUAL,
+      aceitarTermos,
+      reverificarTermos,
       isAdmin,
       isGestor,
       isTecnico,
@@ -370,6 +456,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       hasAnyUser,
       checkHasAnyUser,
       refreshProfile,
+      termosAceitos,
+      termosAceitosEm,
+      verificandoTermos,
+      erroVerificacaoTermos,
+      aceitarTermos,
+      reverificarTermos,
       resetPasswordForEmail,
       resendConfirmationEmail,
       isAdmin,

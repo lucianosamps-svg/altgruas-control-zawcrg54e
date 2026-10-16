@@ -529,9 +529,17 @@ export default function Login() {
         </div>
 
         {/* Rodapé externo discreto */}
-        <p className="text-center text-xs text-slate-400 mt-6">
-          © {new Date().getFullYear()} AltGruas Control · Gruas e Elevadores de Cremalheira
-        </p>
+        <div className="text-center text-xs text-slate-400 mt-6 space-y-1">
+          <p>© {new Date().getFullYear()} AltGruas Control · Gruas e Elevadores de Cremalheira</p>
+          <p>
+            <a
+              href="/termos?modo=leitura"
+              className="text-slate-500 hover:text-[#0F4C5C] underline transition-colors"
+            >
+              Termos de Uso & Confidencialidade
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   )

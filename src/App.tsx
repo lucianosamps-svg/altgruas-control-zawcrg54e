@@ -9,6 +9,7 @@ import Layout from '@/components/Layout'
 import { InstallPrompt } from '@/components/InstallPrompt'
 
 import Login from '@/pages/Login'
+import Termos from '@/pages/Termos'
 import Index from '@/pages/Index'
 import Equipamentos from '@/pages/Equipamentos'
 import EquipamentoDetalhe from '@/pages/EquipamentoDetalhe'
@@ -86,10 +87,11 @@ function MatrizPopRoute({ children }: { children: React.ReactElement }) {
 }
 
 // Rota protegida: se não estiver autenticado, vai para /login
+// Se autenticado MAS ainda não aceitou os termos vigentes, redireciona para /termos
 function ProtectedLayout() {
-  const { session, loading } = useAuth()
+  const { session, loading, termosAceitos, verificandoTermos } = useAuth()
 
-  if (loading) {
+  if (loading || (session && verificandoTermos && termosAceitos === null)) {
     return (
       <div className="min-h-screen bg-[#F5F7FA] flex flex-col items-center justify-center p-4">
         <div className="w-12 h-12 rounded-2xl bg-[#FF8C42] flex items-center justify-center text-white shadow-lg shadow-[#FF8C42]/30 mb-4 animate-bounce">
@@ -107,6 +109,11 @@ function ProtectedLayout() {
     return <Navigate to="/login" replace />
   }
 
+  // Gate obrigatório de Termos de Uso & Confidencialidade
+  if (termosAceitos === false) {
+    return <Navigate to="/termos" replace />
+  }
+
   return (
     <AppProvider>
       <Layout>
@@ -116,7 +123,31 @@ function ProtectedLayout() {
   )
 }
 
-// Rota pública de login: se já tiver sessão, redireciona direto para o Dashboard
+// Rota dos Termos: acessível tanto em modo leitura (pública/interna) quanto no fluxo de aceite obrigatório
+function TermosRoute() {
+  const { session, loading, termosAceitos, verificandoTermos } = useAuth()
+
+  if (loading || (session && verificandoTermos && termosAceitos === null)) {
+    return (
+      <div className="min-h-screen bg-[#F5F7FA] flex flex-col items-center justify-center p-4">
+        <Loader2 className="w-6 h-6 animate-spin text-[#0F4C5C]" />
+      </div>
+    )
+  }
+
+  // Se o usuário já estiver logado e já tiver aceito os termos,
+  // mas acessou a rota direta /termos SEM ?modo=leitura, redireciona para o app
+  const urlParams = new URLSearchParams(window.location.search)
+  const isModoLeitura = urlParams.get('modo') === 'leitura'
+
+  if (session && termosAceitos === true && !isModoLeitura) {
+    return <Navigate to="/" replace />
+  }
+
+  return <Termos />
+}
+
+// Rota pública de login: se já tiver sessão, redireciona para / (onde ProtectedLayout enviará a /termos ou app)
 function PublicLoginRoute() {
   const { session, loading } = useAuth()
 
@@ -143,6 +174,7 @@ const App = () => (
         <Sonner position="bottom-right" richColors />
         <Routes>
           <Route path="/login" element={<PublicLoginRoute />} />
+          <Route path="/termos" element={<TermosRoute />} />
 
           {/* Rotas protegidas dentro do Layout */}
           <Route element={<ProtectedLayout />}>

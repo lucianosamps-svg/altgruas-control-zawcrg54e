@@ -652,6 +652,13 @@ export default function Layout({ children }: LayoutProps) {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p>© {new Date().getFullYear()} AltGruas Control — Gruas e Elevadores de Cremalheira</p>
             <div className="flex items-center gap-3">
+              <Link
+                to="/termos?modo=leitura"
+                className="text-slate-600 hover:text-[#0F4C5C] hover:underline font-medium"
+              >
+                Termos de Uso & Confidencialidade
+              </Link>
+              <span>&bull;</span>
               <span>NR-18 &bull; NR-35</span>
               <span>&bull;</span>
               <span>v0.0.28</span>
