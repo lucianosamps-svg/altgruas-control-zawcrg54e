@@ -42,10 +42,12 @@ import {
 } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { ModalModelosEmail } from '@/components/ModalModelosEmail'
+import { ModalGerenciarObras } from '@/components/ModalGerenciarObras'
 
 export default function Usuarios() {
-  const { profile, isAdmin, isGestor, canManageUsers } = useAuth()
-  const { construtoras, adicionarConstrutora, recarregarConstrutoras } = useApp()
+  const { profile, isAdmin, isGestor, canManageUsers, canManageFleet } = useAuth()
+  const { construtoras, obras, equipamentos, adicionarConstrutora, recarregarConstrutoras } =
+    useApp()
   const [usuarios, setUsuarios] = useState<PerfilUsuario[]>([])
   const [loading, setLoading] = useState(true)
   const [busca, setBusca] = useState('')
@@ -53,6 +55,11 @@ export default function Usuarios() {
 
   // Abas de visualização (Usuários / Gestão de Construtoras)
   const [abaAtiva, setAbaAtiva] = useState<'usuarios' | 'construtoras'>('usuarios')
+
+  // Modal Gerenciador de Obras da Construtora
+  const [modalObrasConstrutoraOpen, setModalObrasConstrutoraOpen] = useState(false)
+  const [construtoraSelecionadaObras, setConstrutoraSelecionadaObras] =
+    useState<Construtora | null>(null)
 
   // Modal Modelos de E-mail
   const [modalTemplatesOpen, setModalTemplatesOpen] = useState(false)
@@ -198,6 +205,12 @@ export default function Usuarios() {
     } finally {
       setCriando(false)
     }
+  }
+
+  // Abrir Gerenciador de Obras para uma construtora
+  const handleAbrirGerenciadorObras = (c: Construtora) => {
+    setConstrutoraSelecionadaObras(c)
+    setModalObrasConstrutoraOpen(true)
   }
 
   // Criar construtora rápida
@@ -647,57 +660,98 @@ export default function Usuarios() {
             ) : (
               construtoras.map((c) => {
                 const usuariosDesta = usuarios.filter((u) => u.construtoraId === c.id)
+                const obrasDesta = obras.filter((o) => o.construtoraId === c.id)
+                const obrasIdsDesta = new Set(obrasDesta.map((o) => o.id))
+                const equipamentosDesta = equipamentos.filter((eq) => obrasIdsDesta.has(eq.obraId))
+
                 return (
                   <div
                     key={c.id}
-                    className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3"
+                    className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5 hover:shadow-md transition-all flex flex-col justify-between"
                   >
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center font-bold">
-                          <Building className="w-5 h-5" />
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center font-bold">
+                            <Building className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <h4 className="font-bold text-sm text-slate-900 leading-tight">
+                              {c.nome}
+                            </h4>
+                            {c.cnpj && (
+                              <span className="text-[11px] text-slate-500 font-mono">
+                                CNPJ: {c.cnpj}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-bold text-sm text-slate-900 leading-tight">
-                            {c.nome}
-                          </h4>
-                          {c.cnpj && (
-                            <span className="text-[11px] text-slate-500 font-mono">
-                              CNPJ: {c.cnpj}
-                            </span>
-                          )}
+                        <Badge variant="outline" className="text-[10px]">
+                          {usuariosDesta.length} usuário(s)
+                        </Badge>
+                      </div>
+
+                      {/* Resumo de Obras e Equipamentos */}
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                            Obras Vinculadas
+                          </span>
+                          <span className="text-base font-black text-[#0F4C5C]">
+                            {obrasDesta.length}
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/60">
+                          <span className="text-[10px] uppercase font-bold text-amber-700 block tracking-wider">
+                            Equipamentos
+                          </span>
+                          <span className="text-base font-black text-[#FF8C42]">
+                            {equipamentosDesta.length}
+                          </span>
                         </div>
                       </div>
-                      <Badge variant="outline" className="text-[10px]">
-                        {usuariosDesta.length} usuário(s)
-                      </Badge>
+
+                      <div className="space-y-1 text-xs text-slate-600 border-t border-slate-100 pt-2">
+                        {c.contato && (
+                          <p>
+                            Contato: <strong>{c.contato}</strong>
+                          </p>
+                        )}
+                        {c.email && (
+                          <p>
+                            E-mail: <span className="font-mono">{c.email}</span>
+                          </p>
+                        )}
+                        {c.telefone && (
+                          <p>
+                            Telefone: <span>{c.telefone}</span>
+                          </p>
+                        )}
+                        {c.endereco && (
+                          <p className="text-slate-500 text-[11px] line-clamp-1">{c.endereco}</p>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="space-y-1 text-xs text-slate-600 border-t border-slate-100 pt-2">
-                      {c.contato && (
-                        <p>
-                          Contato: <strong>{c.contato}</strong>
-                        </p>
-                      )}
-                      {c.email && (
-                        <p>
-                          E-mail: <span className="font-mono">{c.email}</span>
-                        </p>
-                      )}
-                      {c.telefone && (
-                        <p>
-                          Telefone: <span>{c.telefone}</span>
-                        </p>
-                      )}
-                      {c.endereco && <p className="text-slate-500 text-[11px]">{c.endereco}</p>}
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-slate-400">
+                    <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      <span
+                        className="text-[11px] text-slate-400 truncate max-w-[170px]"
+                        title={usuariosDesta.map((u) => u.nome).join(', ')}
+                      >
                         {usuariosDesta.length > 0
                           ? `Acessos: ${usuariosDesta.map((u) => u.nome).join(', ')}`
                           : 'Nenhum login criado'}
                       </span>
+
+                      {canManageFleet && (
+                        <Button
+                          onClick={() => handleAbrirGerenciadorObras(c)}
+                          size="sm"
+                          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-8 shadow-sm"
+                        >
+                          Gerenciar Obras ({obrasDesta.length})
+                        </Button>
+                      )}
                     </div>
                   </div>
                 )
@@ -959,6 +1013,16 @@ export default function Usuarios() {
 
       {/* MODAL DE MODELOS DE E-MAIL (NÍVEL 1) */}
       <ModalModelosEmail open={modalTemplatesOpen} onOpenChange={setModalTemplatesOpen} />
+
+      {/* MODAL GERENCIADOR DE OBRAS DA CONSTRUTORA */}
+      <ModalGerenciarObras
+        open={modalObrasConstrutoraOpen}
+        onOpenChange={(val) => {
+          setModalObrasConstrutoraOpen(val)
+          if (!val) setConstrutoraSelecionadaObras(null)
+        }}
+        construtora={construtoraSelecionadaObras}
+      />
     </div>
   )
 }

@@ -235,6 +235,51 @@ export async function salvarObra(obra: Obra): Promise<Obra> {
   return obra
 }
 
+export async function vincularObraConstrutora(
+  obraId: string,
+  construtoraId: string | null,
+  clienteNome?: string,
+): Promise<boolean> {
+  const client = supabase as any
+  const payload: any = {
+    construtora_id: construtoraId,
+    updated_at: new Date().toISOString(),
+  }
+  if (clienteNome) {
+    payload.cliente = clienteNome
+  }
+
+  const { error } = await client.from('obras').update(payload).eq('id', obraId)
+  if (error) {
+    console.error('Erro ao atualizar vinculo da obra no Supabase:', error)
+    return false
+  }
+  return true
+}
+
+export async function vincularObrasEmLote(
+  obrasIds: string[],
+  construtoraId: string | null,
+  clienteNome?: string,
+): Promise<boolean> {
+  if (obrasIds.length === 0) return true
+  const client = supabase as any
+  const payload: any = {
+    construtora_id: construtoraId,
+    updated_at: new Date().toISOString(),
+  }
+  if (clienteNome) {
+    payload.cliente = clienteNome
+  }
+
+  const { error } = await client.from('obras').update(payload).in('id', obrasIds)
+  if (error) {
+    console.error('Erro ao atualizar lote de obras no Supabase:', error)
+    return false
+  }
+  return true
+}
+
 // ----------------------------------------------------
 // EQUIPAMENTOS
 // ----------------------------------------------------

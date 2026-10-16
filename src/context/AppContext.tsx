@@ -16,6 +16,8 @@ import {
   salvarEquipamento,
   carregarObras,
   salvarObra,
+  vincularObraConstrutora,
+  vincularObrasEmLote,
   carregarConstrutoras,
   salvarConstrutora,
   excluirConstrutora,
@@ -46,6 +48,9 @@ interface AppContextType {
   atualizarEquipamento: (id: string, eq: Partial<Equipamento>) => void
   adicionarObra: (ob: Omit<Obra, 'id'>) => Obra
   atualizarObra: (id: string, ob: Partial<Obra>) => void
+  vincularObra: (obraId: string, construtoraId: string | null) => Promise<boolean>
+  vincularLoteObras: (obrasIds: string[], construtoraId: string | null) => Promise<boolean>
+  recarregarObras: () => Promise<void>
   adicionarConstrutora: (
     c: Omit<Construtora, 'id' | 'createdAt' | 'updatedAt'>,
   ) => Promise<Construtora | null>
@@ -300,6 +305,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return nova
   }, [])
 
+  const recarregarObras = useCallback(async () => {
+    const lista = await carregarObras()
+    setObras(lista)
+  }, [])
+
   const atualizarObra = useCallback((id: string, obData: Partial<Obra>) => {
     setObras((prev) => {
       const atualizados = prev.map((o) => {
@@ -313,6 +323,62 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return atualizados
     })
   }, [])
+
+  const vincularObra = useCallback(
+    async (obraId: string, construtoraId: string | null): Promise<boolean> => {
+      const construtoraAlvo = construtoraId
+        ? construtoras.find((c) => c.id === construtoraId)
+        : null
+      const novoNomeCliente = construtoraAlvo ? construtoraAlvo.nome : undefined
+
+      const ok = await vincularObraConstrutora(obraId, construtoraId, novoNomeCliente)
+      if (ok) {
+        setObras((prev) =>
+          prev.map((o) => {
+            if (o.id === obraId) {
+              return {
+                ...o,
+                construtoraId: construtoraId || undefined,
+                cliente: novoNomeCliente || o.cliente,
+              }
+            }
+            return o
+          }),
+        )
+      }
+      return ok
+    },
+    [construtoras],
+  )
+
+  const vincularLoteObras = useCallback(
+    async (obrasIds: string[], construtoraId: string | null): Promise<boolean> => {
+      if (obrasIds.length === 0) return true
+      const construtoraAlvo = construtoraId
+        ? construtoras.find((c) => c.id === construtoraId)
+        : null
+      const novoNomeCliente = construtoraAlvo ? construtoraAlvo.nome : undefined
+
+      const ok = await vincularObrasEmLote(obrasIds, construtoraId, novoNomeCliente)
+      if (ok) {
+        const idSet = new Set(obrasIds)
+        setObras((prev) =>
+          prev.map((o) => {
+            if (idSet.has(o.id)) {
+              return {
+                ...o,
+                construtoraId: construtoraId || undefined,
+                cliente: novoNomeCliente || o.cliente,
+              }
+            }
+            return o
+          }),
+        )
+      }
+      return ok
+    },
+    [construtoras],
+  )
 
   const adicionarEvento = useCallback((evtData: Omit<Evento, 'id'>): Evento => {
     const id =
@@ -644,6 +710,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         atualizarEquipamento,
         adicionarObra,
         atualizarObra,
+        vincularObra,
+        vincularLoteObras,
+        recarregarObras,
         adicionarConstrutora,
         atualizarConstrutora,
         removerConstrutora,
