@@ -60,6 +60,7 @@ import { ModalNovoUsuario, UsuarioCriadoSucessoInfo } from '@/components/ModalNo
 import { ModalLinkAtivacao } from '@/components/ModalLinkAtivacao'
 import { ModalDetalheUsuario } from '@/components/ModalDetalheUsuario'
 import { ModalDetalhesConstrutora } from '@/components/ModalDetalhesConstrutora'
+import { ModalConviteUsuario, ConviteUsuarioTarget } from '@/components/ModalConviteUsuario'
 
 export default function Usuarios() {
   const { profile, isAdmin, isGestor, canManageUsers, canManageFleet } = useAuth()
@@ -110,6 +111,10 @@ export default function Usuarios() {
   // Modal com Link de Ativação / Sucesso de Cadastro
   const [modalLinkOpen, setModalLinkOpen] = useState(false)
   const [usuarioCriadoInfo, setUsuarioCriadoInfo] = useState<UsuarioCriadoSucessoInfo | null>(null)
+
+  // Modal de Convite Personalizado
+  const [modalConviteOpen, setModalConviteOpen] = useState(false)
+  const [usuarioParaConvite, setUsuarioParaConvite] = useState<ConviteUsuarioTarget | null>(null)
 
   // Estado de reenvio de confirmação
   const [reenviandoEmail, setReenviandoEmail] = useState<string | null>(null)
@@ -220,11 +225,42 @@ export default function Usuarios() {
   // Callback disparado quando um usuário for cadastrado com sucesso pelo modal
   const handleUsuarioCriadoSucesso = async (info: UsuarioCriadoSucessoInfo) => {
     setUsuarioCriadoInfo(info)
-    if (info.link) {
-      setModalLinkOpen(true)
-    }
+    // Abre diretamente o fluxo rico de convite personalizado com os dados do usuário cadastrado
+    setUsuarioParaConvite({
+      id: info.id,
+      nome: info.nome,
+      email: info.email,
+      papel: info.papel,
+      construtoraId: info.construtoraId,
+      construtoraNome: info.construtoraNome,
+      isConfirmed: false,
+      linkAtivacao: info.link,
+    })
+    setModalConviteOpen(true)
     // Recarrega a lista de usuários no estado da página
     await carregarUsuarios()
+  }
+
+  // Abrir modal de convite personalizado para qualquer usuário da lista
+  const handleAbrirConvite = (u: PerfilUsuario) => {
+    // Busca telefone da construtora se houver
+    let tel: string | undefined = undefined
+    if (u.construtoraId) {
+      const c = construtoras.find((item) => item.id === u.construtoraId)
+      tel = c?.telefone
+    }
+
+    setUsuarioParaConvite({
+      id: u.id,
+      nome: u.nome,
+      email: u.email,
+      papel: u.papel,
+      construtoraId: u.construtoraId,
+      construtoraNome: u.construtoraNome,
+      isConfirmed: u.isConfirmed,
+      telefone: tel,
+    })
+    setModalConviteOpen(true)
   }
 
   // Abrir modal de criação geral de usuário (tela /usuarios)
@@ -259,6 +295,32 @@ export default function Usuarios() {
     } else {
       // Se não encontrou no cache, chaveia para a aba Construtoras
       setAbaAtiva('construtoras')
+    }
+  }
+
+  // Callback quando usuário for confirmado pelo modal de convite
+  const handleUsuarioConfirmadoNoConvite = (userId: string, email: string) => {
+    setUsuarios((prev) =>
+      prev.map((item) =>
+        item.id === userId || item.email === email
+          ? {
+              ...item,
+              isConfirmed: true,
+              emailConfirmedAt: new Date().toISOString(),
+            }
+          : item,
+      ),
+    )
+    if (usuarioEmDetalhe && (usuarioEmDetalhe.id === userId || usuarioEmDetalhe.email === email)) {
+      setUsuarioEmDetalhe((prev) =>
+        prev
+          ? {
+              ...prev,
+              isConfirmed: true,
+              emailConfirmedAt: new Date().toISOString(),
+            }
+          : null,
+      )
     }
   }
 
@@ -1009,11 +1071,23 @@ export default function Usuarios() {
                                       className={`w-3 h-3 ${isConfirmando ? 'animate-spin' : ''}`}
                                     />
                                     <span className="hidden sm:inline">
-                                      {isConfirmando ? 'Confirmando...' : 'Confirmar e-mail agora'}
+                                      {isConfirmando ? 'Confirmando...' : 'Confirmar e-mail'}
                                     </span>
                                     <span className="sm:hidden">Confirmar</span>
                                   </Button>
                                 )}
+
+                                {/* Botão Convidar (Personalizado) */}
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() => handleAbrirConvite(u)}
+                                  className="h-8 px-2.5 text-[11px] font-bold bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white gap-1 shadow-sm"
+                                  title="Gerar convite personalizado para WhatsApp, PDF ou cópia de texto"
+                                >
+                                  <Send className="w-3 h-3 text-[#FF8C42]" />
+                                  <span>Convidar</span>
+                                </Button>
 
                                 {/* Botão Reenviar Confirmação de E-mail */}
                                 <Button
@@ -1021,13 +1095,13 @@ export default function Usuarios() {
                                   size="sm"
                                   disabled={isReenviando || isConfirmando}
                                   onClick={() => handleReenviarConfirmacao(u)}
-                                  className="h-8 px-2.5 text-[11px] font-bold border-amber-300 text-amber-800 hover:bg-amber-50 hover:border-amber-400 gap-1"
+                                  className="h-8 px-2 text-[11px] font-bold border-amber-300 text-amber-800 hover:bg-amber-50 hover:border-amber-400 gap-1"
                                   title="Reenviar e-mail com link de confirmação/ativação oficial AltGruas"
                                 >
                                   <Send
                                     className={`w-3 h-3 ${isReenviando ? 'animate-pulse' : ''}`}
                                   />
-                                  <span className="hidden sm:inline">
+                                  <span className="hidden xl:inline">
                                     {isReenviando ? 'Enviando...' : 'Reenviar'}
                                   </span>
                                 </Button>
@@ -1578,6 +1652,19 @@ export default function Usuarios() {
         open={modalLinkOpen}
         onOpenChange={setModalLinkOpen}
         usuarioInfo={usuarioCriadoInfo}
+        onAbrirConvitePersonalizado={(info) => {
+          setUsuarioParaConvite({
+            id: info.id,
+            nome: info.nome,
+            email: info.email,
+            papel: info.papel,
+            construtoraId: info.construtoraId,
+            construtoraNome: info.construtoraNome,
+            isConfirmed: false,
+            linkAtivacao: info.link,
+          })
+          setModalConviteOpen(true)
+        }}
       />
 
       {/* MODAL DETALHE DE USUÁRIO (NAVEGAÇÃO CRUZADA) */}
@@ -1592,6 +1679,7 @@ export default function Usuarios() {
         isAdmin={isAdmin}
         isGestor={isGestor}
         currentUserId={profile?.id}
+        onAbrirConvite={handleAbrirConvite}
         onConfirmarEmailAgora={handleConfirmarEmailAgora}
         onReenviarConfirmacao={handleReenviarConfirmacao}
         onAlterarPapel={async (uid, novoPapel, novoCid) => {
@@ -1631,6 +1719,19 @@ export default function Usuarios() {
         onNovoUsuario={(c) => handleAbrirModalNovoParaConstrutora(c)}
         onExcluir={(c) => handleAbrirConfirmacaoExclusaoConstrutora(c)}
         onSelecionarUsuario={(u) => handleAbrirDetalhesUsuario(u)}
+      />
+
+      {/* MODAL DE CONVITE PERSONALIZADO (NOVO FLUXO) */}
+      <ModalConviteUsuario
+        open={modalConviteOpen}
+        onOpenChange={(aberto) => {
+          setModalConviteOpen(aberto)
+          if (!aberto) setUsuarioParaConvite(null)
+        }}
+        usuario={usuarioParaConvite}
+        construtoras={construtoras}
+        canConfirmAdmin={canManageUsers}
+        onUsuarioConfirmado={handleUsuarioConfirmadoNoConvite}
       />
     </div>
   )

@@ -23,9 +23,12 @@ import {
 import { toast } from 'sonner'
 
 export interface UsuarioCriadoSucessoInfo {
+  id?: string
   nome: string
   email: string
   papel: PapelUsuario
+  construtoraId?: string
+  construtoraNome?: string
   link?: string | null
   aviso?: string
 }
@@ -167,9 +170,12 @@ export function ModalNovoUsuario({
       })
 
       const infoSucesso: UsuarioCriadoSucessoInfo = {
+        id: res.userId,
         nome: nomeLimpo,
         email: emailLimpo,
         papel,
+        construtoraId: papel === 'construtora' ? construtoraAlvoId : undefined,
+        construtoraNome: papel === 'construtora' ? nomeConstrutoraAlvo : undefined,
         link: res.confirmationLink,
         aviso: res.aviso,
       }

@@ -47,6 +47,7 @@ export interface ModalDetalheUsuarioProps {
   isAdmin: boolean
   isGestor: boolean
   currentUserId?: string
+  onAbrirConvite?: (usuario: PerfilUsuario) => void
   onConfirmarEmailAgora?: (usuario: PerfilUsuario) => Promise<void>
   onReenviarConfirmacao?: (usuario: PerfilUsuario) => Promise<void>
   onAlterarPapel?: (
@@ -66,6 +67,7 @@ export function ModalDetalheUsuario({
   isAdmin,
   isGestor,
   currentUserId,
+  onAbrirConvite,
   onConfirmarEmailAgora,
   onReenviarConfirmacao,
   onAlterarPapel,
@@ -309,6 +311,21 @@ export function ModalDetalheUsuario({
                         <span>{confirmando ? 'Confirmando...' : 'Confirmar e-mail agora'}</span>
                       </Button>
                     )}
+                    {onAbrirConvite && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          onOpenChange(false)
+                          onAbrirConvite(usuario)
+                        }}
+                        className="h-7 px-2.5 text-[11px] font-bold bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white gap-1.5 shadow-sm"
+                        title="Abrir convite personalizado completo (WhatsApp, PDF, cópia)"
+                      >
+                        <Send className="w-3 h-3 text-[#FF8C42]" />
+                        <span>Gerar Convite</span>
+                      </Button>
+                    )}
                     <Button
                       type="button"
                       variant="outline"
@@ -319,7 +336,7 @@ export function ModalDetalheUsuario({
                       title="Reenviar e-mail de ativação automático"
                     >
                       <Send className={`w-3 h-3 ${reenviando ? 'animate-pulse' : ''}`} />
-                      <span>{reenviando ? 'Enviando...' : 'Reenviar Confirmação'}</span>
+                      <span>{reenviando ? 'Enviando...' : 'Reenviar'}</span>
                     </Button>
                   </div>
                 </div>

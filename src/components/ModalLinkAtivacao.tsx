@@ -29,9 +29,15 @@ interface ModalLinkAtivacaoProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   usuarioInfo: UsuarioCriadoSucessoInfo | null
+  onAbrirConvitePersonalizado?: (info: UsuarioCriadoSucessoInfo) => void
 }
 
-export function ModalLinkAtivacao({ open, onOpenChange, usuarioInfo }: ModalLinkAtivacaoProps) {
+export function ModalLinkAtivacao({
+  open,
+  onOpenChange,
+  usuarioInfo,
+  onAbrirConvitePersonalizado,
+}: ModalLinkAtivacaoProps) {
   if (!usuarioInfo) return null
 
   const getPapelBadge = (papel: PapelUsuario) => {
@@ -150,7 +156,22 @@ export function ModalLinkAtivacao({ open, onOpenChange, usuarioInfo }: ModalLink
           )}
         </div>
 
-        <DialogFooter className="border-t pt-3 mt-2">
+        <DialogFooter className="border-t pt-3 mt-2 flex items-center justify-between">
+          {onAbrirConvitePersonalizado ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold text-xs"
+              onClick={() => {
+                onOpenChange(false)
+                onAbrirConvitePersonalizado(usuarioInfo)
+              }}
+            >
+              Abrir Convite Completo
+            </Button>
+          ) : (
+            <div />
+          )}
           <Button
             type="button"
             className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
