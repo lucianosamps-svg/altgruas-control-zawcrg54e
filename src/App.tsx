@@ -5,6 +5,7 @@ import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AppProvider } from '@/context/AppContext'
 import Layout from '@/components/Layout'
+import { InstallPrompt } from '@/components/InstallPrompt'
 
 import Index from '@/pages/Index'
 import Equipamentos from '@/pages/Equipamentos'
@@ -39,6 +40,7 @@ const App = () => (
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <InstallPrompt />
       </TooltipProvider>
     </BrowserRouter>
   </AppProvider>

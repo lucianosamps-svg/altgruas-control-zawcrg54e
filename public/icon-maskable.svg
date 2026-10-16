@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgMaskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F4C5C" />
+      <stop offset="100%" stop-color="#092B34" />
+    </linearGradient>
+    <linearGradient id="orangeMaskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9F5A" />
+      <stop offset="100%" stop-color="#FF8C42" />
+    </linearGradient>
+  </defs>
+
+  <!-- Fundo 100% preenchido sem cantos arredondados para safe-zone de maskable icons -->
+  <rect width="512" height="512" fill="url(#bgMaskGrad)" />
+
+  <!-- Conteúdo centralizado e dimensionado a ~75% para ficar seguro no círculo/squircle de corte -->
+  <g transform="translate(64, 52) scale(0.75)">
+    <!-- Base de fundação da grua -->
+    <rect x="180" y="440" width="152" height="16" rx="4" fill="#FF8C42" />
+    <path d="M196 440 L212 400 H300 L316 440 Z" fill="#FF8C42" fill-opacity="0.9" />
+
+    <!-- Mastro vertical da grua -->
+    <rect x="226" y="160" width="10" height="240" rx="3" fill="#ffffff" />
+    <rect x="276" y="160" width="10" height="240" rx="3" fill="#ffffff" />
+
+    <!-- Treliçado diagonal -->
+    <g stroke="#ffffff" stroke-width="5" stroke-linecap="round">
+      <line x1="236" y1="170" x2="276" y2="210" />
+      <line x1="276" y1="170" x2="236" y2="210" />
+      <line x1="236" y1="210" x2="276" y2="250" />
+      <line x1="276" y1="210" x2="236" y2="250" />
+      <line x1="236" y1="250" x2="276" y2="290" />
+      <line x1="276" y1="250" x2="236" y2="290" />
+      <line x1="236" y1="290" x2="276" y2="330" />
+      <line x1="276" y1="290" x2="236" y2="330" />
+      <line x1="236" y1="330" x2="276" y2="370" />
+      <line x1="276" y1="330" x2="236" y2="370" />
+      <line x1="236" y1="370" x2="276" y2="400" />
+      <line x1="276" y1="370" x2="236" y2="400" />
+    </g>
+
+    <!-- Cabine de comando -->
+    <rect x="210" y="166" width="34" height="42" rx="6" fill="url(#orangeMaskGrad)" />
+    <rect x="214" y="172" width="16" height="20" rx="3" fill="#ffffff" />
+
+    <!-- Cúspide e lanças -->
+    <polygon points="256,86 242,160 270,160" fill="url(#orangeMaskGrad)" />
+    <rect x="242" y="152" width="194" height="12" rx="3" fill="url(#orangeMaskGrad)" />
+    <rect x="110" y="152" width="134" height="12" rx="3" fill="url(#orangeMaskGrad)" />
+
+    <!-- Contrapesos -->
+    <rect x="114" y="164" width="46" height="28" rx="4" fill="#E2E8F0" />
+    <rect x="118" y="167" width="38" height="22" rx="2" fill="#94A3B8" />
+
+    <!-- Cabos -->
+    <line x1="256" y1="88" x2="416" y2="152" stroke="#FF8C42" stroke-width="4" stroke-linecap="round" />
+    <line x1="256" y1="88" x2="330" y2="152" stroke="#FF8C42" stroke-width="3" stroke-linecap="round" stroke-dasharray="4,4" />
+    <line x1="256" y1="88" x2="136" y2="152" stroke="#FF8C42" stroke-width="4" stroke-linecap="round" />
+
+    <!-- Trolley e gancho -->
+    <rect x="348" y="162" width="28" height="14" rx="3" fill="#ffffff" />
+    <line x1="362" y1="176" x2="362" y2="242" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+    <path d="M358 242 h8 v14 c0 6 -5 10 -11 10 c-6 0 -11 -4 -11 -10 c0 -3 2 -5 5 -5 c3 0 5 2 5 5 c0 2 2 4 4 4 c3 0 4 -2 4 -5 Z" fill="#FF8C42" />
+
+    <!-- Emblema de Segurança -->
+    <g transform="translate(366, 366)">
+      <circle cx="40" cy="40" r="44" fill="#FF8C42" />
+      <circle cx="40" cy="40" r="38" fill="#0F4C5C" />
+      <path d="M40 22 L56 28 V43 C56 53 49 61 40 64 C31 61 24 53 24 43 V28 Z" fill="#FF8C42" />
+      <path d="M33 42 L38 47 L48 35" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>

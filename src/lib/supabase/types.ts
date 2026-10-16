@@ -5,11 +5,306 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '14.5'
+    PostgrestVersion: '14.17'
   }
   public: {
     Tables: {
-      [_ in never]: never
+      alerta_configs: {
+        Row: {
+          alertas_resolvidos: Json
+          id: string
+          intervalo_preventiva_horas: number
+          intervalo_preventiva_meses: number
+          limiar_atencao_dias: number
+          limiar_critico_dias: number
+          limiar_moderado_dias: number
+          updated_at: string
+        }
+        Insert: {
+          alertas_resolvidos?: Json
+          id?: string
+          intervalo_preventiva_horas?: number
+          intervalo_preventiva_meses?: number
+          limiar_atencao_dias?: number
+          limiar_critico_dias?: number
+          limiar_moderado_dias?: number
+          updated_at?: string
+        }
+        Update: {
+          alertas_resolvidos?: Json
+          id?: string
+          intervalo_preventiva_horas?: number
+          intervalo_preventiva_meses?: number
+          limiar_atencao_dias?: number
+          limiar_critico_dias?: number
+          limiar_moderado_dias?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      documentos: {
+        Row: {
+          arquivo_url: string | null
+          created_at: string | null
+          data_emissao: string | null
+          equipamento_id: string
+          id: string
+          nome_arquivo: string
+          numero_registro: string | null
+          tamanho: string | null
+          tipo: string
+          updated_at: string
+          validade: string | null
+        }
+        Insert: {
+          arquivo_url?: string | null
+          created_at?: string | null
+          data_emissao?: string | null
+          equipamento_id: string
+          id?: string
+          nome_arquivo?: string
+          numero_registro?: string | null
+          tamanho?: string | null
+          tipo: string
+          updated_at?: string
+          validade?: string | null
+        }
+        Update: {
+          arquivo_url?: string | null
+          created_at?: string | null
+          data_emissao?: string | null
+          equipamento_id?: string
+          id?: string
+          nome_arquivo?: string
+          numero_registro?: string | null
+          tamanho?: string | null
+          tipo?: string
+          updated_at?: string
+          validade?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'documentos_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamentos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      equipamentos: {
+        Row: {
+          altura_maxima: string
+          altura_maxima_m: number | null
+          ano_fabricacao: number | null
+          capacidade_carga: string
+          capacidade_kg: number | null
+          created_at: string | null
+          data_aquisicao: string | null
+          fabricante: string
+          horas_uso: number
+          id: string
+          modelo: string
+          numero_serie: string
+          obra_atual_id: string | null
+          responsavel_tecnico: string
+          status: string | null
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          altura_maxima?: string
+          altura_maxima_m?: number | null
+          ano_fabricacao?: number | null
+          capacidade_carga?: string
+          capacidade_kg?: number | null
+          created_at?: string | null
+          data_aquisicao?: string | null
+          fabricante: string
+          horas_uso?: number
+          id?: string
+          modelo: string
+          numero_serie: string
+          obra_atual_id?: string | null
+          responsavel_tecnico?: string
+          status?: string | null
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          altura_maxima?: string
+          altura_maxima_m?: number | null
+          ano_fabricacao?: number | null
+          capacidade_carga?: string
+          capacidade_kg?: number | null
+          created_at?: string | null
+          data_aquisicao?: string | null
+          fabricante?: string
+          horas_uso?: number
+          id?: string
+          modelo?: string
+          numero_serie?: string
+          obra_atual_id?: string | null
+          responsavel_tecnico?: string
+          status?: string | null
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'equipamentos_obra_atual_id_fkey'
+            columns: ['obra_atual_id']
+            isOneToOne: false
+            referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      eventos: {
+        Row: {
+          causa: string | null
+          created_at: string | null
+          custo: number | null
+          data: string
+          descricao: string | null
+          equipamento_id: string
+          horas_uso: number | null
+          id: string
+          pecas: Json
+          problema: string | null
+          providencias: string | null
+          solucao: string | null
+          tecnico: string | null
+          tipo: string
+          titulo: string
+          updated_at: string
+        }
+        Insert: {
+          causa?: string | null
+          created_at?: string | null
+          custo?: number | null
+          data: string
+          descricao?: string | null
+          equipamento_id: string
+          horas_uso?: number | null
+          id?: string
+          pecas?: Json
+          problema?: string | null
+          providencias?: string | null
+          solucao?: string | null
+          tecnico?: string | null
+          tipo: string
+          titulo?: string
+          updated_at?: string
+        }
+        Update: {
+          causa?: string | null
+          created_at?: string | null
+          custo?: number | null
+          data?: string
+          descricao?: string | null
+          equipamento_id?: string
+          horas_uso?: number | null
+          id?: string
+          pecas?: Json
+          problema?: string | null
+          providencias?: string | null
+          solucao?: string | null
+          tecnico?: string | null
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'eventos_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamentos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      fotos: {
+        Row: {
+          arquivo_url: string
+          created_at: string | null
+          data_hora: string | null
+          evento_id: string | null
+          id: string
+          latitude: number | null
+          legenda: string | null
+          local: string
+          longitude: number | null
+        }
+        Insert: {
+          arquivo_url: string
+          created_at?: string | null
+          data_hora?: string | null
+          evento_id?: string | null
+          id?: string
+          latitude?: number | null
+          legenda?: string | null
+          local?: string
+          longitude?: number | null
+        }
+        Update: {
+          arquivo_url?: string
+          created_at?: string | null
+          data_hora?: string | null
+          evento_id?: string | null
+          id?: string
+          latitude?: number | null
+          legenda?: string | null
+          local?: string
+          longitude?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'fotos_evento_id_fkey'
+            columns: ['evento_id']
+            isOneToOne: false
+            referencedRelation: 'eventos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      obras: {
+        Row: {
+          cliente: string
+          contato: string | null
+          created_at: string | null
+          data_inicio: string | null
+          endereco: string | null
+          id: string
+          nome: string
+          responsavel_tecnico: string | null
+          updated_at: string
+        }
+        Insert: {
+          cliente?: string
+          contato?: string | null
+          created_at?: string | null
+          data_inicio?: string | null
+          endereco?: string | null
+          id?: string
+          nome: string
+          responsavel_tecnico?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cliente?: string
+          contato?: string | null
+          created_at?: string | null
+          data_inicio?: string | null
+          endereco?: string | null
+          id?: string
+          nome?: string
+          responsavel_tecnico?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
