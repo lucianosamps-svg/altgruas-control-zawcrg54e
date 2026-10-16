@@ -294,4 +294,16 @@
   .animate-spotlight {
     animation: spotlight 2s ease forwards;
   }
+
+  /* Otimização de campo: alvos de toque mínimos de 48px e alto contraste ao sol (Item 9 UX) */
+  .field-touch-target {
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  /* Legibilidade de campo sob luz solar */
+  .field-sun-contrast {
+    color: #0f172a;
+    font-weight: 600;
+  }
 }

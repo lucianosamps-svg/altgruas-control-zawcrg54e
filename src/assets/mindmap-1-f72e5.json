@@ -1,0 +1,142 @@
+{
+  "colorOverridesByNodeId": {},
+  "mindmap": {
+    "version": "1",
+    "title": "Navegação AltGruas Control",
+    "layoutMode": "distributed",
+    "tree": {
+      "id": "root",
+      "label": "AltGruas Control",
+      "children": [
+        {
+          "id": "entrada",
+          "label": "Entrada e Acesso",
+          "children": [
+            {
+              "id": "login",
+              "label": "Login: e-mail e senha"
+            },
+            {
+              "id": "recuperacao",
+              "label": "Recuperação de senha"
+            },
+            {
+              "id": "suporte_acesso",
+              "label": "Contato com administração"
+            },
+            {
+              "id": "previa",
+              "label": "Valor e funcionalidades"
+            },
+            {
+              "id": "pwa",
+              "label": "Convite de instalação PWA"
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "label": "Início (Home)",
+          "children": [
+            {
+              "id": "meus_equipamentos",
+              "label": "Lista de equipamentos e status"
+            },
+            {
+              "id": "alertas",
+              "label": "Alertas: inspeções e ocorrências"
+            },
+            {
+              "id": "pendencias",
+              "label": "Registros pendentes de sincronização"
+            },
+            {
+              "id": "atalho_ocorrencia",
+              "label": "Acesso rápido: registrar ocorrência"
+            }
+          ]
+        },
+        {
+          "id": "registrar",
+          "label": "Registrar (Fluxo Central)",
+          "children": [
+            {
+              "id": "passo1",
+              "label": "Passo 1: Escolher equipamento"
+            },
+            {
+              "id": "passo2",
+              "label": "Passo 2: Tipo de registro"
+            },
+            {
+              "id": "passo3",
+              "label": "Passo 3: Formulário de campo"
+            },
+            {
+              "id": "rascunho",
+              "label": "Salvamento automático de rascunho"
+            }
+          ]
+        },
+        {
+          "id": "historico",
+          "label": "Histórico e Prontuário",
+          "children": [
+            {
+              "id": "linha_tempo",
+              "label": "Linha do tempo por equipamento"
+            },
+            {
+              "id": "filtros",
+              "label": "Filtros: obra, tipo, período, responsável"
+            },
+            {
+              "id": "documentos",
+              "label": "Documentos: ART, laudo, entrega técnica"
+            }
+          ]
+        },
+        {
+          "id": "acompanhamento",
+          "label": "Acompanhamento (Gestão)",
+          "children": [
+            {
+              "id": "indicadores",
+              "label": "Indicadores Projeto NeRo"
+            },
+            {
+              "id": "painel",
+              "label": "Painel por obra e equipamento"
+            },
+            {
+              "id": "acoes",
+              "label": "Ações corretivas e prazos"
+            }
+          ]
+        },
+        {
+          "id": "configuracoes",
+          "label": "Configurações e Governança",
+          "children": [
+            {
+              "id": "perfil",
+              "label": "Perfil do usuário"
+            },
+            {
+              "id": "sincronizacao",
+              "label": "Status de sincronização offline"
+            },
+            {
+              "id": "versoes",
+              "label": "Versões dos POPs e documentos"
+            },
+            {
+              "id": "contato",
+              "label": "Suporte e contato"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

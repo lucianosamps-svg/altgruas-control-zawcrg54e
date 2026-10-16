@@ -60,7 +60,9 @@ import {
   Search,
   Sparkles,
   UserCheck,
+  ShieldAlert,
 } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 interface ModalRegistroEventoProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -152,8 +154,12 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     return []
   }, [isAdmin, isGestor, isTecnicoManutencao, isOperador, isSinaleiro, isSST])
 
-  // Etapas: 1 (Equipamento), 2 (Tipo & Dados & Checklist), 3 (Fotos & Revisão)
+  // Etapas: 1 (Equipamento), 2 (Tipo de Registro), 3 (Formulário de Campo & Checklist & Fotos)
+  // Permite fluxo em até 3 toques: toque 1 (escolhe equipamento) -> toque 2 (escolhe tipo) -> toque 3 (abre direto o formulário pré-preenchido)
   const [etapa, setEtapa] = useState<1 | 2 | 3>(1)
+
+  // Chave do rascunho automático em localStorage
+  const DRAFT_KEY = 'altgruas_registro_draft_v1'
 
   // Estado do formulário
   const [equipamentoId, setEquipamentoId] = useState<string>(equipamentoIdInicial || '')
@@ -165,6 +171,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   const [data, setData] = useState(new Date().toISOString().split('T')[0])
   const [horasUso, setHorasUso] = useState<number>(0)
   const [custo, setCusto] = useState<number>(0)
+  const [hasDraft, setHasDraft] = useState(false)
 
   // Campo NeRo: Operação Interrompida
   const [operacaoInterrompida, setOperacaoInterrompida] = useState(false)
@@ -255,16 +262,106 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     }
   }, [open])
 
+  // Efeito de auto-salvamento de rascunho em background durante o preenchimento (campo sob sol e luvas)
+  React.useEffect(() => {
+    if (!open) return
+    if (!equipamentoId && !descricao && !problema) return
+
+    const timer = setTimeout(() => {
+      try {
+        const rascunho = {
+          equipamentoId,
+          tipo,
+          tipoRegistroNeRo,
+          titulo,
+          descricao,
+          tecnico,
+          horasUso,
+          custo,
+          problema,
+          causa,
+          solucao,
+          providencias,
+          operacaoInterrompida,
+          data,
+          atualizadoEm: new Date().toISOString(),
+        }
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(rascunho))
+      } catch {
+        // ignore
+      }
+    }, 1200)
+
+    return () => clearTimeout(timer)
+  }, [
+    open,
+    equipamentoId,
+    tipo,
+    tipoRegistroNeRo,
+    titulo,
+    descricao,
+    tecnico,
+    horasUso,
+    custo,
+    problema,
+    causa,
+    solucao,
+    providencias,
+    operacaoInterrompida,
+    data,
+  ])
+
+  // Restaurar rascunho salvo
+  const handleRestaurarRascunho = () => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY)
+      if (raw) {
+        const d = JSON.parse(raw)
+        if (d.equipamentoId) setEquipamentoId(d.equipamentoId)
+        if (d.tipo) setTipo(d.tipo)
+        if (d.tipoRegistroNeRo) setTipoRegistroNeRo(d.tipoRegistroNeRo)
+        if (d.titulo) setTitulo(d.titulo)
+        if (d.descricao) setDescricao(d.descricao)
+        if (d.horasUso) setHorasUso(d.horasUso)
+        if (d.custo) setCusto(d.custo)
+        if (d.problema) setProblema(d.problema)
+        if (d.causa) setCausa(d.causa)
+        if (d.solucao) setSolucao(d.solucao)
+        if (d.providencias) setProvidencias(d.providencias)
+        if (d.operacaoInterrompida !== undefined) setOperacaoInterrompida(d.operacaoInterrompida)
+        toast.success('Rascunho restaurado com sucesso!')
+        setEtapa(3)
+      }
+    } catch {
+      toast.error('Erro ao restaurar rascunho')
+    }
+  }
+
+  const handleDescartarRascunho = () => {
+    localStorage.removeItem(DRAFT_KEY)
+    setHasDraft(false)
+    toast.info('Rascunho anterior descartado.')
+  }
+
   // Sincronizar quando abrir com id inicial
   React.useEffect(() => {
     if (open) {
+      // Checar se há rascunho salvo
+      try {
+        const rawDraft = localStorage.getItem(DRAFT_KEY)
+        if (rawDraft) {
+          setHasDraft(true)
+        }
+      } catch {
+        // ignore
+      }
+
       const eqIdAlvo = equipamentoIdInicial || equipamentoId || (equipamentos[0]?.id ?? '')
       if (eqIdAlvo) {
         setEquipamentoId(eqIdAlvo)
         const eq = getEquipamentoById(eqIdAlvo)
         if (eq) {
           setHorasUso(eq.horasUso)
-          // Preenche checklist de acordo com o tipo de equipamento
           const itensIniciais = instanciarChecklistInicial(eq.tipo, 'conforme')
           setChecklist(itensIniciais)
           setChecklistIniciado(true)
@@ -711,6 +808,14 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
         })
       }
 
+      // Limpa rascunho após salvar com sucesso
+      try {
+        localStorage.removeItem(DRAFT_KEY)
+        setHasDraft(false)
+      } catch {
+        // ignore
+      }
+
       // Reset
       onOpenChange(false)
       setEtapa(1)
@@ -781,48 +886,84 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
               </DialogDescription>
             </DialogHeader>
 
-            {/* Indicador de etapas */}
+            {/* Indicador de etapas — Fluxo 3 toques com alvos mínimos de 48px e alto contraste */}
             <div className="flex items-center justify-between border-b pb-3 mb-2">
               <button
                 type="button"
                 onClick={() => setEtapa(1)}
-                className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
+                className={`min-h-[44px] flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl transition-all ${
                   etapa === 1
-                    ? 'bg-[#0F4C5C] text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[#0F4C5C] text-white shadow-sm ring-2 ring-[#0F4C5C]/20'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                <span>1.</span> Equipamento
+                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">
+                  1
+                </span>
+                <span>Equipamento</span>
               </button>
-              <div className="w-8 h-0.5 bg-slate-200" />
+              <div className="w-4 sm:w-8 h-0.5 bg-slate-200" />
               <button
                 type="button"
                 onClick={() => equipamentoId && setEtapa(2)}
                 disabled={!equipamentoId}
-                className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
+                className={`min-h-[44px] flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl transition-all ${
                   etapa === 2
-                    ? 'bg-[#0F4C5C] text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 disabled:opacity-50'
+                    ? 'bg-[#0F4C5C] text-white shadow-sm ring-2 ring-[#0F4C5C]/20'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50'
                 }`}
               >
-                <span>2.</span> Tipo & Dados
+                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">
+                  2
+                </span>
+                <span>Tipo de Registro</span>
               </button>
-              <div className="w-8 h-0.5 bg-slate-200" />
+              <div className="w-4 sm:w-8 h-0.5 bg-slate-200" />
               <button
                 type="button"
                 onClick={() => equipamentoId && setEtapa(3)}
                 disabled={!equipamentoId}
-                className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-colors ${
+                className={`min-h-[44px] flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl transition-all ${
                   etapa === 3
-                    ? 'bg-[#0F4C5C] text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 disabled:opacity-50'
+                    ? 'bg-[#0F4C5C] text-white shadow-sm ring-2 ring-[#0F4C5C]/20'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50'
                 }`}
               >
-                <span>3.</span> Fotos & Resumo
+                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">
+                  3
+                </span>
+                <span>Formulário de Campo</span>
               </button>
             </div>
 
-            {/* ETAPA 1: EQUIPAMENTO */}
+            {/* Aviso de rascunho recuperável */}
+            {hasDraft && etapa === 1 && (
+              <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center justify-between text-xs text-amber-950 mb-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                  <span>Você tem um rascunho de serviço não finalizado salvo no celular.</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDescartarRascunho}
+                    className="text-slate-500 hover:text-slate-800 underline text-[11px]"
+                  >
+                    Descartar
+                  </button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleRestaurarRascunho}
+                    className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs h-7 px-2.5"
+                  >
+                    Restaurar
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* ETAPA 1: EQUIPAMENTO (Toque 1 — Seleção Rápida com Cartões Touch 48px) */}
             {etapa === 1 && (
               <div className="space-y-4 py-2">
                 {!isOnline && (
@@ -835,157 +976,188 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                   </div>
                 )}
 
-                {equipamentos.length === 0 ? (
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-2">
-                    <Wrench className="w-8 h-8 text-slate-300 mx-auto" />
-                    <h4 className="text-sm font-bold text-slate-800">
-                      Nenhum equipamento cadastrado
-                    </h4>
-                    <p className="text-xs text-slate-500">
-                      Para registrar manutenções ou inspeções, primeiro cadastre um equipamento na
-                      frota.
-                    </p>
-                  </div>
-                ) : (
-                  <div>
-                    <Label className="text-sm font-semibold text-slate-700">
-                      Selecione o Equipamento pelo Nº de Série ou Modelo *
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <Label className="text-sm font-bold text-slate-800">
+                      Toque 1: Escolha o equipamento na obra *
                     </Label>
-                    <Select value={equipamentoId} onValueChange={handleSelecionarEquipamento}>
-                      <SelectTrigger className="mt-1 w-full">
-                        <SelectValue placeholder="Selecione um equipamento..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {equipamentos.map((eq) => (
-                          <SelectItem key={eq.id} value={eq.id}>
-                            <span className="font-semibold">{eq.numeroSerie}</span> —{' '}
-                            {eq.fabricante} {eq.modelo} ({eq.tipo.replace(/_/g, ' ')})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <span className="text-xs text-slate-500">{equipamentos.length} unidade(s)</span>
                   </div>
-                )}
+
+                  {equipamentos.length === 0 ? (
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-2">
+                      <Wrench className="w-8 h-8 text-slate-300 mx-auto" />
+                      <h4 className="text-sm font-bold text-slate-800">
+                        Nenhum equipamento cadastrado
+                      </h4>
+                      <p className="text-xs text-slate-500">
+                        Para registrar manutenções ou inspeções, primeiro cadastre um equipamento na
+                        frota.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
+                      {equipamentos.map((eq) => {
+                        const isSelected = eq.id === equipamentoId
+                        const obraEq = getObraById(eq.obraId)
+                        return (
+                          <button
+                            key={eq.id}
+                            type="button"
+                            onClick={() => {
+                              handleSelecionarEquipamento(eq.id)
+                              // Avanço imediato e fluido para o Toque 2 (Tipo de Registro)
+                              setEtapa(2)
+                            }}
+                            className={`min-h-[56px] p-3 rounded-2xl text-left border transition-all flex items-center justify-between gap-3 ${
+                              isSelected
+                                ? 'bg-[#0F4C5C]/5 border-[#0F4C5C] ring-2 ring-[#0F4C5C] shadow-sm'
+                                : 'bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-300'
+                            }`}
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-mono text-xs font-black px-2 py-0.5 rounded bg-slate-100 text-slate-800">
+                                  {eq.numeroSerie}
+                                </span>
+                                <span className="text-xs font-bold text-slate-900 truncate">
+                                  {eq.fabricante} {eq.modelo}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                                {obraEq?.nome || 'Pátio Central'} · {eq.horasUso}h de uso
+                              </p>
+                            </div>
+                            <span className="shrink-0 text-xs font-bold text-[#FF8C42]">
+                              {isSelected ? '✓' : 'Selecionar &rarr;'}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
 
                 {selectedEquipamento && (
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-slate-900 text-base">
-                        {selectedEquipamento.fabricante} {selectedEquipamento.modelo}
-                      </h4>
-                      <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-[#0F4C5C]/10 text-[#0F4C5C]">
-                        Série: {selectedEquipamento.numeroSerie}
+                      <span className="font-bold text-slate-900">
+                        {selectedEquipamento.fabricante} {selectedEquipamento.modelo} (Série:{' '}
+                        {selectedEquipamento.numeroSerie})
+                      </span>
+                      <span className="text-[#0F4C5C] font-semibold">
+                        {selectedObra?.nome || 'Canteiro'}
                       </span>
                     </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                      <div>
-                        <span className="text-slate-500 block">Obra Atual:</span>
-                        <span className="font-semibold text-slate-800">
-                          {selectedObra?.nome || 'Não alocado'}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block">Horímetro Atual:</span>
-                        <span className="font-semibold text-slate-800">
-                          {selectedEquipamento.horasUso} horas
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block">Capacidade:</span>
-                        <span className="font-semibold text-slate-800">
-                          {selectedEquipamento.capacidadeCarga}
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-between text-slate-600">
+                      <span>
+                        Horímetro atual: <strong>{selectedEquipamento.horasUso}h</strong>
+                      </span>
+                      <span>
+                        Capacidade: <strong>{selectedEquipamento.capacidadeCarga}</strong>
+                      </span>
                     </div>
-
-                    {selectedObra && (
-                      <div className="flex items-start gap-1.5 text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200">
-                        <MapPin className="w-4 h-4 text-[#FF8C42] shrink-0 mt-0.5" />
-                        <span>{selectedObra.endereco}</span>
-                      </div>
-                    )}
                   </div>
                 )}
               </div>
             )}
 
-            {/* ETAPA 2: TIPO E DADOS */}
+            {/* ETAPA 2: TIPO DE REGISTRO (Toque 2 — Chips Rápidos com Alvo de Toque ≥48px) */}
             {etapa === 2 && (
               <div className="space-y-4 py-2">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <Label className="text-xs font-semibold text-slate-700">Tipo de Evento *</Label>
-                    <Select
-                      value={tipo}
-                      onValueChange={(val: TipoEvento) => handleTrocaTipoEvento(val)}
-                    >
-                      <SelectTrigger className="mt-1">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {tiposPermitidos.map((tp) => (
-                          <SelectItem key={tp.value} value={tp.value}>
-                            <div className="flex flex-col text-left py-0.5">
-                              <span className="font-medium text-xs">{tp.label}</span>
-                              {tp.desc && (
-                                <span className="text-[10px] text-slate-500">{tp.desc}</span>
-                              )}
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {(isOperador || isSinaleiro || isSST) && (
-                      <span className="text-[10px] text-slate-500 block mt-1">
-                        Tipos restritos ao seu papel (
-                        {profile?.papel === 'operador'
-                          ? 'Operador'
-                          : profile?.papel === 'sinaleiro'
-                            ? 'Sinaleiro'
-                            : 'SST'}
-                        ) segundo a Matriz POP NeRo.
-                      </span>
-                    )}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <Label className="text-sm font-bold text-slate-800">
+                      Toque 2: Qual tipo de registro você vai realizar? *
+                    </Label>
+                    <span className="text-xs text-slate-500">
+                      {tiposPermitidos.length} opções disponíveis para seu papel
+                    </span>
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {tiposPermitidos.map((tp) => {
+                      const isSelected = tp.value === tipo
+                      return (
+                        <button
+                          key={tp.value}
+                          type="button"
+                          onClick={() => {
+                            handleTrocaTipoEvento(tp.value)
+                            // Avança fluidamente para o Toque 3 (Formulário de Campo)
+                            setEtapa(3)
+                          }}
+                          className={`min-h-[52px] p-3 rounded-2xl text-left border transition-all flex items-center justify-between gap-2.5 ${
+                            isSelected
+                              ? 'bg-[#0F4C5C] text-white border-[#0F4C5C] shadow-md ring-2 ring-[#0F4C5C]/30'
+                              : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span className="font-bold text-xs block leading-tight">
+                              {tp.label}
+                            </span>
+                            {tp.desc && (
+                              <span
+                                className={`text-[11px] block mt-0.5 line-clamp-1 ${
+                                  isSelected ? 'text-white/80' : 'text-slate-500'
+                                }`}
+                              >
+                                {tp.desc}
+                              </span>
+                            )}
+                          </div>
+                          <span
+                            className={`shrink-0 font-bold text-xs ${
+                              isSelected ? 'text-[#FF8C42]' : 'text-[#0F4C5C]'
+                            }`}
+                          >
+                            {isSelected ? '✓' : 'Avançar &rarr;'}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  {(isOperador || isSinaleiro || isSST) && (
+                    <div className="mt-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2">
+                      <ShieldAlert className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                      <span>
+                        Regra de papéis NeRo ativa: Operador/Sinaleiro registram Checklist e
+                        Ocorrência; SST registra Ocorrência e Auditoria/Desvio.
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Data e Classificação NeRo vinculada */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-100">
                   <div>
-                    <Label className="text-xs font-semibold text-slate-700">
-                      Data do Serviço *
-                    </Label>
+                    <Label className="text-xs font-semibold text-slate-700">Data do Serviço</Label>
                     <Input
                       type="date"
                       value={data}
                       onChange={(e) => setData(e.target.value)}
-                      className="mt-1"
+                      className="mt-1 h-10 text-xs"
                     />
                   </div>
-                </div>
-
-                {/* SELEÇÃO DO TIPO DE REGISTRO NERO (10 TIPOS) */}
-                <div className="bg-slate-50 border border-slate-200/90 rounded-xl p-3 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5 text-[#0F4C5C]" />
-                      Classificação NeRo (10 Tipos de Registro)
+                  <div>
+                    <Label className="text-xs font-semibold text-slate-700">
+                      Classificação NeRo (10 Tipos)
                     </Label>
-                    <span className="text-[10px] text-slate-400 font-medium">
-                      Mapeado automaticamente
-                    </span>
+                    <Select value={tipoRegistroNeRo} onValueChange={setTipoRegistroNeRo}>
+                      <SelectTrigger className="mt-1 h-10 text-xs bg-white">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TIPOS_REGISTRO_NERO.map((item) => (
+                          <SelectItem key={item.tipo} value={item.tipo} className="text-xs">
+                            {item.tipo}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <Select value={tipoRegistroNeRo} onValueChange={setTipoRegistroNeRo}>
-                    <SelectTrigger className="bg-white text-xs h-9">
-                      <SelectValue placeholder="Selecione o tipo de registro NeRo" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TIPOS_REGISTRO_NERO.map((item) => (
-                        <SelectItem key={item.tipo} value={item.tipo} className="text-xs">
-                          <span className="font-semibold">{item.tipo}</span> —{' '}
-                          <span className="text-slate-500 text-[11px]">{item.descricao}</span>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                 </div>
 
                 {/* ASSOCIAÇÃO DE POPS NERO COM SUGESTÃO AUTOMÁTICA */}
@@ -1719,50 +1891,200 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
               </div>
             )}
 
-            {/* ETAPA 3: FOTOS E RESUMO */}
+            {/* ETAPA 3: FORMULÁRIO DE CAMPO (Toque 3 — Campos Pré-preenchidos, Chips, Toggles e Fotos) */}
             {etapa === 3 && (
               <div className="space-y-4 py-2">
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                {/* Cabeçalho resumido com dados pré-preenchidos (obra, responsável, horímetro) */}
+                <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span className="text-slate-500 block text-[11px]">Equipamento & Obra:</span>
+                    <strong className="text-slate-900 text-sm">
+                      {selectedEquipamento?.fabricante} {selectedEquipamento?.modelo} (
+                      {selectedEquipamento?.numeroSerie})
+                    </strong>
+                    <span className="text-slate-600 block text-[11px] mt-0.5">
+                      {selectedObra?.nome || 'Canteiro da Obra'} · Responsável:{' '}
+                      <strong>{elaboradoPor || tecnico}</strong>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="bg-white text-xs border-slate-300">
+                      {horasUso}h
+                    </Badge>
+                    <Badge className="bg-[#0F4C5C] text-white text-xs">
+                      {tiposPermitidos.find((t) => t.value === tipo)?.label || tipo}
+                    </Badge>
+                  </div>
+                </div>
+
+                {/* Seção de Checklist Digital NR-18/35 caso o tipo seja 'inspecao' */}
+                {tipo === 'inspecao' && (
+                  <div className="p-4 bg-emerald-50/70 border border-emerald-300 rounded-xl space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-emerald-200 pb-2.5">
+                      <div>
+                        <h4 className="text-sm font-bold text-emerald-950 flex items-center gap-1.5">
+                          <CheckSquare className="w-4 h-4 text-emerald-700" />
+                          Checklist de Campo (NR-18 e NR-35)
+                        </h4>
+                        <p className="text-[11px] text-emerald-800">
+                          Toques rápidos nos botões: Conforme, Não Conforme ou N/A.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-xs font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[11px]">
+                          {resumoChecklist.conformes} C
+                        </span>
+                        {resumoChecklist.naoConformes > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px]">
+                            {resumoChecklist.naoConformes} NC
+                          </span>
+                        )}
+                        <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px]">
+                          {resumoChecklist.naoSeAplica} N/A
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                      {checklist.map((item) => {
+                        const ehNC = item.status === 'nao_conforme'
+                        return (
+                          <div
+                            key={item.id}
+                            className={`p-3 rounded-xl border bg-white transition-all space-y-2 text-xs ${
+                              ehNC
+                                ? 'border-rose-300 ring-1 ring-rose-200 bg-rose-50/40'
+                                : 'border-slate-200'
+                            }`}
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                              <span className="font-semibold text-slate-900 leading-snug">
+                                {item.item}
+                              </span>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleAtualizarItemChecklist(item.id, 'conforme')}
+                                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                                    item.status === 'conforme'
+                                      ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-700'
+                                      : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                                  }`}
+                                >
+                                  ✓ Conforme
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleAtualizarItemChecklist(item.id, 'nao_conforme')
+                                  }
+                                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                                    item.status === 'nao_conforme'
+                                      ? 'bg-rose-600 text-white shadow-sm ring-1 ring-rose-700'
+                                      : 'bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-800'
+                                  }`}
+                                >
+                                  ✕ Não Conforme
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleAtualizarItemChecklist(item.id, 'nao_se_aplica')
+                                  }
+                                  className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                                    item.status === 'nao_se_aplica'
+                                      ? 'bg-slate-700 text-white shadow-sm'
+                                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                  }`}
+                                >
+                                  N/A
+                                </button>
+                              </div>
+                            </div>
+                            {ehNC && (
+                              <Input
+                                value={item.observacao || ''}
+                                onChange={(e) =>
+                                  handleAtualizarObsChecklist(item.id, e.target.value)
+                                }
+                                placeholder="Descreva a não-conformidade observada..."
+                                className="h-9 text-xs bg-rose-50 border-rose-300"
+                              />
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Chips e Toggle de Condição Rápida de Campo (evita digitação longa no sol) */}
+                <div className="p-3.5 bg-slate-50 border border-slate-200/90 rounded-2xl space-y-2.5">
+                  <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#FF8C42]" />
+                    Atalhos de Descrição Rápida (1 toque):
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      'Inspeção visual e teste de freios normais',
+                      'Verificação dos fins de curso e cabos em conformidade',
+                      'Nível de óleo e lubrificação verificados',
+                      'Ajuste das sapatas e roletes realizado',
+                      'Operação liberada para o turno de trabalho',
+                      'Anomalia identificada para correção preventiva',
+                    ].map((frase) => (
+                      <button
+                        key={frase}
+                        type="button"
+                        onClick={() => {
+                          setDescricao((prev) => (prev ? `${prev}. ${frase}` : frase))
+                        }}
+                        className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#0F4C5C] hover:bg-[#0F4C5C]/5 text-[11px] font-medium text-slate-700 transition-colors text-left"
+                      >
+                        + {frase}
+                      </button>
+                    ))}
+                  </div>
+                  <Textarea
+                    value={descricao}
+                    onChange={(e) => setDescricao(e.target.value)}
+                    placeholder="Descrição técnica das verificações (ou use os chips acima)..."
+                    rows={2}
+                    className="text-xs bg-white mt-1 min-h-[60px]"
+                  />
+                </div>
+
+                {/* Seção de Fotos de Campo com botão touch de 48px */}
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <Camera className="w-4 h-4 text-[#FF8C42]" /> Comprovação Fotográfica
-                      (Data/Hora & Geo)
+                      <Camera className="w-4 h-4 text-[#FF8C42]" /> Foto e Comprovação de Campo
                     </div>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       onClick={handleAddDemoPhoto}
-                      className="text-xs h-7 text-[#0F4C5C] border-[#0F4C5C]/30 hover:bg-[#0F4C5C]/10"
+                      className="min-h-[40px] text-xs h-8 text-[#0F4C5C] border-[#0F4C5C]/30 hover:bg-[#0F4C5C]/10"
                     >
                       + Inserir Foto Rápida
                     </Button>
                   </div>
 
-                  <div>
-                    <Label className="text-[11px] text-slate-600">Legenda da Foto</Label>
-                    <Input
-                      value={fotoLegenda}
-                      onChange={(e) => setFotoLegenda(e.target.value)}
-                      placeholder="Ex: Foto do sensor de carga antes e após calibração"
-                      className="h-8 text-xs bg-white mt-1"
-                    />
-                  </div>
-
                   <div className="flex items-center gap-2">
                     <Label
-                      htmlFor="upload-fotos-modal"
-                      className="cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-1.5 bg-white border border-dashed border-[#0F4C5C] text-[#0F4C5C] rounded-lg text-xs font-medium hover:bg-slate-50 disabled:opacity-50"
+                      htmlFor="upload-fotos-modal-etapa3"
+                      className="min-h-[48px] cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 bg-white border border-dashed border-[#0F4C5C] text-[#0F4C5C] rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors"
                     >
                       {fazendoUpload ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-4 h-4" />
                       )}
-                      {fazendoUpload ? 'Enviando ao Storage...' : 'Carregar Fotos do Dispositivo'}
+                      <span>Tirar Foto / Carregar da Galeria</span>
                     </Label>
                     <input
-                      id="upload-fotos-modal"
+                      id="upload-fotos-modal-etapa3"
                       type="file"
                       accept="image/*"
                       multiple
@@ -1770,33 +2092,28 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                       className="hidden"
                     />
                     <span className="text-[11px] text-slate-500">
-                      Metadados de data/hora e coordenadas da obra são aplicados automaticamente.
+                      Coordenadas e hora são carimbadas automaticamente.
                     </span>
                   </div>
 
                   {fotos.length > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
                       {fotos.map((f, idx) => (
                         <div
                           key={f.id || idx}
-                          className="relative rounded-lg overflow-hidden border border-slate-200 bg-white group shadow-sm"
+                          className="relative rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm"
                         >
-                          <img src={f.url} alt="Evidência" className="w-full h-24 object-cover" />
+                          <img src={f.url} alt="Evidência" className="w-full h-20 object-cover" />
                           <div className="p-1.5 text-[10px] space-y-0.5">
                             <p className="font-semibold text-slate-800 truncate">
                               {f.legenda || 'Foto'}
                             </p>
-                            <p className="text-slate-500 flex items-center gap-1">
-                              <Clock className="w-2.5 h-2.5" /> {f.dataHora}
-                            </p>
-                            <p className="text-slate-500 flex items-center gap-1 truncate">
-                              <MapPin className="w-2.5 h-2.5 text-[#FF8C42]" /> {f.local}
-                            </p>
+                            <p className="text-slate-500 truncate">{f.dataHora}</p>
                           </div>
                           <button
                             type="button"
                             onClick={() => setFotos((prev) => prev.filter((_, i) => i !== idx))}
-                            className="absolute top-1 right-1 bg-black/60 text-white rounded p-1 hover:bg-red-600 transition-colors"
+                            className="absolute top-1 right-1 bg-black/60 text-white rounded p-1 hover:bg-rose-600 transition-colors"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -1805,107 +2122,48 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                     </div>
                   )}
                 </div>
-
-                {/* Resumo Final antes de salvar */}
-                <div className="bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 rounded-xl p-3.5 space-y-2 text-xs">
-                  <h5 className="font-bold text-[#0F4C5C] flex items-center gap-1.5 text-sm">
-                    <FileCheck className="w-4 h-4 text-[#2A9D8F]" /> Resumo do Registro
-                  </h5>
-                  <div className="grid grid-cols-2 gap-2 text-slate-700">
-                    <div>
-                      <span className="text-slate-500">Equipamento:</span>{' '}
-                      <span className="font-semibold">
-                        {selectedEquipamento?.fabricante} {selectedEquipamento?.modelo}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">Série:</span>{' '}
-                      <span className="font-semibold">{selectedEquipamento?.numeroSerie}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">Tipo NeRo:</span>{' '}
-                      <span className="font-bold text-[#0F4C5C]">{tipoRegistroNeRo}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">POPs NeRo:</span>{' '}
-                      <span className="font-semibold">
-                        {popsAssociados.length > 0
-                          ? `${popsAssociados.map((p) => p.codigo).join(', ')}`
-                          : 'Nenhum vinculado'}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">Horímetro:</span>{' '}
-                      <span className="font-semibold">{horasUso} horas</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">Custo Total:</span>{' '}
-                      <span className="font-bold text-emerald-700">
-                        R$ {Number(custo).toLocaleString('pt-BR')}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">Elaborador / Técnico:</span>{' '}
-                      <span className="font-semibold">{elaboradoPor || tecnico}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">Checklist NR:</span>{' '}
-                      <span className="font-semibold">
-                        {resumoChecklist.conformes} C / {resumoChecklist.naoConformes} NC
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">Fotos anexas:</span>{' '}
-                      <span className="font-semibold">{fotos.length} evidência(s)</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500">Modo de Salvamento:</span>{' '}
-                      <span className="font-bold text-[#0F4C5C]">
-                        {isOnline ? 'Online (Supabase)' : 'Offline (Fila Local)'}
-                      </span>
-                    </div>
-                  </div>{' '}
-                </div>
               </div>
             )}
 
             <DialogFooter className="flex items-center justify-between sm:justify-between border-t pt-3">
               <div>
                 {etapa > 1 && (
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    size="sm"
                     onClick={() => setEtapa((prev) => (prev - 1) as 1 | 2)}
+                    className="min-h-[44px] px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 border border-slate-300 rounded-xl hover:bg-slate-100 transition-colors"
                   >
-                    Voltar
-                  </Button>
+                    &larr; Voltar
+                  </button>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
+                <button
+                  type="button"
+                  onClick={() => onOpenChange(false)}
+                  className="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800"
+                >
                   Cancelar
-                </Button>
+                </button>
 
                 {etapa < 3 ? (
-                  <Button
+                  <button
                     type="button"
-                    size="sm"
                     onClick={() => setEtapa((prev) => (prev + 1) as 2 | 3)}
                     disabled={!equipamentoId}
-                    className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white"
+                    className="min-h-[48px] px-4 py-2 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold rounded-xl shadow-md transition-colors disabled:opacity-50"
                   >
-                    Avançar
-                  </Button>
+                    Avançar &rarr;
+                  </button>
                 ) : (
-                  <Button
+                  <button
                     type="button"
-                    size="sm"
                     onClick={handleSalvar}
-                    className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold flex items-center gap-1.5"
+                    className="min-h-[48px] px-5 py-2.5 bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-sm rounded-xl shadow-md transition-transform active:scale-95 flex items-center gap-2"
                   >
-                    <CheckCircle2 className="w-4 h-4" /> Concluir e Salvar
-                  </Button>
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Concluir e Salvar</span>
+                  </button>
                 )}
               </div>
             </DialogFooter>

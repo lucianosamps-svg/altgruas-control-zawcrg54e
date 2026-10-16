@@ -372,7 +372,7 @@ const App = () => (
 
           <Route path="*" element={<NotFound />} />
         </Routes>
-        <InstallPrompt />
+        <InstallPrompt onlyAuthenticated={true} />
       </TooltipProvider>
     </BrowserRouter>
   </AuthProvider>

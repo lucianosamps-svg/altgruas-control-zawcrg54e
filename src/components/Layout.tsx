@@ -18,6 +18,8 @@ import {
   RotateCcw,
   Users,
   Layers,
+  Wifi,
+  WifiOff,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -449,47 +451,57 @@ export default function Layout({ children }: LayoutProps) {
             </h1>
           </div>
 
-          {/* INDICADOR DE STATUS ONLINE / OFFLINE & PENDÊNCIAS */}
+          {/* INDICADOR DE STATUS ONLINE / OFFLINE & PENDÊNCIAS (Badge Persistente NeRo) */}
           <div className="flex items-center gap-2">
-            {!isOnline ? (
-              <div
-                title="Você está trabalhando offline. Registros serão salvos no celular e sincronizados automaticamente ao reconectar."
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold animate-pulse"
-              >
-                <span className="w-2 h-2 rounded-full bg-amber-600 inline-block" />
-                <span className="hidden sm:inline">Modo</span> Offline
-              </div>
-            ) : totalPendenciasOffline > 0 ? (
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await sincronizarAgora()
-                    toast.success('Sincronização concluída com sucesso!')
-                  } catch (e: any) {
-                    toast.error(e?.message || 'Erro ao sincronizar pendências')
-                  }
-                }}
-                disabled={sincronizandoOffline}
-                title="Clique para forçar sincronização com o banco de dados"
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-800 text-xs font-bold transition-colors cursor-pointer"
-              >
-                <RotateCcw
-                  className={`w-3 h-3 text-blue-600 ${sincronizandoOffline ? 'animate-spin' : ''}`}
-                />
-                <span>
-                  {totalPendenciasOffline} pendente{totalPendenciasOffline > 1 ? 's' : ''}
-                </span>
-              </button>
-            ) : (
-              <div
-                title="Conectado à nuvem AltGruas com dados sincronizados"
-                className="hidden xl:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-                <span>Online</span>
-              </div>
-            )}
+            <div className="flex items-center gap-1.5">
+              {!isOnline ? (
+                <div
+                  title="Você está trabalhando offline no campo. Registros são mantidos localmente e sincronizados ao reconectar (regra NeRo: mais recente vence, histórico preservado)."
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-400 text-amber-950 text-xs font-bold ring-2 ring-amber-300/40 animate-pulse"
+                >
+                  <WifiOff className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                  <span>Modo Offline</span>
+                  {totalPendenciasOffline > 0 && (
+                    <span className="ml-1 px-1.5 py-0.2 rounded-full bg-[#FF8C42] text-white text-[10px] font-black">
+                      {totalPendenciasOffline}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div
+                  title="Conectado ao banco de dados AltGruas"
+                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold border border-emerald-300"
+                >
+                  <Wifi className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Online</span>
+                </div>
+              )}
+
+              {/* Badge persistente de pendências de sincronização com acionamento manual */}
+              {totalPendenciasOffline > 0 && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await sincronizarAgora()
+                      toast.success('Sincronização concluída! Dados atualizados no banco.')
+                    } catch (e: any) {
+                      toast.error(e?.message || 'Erro ao sincronizar pendências')
+                    }
+                  }}
+                  disabled={sincronizandoOffline || !isOnline}
+                  title="Registros pendentes no celular. Clique para sincronizar agora (regra: mais recente vence, histórico preservado)."
+                  className="min-h-[36px] flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF8C42] hover:bg-[#E6782E] text-white text-xs font-bold transition-all shadow-sm ring-2 ring-[#FF8C42]/30 active:scale-95 disabled:opacity-80"
+                >
+                  <RotateCcw
+                    className={`w-3.5 h-3.5 ${sincronizandoOffline ? 'animate-spin' : ''}`}
+                  />
+                  <span>
+                    {totalPendenciasOffline} pendente{totalPendenciasOffline > 1 ? 's' : ''}
+                  </span>
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Campo de Busca Global de Equipamentos + Sino de Alertas */}

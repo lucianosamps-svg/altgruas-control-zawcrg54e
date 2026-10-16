@@ -68,7 +68,12 @@ export function useInstallPromptState() {
 
 const DISMISS_KEY = 'altgruas_pwa_dismissed_v4'
 
-export function InstallPrompt() {
+export interface InstallPromptProps {
+  /** Se habilitado, o banner flutuante automático só pode aparecer para usuários já autenticados */
+  onlyAuthenticated?: boolean
+}
+
+export function InstallPrompt({ onlyAuthenticated = true }: InstallPromptProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
     globalDeferredPrompt,
   )
@@ -76,6 +81,26 @@ export function InstallPrompt() {
   const [isIOS, setIsIOS] = useState(false)
   const [isStandalone, setIsStandalone] = useState(false)
   const [showHelpModal, setShowHelpModal] = useState(false)
+
+  // Checa se há sessão ativa salva no localStorage pelo Supabase ou contexto
+  const checkIsAuthenticated = useCallback(() => {
+    if (!onlyAuthenticated) return true
+    try {
+      // O client do Supabase persiste auth tokens no localStorage com chave 'sb-<project-ref>-auth-token'
+      // Também podemos verificar se a rota atual NÃO é a rota pública de login
+      if (typeof window !== 'undefined') {
+        const path = window.location.pathname
+        if (path === '/login') return false
+        const hasSbToken = Object.keys(localStorage).some(
+          (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
+        )
+        return hasSbToken
+      }
+    } catch {
+      // Se der erro ao ler storage
+    }
+    return false
+  }, [onlyAuthenticated])
 
   useEffect(() => {
     // 1. Detectar se já está rodando standalone (já instalado)
@@ -101,25 +126,34 @@ export function InstallPrompt() {
       setGlobalPrompt(promptEvent)
       setDeferredPrompt(promptEvent)
 
-      // Checa se o usuário já dispensou nas últimas 48h
-      const dismissedTime = localStorage.getItem(DISMISS_KEY)
-      if (!dismissedTime || Date.now() - parseInt(dismissedTime, 10) > 48 * 60 * 60 * 1000) {
-        setShowBanner(true)
+      // Regra UX 1: NÃO exibir antes do login. Só exibe se já estiver autenticado e não dispensado nas últimas 48h
+      const isAuthenticated = checkIsAuthenticated()
+      if (isAuthenticated) {
+        const dismissedTime = localStorage.getItem(DISMISS_KEY)
+        if (!dismissedTime || Date.now() - parseInt(dismissedTime, 10) > 48 * 60 * 60 * 1000) {
+          setShowBanner(true)
+        }
       }
     }
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall)
 
     // Se já tinha sido capturado anteriormente
-    if (globalDeferredPrompt) {
+    if (globalDeferredPrompt && checkIsAuthenticated()) {
       const dismissedTime = localStorage.getItem(DISMISS_KEY)
       if (!dismissedTime || Date.now() - parseInt(dismissedTime, 10) > 48 * 60 * 60 * 1000) {
         setShowBanner(true)
       }
     }
 
-    // No iOS Safari onde beforeinstallprompt não existe, mostra banner educacional após 3s
-    if (isIosDevice && ua.includes('safari') && !ua.includes('chrome') && !ua.includes('crios')) {
+    // No iOS Safari onde beforeinstallprompt não existe, mostra banner educacional apenas DEPOIS de autenticado
+    if (
+      isIosDevice &&
+      ua.includes('safari') &&
+      !ua.includes('chrome') &&
+      !ua.includes('crios') &&
+      checkIsAuthenticated()
+    ) {
       const dismissedTime = localStorage.getItem(DISMISS_KEY)
       if (!dismissedTime || Date.now() - parseInt(dismissedTime, 10) > 48 * 60 * 60 * 1000) {
         const timer = setTimeout(() => setShowBanner(true), 2500)

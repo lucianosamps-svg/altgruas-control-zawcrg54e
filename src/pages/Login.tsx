@@ -250,18 +250,41 @@ export default function Login() {
                     ? 'Redefinir Senha de Acesso'
                     : modoAuth === 'reenviar'
                       ? 'Reenviar E-mail de Confirmação'
-                      : 'Entrar no AltGruas Control'}
+                      : 'Entrar'}
               </h2>
               <p className="text-xs text-slate-500 mt-1">
                 {isBootstrapMode
                   ? 'Defina o e-mail e senha para configurar a conta mestre da sua empresa.'
                   : modoAuth === 'esqueci'
-                    ? 'Enviaremos um link seguro para o seu e-mail corporativo para cadastrar uma nova senha.'
+                    ? 'Enviaremos um link seguro para o seu e-mail para cadastrar uma nova senha.'
                     : modoAuth === 'reenviar'
                       ? 'Não recebeu o e-mail de ativação? Reenvie o link com o modelo oficial AltGruas.'
-                      : 'Acesse com seu e-mail corporativo para registrar ou consultar a frota.'}
+                      : 'E-mail cadastrado pela administração'}
               </p>
             </div>
+
+            {/* 3 Bullets de Valor e Prévia do que o App faz (Item 2 da análise de UX) */}
+            {modoAuth === 'login' && !isBootstrapMode && (
+              <div className="mb-6 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C5C] block">
+                  O que você faz no AltGruas:
+                </span>
+                <div className="space-y-1.5 text-xs text-slate-700">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
+                    <span>Ficha técnica e histórico completo por equipamento</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 mt-0.5" />
+                    <span>Registros offline em campo (funciona mesmo sem internet)</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#2A9D8F] shrink-0 mt-0.5" />
+                    <span>Apoio à rastreabilidade com ART, laudo e conformidade NR-18/35</span>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {errorMessage && (
               <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5 animate-shake">
@@ -472,7 +495,7 @@ export default function Login() {
                 <Button
                   type="submit"
                   disabled={submitting || authLoading}
-                  className="w-full h-11 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs rounded-xl shadow-md transition-all hover:shadow-lg mt-2 flex items-center justify-center gap-2"
+                  className="w-full h-12 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-sm rounded-xl shadow-md transition-all hover:shadow-lg mt-2 flex items-center justify-center gap-2 min-h-[48px]"
                 >
                   {submitting ? (
                     <span>Processando...</span>
@@ -483,7 +506,7 @@ export default function Login() {
                     </>
                   ) : (
                     <>
-                      <span>Entrar no Sistema</span>
+                      <span>Entrar</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -508,20 +531,29 @@ export default function Login() {
               </form>
             )}
 
-            {/* Aviso de segurança e política de cadastro */}
-            <div className="mt-6 pt-5 border-t border-slate-100 space-y-2">
-              <div className="flex items-start gap-2 text-[11px] text-slate-500">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                <span>
-                  <strong>Acesso restrito:</strong> o cadastro de novos técnicos e gestores é
-                  realizado internamente pela administração.
-                </span>
+            {/* Aviso de segurança e política de cadastro com link direto de suporte */}
+            <div className="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
+              <div className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
+                <div className="flex items-start gap-2">
+                  <User className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-semibold text-slate-800">Sem acesso?</span> Fale com o
+                    gestor ou administração da obra.
+                  </div>
+                </div>
+                <a
+                  href="mailto:contato@altgruas.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20Acesso%20-%20AltGruas%20Control"
+                  className="font-bold text-[#0F4C5C] hover:text-[#FF8C42] hover:underline whitespace-nowrap"
+                >
+                  Fale com o gestor &rarr;
+                </a>
               </div>
+
               <div className="flex items-start gap-2 text-[11px] text-slate-500">
                 <Building2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
                 <span>
-                  Rastreabilidade de cada serviço, ART e relatório técnico por responsável
-                  habilitado.
+                  Apoio à rastreabilidade de cada serviço, ART e relatório técnico por responsável
+                  habilitado conforme NR-18/NR-35.
                 </span>
               </div>
             </div>
