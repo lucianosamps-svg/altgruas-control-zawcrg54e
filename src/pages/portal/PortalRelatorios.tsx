@@ -91,8 +91,24 @@ export default function PortalRelatorios() {
     return documentos.filter((d) => d.equipamentoId === equipamentoId)
   }, [documentos, equipamentoId])
 
-  // Checklist de Conformidade NR-18 e NR-35
+  // Checklist de Conformidade NR-18 e NR-35 (usa checklist real de campo quando existente)
   const checklistNR = useMemo(() => {
+    const ultimoEventoComChecklist = eventosPeriodo.find(
+      (e) => e.checklist && e.checklist.length > 0,
+    )
+
+    if (ultimoEventoComChecklist && ultimoEventoComChecklist.checklist) {
+      return ultimoEventoComChecklist.checklist.map((item) => ({
+        norma: item.norma,
+        item: item.item,
+        status: item.status === 'conforme' ? 'cumprido' : 'pendente',
+        detalhe:
+          item.status === 'conforme'
+            ? 'Inspecionado conforme norma pelo corpo técnico AltGruas'
+            : item.observacao || 'Não conformidade apontada na inspeção de campo',
+      }))
+    }
+
     const hoje = new Date()
     hoje.setHours(0, 0, 0, 0)
 

@@ -20,8 +20,15 @@ import {
 } from '@/components/ui/select'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
-import { TipoEvento, PecaSubstituida, EventoFoto } from '@/types/prontuario'
+import {
+  TipoEvento,
+  PecaSubstituida,
+  EventoFoto,
+  ItemChecklistPreenchido,
+  StatusItemChecklist,
+} from '@/types/prontuario'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
+import { instanciarChecklistInicial, calcularResumoChecklist } from '@/data/checklistsNR'
 import { toast } from 'sonner'
 import {
   Wrench,
@@ -38,6 +45,10 @@ import {
   FileCheck,
   Upload,
   Loader2,
+  CheckSquare,
+  XCircle,
+  HelpCircle,
+  WifiOff,
 } from 'lucide-react'
 
 interface ModalRegistroEventoProps {
@@ -51,13 +62,14 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   onOpenChange,
   equipamentoIdInicial,
 }) => {
-  const { equipamentos, obras, adicionarEvento, getEquipamentoById, getObraById } = useApp()
+  const { equipamentos, obras, adicionarEvento, getEquipamentoById, getObraById, isOnline } =
+    useApp()
   const { profile } = useAuth()
 
   // Nome do usuário logado como responsável padrão
-  const usuarioLogadoNome = profile?.nome || 'AltGruas Gestão'
+  const usuarioLogadoNome = profile?.nome || 'Técnico AltGruas'
 
-  // Etapas: 1 (Equipamento), 2 (Tipo & Dados), 3 (Fotos & Revisão)
+  // Etapas: 1 (Equipamento), 2 (Tipo & Dados & Checklist), 3 (Fotos & Revisão)
   const [etapa, setEtapa] = useState<1 | 2 | 3>(1)
 
   // Estado do formulário
@@ -82,39 +94,102 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   const [pecaQtd, setPecaQtd] = useState(1)
   const [pecaValor, setPecaValor] = useState(0)
 
+  // Checklist NR-18 / NR-35
+  const [checklist, setChecklist] = useState<ItemChecklistPreenchido[]>([])
+  const [checklistIniciado, setChecklistIniciado] = useState(false)
+  const [filtroCategoriaChecklist, setFiltroCategoriaChecklist] = useState<string>('todas')
+
   // Fotos
   const [fotos, setFotos] = useState<EventoFoto[]>([])
+  const [fotosLocaisBuffer, setFotosLocaisBuffer] = useState<
+    {
+      id: string
+      nome: string
+      dataUrl: string
+      legenda?: string
+      dataHora: string
+      latitude: number
+      longitude: number
+      local: string
+    }[]
+  >([])
   const [fotoLegenda, setFotoLegenda] = useState('')
 
   // Sincronizar quando abrir com id inicial
   React.useEffect(() => {
     if (open) {
-      if (equipamentoIdInicial) {
-        setEquipamentoId(equipamentoIdInicial)
-        const eq = getEquipamentoById(equipamentoIdInicial)
+      const eqIdAlvo = equipamentoIdInicial || equipamentoId || (equipamentos[0]?.id ?? '')
+      if (eqIdAlvo) {
+        setEquipamentoId(eqIdAlvo)
+        const eq = getEquipamentoById(eqIdAlvo)
         if (eq) {
           setHorasUso(eq.horasUso)
+          // Preenche checklist de acordo com o tipo de equipamento
+          const itensIniciais = instanciarChecklistInicial(eq.tipo, 'conforme')
+          setChecklist(itensIniciais)
+          setChecklistIniciado(true)
         }
-      } else if (equipamentos.length > 0 && !equipamentoId) {
-        setEquipamentoId(equipamentos[0].id)
-        setHorasUso(equipamentos[0].horasUso)
       }
       if (usuarioLogadoNome) {
         setTecnico(usuarioLogadoNome)
       }
       setEtapa(1)
     }
-  }, [
-    open,
-    equipamentoIdInicial,
-    equipamentos,
-    getEquipamentoById,
-    equipamentoId,
-    usuarioLogadoNome,
-  ])
+  }, [open, equipamentoIdInicial, equipamentos, getEquipamentoById, usuarioLogadoNome])
 
   const selectedEquipamento = getEquipamentoById(equipamentoId)
   const selectedObra = selectedEquipamento ? getObraById(selectedEquipamento.obraId) : undefined
+
+  // Atualiza itens do checklist quando trocar de equipamento
+  const handleSelecionarEquipamento = (eqId: string) => {
+    setEquipamentoId(eqId)
+    const eq = getEquipamentoById(eqId)
+    if (eq) {
+      setHorasUso(eq.horasUso)
+      const itens = instanciarChecklistInicial(eq.tipo, 'conforme')
+      setChecklist(itens)
+      setChecklistIniciado(true)
+    }
+  }
+
+  // Atualizar status de um item de checklist
+  const handleAtualizarItemChecklist = (
+    itemId: string,
+    novoStatus: StatusItemChecklist,
+    observacao?: string,
+  ) => {
+    setChecklist((prev) =>
+      prev.map((item) => {
+        if (item.id === itemId) {
+          return {
+            ...item,
+            status: novoStatus,
+            observacao: observacao !== undefined ? observacao : item.observacao,
+          }
+        }
+        return item
+      }),
+    )
+  }
+
+  // Atualizar observação de item
+  const handleAtualizarObsChecklist = (itemId: string, observacao: string) => {
+    setChecklist((prev) =>
+      prev.map((item) => (item.id === itemId ? { ...item, observacao } : item)),
+    )
+  }
+
+  // Categorias únicas do checklist atual
+  const categoriasChecklist = React.useMemo(() => {
+    const setCat = new Set<string>()
+    checklist.forEach((item) => setCat.add(item.categoria))
+    return Array.from(setCat)
+  }, [checklist])
+
+  // Resumo do checklist
+  const resumoChecklist = React.useMemo(() => {
+    return calcularResumoChecklist(checklist)
+  }, [checklist])
 
   // Adicionar peça
   const handleAddPeca = () => {
@@ -144,6 +219,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   const [fazendoUpload, setFazendoUpload] = useState(false)
 
   // Upload real de foto com integração ao storage do Supabase e metadados
+  // Suporte a captura OFFLINE: converte para dataUrl (base64) e salva no buffer IndexedDB se offline
   const handleSimularFoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files
     if (!files || files.length === 0) return
@@ -159,23 +235,85 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     try {
       for (let idx = 0; idx < files.length; idx++) {
         const file = files[idx]
-        const { url } = await uploadArquivoSupabase(file, 'fotos')
         const fotoId =
           typeof crypto !== 'undefined' && crypto.randomUUID
             ? crypto.randomUUID()
             : `foto-${Date.now()}-${idx}`
-        const novaFoto: EventoFoto = {
-          id: fotoId,
-          url,
-          legenda: fotoLegenda.trim() || `Registro de inspeção fotográfica (${file.name})`,
-          dataHora: nowStr,
-          latitude: Number(lat.toFixed(6)),
-          longitude: Number(lng.toFixed(6)),
-          local: localTexto,
+
+        // Ler arquivo como base64 / DataURL para suporte offline garantido
+        const reader = new FileReader()
+        const dataUrlPromise = new Promise<string>((resolve) => {
+          reader.onloadend = () => resolve(reader.result as string)
+          reader.readAsDataURL(file)
+        })
+        const dataUrl = await dataUrlPromise
+
+        if (!navigator.onLine) {
+          // Modo Offline: armazena no buffer local
+          const fotoLocal = {
+            id: fotoId,
+            nome: file.name,
+            dataUrl,
+            legenda: fotoLegenda.trim() || `Evidência de campo (${file.name})`,
+            dataHora: nowStr,
+            latitude: Number(lat.toFixed(6)),
+            longitude: Number(lng.toFixed(6)),
+            local: localTexto,
+          }
+          setFotosLocaisBuffer((prev) => [...prev, fotoLocal])
+
+          // Adiciona à pré-visualização com a dataUrl local
+          setFotos((prev) => [
+            ...prev,
+            {
+              id: fotoId,
+              url: dataUrl,
+              legenda: fotoLocal.legenda,
+              dataHora: nowStr,
+              latitude: Number(lat.toFixed(6)),
+              longitude: Number(lng.toFixed(6)),
+              local: localTexto,
+            },
+          ])
+        } else {
+          // Modo Online: tenta upload direto para o Supabase Storage
+          const { url, error } = await uploadArquivoSupabase(file, 'fotos')
+          const finalUrl = error ? dataUrl : url
+
+          const novaFoto: EventoFoto = {
+            id: fotoId,
+            url: finalUrl,
+            legenda: fotoLegenda.trim() || `Registro fotográfico (${file.name})`,
+            dataHora: nowStr,
+            latitude: Number(lat.toFixed(6)),
+            longitude: Number(lng.toFixed(6)),
+            local: localTexto,
+          }
+          setFotos((prev) => [...prev, novaFoto])
+
+          // Se deu erro de storage, guarda também no buffer local para resincronizar
+          if (error) {
+            setFotosLocaisBuffer((prev) => [
+              ...prev,
+              {
+                id: fotoId,
+                nome: file.name,
+                dataUrl,
+                legenda: novaFoto.legenda,
+                dataHora: nowStr,
+                latitude: novaFoto.latitude,
+                longitude: novaFoto.longitude,
+                local: localTexto,
+              },
+            ])
+          }
         }
-        setFotos((prev) => [...prev, novaFoto])
       }
-      toast.success('Foto(s) carregada(s) com sucesso!')
+      toast.success(
+        !navigator.onLine
+          ? 'Foto salva localmente no celular (será sincronizada ao voltar à internet)!'
+          : 'Foto(s) carregada(s) com sucesso!',
+      )
     } catch (err) {
       console.error('Erro no upload de fotos:', err)
       toast.error('Erro ao processar imagem')
@@ -199,9 +337,11 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       ? `${selectedObra.nome} - Frente de Trabalho`
       : 'Canteiro Central'
 
+    const fotoId = `foto-demo-${Date.now()}`
+    const demoUrl = `https://img.usecurling.com/p/600/400?q=${encodeURIComponent(randomKeyword)}&dpr=1`
     const novaFoto: EventoFoto = {
-      id: `foto-demo-${Date.now()}`,
-      url: `https://img.usecurling.com/p/600/400?q=${encodeURIComponent(randomKeyword)}&dpr=1`,
+      id: fotoId,
+      url: demoUrl,
       legenda: fotoLegenda.trim() || 'Verificação visual dos componentes estruturais',
       dataHora: nowStr,
       latitude: -23.6012,
@@ -212,20 +352,34 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     setFotoLegenda('')
   }
 
-  const handleSalvar = () => {
+  // Validação e Salvamento
+  const handleSalvar = async () => {
     if (!equipamentoId) {
       toast.error('Selecione um equipamento válido')
       return
     }
 
+    // Se o evento incluir checklist e houver itens não conformes sem observação
+    const itensNaoConformesSemObs = checklist.filter(
+      (i) => i.status === 'nao_conforme' && (!i.observacao || !i.observacao.trim()),
+    )
+    if (itensNaoConformesSemObs.length > 0) {
+      toast.error('Itens Não Conformes exigem observação/motivo detalhado', {
+        description: `Por favor descreva a não conformidade no item: "${itensNaoConformesSemObs[0].item.slice(0, 50)}..."`,
+      })
+      setEtapa(2)
+      return
+    }
+
+    const ehInspecao = tipo === 'inspecao'
     const tituloFinal =
       titulo.trim() ||
-      (tipo === 'preventiva'
-        ? `Manutenção preventiva — ${horasUso}h`
-        : tipo === 'corretiva'
-          ? 'Manutenção corretiva emergencial'
-          : tipo === 'inspecao'
-            ? 'Inspeção periódica NR-18'
+      (ehInspecao
+        ? `Inspeção NR-18/NR-35 (${resumoChecklist.conformes}/${resumoChecklist.total - resumoChecklist.naoSeAplica} conformes)`
+        : tipo === 'preventiva'
+          ? `Manutenção preventiva — ${horasUso}h`
+          : tipo === 'corretiva'
+            ? 'Manutenção corretiva emergencial'
             : tipo === 'laudo'
               ? 'Emissão de Laudo Técnico'
               : tipo === 'avaria'
@@ -234,40 +388,60 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                   ? 'Substituição de componentes'
                   : 'Operação de montagem / ascensão')
 
-    adicionarEvento({
-      equipamentoId,
-      tipo,
-      titulo: tituloFinal,
-      data,
-      descricao:
-        descricao.trim() ||
-        'Serviço técnico realizado conforme diretrizes do fabricante e normas vigentes.',
-      tecnico: tecnico.trim() || usuarioLogadoNome || 'AltGruas Gestão',
-      horasUso: Number(horasUso) || (selectedEquipamento?.horasUso ?? 0),
-      custo: Number(custo) || 0,
-      problema: problema.trim() || undefined,
-      causa: causa.trim() || undefined,
-      solucao: solucao.trim() || undefined,
-      providencias: providencias.trim() || undefined,
-      pecas: pecas.length > 0 ? pecas : undefined,
-      fotos: fotos.length > 0 ? fotos : undefined,
-    })
+    const descricaoFinal =
+      descricao.trim() ||
+      (ehInspecao
+        ? `Inspeção periódica de conformidade NR-18 e NR-35 realizada. Resultado: ${resumoChecklist.conformes} conformes, ${resumoChecklist.naoConformes} não conformes.`
+        : 'Serviço técnico realizado conforme diretrizes do fabricante e normas vigentes.')
 
-    toast.success('Evento registrado com sucesso!', {
-      description: `${tituloFinal} cadastrado na ficha do equipamento.`,
-    })
+    try {
+      await adicionarEvento(
+        {
+          equipamentoId,
+          tipo,
+          titulo: tituloFinal,
+          data,
+          descricao: descricaoFinal,
+          tecnico: tecnico.trim() || usuarioLogadoNome || 'Técnico AltGruas',
+          horasUso: Number(horasUso) || (selectedEquipamento?.horasUso ?? 0),
+          custo: Number(custo) || 0,
+          problema: problema.trim() || undefined,
+          causa: causa.trim() || undefined,
+          solucao: solucao.trim() || undefined,
+          providencias: providencias.trim() || undefined,
+          pecas: pecas.length > 0 ? pecas : undefined,
+          fotos: fotos.length > 0 ? fotos : undefined,
+          checklist: checklist && checklist.length > 0 ? checklist : undefined,
+        },
+        fotosLocaisBuffer,
+      )
 
-    // Reset
-    onOpenChange(false)
-    setEtapa(1)
-    setTitulo('')
-    setDescricao('')
-    setProblema('')
-    setCausa('')
-    setSolucao('')
-    setProvidencias('')
-    setPecas([])
-    setFotos([])
+      if (!navigator.onLine) {
+        toast.info('Registro salvo no modo OFFLINE!', {
+          description: `O registro de "${tituloFinal}" foi armazenado no seu celular e sincronizará automaticamente assim que houver sinal.`,
+        })
+      } else {
+        toast.success('Serviço registrado com sucesso!', {
+          description: `${tituloFinal} cadastrado na ficha do equipamento.`,
+        })
+      }
+
+      // Reset
+      onOpenChange(false)
+      setEtapa(1)
+      setTitulo('')
+      setDescricao('')
+      setProblema('')
+      setCausa('')
+      setSolucao('')
+      setProvidencias('')
+      setPecas([])
+      setFotos([])
+      setFotosLocaisBuffer([])
+    } catch (err: any) {
+      console.error('Erro ao salvar evento:', err)
+      toast.error('Erro ao salvar registro de serviço')
+    }
   }
 
   return (
@@ -330,6 +504,16 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
         {/* ETAPA 1: EQUIPAMENTO */}
         {etapa === 1 && (
           <div className="space-y-4 py-2">
+            {!isOnline && (
+              <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center gap-2 text-xs text-amber-900">
+                <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>
+                  <strong>Trabalhando Offline:</strong> você pode registrar serviços, preencher o
+                  checklist NR-18/35 e anexar fotos tiradas na obra. Nada será perdido.
+                </span>
+              </div>
+            )}
+
             {equipamentos.length === 0 ? (
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-2">
                 <Wrench className="w-8 h-8 text-slate-300 mx-auto" />
@@ -344,16 +528,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                 <Label className="text-sm font-semibold text-slate-700">
                   Selecione o Equipamento pelo Nº de Série ou Modelo *
                 </Label>
-                <Select
-                  value={equipamentoId}
-                  onValueChange={(val) => {
-                    setEquipamentoId(val)
-                    const eq = getEquipamentoById(val)
-                    if (eq) {
-                      setHorasUso(eq.horasUso)
-                    }
-                  }}
-                >
+                <Select value={equipamentoId} onValueChange={handleSelecionarEquipamento}>
                   <SelectTrigger className="mt-1 w-full">
                     <SelectValue placeholder="Selecione um equipamento..." />
                   </SelectTrigger>
@@ -361,7 +536,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                     {equipamentos.map((eq) => (
                       <SelectItem key={eq.id} value={eq.id}>
                         <span className="font-semibold">{eq.numeroSerie}</span> — {eq.fabricante}{' '}
-                        {eq.modelo}
+                        {eq.modelo} ({eq.tipo.replace(/_/g, ' ')})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -423,9 +598,11 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="inspecao">
+                      Inspeção Periódica NR-18 / NR-35 (com Checklist)
+                    </SelectItem>
                     <SelectItem value="preventiva">Manutenção Preventiva</SelectItem>
                     <SelectItem value="corretiva">Manutenção Corretiva</SelectItem>
-                    <SelectItem value="inspecao">Inspeção Periódica NR-18</SelectItem>
                     <SelectItem value="laudo">Emissão de Laudo Técnico</SelectItem>
                     <SelectItem value="avaria">Avaria / Incidente</SelectItem>
                     <SelectItem value="troca_peca">Troca de Peça</SelectItem>
@@ -491,9 +668,187 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
               />
             </div>
 
+            {/* SEÇÃO CHECKLIST NR-18 / NR-35 (DISPONÍVEL SEMPRE QUE TIPO = 'inspecao' OU SE EXPANDIDO) */}
+            {tipo === 'inspecao' && (
+              <div className="p-4 bg-emerald-50/70 border border-emerald-300 rounded-xl space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-emerald-200 pb-3">
+                  <div className="flex items-center gap-2">
+                    <CheckSquare className="w-5 h-5 text-emerald-700 shrink-0" />
+                    <div>
+                      <h4 className="text-sm font-bold text-emerald-950">
+                        Checklist Digital de Inspeção NR-18 e NR-35
+                      </h4>
+                      <p className="text-[11px] text-emerald-800">
+                        Itens normativos aplicáveis a {selectedEquipamento?.tipo.replace(/_/g, ' ')}
+                        . Marque cada item.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-xs font-semibold self-start sm:self-auto">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[11px]">
+                      {resumoChecklist.conformes} Conformes
+                    </span>
+                    {resumoChecklist.naoConformes > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px]">
+                        {resumoChecklist.naoConformes} Não Conformes
+                      </span>
+                    )}
+                    <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px]">
+                      {resumoChecklist.naoSeAplica} N/A
+                    </span>
+                  </div>
+                </div>
+
+                {/* Filtro por Categoria */}
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+                  <span className="text-[11px] font-semibold text-emerald-900 shrink-0">
+                    Filtrar categoria:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFiltroCategoriaChecklist('todas')}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-colors ${
+                      filtroCategoriaChecklist === 'todas'
+                        ? 'bg-emerald-800 text-white'
+                        : 'bg-white text-emerald-900 border border-emerald-200 hover:bg-emerald-100'
+                    }`}
+                  >
+                    Todas ({checklist.length})
+                  </button>
+                  {categoriasChecklist.map((cat) => {
+                    const totalCat = checklist.filter((i) => i.categoria === cat).length
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setFiltroCategoriaChecklist(cat)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-colors ${
+                          filtroCategoriaChecklist === cat
+                            ? 'bg-emerald-800 text-white'
+                            : 'bg-white text-emerald-900 border border-emerald-200 hover:bg-emerald-100'
+                        }`}
+                      >
+                        {cat} ({totalCat})
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {/* Lista de Itens do Checklist */}
+                <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+                  {checklist
+                    .filter((item) =>
+                      filtroCategoriaChecklist === 'todas'
+                        ? true
+                        : item.categoria === filtroCategoriaChecklist,
+                    )
+                    .map((item) => {
+                      const ehNaoConforme = item.status === 'nao_conforme'
+
+                      return (
+                        <div
+                          key={item.id}
+                          className={`p-3 rounded-xl border bg-white transition-all space-y-2 text-xs ${
+                            ehNaoConforme
+                              ? 'border-rose-300 ring-1 ring-rose-200 bg-rose-50/40'
+                              : item.status === 'conforme'
+                                ? 'border-emerald-200'
+                                : 'border-slate-200 bg-slate-50/50'
+                          }`}
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                            <div className="space-y-0.5">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                                  {item.norma}
+                                </span>
+                                <span className="text-[10px] font-semibold text-slate-500 uppercase">
+                                  {item.categoria}
+                                </span>
+                              </div>
+                              <p className="font-semibold text-slate-900 text-xs leading-snug pt-0.5">
+                                {item.item}
+                              </p>
+                            </div>
+
+                            {/* Botões Conforme / Não Conforme / N/A */}
+                            <div className="flex items-center gap-1 shrink-0 self-start sm:self-auto">
+                              <button
+                                type="button"
+                                onClick={() => handleAtualizarItemChecklist(item.id, 'conforme')}
+                                className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-colors ${
+                                  item.status === 'conforme'
+                                    ? 'bg-emerald-600 text-white shadow-sm'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+                                }`}
+                              >
+                                <CheckCircle2 className="w-3 h-3" /> Conforme
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleAtualizarItemChecklist(item.id, 'nao_conforme')
+                                }
+                                className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition-colors ${
+                                  item.status === 'nao_conforme'
+                                    ? 'bg-rose-600 text-white shadow-sm'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700'
+                                }`}
+                              >
+                                <XCircle className="w-3 h-3" /> Não Conforme
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleAtualizarItemChecklist(item.id, 'nao_se_aplica')
+                                }
+                                className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                                  item.status === 'nao_se_aplica'
+                                    ? 'bg-slate-700 text-white shadow-sm'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                }`}
+                              >
+                                N/A
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Campo de observação (obrigatório se não conforme) */}
+                          <div>
+                            <Input
+                              value={item.observacao || ''}
+                              onChange={(e) => handleAtualizarObsChecklist(item.id, e.target.value)}
+                              placeholder={
+                                ehNaoConforme
+                                  ? 'OBRIGATÓRIO: Descreva a não-conformidade detectada e providência exigida...'
+                                  : 'Observação técnica opcional (ex: desgaste leve observado, ajuste executado)...'
+                              }
+                              className={`h-7 text-xs bg-white ${
+                                ehNaoConforme && !item.observacao?.trim()
+                                  ? 'border-rose-400 focus:ring-rose-500 bg-rose-50'
+                                  : 'border-slate-200'
+                              }`}
+                            />
+                            {ehNaoConforme && !item.observacao?.trim() && (
+                              <span className="text-[10px] text-rose-600 font-bold block mt-0.5">
+                                * Não conformidades geram pendência na ficha e exigem observação
+                                explicativa.
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })}
+                </div>
+              </div>
+            )}
+
             <div>
               <Label className="text-xs font-semibold text-slate-700">
-                Descrição dos Trabalhos
+                Descrição dos Trabalhos / Observações Gerais
               </Label>
               <Textarea
                 value={descricao}
@@ -780,10 +1135,22 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                   <span className="font-semibold">{tecnico}</span>
                 </div>
                 <div>
+                  <span className="text-slate-500">Checklist NR:</span>{' '}
+                  <span className="font-semibold">
+                    {resumoChecklist.conformes} C / {resumoChecklist.naoConformes} NC
+                  </span>
+                </div>
+                <div>
                   <span className="text-slate-500">Fotos anexas:</span>{' '}
                   <span className="font-semibold">{fotos.length} evidência(s)</span>
                 </div>
-              </div>
+                <div>
+                  <span className="text-slate-500">Modo de Salvamento:</span>{' '}
+                  <span className="font-bold text-[#0F4C5C]">
+                    {isOnline ? 'Online (Supabase)' : 'Offline (Fila Local)'}
+                  </span>
+                </div>
+              </div>{' '}
             </div>
           </div>
         )}

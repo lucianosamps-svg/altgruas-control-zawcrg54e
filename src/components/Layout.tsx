@@ -42,7 +42,15 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const location = useLocation()
   const navigate = useNavigate()
-  const { equipamentos, alertasAtivos, resetDados } = useApp()
+  const {
+    equipamentos,
+    alertasAtivos,
+    resetDados,
+    isOnline,
+    totalPendenciasOffline,
+    sincronizandoOffline,
+    sincronizarAgora,
+  } = useApp()
   const { profile, signOut, isAdmin, isGestor, isConstrutora } = useAuth()
   const { isStandalone } = useInstallPromptState()
 
@@ -390,6 +398,49 @@ export default function Layout({ children }: LayoutProps) {
             </h1>
           </div>
 
+          {/* INDICADOR DE STATUS ONLINE / OFFLINE & PENDÊNCIAS */}
+          <div className="flex items-center gap-2">
+            {!isOnline ? (
+              <div
+                title="Você está trabalhando offline. Registros serão salvos no celular e sincronizados automaticamente ao reconectar."
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold animate-pulse"
+              >
+                <span className="w-2 h-2 rounded-full bg-amber-600 inline-block" />
+                <span className="hidden sm:inline">Modo</span> Offline
+              </div>
+            ) : totalPendenciasOffline > 0 ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await sincronizarAgora()
+                    toast.success('Sincronização concluída com sucesso!')
+                  } catch (e: any) {
+                    toast.error(e?.message || 'Erro ao sincronizar pendências')
+                  }
+                }}
+                disabled={sincronizandoOffline}
+                title="Clique para forçar sincronização com o banco de dados"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-800 text-xs font-bold transition-colors cursor-pointer"
+              >
+                <RotateCcw
+                  className={`w-3 h-3 text-blue-600 ${sincronizandoOffline ? 'animate-spin' : ''}`}
+                />
+                <span>
+                  {totalPendenciasOffline} pendente{totalPendenciasOffline > 1 ? 's' : ''}
+                </span>
+              </button>
+            ) : (
+              <div
+                title="Conectado à nuvem AltGruas com dados sincronizados"
+                className="hidden xl:flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                <span>Online</span>
+              </div>
+            )}
+          </div>
+
           {/* Campo de Busca Global de Equipamentos + Sino de Alertas */}
           <div className="flex items-center gap-3">
             {/* Busca rápida */}
@@ -531,6 +582,24 @@ export default function Layout({ children }: LayoutProps) {
             )}
           </div>
         </header>
+
+        {/* BANNER AVISO OFFLINE QUANDO DESCONECTADO OU COM PENDÊNCIAS */}
+        {!isOnline && (
+          <div className="bg-amber-500 text-slate-950 px-4 py-2 text-xs font-semibold flex items-center justify-between shadow-sm">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-slate-950" />
+              <span>
+                <strong>Modo Offline Ativo:</strong> você pode continuar registrando serviços e
+                checklists normalmente. As fotos e laudos serão enviados assim que o sinal retornar.
+              </span>
+            </div>
+            {totalPendenciasOffline > 0 && (
+              <span className="px-2 py-0.5 rounded bg-amber-700 text-white font-bold text-[11px]">
+                {totalPendenciasOffline} aguardando envio
+              </span>
+            )}
+          </div>
+        )}
 
         {/* CONTEÚDO PRINCIPAL RENDERIZADO */}
         <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-12">

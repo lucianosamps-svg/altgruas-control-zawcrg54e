@@ -107,6 +107,8 @@ export default function Alertas() {
         return 'Manutenção Preventiva por Horas'
       case 'preventiva_meses':
         return 'Revisão por Tempo (Meses)'
+      case 'nao_conformidade_nr':
+        return 'Não Conformidade NR-18 / NR-35'
       default:
         return tipo
     }
@@ -153,6 +155,9 @@ export default function Alertas() {
                   <SelectItem value="vencimento_art">ARTs</SelectItem>
                   <SelectItem value="preventiva_horas">Preventiva por Horímetro</SelectItem>
                   <SelectItem value="preventiva_meses">Preventiva por Meses</SelectItem>
+                  <SelectItem value="nao_conformidade_nr">
+                    Checklist NR-18/35 (Pendências)
+                  </SelectItem>
                 </SelectContent>
               </Select>
 

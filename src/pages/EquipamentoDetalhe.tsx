@@ -21,6 +21,7 @@ import {
   ZoomIn,
   X,
   Upload,
+  CheckSquare,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -441,6 +442,80 @@ export default function EquipamentoDetalhe() {
                                 Providências de Segurança:
                               </span>
                               <p className="text-slate-600 mt-0.5">{evt.providencias}</p>
+                            </div>
+                          )}
+
+                          {/* Seção Checklist de Inspeção NR-18 / NR-35 */}
+                          {evt.checklist && evt.checklist.length > 0 && (
+                            <div className="border border-emerald-200 bg-white p-3 rounded-xl space-y-2">
+                              <div className="flex items-center justify-between">
+                                <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                                  <CheckSquare className="w-4 h-4 text-emerald-600" />
+                                  Checklist de Inspeção NR-18 / NR-35 ({evt.checklist.length} itens)
+                                </span>
+                                <div className="flex items-center gap-1 text-[11px] font-semibold">
+                                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                                    {evt.checklist.filter((i) => i.status === 'conforme').length}{' '}
+                                    Conformes
+                                  </span>
+                                  {evt.checklist.filter((i) => i.status === 'nao_conforme').length >
+                                    0 && (
+                                    <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">
+                                      {
+                                        evt.checklist.filter((i) => i.status === 'nao_conforme')
+                                          .length
+                                      }{' '}
+                                      Não Conformes
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1 pt-1">
+                                {evt.checklist.map((item) => (
+                                  <div
+                                    key={item.id}
+                                    className={`p-2 rounded-lg text-[11px] border flex flex-col gap-1 ${
+                                      item.status === 'nao_conforme'
+                                        ? 'bg-rose-50/60 border-rose-200 text-rose-950'
+                                        : item.status === 'conforme'
+                                          ? 'bg-slate-50 border-slate-100 text-slate-700'
+                                          : 'bg-slate-50 border-slate-100 text-slate-500'
+                                    }`}
+                                  >
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="flex items-start gap-1.5">
+                                        <span className="font-mono text-[9px] px-1 py-0.2 rounded bg-white border border-slate-200 text-slate-600">
+                                          {item.norma}
+                                        </span>
+                                        <span className="font-medium leading-tight">
+                                          {item.item}
+                                        </span>
+                                      </div>
+                                      <span
+                                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                                          item.status === 'conforme'
+                                            ? 'bg-emerald-600 text-white'
+                                            : item.status === 'nao_conforme'
+                                              ? 'bg-rose-600 text-white'
+                                              : 'bg-slate-300 text-slate-700'
+                                        }`}
+                                      >
+                                        {item.status === 'conforme'
+                                          ? 'CONFORME'
+                                          : item.status === 'nao_conforme'
+                                            ? 'NÃO CONFORME'
+                                            : 'N/A'}
+                                      </span>
+                                    </div>
+                                    {item.observacao && (
+                                      <p className="text-[10px] text-slate-600 italic bg-white/80 p-1 rounded border border-slate-200/50">
+                                        Obs: {item.observacao}
+                                      </p>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
                             </div>
                           )}
 

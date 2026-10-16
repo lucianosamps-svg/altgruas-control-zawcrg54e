@@ -83,8 +83,25 @@ export default function Relatorios() {
     return documentos.filter((d) => d.equipamentoId === equipamentoId)
   }, [documentos, equipamentoId])
 
-  // Checklist de Conformidade NR-18 e NR-35 simulado e dinâmico com base nos dados
+  // Checklist de Conformidade NR-18 e NR-35 consolidado dos eventos e documentos reais
   const checklistNR = useMemo(() => {
+    // 1. Verificar se existe inspeção recente com checklist preenchido pelo técnico
+    const ultimoEventoComChecklist = eventosPeriodo.find(
+      (e) => e.checklist && e.checklist.length > 0,
+    )
+
+    if (ultimoEventoComChecklist && ultimoEventoComChecklist.checklist) {
+      return ultimoEventoComChecklist.checklist.map((item) => ({
+        norma: item.norma,
+        item: item.item,
+        status: item.status === 'conforme' ? 'cumprido' : 'pendente',
+        detalhe:
+          item.status === 'conforme'
+            ? 'Inspecionado conforme norma técnica pelo técnico'
+            : item.observacao || 'Não conformidade apontada na inspeção técnica de campo',
+      }))
+    }
+
     const hoje = new Date()
     hoje.setHours(0, 0, 0, 0)
 

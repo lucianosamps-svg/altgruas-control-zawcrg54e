@@ -318,6 +318,55 @@ export default function PortalEquipamentoDetalhe() {
                     </div>
                   )}
 
+                  {/* Resumo do Checklist NR-18 / NR-35 (se houver) */}
+                  {evt.checklist && evt.checklist.length > 0 && (
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800">
+                          Checklist de Inspeção NR-18/35
+                        </span>
+                        <div className="flex items-center gap-1 font-semibold text-[11px]">
+                          <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                            {evt.checklist.filter((i) => i.status === 'conforme').length} Conformes
+                          </span>
+                          {evt.checklist.filter((i) => i.status === 'nao_conforme').length > 0 && (
+                            <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">
+                              {evt.checklist.filter((i) => i.status === 'nao_conforme').length} Não
+                              Conformes
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                        {evt.checklist.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex items-center justify-between text-[11px] p-1.5 rounded bg-white border border-slate-100"
+                          >
+                            <span className="font-medium text-slate-700 truncate max-w-[280px]">
+                              {item.norma} - {item.item}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                item.status === 'conforme'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : item.status === 'nao_conforme'
+                                    ? 'bg-rose-100 text-rose-800'
+                                    : 'bg-slate-100 text-slate-600'
+                              }`}
+                            >
+                              {item.status === 'conforme'
+                                ? 'Conforme'
+                                : item.status === 'nao_conforme'
+                                  ? 'Não Conforme'
+                                  : 'N/A'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Miniaturas de fotos */}
                   {evt.fotos && evt.fotos.length > 0 && (
                     <div className="pt-2 flex items-center gap-2 overflow-x-auto">

@@ -391,6 +391,19 @@ export async function carregarEventos(): Promise<Evento[]> {
       }
     }
 
+    let parsedChecklist: any = undefined
+    if (ev.checklist) {
+      if (Array.isArray(ev.checklist)) {
+        parsedChecklist = ev.checklist
+      } else if (typeof ev.checklist === 'string') {
+        try {
+          parsedChecklist = JSON.parse(ev.checklist)
+        } catch {
+          parsedChecklist = undefined
+        }
+      }
+    }
+
     return {
       id: ev.id,
       equipamentoId: ev.equipamento_id,
@@ -407,13 +420,14 @@ export async function carregarEventos(): Promise<Evento[]> {
       providencias: ev.providencias || undefined,
       pecas: parsedPecas && parsedPecas.length > 0 ? parsedPecas : undefined,
       fotos: fotosMap.get(ev.id) || undefined,
+      checklist: parsedChecklist && parsedChecklist.length > 0 ? parsedChecklist : undefined,
     }
   })
 }
 
 export async function salvarEvento(evento: Evento): Promise<Evento> {
   const client = supabase as any
-  const payload = {
+  const payload: any = {
     id: evento.id,
     equipamento_id: evento.equipamentoId,
     tipo: evento.tipo,
@@ -428,6 +442,7 @@ export async function salvarEvento(evento: Evento): Promise<Evento> {
     solucao: evento.solucao || null,
     providencias: evento.providencias || null,
     pecas: evento.pecas ? JSON.stringify(evento.pecas) : '[]',
+    checklist: evento.checklist ? JSON.stringify(evento.checklist) : '[]',
     updated_at: new Date().toISOString(),
   }
 

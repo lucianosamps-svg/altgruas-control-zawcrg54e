@@ -73,6 +73,24 @@ export interface EventoFoto {
   local: string
 }
 
+export type StatusItemChecklist = 'conforme' | 'nao_conforme' | 'nao_se_aplica'
+
+export interface ItemChecklistPreenchido {
+  id: string
+  categoria: string
+  norma: string // ex: "NR-18.10.12" ou "NR-35.4"
+  item: string
+  status: StatusItemChecklist
+  observacao?: string
+}
+
+export interface ChecklistResumo {
+  total: number
+  conformes: number
+  naoConformes: number
+  naoSeAplica: number
+}
+
 export interface Evento {
   id: string
   equipamentoId: string
@@ -90,6 +108,7 @@ export interface Evento {
   providencias?: string
   pecas?: PecaSubstituida[]
   fotos?: EventoFoto[]
+  checklist?: ItemChecklistPreenchido[]
 }
 
 export type TipoDocumento = 'manual' | 'certificado_ensaio' | 'art' | 'laudo' | 'contrato'
@@ -126,6 +145,7 @@ export type TipoAlerta =
   | 'vencimento_contrato'
   | 'preventiva_horas'
   | 'preventiva_meses'
+  | 'nao_conformidade_nr'
 
 export type GravidadeAlerta = 'critico' | 'atencao' | 'moderado'
 

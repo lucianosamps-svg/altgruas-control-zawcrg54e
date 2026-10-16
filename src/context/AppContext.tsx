@@ -32,6 +32,15 @@ import {
   carregarAlertaConfig,
   salvarAlertaConfig,
 } from '@/services/prontuarioService'
+import {
+  enfileirarEventoOffline,
+  obterPendenciasOffline,
+  sincronizarFilaOffline,
+  subscreverFilaOffline,
+  salvarCacheLeitura,
+  obterCacheLeitura,
+  PendenciaRegistro,
+} from '@/services/offlineSyncService'
 
 interface AppContextType {
   equipamentos: Equipamento[]
@@ -43,6 +52,12 @@ interface AppContextType {
   alertaConfig: AlertaConfig
   alertas: AlertaItem[]
   alertasAtivos: AlertaItem[]
+  // Modo Offline e Sincronização
+  isOnline: boolean
+  totalPendenciasOffline: number
+  pendenciasOffline: PendenciaRegistro[]
+  sincronizandoOffline: boolean
+  sincronizarAgora: () => Promise<void>
   // Ações
   adicionarEquipamento: (eq: Omit<Equipamento, 'id'>) => Equipamento
   atualizarEquipamento: (id: string, eq: Partial<Equipamento>) => void
@@ -60,7 +75,32 @@ interface AppContextType {
   adicionarFabricante: (nome: string) => Promise<Fabricante | null>
   removerFabricante: (id: string) => Promise<boolean>
   recarregarFabricantes: () => Promise<void>
-  adicionarEvento: (evt: Omit<Evento, 'id'>) => Evento
+  adicionarEvento: (
+    evt: Omit<Evento, 'id'>,
+    fotosLocais?: {
+      id: string
+      nome: string
+      dataUrl: string
+      legenda?: string
+      dataHora: string
+      latitude: number
+      longitude: number
+      local: string
+    }[],
+  ) => Promise<Evento>
+  adicionarEventoOffline: (
+    evt: Omit<Evento, 'id'>,
+    fotosLocais?: {
+      id: string
+      nome: string
+      dataUrl: string
+      legenda?: string
+      dataHora: string
+      latitude: number
+      longitude: number
+      local: string
+    }[],
+  ) => Promise<Evento>
   adicionarDocumento: (doc: Omit<Documento, 'id'>) => Documento
   removerDocumento: (id: string) => void
   resolverAlerta: (alertaId: string) => void
@@ -102,6 +142,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [alertaConfig, setAlertaConfig] = useState<AlertaConfig>(DEFAULT_ALERTA_CONFIG)
   const [alertasResolvidos, setAlertasResolvidos] = useState<string[]>([])
   const [carregando, setCarregando] = useState<boolean>(true)
+
+  // Estado da Conexão e Fila Offline
+  const [isOnline, setIsOnline] = useState<boolean>(
+    typeof navigator !== 'undefined' ? navigator.onLine : true,
+  )
+  const [totalPendenciasOffline, setTotalPendenciasOffline] = useState<number>(0)
+  const [pendenciasOffline, setPendenciasOffline] = useState<PendenciaRegistro[]>([])
+  const [sincronizandoOffline, setSincronizandoOffline] = useState<boolean>(false)
+
+  // Monitorar navigator.onLine e fila do IndexedDB
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true)
+      // Dispara sincronização automática de registros pendentes
+      sincronizarFilaOffline().then(({ sucessos }) => {
+        if (sucessos > 0) {
+          // Atualiza lista de eventos após sincronizar
+          carregarEventos().then((evts) => {
+            if (evts) setEventos(evts)
+          })
+        }
+      })
+    }
+
+    const handleOffline = () => {
+      setIsOnline(false)
+    }
+
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+
+    // Subscreve às mudanças da fila offline
+    const unsubscribe = subscreverFilaOffline((total, lista) => {
+      setTotalPendenciasOffline(total)
+      setPendenciasOffline(lista)
+    })
+
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+      unsubscribe()
+    }
+  }, [])
 
   // Carregar dados reais do Supabase na inicialização — sem dados de exemplo
   useEffect(() => {
@@ -150,8 +233,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setAlertaConfig(dbConfig.config)
           setAlertasResolvidos(dbConfig.alertasResolvidos || [])
         }
+
+        // Armazena no cache IndexedDB para leitura offline caso a conexão caia depois
+        salvarCacheLeitura('equipamentos', dbEquipamentos || [])
+        salvarCacheLeitura('obras', dbObras || [])
+        salvarCacheLeitura('eventos', dbEventos || [])
+        salvarCacheLeitura('documentos', dbDocumentos || [])
       } catch (err) {
         console.warn('Erro ao conectar ao banco Supabase:', err)
+        // Se estiver offline ou falhar a rede, recupera do cache IndexedDB
+        const [cEqs, cObras, cEvts, cDocs] = await Promise.all([
+          obterCacheLeitura<Equipamento[]>('equipamentos'),
+          obterCacheLeitura<Obra[]>('obras'),
+          obterCacheLeitura<Evento[]>('eventos'),
+          obterCacheLeitura<Documento[]>('documentos'),
+        ])
+        if (!isMounted) return
+        if (cEqs) setEquipamentos(cEqs)
+        if (cObras) setObras(cObras)
+        if (cEvts) setEventos(cEvts)
+        if (cDocs) setDocumentos(cDocs)
       } finally {
         if (isMounted) {
           setCarregando(false)
@@ -380,34 +481,114 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [construtoras],
   )
 
-  const adicionarEvento = useCallback((evtData: Omit<Evento, 'id'>): Evento => {
-    const id =
-      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `evt-${Date.now()}`
-    const novo: Evento = {
-      ...evtData,
-      id,
-    }
-    setEventos((prev) => [novo, ...prev])
-    salvarEvento(novo).catch((err) => console.error('Erro ao persistir evento:', err))
+  const adicionarEvento = useCallback(
+    async (
+      evtData: Omit<Evento, 'id'>,
+      fotosLocais?: {
+        id: string
+        nome: string
+        dataUrl: string
+        legenda?: string
+        dataHora: string
+        latitude: number
+        longitude: number
+        local: string
+      }[],
+    ): Promise<Evento> => {
+      const id =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `evt-${Date.now()}`
+      const novo: Evento = {
+        ...evtData,
+        id,
+      }
 
-    // Atualiza horímetro do equipamento se o novo for maior
-    if (evtData.horasUso) {
-      setEquipamentos((prev) =>
-        prev.map((eq) => {
-          if (eq.id === evtData.equipamentoId) {
-            const horasAtualizadas = Math.max(eq.horasUso, evtData.horasUso)
-            const eqAtualizado = { ...eq, horasUso: horasAtualizadas }
-            salvarEquipamento(eqAtualizado).catch((err) =>
-              console.error('Erro ao atualizar horímetro:', err),
-            )
-            return eqAtualizado
-          }
-          return eq
-        }),
-      )
-    }
+      // Adiciona imediatamente à memória/UI (otimista)
+      setEventos((prev) => [novo, ...prev])
 
-    return novo
+      // Atualiza horímetro do equipamento se o novo for maior
+      if (evtData.horasUso) {
+        setEquipamentos((prev) =>
+          prev.map((eq) => {
+            if (eq.id === evtData.equipamentoId) {
+              const horasAtualizadas = Math.max(eq.horasUso, evtData.horasUso)
+              const eqAtualizado = { ...eq, horasUso: horasAtualizadas }
+              if (navigator.onLine) {
+                salvarEquipamento(eqAtualizado).catch((err) =>
+                  console.error('Erro ao atualizar horímetro:', err),
+                )
+              }
+              return eqAtualizado
+            }
+            return eq
+          }),
+        )
+      }
+
+      // Se offline ou rede instável, salva diretamente na fila do IndexedDB
+      if (!navigator.onLine) {
+        await enfileirarEventoOffline(novo, fotosLocais)
+        return novo
+      }
+
+      // Se online, tenta salvar no Supabase; em caso de falha de rede, enfileira
+      try {
+        await salvarEvento(novo)
+      } catch (err) {
+        console.warn('Falha de rede ao salvar evento online. Enfileirando offline:', err)
+        await enfileirarEventoOffline(novo, fotosLocais)
+      }
+
+      return novo
+    },
+    [],
+  )
+
+  const adicionarEventoOffline = useCallback(
+    async (
+      evtData: Omit<Evento, 'id'>,
+      fotosLocais?: {
+        id: string
+        nome: string
+        dataUrl: string
+        legenda?: string
+        dataHora: string
+        latitude: number
+        longitude: number
+        local: string
+      }[],
+    ): Promise<Evento> => {
+      const id =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `evt-${Date.now()}`
+      const novo: Evento = {
+        ...evtData,
+        id,
+      }
+
+      setEventos((prev) => [novo, ...prev])
+      await enfileirarEventoOffline(novo, fotosLocais)
+      return novo
+    },
+    [],
+  )
+
+  const sincronizarAgora = useCallback(async () => {
+    if (!navigator.onLine) {
+      throw new Error('Sem conexão com a internet no momento')
+    }
+    setSincronizandoOffline(true)
+    try {
+      const { sucessos, falhas } = await sincronizarFilaOffline()
+      if (sucessos > 0) {
+        const evts = await carregarEventos()
+        if (evts) setEventos(evts)
+      }
+    } finally {
+      setSincronizandoOffline(false)
+    }
   }, [])
 
   const adicionarDocumento = useCallback((docData: Omit<Documento, 'id'>): Documento => {
@@ -608,6 +789,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           resolvido: alertasResolvidos.includes(alertaMesesId),
         })
       }
+
+      // 4. Pendências de Inspeção NR-18 / NR-35 (Não conformidades em checklists)
+      const evtsEquip = eventos.filter((e) => e.equipamentoId === eq.id)
+      const evtsChecklistComNC = evtsEquip.filter(
+        (e) => e.checklist && e.checklist.some((item) => item.status === 'nao_conforme'),
+      )
+
+      evtsChecklistComNC.forEach((evt) => {
+        const itensNC = (evt.checklist || []).filter((item) => item.status === 'nao_conforme')
+        const alertCheckId = `checklist-nc-${evt.id}`
+
+        // Verifica se há evento posterior que regularizou
+        const temRegularizacaoPosterior = evtsEquip.some(
+          (e) =>
+            e.id !== evt.id &&
+            new Date(e.data) > new Date(evt.data) &&
+            (e.tipo === 'inspecao' || e.tipo === 'corretiva'),
+        )
+
+        if (!temRegularizacaoPosterior) {
+          const resumoItens = itensNC
+            .slice(0, 2)
+            .map((i) => `${i.norma}: ${i.item.slice(0, 45)}...`)
+            .join('; ')
+
+          list.push({
+            id: alertCheckId,
+            tipo: 'nao_conformidade_nr',
+            titulo: `Não Conformidade NR-18/35 (${itensNC.length} item/itens)`,
+            descricao: `Inspeção em ${evt.data}: ${resumoItens}`,
+            equipamentoId: eq.id,
+            equipamentoNome: `${eq.fabricante} ${eq.modelo}`,
+            equipamentoSerie: eq.numeroSerie,
+            obraNome: obra ? obra.nome : 'Sem obra',
+            gravidade: 'critico',
+            diasRestantes: -1,
+            dataReferencia: evt.data,
+            resolvido: alertasResolvidos.includes(alertCheckId),
+          })
+        }
+      })
     }
 
     // Ordenar: críticos primeiro, depois atenção, depois moderado; e dias restantes crescente
@@ -705,6 +927,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         alertaConfig,
         alertas,
         alertasAtivos,
+        isOnline,
+        totalPendenciasOffline,
+        pendenciasOffline,
+        sincronizandoOffline,
+        sincronizarAgora,
         carregando,
         adicionarEquipamento,
         atualizarEquipamento,
@@ -721,6 +948,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         removerFabricante,
         recarregarFabricantes,
         adicionarEvento,
+        adicionarEventoOffline,
         adicionarDocumento,
         removerDocumento,
         resolverAlerta,
