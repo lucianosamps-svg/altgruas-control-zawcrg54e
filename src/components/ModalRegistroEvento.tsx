@@ -26,31 +26,40 @@ import {
   EventoFoto,
   ItemChecklistPreenchido,
   StatusItemChecklist,
+  PopAssociado,
 } from '@/types/prontuario'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
 import { instanciarChecklistInicial, calcularResumoChecklist } from '@/data/checklistsNR'
+import {
+  TIPOS_REGISTRO_NERO,
+  mapearTipoEventoParaNeRo,
+  sugerirPopsPorTipoRegistro,
+} from '@/data/matrizPopNeroData'
 import { toast } from 'sonner'
 import {
   Wrench,
   Camera,
-  Plus,
-  Trash2,
-  CheckCircle2,
-  MapPin,
-  Calendar,
-  Clock,
-  HardHat,
-  DollarSign,
-  AlertTriangle,
-  FileCheck,
   Upload,
+  Calendar,
+  DollarSign,
+  User,
+  Clock,
+  MapPin,
+  AlertTriangle,
+  WifiOff,
+  CheckCircle,
+  XCircle,
+  FileCheck,
+  CheckCircle2,
+  Trash2,
+  Plus,
   Loader2,
   CheckSquare,
-  XCircle,
-  HelpCircle,
-  WifiOff,
+  Layers,
+  Search,
+  Sparkles,
+  UserCheck,
 } from 'lucide-react'
-
 interface ModalRegistroEventoProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -62,8 +71,15 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   onOpenChange,
   equipamentoIdInicial,
 }) => {
-  const { equipamentos, obras, adicionarEvento, getEquipamentoById, getObraById, isOnline } =
-    useApp()
+  const {
+    equipamentos,
+    obras,
+    adicionarEvento,
+    getEquipamentoById,
+    getObraById,
+    popsNeRo,
+    isOnline,
+  } = useApp()
   const { profile } = useAuth()
 
   // Nome do usuário logado como responsável padrão
@@ -81,6 +97,16 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   const [data, setData] = useState(new Date().toISOString().split('T')[0])
   const [horasUso, setHorasUso] = useState<number>(0)
   const [custo, setCusto] = useState<number>(0)
+
+  // Governança Documental e Matriz POP NeRo
+  const [tipoRegistroNeRo, setTipoRegistroNeRo] = useState<string>('Checklist pré-operação')
+  const [popsAssociados, setPopsAssociados] = useState<PopAssociado[]>([])
+  const [modalPopsAberto, setModalPopsAberto] = useState(false)
+  const [buscaPop, setBuscaPop] = useState('')
+  const [elaboradoPor, setElaboradoPor] = useState('')
+  const [revisadoPor, setRevisadoPor] = useState('')
+  const [validadoPor, setValidadoPor] = useState('')
+  const [aprovadoPor, setAprovadoPor] = useState('')
 
   // Campos específicos
   const [problema, setProblema] = useState('')
@@ -132,10 +158,12 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       }
       if (usuarioLogadoNome) {
         setTecnico(usuarioLogadoNome)
+        setElaboradoPor(usuarioLogadoNome)
       }
+      setTipoRegistroNeRo(mapearTipoEventoParaNeRo(tipo))
       setEtapa(1)
     }
-  }, [open, equipamentoIdInicial, equipamentos, getEquipamentoById, usuarioLogadoNome])
+  }, [open, equipamentoIdInicial, equipamentos, getEquipamentoById, usuarioLogadoNome, tipo])
 
   const selectedEquipamento = getEquipamentoById(equipamentoId)
   const selectedObra = selectedEquipamento ? getObraById(selectedEquipamento.obraId) : undefined
@@ -352,6 +380,33 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     setFotoLegenda('')
   }
 
+  // Atualiza automaticamente tipo NeRo ao mudar tipo de evento
+  const handleTrocaTipoEvento = (novoTipo: TipoEvento) => {
+    setTipo(novoTipo)
+    const adaptado = mapearTipoEventoParaNeRo(novoTipo)
+    setTipoRegistroNeRo(adaptado)
+  }
+
+  // Toggle de seleção de POP NeRo
+  const handleTogglePop = (pop: {
+    numero: number
+    codigo: string
+    titulo: string
+    categoria: string
+  }) => {
+    setPopsAssociados((prev) => {
+      const existe = prev.some((p) => p.numero === pop.numero)
+      if (existe) {
+        return prev.filter((p) => p.numero !== pop.numero)
+      } else {
+        return [
+          ...prev,
+          { numero: pop.numero, codigo: pop.codigo, titulo: pop.titulo, categoria: pop.categoria },
+        ]
+      }
+    })
+  }
+
   // Validação e Salvamento
   const handleSalvar = async () => {
     if (!equipamentoId) {
@@ -412,6 +467,12 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
           pecas: pecas.length > 0 ? pecas : undefined,
           fotos: fotos.length > 0 ? fotos : undefined,
           checklist: checklist && checklist.length > 0 ? checklist : undefined,
+          popsAssociados: popsAssociados.length > 0 ? popsAssociados : undefined,
+          tipoRegistroNeRo: tipoRegistroNeRo || undefined,
+          elaboradoPor: elaboradoPor.trim() || tecnico.trim() || usuarioLogadoNome || undefined,
+          revisadoPor: revisadoPor.trim() || undefined,
+          validadoPor: validadoPor.trim() || undefined,
+          aprovadoPor: aprovadoPor.trim() || undefined,
         },
         fotosLocaisBuffer,
       )
@@ -437,6 +498,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       setProvidencias('')
       setPecas([])
       setFotos([])
+      setPopsAssociados([])
       setFotosLocaisBuffer([])
     } catch (err: any) {
       console.error('Erro ao salvar evento:', err)
@@ -593,7 +655,10 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs font-semibold text-slate-700">Tipo de Evento *</Label>
-                <Select value={tipo} onValueChange={(val: TipoEvento) => setTipo(val)}>
+                <Select
+                  value={tipo}
+                  onValueChange={(val: TipoEvento) => handleTrocaTipoEvento(val)}
+                >
                   <SelectTrigger className="mt-1">
                     <SelectValue />
                   </SelectTrigger>
@@ -603,10 +668,12 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                     </SelectItem>
                     <SelectItem value="preventiva">Manutenção Preventiva</SelectItem>
                     <SelectItem value="corretiva">Manutenção Corretiva</SelectItem>
-                    <SelectItem value="laudo">Emissão de Laudo Técnico</SelectItem>
+                    <SelectItem value="laudo">
+                      Emissão de Laudo Técnico / Entrega Técnica
+                    </SelectItem>
                     <SelectItem value="avaria">Avaria / Incidente</SelectItem>
                     <SelectItem value="troca_peca">Troca de Peça</SelectItem>
-                    <SelectItem value="montagem">Montagem / Ascensão</SelectItem>
+                    <SelectItem value="montagem">Montagem / Ascensão (Frota)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -619,6 +686,260 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                   onChange={(e) => setData(e.target.value)}
                   className="mt-1"
                 />
+              </div>
+            </div>
+
+            {/* SELEÇÃO DO TIPO DE REGISTRO NERO (10 TIPOS) */}
+            <div className="bg-slate-50 border border-slate-200/90 rounded-xl p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                  Classificação NeRo (10 Tipos de Registro)
+                </Label>
+                <span className="text-[10px] text-slate-400 font-medium">
+                  Mapeado automaticamente
+                </span>
+              </div>
+              <Select value={tipoRegistroNeRo} onValueChange={setTipoRegistroNeRo}>
+                <SelectTrigger className="bg-white text-xs h-9">
+                  <SelectValue placeholder="Selecione o tipo de registro NeRo" />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIPOS_REGISTRO_NERO.map((item) => (
+                    <SelectItem key={item.tipo} value={item.tipo} className="text-xs">
+                      <span className="font-semibold">{item.tipo}</span> —{' '}
+                      <span className="text-slate-500 text-[11px]">{item.descricao}</span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* ASSOCIAÇÃO DE POPS NERO COM SUGESTÃO AUTOMÁTICA */}
+            <div className="bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 rounded-xl p-3.5 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-[#FF8C42]" />
+                    <h5 className="text-xs font-bold text-[#0F4C5C]">
+                      Matriz POP NeRo — Procedimentos com Potencial de Acidente
+                    </h5>
+                  </div>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    Vincule os POPs aplicáveis a esta operação para rastreabilidade NR-18/35.
+                  </p>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setModalPopsAberto(!modalPopsAberto)}
+                  className="h-8 text-xs font-semibold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 self-start sm:self-auto"
+                >
+                  <Search className="w-3.5 h-3.5 mr-1" />
+                  {modalPopsAberto ? 'Recolher Matriz' : 'Explorar Catálogo de 56 POPs'}
+                </Button>
+              </div>
+
+              {/* POPs selecionados atualmente */}
+              {popsAssociados.length > 0 ? (
+                <div className="space-y-1.5 pt-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">
+                    POPs Vinculados ({popsAssociados.length}):
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {popsAssociados.map((pop) => (
+                      <span
+                        key={pop.numero}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#0F4C5C]/30 text-[#0F4C5C] shadow-sm"
+                      >
+                        <span className="font-mono text-[11px] font-bold bg-[#0F4C5C] text-white px-1.5 py-0.2 rounded">
+                          {pop.codigo}
+                        </span>
+                        <span className="max-w-[200px] truncate" title={pop.titulo}>
+                          {pop.titulo}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePop(pop)}
+                          className="hover:text-rose-600 ml-1 text-slate-400"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-[11px] text-slate-500 italic bg-white/70 p-2 rounded-lg border border-slate-200/60">
+                  Nenhum POP vinculado até o momento. Selecione abaixo entre as sugestões ou explore
+                  o catálogo.
+                </div>
+              )}
+
+              {/* Sugestões inteligentes para o tipo de registro selecionado */}
+              {(() => {
+                const sugestoes = sugerirPopsPorTipoRegistro(tipoRegistroNeRo, popsNeRo).slice(0, 6)
+                if (sugestoes.length === 0) return null
+                return (
+                  <div className="pt-2 border-t border-[#0F4C5C]/15 space-y-1.5">
+                    <span className="text-[10px] font-bold text-slate-600 uppercase flex items-center gap-1">
+                      <Sparkles className="w-3 h-3 text-[#FF8C42]" /> Sugestões NeRo para{' '}
+                      <span className="text-[#0F4C5C] lowercase">"{tipoRegistroNeRo}"</span>:
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      {sugestoes.map((pop) => {
+                        const selecionado = popsAssociados.some((p) => p.numero === pop.numero)
+                        return (
+                          <button
+                            key={pop.numero}
+                            type="button"
+                            onClick={() => handleTogglePop(pop)}
+                            className={`p-2 rounded-lg text-left text-xs border transition-all flex items-center justify-between gap-2 ${
+                              selecionado
+                                ? 'bg-white border-[#0F4C5C] ring-1 ring-[#0F4C5C] text-[#0F4C5C] shadow-sm'
+                                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1">
+                                <span className="font-mono text-[10px] font-bold px-1 rounded bg-slate-100 text-slate-800">
+                                  {pop.codigo}
+                                </span>
+                                <span className="text-[10px] text-slate-400">{pop.categoria}</span>
+                              </div>
+                              <p className="truncate text-[11px] font-medium mt-0.5">
+                                {pop.titulo}
+                              </p>
+                            </div>
+                            <span className="shrink-0 text-xs font-bold">
+                              {selecionado ? '✓' : '+'}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })()}
+
+              {/* Seletor expandido completo da matriz */}
+              {modalPopsAberto && (
+                <div className="bg-white rounded-xl border border-slate-300 p-3 space-y-2 mt-2 shadow-sm">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <Input
+                      value={buscaPop}
+                      onChange={(e) => setBuscaPop(e.target.value)}
+                      placeholder="Buscar por código ou descrição do POP..."
+                      className="text-xs pl-8 h-8 bg-slate-50"
+                    />
+                  </div>
+
+                  <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
+                    {popsNeRo
+                      .filter((p) => {
+                        if (!buscaPop.trim()) return true
+                        const q = buscaPop.toLowerCase()
+                        return (
+                          p.codigo.toLowerCase().includes(q) ||
+                          p.titulo.toLowerCase().includes(q) ||
+                          p.categoria.toLowerCase().includes(q) ||
+                          p.quandoRegistrar.toLowerCase().includes(q)
+                        )
+                      })
+                      .map((pop) => {
+                        const ativo = popsAssociados.some((p) => p.numero === pop.numero)
+                        return (
+                          <div
+                            key={pop.numero}
+                            onClick={() => handleTogglePop(pop)}
+                            className={`p-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 transition-colors ${
+                              ativo
+                                ? 'bg-blue-50 border-blue-300 text-blue-900 font-semibold'
+                                : 'hover:bg-slate-50 border-slate-200 text-slate-700'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <span className="font-mono text-[10px] font-black mr-1.5 px-1 rounded bg-slate-100 text-slate-800">
+                                {pop.codigo}
+                              </span>
+                              <span className="text-slate-400 text-[10px] mr-1">
+                                [{pop.categoria}]
+                              </span>
+                              <span>{pop.titulo}</span>
+                              <span className="text-[10px] text-slate-400 block mt-0.5">
+                                Quando: {pop.quandoRegistrar}
+                              </span>
+                            </div>
+                            <span className="text-xs shrink-0 font-bold">
+                              {ativo ? '✓ Vinculado' : '+ Vincular'}
+                            </span>
+                          </div>
+                        )
+                      })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* GOVERNANÇA DOCUMENTAL NERO (RESPONSABILIDADES E ASSINATURAS) */}
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <UserCheck className="w-4 h-4 text-[#0F4C5C]" />
+                  Governança Documental NeRo (Responsabilidades de Emissão)
+                </span>
+                <span className="text-[10px] text-slate-500">
+                  Exigido para relatórios técnicos e prontuário
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div>
+                  <Label className="text-[11px] font-semibold text-slate-700">
+                    Elaborado por *
+                  </Label>
+                  <Input
+                    value={elaboradoPor}
+                    onChange={(e) => setElaboradoPor(e.target.value)}
+                    placeholder="Nome do elaborador técnico"
+                    className="h-8 text-xs bg-white mt-0.5"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-[11px] font-semibold text-slate-700">Revisado por</Label>
+                  <Input
+                    value={revisadoPor}
+                    onChange={(e) => setRevisadoPor(e.target.value)}
+                    placeholder="Nome do revisor / encarregado"
+                    className="h-8 text-xs bg-white mt-0.5"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-[11px] font-semibold text-slate-700">Validado por</Label>
+                  <Input
+                    value={validadoPor}
+                    onChange={(e) => setValidadoPor(e.target.value)}
+                    placeholder="Coordenador ou responsável de obra"
+                    className="h-8 text-xs bg-white mt-0.5"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-[11px] font-semibold text-slate-700">
+                    Aprovado por (Engenharia / Gestão)
+                  </Label>
+                  <Input
+                    value={aprovadoPor}
+                    onChange={(e) => setAprovadoPor(e.target.value)}
+                    placeholder="Engenheiro mecânico / responsável técnico"
+                    className="h-8 text-xs bg-white mt-0.5"
+                  />
+                </div>
               </div>
             </div>
 
@@ -1121,6 +1442,18 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                   <span className="font-semibold">{selectedEquipamento?.numeroSerie}</span>
                 </div>
                 <div>
+                  <span className="text-slate-500">Tipo NeRo:</span>{' '}
+                  <span className="font-bold text-[#0F4C5C]">{tipoRegistroNeRo}</span>
+                </div>
+                <div>
+                  <span className="text-slate-500">POPs NeRo:</span>{' '}
+                  <span className="font-semibold">
+                    {popsAssociados.length > 0
+                      ? `${popsAssociados.map((p) => p.codigo).join(', ')}`
+                      : 'Nenhum vinculado'}
+                  </span>
+                </div>
+                <div>
                   <span className="text-slate-500">Horímetro:</span>{' '}
                   <span className="font-semibold">{horasUso} horas</span>
                 </div>
@@ -1131,8 +1464,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500">Técnico:</span>{' '}
-                  <span className="font-semibold">{tecnico}</span>
+                  <span className="text-slate-500">Elaborador / Técnico:</span>{' '}
+                  <span className="font-semibold">{elaboradoPor || tecnico}</span>
                 </div>
                 <div>
                   <span className="text-slate-500">Checklist NR:</span>{' '}

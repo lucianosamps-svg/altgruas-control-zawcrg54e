@@ -489,6 +489,11 @@ export default function PortalRelatorios() {
                         <span className="px-2 py-0.5 rounded font-mono text-[10px] uppercase font-bold bg-slate-200 text-slate-700">
                           {evt.tipo}
                         </span>
+                        {evt.tipoRegistroNeRo && (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0F4C5C]/10 text-[#0F4C5C]">
+                            {evt.tipoRegistroNeRo}
+                          </span>
+                        )}
                       </div>
                       <span className="font-semibold text-slate-600">
                         {new Date(evt.data).toLocaleDateString('pt-BR')} · Horímetro: {evt.horasUso}
@@ -496,8 +501,25 @@ export default function PortalRelatorios() {
                       </span>
                     </div>
                     <p className="text-slate-600 leading-relaxed">{evt.descricao}</p>
+
+                    {/* POPs NeRo associados */}
+                    {evt.popsAssociados && evt.popsAssociados.length > 0 && (
+                      <div className="text-[11px] text-[#0F4C5C] bg-[#0F4C5C]/5 p-2 rounded-lg border border-[#0F4C5C]/15 flex items-start gap-1.5">
+                        <strong className="shrink-0 font-bold">POPs NeRo associados:</strong>
+                        <div className="flex flex-wrap gap-1">
+                          {evt.popsAssociados.map((pop, i) => (
+                            <span key={i} className="font-semibold text-slate-800">
+                              [{pop.codigo} — {pop.titulo}]
+                              {i < (evt.popsAssociados?.length ?? 0) - 1 ? ';' : ''}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-200">
                       Técnico Responsável: {evt.tecnico}
+                      {evt.elaboradoPor && ` · Elaborador: ${evt.elaboradoPor}`}
                     </div>
                   </div>
                 ))}
@@ -534,24 +556,53 @@ export default function PortalRelatorios() {
             </div>
           )}
 
-          {/* ASSINATURAS */}
-          <div className="pt-10 border-t-2 border-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-8 text-center text-xs">
-            <div className="space-y-2">
-              <div className="w-4/5 mx-auto border-b border-slate-400 h-10" />
-              <p className="font-bold text-slate-900">
-                {equipamentoSelecionado?.responsavelTecnico || 'AltGruas Engenharia'}
-              </p>
-              <p className="text-slate-500 text-[11px]">Responsável Técnico / AltGruas Control</p>
-            </div>
+          {/* ASSINATURAS E GOVERNANÇA DOCUMENTAL NERO */}
+          <div className="pt-8 border-t-2 border-slate-300 space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 text-center">
+              Governança Documental NeRo · Responsabilidades & Assinaturas
+            </h4>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center text-xs pt-4">
+              <div className="space-y-1.5">
+                <div className="w-full border-b border-slate-400 h-8" />
+                <p className="font-bold text-slate-900 text-[11px]">
+                  {eventosPeriodo[0]?.elaboradoPor || 'Técnico de Campo'}
+                </p>
+                <p className="text-slate-500 text-[10px] uppercase font-semibold">
+                  1. Elaborado por
+                </p>
+              </div>
 
-            <div className="space-y-2">
-              <div className="w-4/5 mx-auto border-b border-slate-400 h-10" />
-              <p className="font-bold text-slate-900">
-                {profile?.nome || 'Engenharia da Construtora'}
-              </p>
-              <p className="text-slate-500 text-[11px]">
-                {profile?.construtoraNome || obraSelecionada?.cliente || 'Construtora'}
-              </p>
+              <div className="space-y-1.5">
+                <div className="w-full border-b border-slate-400 h-8" />
+                <p className="font-bold text-slate-900 text-[11px]">
+                  {eventosPeriodo[0]?.revisadoPor || 'Encarregado Técnico'}
+                </p>
+                <p className="text-slate-500 text-[10px] uppercase font-semibold">
+                  2. Revisado por
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="w-full border-b border-slate-400 h-8" />
+                <p className="font-bold text-slate-900 text-[11px]">
+                  {eventosPeriodo[0]?.validadoPor || profile?.nome || 'Coordenação / Construtora'}
+                </p>
+                <p className="text-slate-500 text-[10px] uppercase font-semibold">
+                  3. Validado por
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="w-full border-b border-slate-400 h-8" />
+                <p className="font-bold text-slate-900 text-[11px]">
+                  {eventosPeriodo[0]?.aprovadoPor ||
+                    equipamentoSelecionado?.responsavelTecnico ||
+                    'Engenharia AltGruas'}
+                </p>
+                <p className="text-slate-500 text-[10px] uppercase font-semibold">
+                  4. Aprovado por
+                </p>
+              </div>
             </div>
           </div>
 

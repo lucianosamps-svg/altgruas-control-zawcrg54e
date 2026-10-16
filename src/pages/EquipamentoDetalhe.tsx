@@ -384,6 +384,27 @@ export default function EquipamentoDetalhe() {
                         <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                           {evt.descricao}
                         </p>
+
+                        {/* Badges de POPs NeRo vinculados */}
+                        {evt.popsAssociados && evt.popsAssociados.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                            <span className="text-[10px] font-bold text-[#0F4C5C] uppercase tracking-wider">
+                              POPs NeRo:
+                            </span>
+                            {evt.popsAssociados.map((pop, i) => (
+                              <span
+                                key={i}
+                                className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C] border border-[#0F4C5C]/20"
+                                title={`${pop.codigo}: ${pop.titulo}`}
+                              >
+                                <span className="font-mono">{pop.codigo}</span>
+                                <span className="max-w-[160px] truncate hidden sm:inline">
+                                  {pop.titulo}
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
@@ -411,6 +432,53 @@ export default function EquipamentoDetalhe() {
                       {/* DETALHES EXPANSÍVEIS (peças, corretivas, fotos com lightbox) */}
                       {isExpanded && (
                         <div className="mt-3 pt-3 border-t border-slate-100 space-y-3 bg-slate-50/70 p-4 rounded-xl text-xs">
+                          {/* Governança documental NeRo */}
+                          {(evt.elaboradoPor ||
+                            evt.revisadoPor ||
+                            evt.validadoPor ||
+                            evt.aprovadoPor ||
+                            evt.tipoRegistroNeRo) && (
+                            <div className="p-2.5 bg-white rounded-lg border border-slate-200 space-y-1.5">
+                              <span className="font-bold text-[#0F4C5C] block text-[11px] uppercase tracking-wider">
+                                Governança Documental NeRo:
+                              </span>
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-600">
+                                {evt.tipoRegistroNeRo && (
+                                  <div>
+                                    <span className="text-slate-400 block">Tipo Registro:</span>
+                                    <strong className="text-slate-800">
+                                      {evt.tipoRegistroNeRo}
+                                    </strong>
+                                  </div>
+                                )}
+                                {evt.elaboradoPor && (
+                                  <div>
+                                    <span className="text-slate-400 block">Elaborado por:</span>
+                                    <strong className="text-slate-800">{evt.elaboradoPor}</strong>
+                                  </div>
+                                )}
+                                {evt.revisadoPor && (
+                                  <div>
+                                    <span className="text-slate-400 block">Revisado por:</span>
+                                    <strong className="text-slate-800">{evt.revisadoPor}</strong>
+                                  </div>
+                                )}
+                                {evt.validadoPor && (
+                                  <div>
+                                    <span className="text-slate-400 block">Validado por:</span>
+                                    <strong className="text-slate-800">{evt.validadoPor}</strong>
+                                  </div>
+                                )}
+                                {evt.aprovadoPor && (
+                                  <div>
+                                    <span className="text-slate-400 block">Aprovado por:</span>
+                                    <strong className="text-slate-800">{evt.aprovadoPor}</strong>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
                           {evt.problema && (
                             <div>
                               <span className="font-bold text-slate-700 block">

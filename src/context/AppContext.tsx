@@ -9,7 +9,10 @@ import {
   GravidadeAlerta,
   Construtora,
   Fabricante,
+  PopNeRoItem,
 } from '@/types/prontuario'
+import { carregarPopsNeRo } from '@/services/popNeroService'
+import { MATRIZ_POP_NERO_DATA } from '@/data/matrizPopNeroData'
 import { DEFAULT_ALERTA_CONFIG } from '@/data/mockData'
 import {
   carregarEquipamentos,
@@ -53,6 +56,8 @@ interface AppContextType {
   alertaConfig: AlertaConfig
   alertas: AlertaItem[]
   alertasAtivos: AlertaItem[]
+  popsNeRo: PopNeRoItem[]
+  recarregarPopsNeRo: () => Promise<void>
   // Modo Offline e Sincronização
   isOnline: boolean
   totalPendenciasOffline: number
@@ -143,6 +148,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [documentos, setDocumentos] = useState<Documento[]>([])
   const [alertaConfig, setAlertaConfig] = useState<AlertaConfig>(DEFAULT_ALERTA_CONFIG)
   const [alertasResolvidos, setAlertasResolvidos] = useState<string[]>([])
+  const [popsNeRo, setPopsNeRo] = useState<PopNeRoItem[]>(MATRIZ_POP_NERO_DATA)
   const [carregando, setCarregando] = useState<boolean>(true)
 
   // Estado da Conexão e Fila Offline
@@ -212,6 +218,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           dbEventos,
           dbDocumentos,
           dbConfig,
+          dbPops,
         ] = await Promise.all([
           carregarConstrutoras(),
           carregarFabricantes(),
@@ -220,6 +227,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           carregarEventos(),
           carregarDocumentos(),
           carregarAlertaConfig(),
+          carregarPopsNeRo(),
         ])
 
         if (!isMounted) return
@@ -234,6 +242,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (dbConfig) {
           setAlertaConfig(dbConfig.config)
           setAlertasResolvidos(dbConfig.alertasResolvidos || [])
+        }
+        if (dbPops && dbPops.length > 0) {
+          setPopsNeRo(dbPops)
         }
 
         // Armazena no cache IndexedDB para leitura offline caso a conexão caia depois
@@ -255,6 +266,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (cObras) setObras(cObras)
         if (cEvts) setEventos(cEvts)
         if (cDocs) setDocumentos(cDocs)
+        setPopsNeRo(MATRIZ_POP_NERO_DATA)
       } finally {
         if (isMounted) {
           setCarregando(false)
@@ -376,6 +388,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     },
     [],
   )
+
+  const recarregarPopsNeRo = useCallback(async () => {
+    const lista = await carregarPopsNeRo()
+    setPopsNeRo(lista)
+  }, [])
 
   const recarregarFabricantes = useCallback(async () => {
     const lista = await carregarFabricantes()
@@ -960,6 +977,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         alertaConfig,
         alertas,
         alertasAtivos,
+        popsNeRo,
+        recarregarPopsNeRo,
         isOnline,
         totalPendenciasOffline,
         pendenciasOffline,

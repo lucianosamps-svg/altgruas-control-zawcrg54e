@@ -422,6 +422,22 @@ export type Database = {
       current_user_construtora_id: { Args: never; Returns: string }
       current_user_role: { Args: never; Returns: string }
       has_any_user: { Args: never; Returns: boolean }
+      listar_usuarios_com_status: {
+        Args: never
+        Returns: {
+          construtora_id: string
+          construtora_nome: string
+          created_at: string
+          email: string
+          email_confirmed_at: string
+          id: string
+          is_confirmed: boolean
+          last_sign_in_at: string
+          nome: string
+          papel: string
+          updated_at: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

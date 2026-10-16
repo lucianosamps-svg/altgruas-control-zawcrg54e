@@ -17,6 +17,7 @@ import {
   AlertTriangle,
   RotateCcw,
   Users,
+  Layers,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -100,11 +101,20 @@ export default function Layout({ children }: LayoutProps) {
           badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
         },
         { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
-        {
-          label: 'Usuários & Construtoras',
-          path: '/usuarios',
-          icon: Users,
-        },
+        ...(isAdmin || isGestor
+          ? [
+              {
+                label: 'Matriz POP NeRo',
+                path: '/matriz-pop',
+                icon: Layers,
+              },
+              {
+                label: 'Usuários & Construtoras',
+                path: '/usuarios',
+                icon: Users,
+              },
+            ]
+          : []),
       ]
 
   // Resultados de busca rápida global
@@ -151,6 +161,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/alertas') return 'Central de Alertas & Conformidade'
     if (path === '/relatorios') return 'Gerador de Relatórios e Laudos'
     if (path === '/usuarios') return 'Gestão de Usuários & Construtoras'
+    if (path === '/matriz-pop') return 'Matriz POP NeRo × Registro'
     return 'AltGruas Control'
   }
 

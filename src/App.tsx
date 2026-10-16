@@ -17,6 +17,7 @@ import ObraDetalhe from '@/pages/ObraDetalhe'
 import Alertas from '@/pages/Alertas'
 import Relatorios from '@/pages/Relatorios'
 import Usuarios from '@/pages/Usuarios'
+import MatrizPopNero from '@/pages/MatrizPopNero'
 import NotFound from '@/pages/NotFound'
 import PortalDashboard from '@/pages/portal/PortalDashboard'
 import PortalEquipamentos from '@/pages/portal/PortalEquipamentos'
@@ -185,6 +186,14 @@ const App = () => (
               element={
                 <AdminRoute>
                   <Usuarios />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/matriz-pop"
+              element={
+                <AdminRoute>
+                  <MatrizPopNero />
                 </AdminRoute>
               }
             />

@@ -91,6 +91,44 @@ export interface ChecklistResumo {
   naoSeAplica: number
 }
 
+// 10 tipos de registro do ecossistema NeRo
+export type TipoRegistroNeRo =
+  | 'Checklist pré-operação'
+  | 'Inspeção'
+  | 'Ocorrência/anomalia'
+  | 'Manutenção'
+  | 'Entrega técnica'
+  | 'Evento de frota'
+  | 'Orientação/treinamento'
+  | 'Permissão/análise'
+  | 'Desvio/plano de ação'
+  | 'Prontuário'
+
+export interface PopNeRoItem {
+  id: string
+  numero: number
+  codigo: string // ex: "POP 01"
+  categoria: string // "Planejamento", "Instalação/Base", "Carga/Acessórios", "Operação/Pessoas", "Dispositivos/Ambiente", "Grua pequeno porte"
+  titulo: string // Situação com potencial de acidente
+  tiposRegistro: string[] // Tipos de registros associados (conforme NeRo)
+  quandoRegistrar: string // "Antes da operação", "No planejamento", etc.
+  descricao?: string
+}
+
+export interface PopAssociado {
+  numero: number
+  codigo: string
+  titulo: string
+  categoria: string
+}
+
+export interface GovernancaDocumental {
+  elaboradoPor?: string
+  revisadoPor?: string
+  validadoPor?: string
+  aprovadoPor?: string
+}
+
 export interface Evento {
   id: string
   equipamentoId: string
@@ -109,6 +147,13 @@ export interface Evento {
   pecas?: PecaSubstituida[]
   fotos?: EventoFoto[]
   checklist?: ItemChecklistPreenchido[]
+  // NeRo e Governança
+  popsAssociados?: PopAssociado[]
+  tipoRegistroNeRo?: TipoRegistroNeRo | string
+  elaboradoPor?: string
+  revisadoPor?: string
+  validadoPor?: string
+  aprovadoPor?: string
 }
 
 export type TipoDocumento = 'manual' | 'certificado_ensaio' | 'art' | 'laudo' | 'contrato'

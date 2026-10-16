@@ -452,6 +452,19 @@ export async function carregarEventos(): Promise<Evento[]> {
       }
     }
 
+    let parsedPops: any = undefined
+    if (ev.pops_associados) {
+      if (Array.isArray(ev.pops_associados)) {
+        parsedPops = ev.pops_associados
+      } else if (typeof ev.pops_associados === 'string') {
+        try {
+          parsedPops = JSON.parse(ev.pops_associados)
+        } catch {
+          parsedPops = undefined
+        }
+      }
+    }
+
     return {
       id: ev.id,
       equipamentoId: ev.equipamento_id,
@@ -469,6 +482,12 @@ export async function carregarEventos(): Promise<Evento[]> {
       pecas: parsedPecas && parsedPecas.length > 0 ? parsedPecas : undefined,
       fotos: fotosMap.get(ev.id) || undefined,
       checklist: parsedChecklist && parsedChecklist.length > 0 ? parsedChecklist : undefined,
+      popsAssociados: parsedPops && parsedPops.length > 0 ? parsedPops : undefined,
+      tipoRegistroNeRo: ev.tipo_registro_nero || undefined,
+      elaboradoPor: ev.elaborado_por || undefined,
+      revisadoPor: ev.revisado_por || undefined,
+      validadoPor: ev.validado_por || undefined,
+      aprovadoPor: ev.aprovado_por || undefined,
     }
   })
 }
@@ -491,6 +510,16 @@ export async function salvarEvento(evento: Evento): Promise<Evento> {
     providencias: evento.providencias || null,
     pecas: evento.pecas ? JSON.stringify(evento.pecas) : '[]',
     checklist: evento.checklist ? JSON.stringify(evento.checklist) : '[]',
+    pops_associados: evento.popsAssociados ? JSON.stringify(evento.popsAssociados) : '[]',
+    tipo_registro_nero: evento.tipoRegistroNeRo || null,
+    elaboradoPor: evento.elaboradoPor || null,
+    revisadoPor: evento.revisadoPor || null,
+    validadoPor: evento.validadoPor || null,
+    aprovadoPor: evento.aprovadoPor || null,
+    elaborado_por: evento.elaboradoPor || null,
+    revisado_por: evento.revisadoPor || null,
+    validado_por: evento.validadoPor || null,
+    aprovado_por: evento.aprovadoPor || null,
     updated_at: new Date().toISOString(),
   }
 
