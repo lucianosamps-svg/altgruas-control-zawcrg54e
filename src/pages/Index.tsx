@@ -19,6 +19,7 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { CompartilharAppCard } from '@/components/CompartilharAppCard'
+import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import {
   BarChart,
   Bar,
@@ -274,7 +275,7 @@ export default function Index() {
             </div>
             <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold">
               <Link to="/alertas" className="text-[#FF8C42] hover:underline flex items-center">
-                Verificar central de conformidade
+                Verificar central de alertas e controles
                 <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
               </Link>
             </div>
@@ -458,7 +459,8 @@ export default function Index() {
                 Nenhuma pendência crítica identificada!
               </p>
               <p className="text-xs text-slate-500">
-                Todos os laudos, ensaios e revisões estão dentro da conformidade NR-18/35.
+                Todos os registros de ensaios, relatórios e revisões estão com controles em dia
+                conforme NR-18/NR-35.
               </p>
             </div>
           ) : (
@@ -541,6 +543,9 @@ export default function Index() {
           )}
         </CardContent>
       </Card>
+
+      {/* Disclaimer de apoio à rastreabilidade */}
+      <DisclaimerConformidade variant="short" />
 
       {/* Modal de evento */}
       <ModalRegistroEvento open={modalEventoOpen} onOpenChange={setModalEventoOpen} />

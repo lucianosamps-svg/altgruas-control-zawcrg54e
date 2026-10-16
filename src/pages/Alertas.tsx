@@ -120,10 +120,11 @@ export default function Alertas() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#0F4C5C] tracking-tight">
-            Central de Alertas & Conformidade
+            Central de Alertas & Controles Técnicos
           </h2>
           <p className="text-xs md:text-sm text-slate-500">
-            Regras dinâmicas de vencimento legal (NR-18/NR-35) e planos de manutenção por horímetro
+            Apoio à rastreabilidade de prazos legais (NR-18/NR-35) e planos de manutenção por
+            horímetro
           </p>
         </div>
 
@@ -195,7 +196,8 @@ export default function Alertas() {
                 Nenhum alerta pendente com os filtros atuais!
               </h4>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
-                Todos os documentos, laudos, ARTs e revisões de horímetro estão regulares.
+                Todos os documentos, relatórios técnicos, ARTs e revisões de horímetro estão com
+                controles em dia.
               </p>
             </div>
           ) : (

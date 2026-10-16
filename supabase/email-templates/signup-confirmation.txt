@@ -5,7 +5,7 @@ Olá{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}!
 
 Você foi cadastrado no sistema AltGruas Control com o e-mail: {{ .Email }}
 
-Para liberar o seu acesso à plataforma de gestão de frota, manutenção de gruas/cremalheiras e conformidade NR-18 / NR-35, confirme seu e-mail acessando o link abaixo:
+Para liberar o seu acesso à plataforma de gestão de frota, manutenção de gruas/cremalheiras e apoio à organização de controles conforme NR-18 / NR-35, confirme seu e-mail acessando o link abaixo:
 
 {{ .ConfirmationURL }}
 

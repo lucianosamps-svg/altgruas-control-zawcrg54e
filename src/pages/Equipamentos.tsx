@@ -619,8 +619,8 @@ export default function Equipamentos() {
               Cadastrar Novo Equipamento
             </DialogTitle>
             <DialogDescription>
-              Insira as informações técnicas para abertura da ficha técnica e controle de
-              conformidade NR-18.
+              Insira as informações técnicas para abertura da ficha técnica e apoio à organização de
+              controles conforme NR-18/NR-35.
             </DialogDescription>
           </DialogHeader>
 

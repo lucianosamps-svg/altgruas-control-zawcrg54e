@@ -1,7 +1,7 @@
 {
   "name": "AltGruas Control",
   "short_name": "AltGruas",
-  "description": "Gestão e controle operacional de gruas de torre e elevadores de cremalheira em conformidade com as normas NR-18 e NR-35.",
+  "description": "Gestão e controle operacional de gruas e elevadores com apoio à rastreabilidade de controles conforme NR-18 e NR-35.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -60,7 +60,7 @@
     {
       "name": "Alertas NR",
       "short_name": "Alertas",
-      "description": "Central de alertas de conformidade",
+      "description": "Central de alertas e prazos de controle",
       "url": "/alertas",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },

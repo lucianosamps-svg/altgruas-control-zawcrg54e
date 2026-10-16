@@ -221,7 +221,7 @@ export default function Login() {
                 Gestão de Frota, Gruas & Elevadores de Cremalheira
               </p>
               <p className="text-[11px] text-white/60 mt-0.5">
-                Rastreabilidade e Conformidade NR-18 / NR-35
+                Rastreabilidade e Controles Conforme NR-18 / NR-35
               </p>
             </div>
           </div>
@@ -521,7 +521,10 @@ export default function Login() {
               </div>
               <div className="flex items-start gap-2 text-[11px] text-slate-500">
                 <Building2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
-                <span>Rastreabilidade de cada serviço, ART e laudo por responsável técnico.</span>
+                <span>
+                  Rastreabilidade de cada serviço, ART e relatório técnico por responsável
+                  habilitado.
+                </span>
               </div>
             </div>
           </div>

@@ -67,7 +67,7 @@ export const EMAIL_TEMPLATES: EmailTemplateItem[] = [
                 Você foi cadastrado no sistema <strong>AltGruas Control</strong> com o e-mail <strong style="color: #0F4C5C;">{{ .Email }}</strong>.
               </p>
               <p style="margin: 0 0 24px 0; font-size: 14px; color: #334155; line-height: 1.6;">
-                Para liberar o seu acesso à plataforma de gestão de equipamentos, ordens de serviço em campo e conformidade NR-18 / NR-35, confirme seu endereço de e-mail clicando no botão abaixo:
+                Para liberar o seu acesso à plataforma de gestão de equipamentos, ordens de serviço em campo e apoio à organização de controles conforme NR-18 / NR-35, confirme seu endereço de e-mail clicando no botão abaixo:
               </p>
               <table role="presentation" border="0" cellspacing="0" cellpadding="0" align="center" style="margin: 28px auto;">
                 <tr>
@@ -95,7 +95,7 @@ export const EMAIL_TEMPLATES: EmailTemplateItem[] = [
               <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 24px 0 0 0; background-color: #F0FDF4; border-left: 3px solid #16A34A; border-radius: 4px; padding: 10px 14px;">
                 <tr>
                   <td style="font-size: 12px; color: #166534; line-height: 1.5;">
-                    <strong>Perfil técnico e conformidade:</strong> Seu acesso registra manutenções, inspeções e laudos com assinatura e rastreabilidade por operador.
+                    <strong>Perfil técnico e rastreabilidade:</strong> Seu acesso organiza registros de manutenções, inspeções e relatórios técnicos com identificação e histórico por operador.
                   </td>
                 </tr>
               </table>
@@ -132,7 +132,7 @@ Olá{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}!
 
 Você foi cadastrado no sistema AltGruas Control com o e-mail: {{ .Email }}
 
-Para liberar o seu acesso à plataforma de gestão de frota, manutenção de gruas/cremalheiras e conformidade NR-18 / NR-35, confirme seu e-mail acessando o link abaixo:
+Para liberar o seu acesso à plataforma de gestão de frota, manutenção de gruas/cremalheiras e controles conforme NR-18 / NR-35, confirme seu e-mail acessando o link abaixo:
 
 {{ .ConfirmationURL }}
 

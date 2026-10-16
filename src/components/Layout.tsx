@@ -21,6 +21,7 @@ import {
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
+import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { triggerPwaInstall, useInstallPromptState } from '@/components/InstallPrompt'
 import { toast } from 'sonner'
 import {
@@ -617,8 +618,16 @@ export default function Layout({ children }: LayoutProps) {
         </main>
 
         {/* RODAPÉ DISCRETO */}
-        <footer className="border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500 bg-white">
-          © 2024 AltGruas Control — Gruas e Elevadores de Cremalheira · Conformidade NR-18 e NR-35
+        <footer className="border-t border-slate-200 py-4 px-6 bg-white space-y-3">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© {new Date().getFullYear()} AltGruas Control — Gruas e Elevadores de Cremalheira</p>
+            <div className="flex items-center gap-3">
+              <span>NR-18 &bull; NR-35</span>
+              <span>&bull;</span>
+              <span>v0.0.24</span>
+            </div>
+          </div>
+          <DisclaimerConformidade variant="footer" />
         </footer>
       </div>
 

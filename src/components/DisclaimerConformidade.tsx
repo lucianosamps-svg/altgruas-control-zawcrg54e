@@ -14,7 +14,7 @@ export const TEXTO_DISCLAIMER_CONFORMIDADE_CURTO =
   'Apoio à rastreabilidade e organização de controles NR-18/NR-35. A liberação do equipamento cabe a profissional habilitado e entrega técnica formal.'
 
 interface DisclaimerConformidadeProps {
-  variant?: 'inline' | 'box' | 'footer'
+  variant?: 'inline' | 'box' | 'footer' | 'short'
   className?: string
   showIcon?: boolean
 }
@@ -36,6 +36,23 @@ export function DisclaimerConformidade({
         <p className="text-[11px] leading-relaxed text-slate-600">
           <strong className="text-slate-800">Aviso Regulatório: </strong>
           {TEXTO_DISCLAIMER_CONFORMIDADE}
+        </p>
+      </div>
+    )
+  }
+
+  if (variant === 'short') {
+    return (
+      <div
+        className={cn(
+          'p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 flex items-start gap-2 text-xs',
+          className,
+        )}
+      >
+        <ShieldAlert className="w-4 h-4 text-[#0F4C5C] shrink-0 mt-0.5" />
+        <p className="text-[11px] text-slate-500 leading-relaxed">
+          <strong className="text-slate-700">Aviso: </strong>
+          {TEXTO_DISCLAIMER_CONFORMIDADE_CURTO}
         </p>
       </div>
     )
