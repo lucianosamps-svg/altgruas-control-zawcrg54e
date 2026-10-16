@@ -58,6 +58,7 @@ interface AppContextType {
   alertasAtivos: AlertaItem[]
   popsNeRo: PopNeRoItem[]
   recarregarPopsNeRo: () => Promise<void>
+  recarregarEventos: () => Promise<void>
   // Modo Offline e Sincronização
   isOnline: boolean
   totalPendenciasOffline: number
@@ -392,6 +393,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const recarregarPopsNeRo = useCallback(async () => {
     const lista = await carregarPopsNeRo()
     setPopsNeRo(lista)
+  }, [])
+
+  const recarregarEventos = useCallback(async () => {
+    const lista = await carregarEventos()
+    if (lista) {
+      setEventos(lista)
+      salvarCacheLeitura('eventos', lista)
+    }
   }, [])
 
   const recarregarFabricantes = useCallback(async () => {
@@ -979,6 +988,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         alertasAtivos,
         popsNeRo,
         recarregarPopsNeRo,
+        recarregarEventos,
         isOnline,
         totalPendenciasOffline,
         pendenciasOffline,

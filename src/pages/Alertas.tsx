@@ -47,7 +47,7 @@ export default function Alertas() {
     equipamentos,
     recarregarEventos,
   } = useApp()
-  const { canManageFleet, user } = useAuth()
+  const { canManageFleet, profile, user } = useAuth()
 
   // Estado para teste de simulação de conciliação de conflito offline
   const [simulandoConflito, setSimulandoConflito] = useState(false)
@@ -117,7 +117,9 @@ export default function Alertas() {
 
     const eqAlvo = equipamentos[0]
     setSimulandoConflito(true)
-    setLogSimulacao(`Criando 2 registros offline concorrentes para o equipamento ${eqAlvo.tag}...`)
+    setLogSimulacao(
+      `Criando 2 registros offline concorrentes para o equipamento ${eqAlvo.numeroSerie} (${eqAlvo.modelo})...`,
+    )
 
     try {
       const agora = new Date()
@@ -134,7 +136,7 @@ export default function Alertas() {
         titulo: 'Registro Técnico Offline #1 (Anterior)',
         data: dataReg1,
         descricao: `Teste A de sincronização offline. Horímetro registrado: ${Number(eqAlvo.horasUso || 0) + 5}h.`,
-        tecnico: user?.nome || 'Técnico Campo AltGruas',
+        tecnico: profile?.nome || user?.email?.split('@')[0] || 'Técnico Campo AltGruas',
         horasUso: Number(eqAlvo.horasUso || 0) + 5,
         custo: 0,
         tipoRegistroNeRo: 'Checklist pré-operação',
@@ -147,7 +149,7 @@ export default function Alertas() {
         titulo: 'Registro Técnico Offline #2 (Mais Recente)',
         data: dataReg2,
         descricao: `Teste B de sincronização offline. Horímetro registrado: ${Number(eqAlvo.horasUso || 0) + 12}h.`,
-        tecnico: user?.nome || 'Técnico Campo AltGruas',
+        tecnico: profile?.nome || user?.email?.split('@')[0] || 'Técnico Campo AltGruas',
         horasUso: Number(eqAlvo.horasUso || 0) + 12,
         custo: 0,
         tipoRegistroNeRo: 'Checklist pré-operação',

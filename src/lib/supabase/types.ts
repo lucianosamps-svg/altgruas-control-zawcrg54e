@@ -211,6 +211,7 @@ export type Database = {
           id: string
           pecas: Json
           pops_associados: Json | null
+          pops_versoes: Json | null
           problema: string | null
           providencias: string | null
           revisado_por: string | null
@@ -236,6 +237,7 @@ export type Database = {
           id?: string
           pecas?: Json
           pops_associados?: Json | null
+          pops_versoes?: Json | null
           problema?: string | null
           providencias?: string | null
           revisado_por?: string | null
@@ -261,6 +263,7 @@ export type Database = {
           id?: string
           pecas?: Json
           pops_associados?: Json | null
+          pops_versoes?: Json | null
           problema?: string | null
           providencias?: string | null
           revisado_por?: string | null
@@ -399,10 +402,12 @@ export type Database = {
           categoria: string
           codigo: string
           created_at: string
+          data_revisao: string
           descricao: string | null
           id: string
           numero: number
           quando_registrar: string
+          revisao: string
           tipos_registro: Json
           titulo: string
           updated_at: string
@@ -411,10 +416,12 @@ export type Database = {
           categoria: string
           codigo: string
           created_at?: string
+          data_revisao?: string
           descricao?: string | null
           id?: string
           numero: number
           quando_registrar: string
+          revisao?: string
           tipos_registro?: Json
           titulo: string
           updated_at?: string
@@ -423,10 +430,12 @@ export type Database = {
           categoria?: string
           codigo?: string
           created_at?: string
+          data_revisao?: string
           descricao?: string | null
           id?: string
           numero?: number
           quando_registrar?: string
+          revisao?: string
           tipos_registro?: Json
           titulo?: string
           updated_at?: string
