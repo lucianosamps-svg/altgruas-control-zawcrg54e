@@ -109,12 +109,17 @@ export interface PopNeRoItem {
   numero: number
   codigo: string // ex: "POP 01"
   categoria: string // "Planejamento", "Instalação/Base", "Carga/Acessórios", "Operação/Pessoas", "Dispositivos/Ambiente", "Grua pequeno porte"
-  titulo: string // Situação com potencial de acidente
+  titulo: string // Situação com potencial de acidente (Diagnóstico)
   tiposRegistro: string[] // Tipos de registros associados (conforme NeRo)
   quandoRegistrar: string // "Antes da operação", "No planejamento", etc.
   descricao?: string
   revisao?: string // ex: "Rev. 01"
   dataRevisao?: string // YYYY-MM-DD ex: "2026-01-15"
+  // Conteúdo operacional completo do POP (NeRo)
+  avaliacaoRisco?: string // Avaliação técnica do risco diagnosticado
+  solucaoProcedimento?: string // Solução / Procedimento operacional proposto
+  anexoPdfUrl?: string // URL do documento oficial em PDF
+  anexoPdfNome?: string // Nome original do arquivo PDF anexado
 }
 
 export interface PopAssociado {

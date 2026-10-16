@@ -15,6 +15,10 @@ export const MATRIZ_POP_NERO_DATA: PopNeRoItem[] = (
       titulo: 'Operação sem plano de carga',
       tiposRegistro: ['Checklist pré-operação', 'Permissão/análise'],
       quandoRegistrar: 'Antes da operação',
+      avaliacaoRisco:
+        'Içamento sem estudo de interferências, raio de operação, capacidade nominal e condições do solo gera risco crítico de tombamento da grua, colisão com estruturas e ruptura de cabos ou laços.',
+      solucaoProcedimento:
+        '1. Elaborar e aprovar o Plano de Carga (Rigger) com ART antes de qualquer içamento crítico.\n2. Conferir peso real da peça, raio de alcance máximo e tabela de carga do fabricante.\n3. Bloquear o início da operação no checklist pré-operação até liberação formal do responsável técnico.',
     },
     {
       id: 'pop-2',

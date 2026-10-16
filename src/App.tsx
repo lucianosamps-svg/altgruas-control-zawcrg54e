@@ -19,6 +19,8 @@ import Alertas from '@/pages/Alertas'
 import Relatorios from '@/pages/Relatorios'
 import Usuarios from '@/pages/Usuarios'
 import MatrizPopNero from '@/pages/MatrizPopNero'
+import PopsNero from '@/pages/PopsNero'
+import PopNeroDetalhe from '@/pages/PopNeroDetalhe'
 import NotFound from '@/pages/NotFound'
 import PortalDashboard from '@/pages/portal/PortalDashboard'
 import PortalEquipamentos from '@/pages/portal/PortalEquipamentos'
@@ -243,6 +245,22 @@ const App = () => (
               element={
                 <MatrizPopRoute>
                   <MatrizPopNero />
+                </MatrizPopRoute>
+              }
+            />
+            <Route
+              path="/pops-nero"
+              element={
+                <MatrizPopRoute>
+                  <PopsNero />
+                </MatrizPopRoute>
+              }
+            />
+            <Route
+              path="/pops-nero/:id"
+              element={
+                <MatrizPopRoute>
+                  <PopNeroDetalhe />
                 </MatrizPopRoute>
               }
             />

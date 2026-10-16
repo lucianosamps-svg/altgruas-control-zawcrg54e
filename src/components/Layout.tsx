@@ -52,6 +52,9 @@ export default function Layout({ children }: LayoutProps) {
     totalPendenciasOffline,
     sincronizandoOffline,
     sincronizarAgora,
+    abrirModalRegistro,
+    modalRegistroConfig,
+    fecharModalRegistro,
   } = useApp()
   const {
     profile,
@@ -65,7 +68,6 @@ export default function Layout({ children }: LayoutProps) {
   const { isStandalone } = useInstallPromptState()
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [modalEventoOpen, setModalEventoOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchFocused, setSearchFocused] = useState(false)
 
@@ -118,6 +120,11 @@ export default function Layout({ children }: LayoutProps) {
         { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
         ...(canAcessarMatrizPop
           ? [
+              {
+                label: 'POPs NeRo',
+                path: '/pops-nero',
+                icon: FileText,
+              },
               {
                 label: 'Matriz POP NeRo',
                 path: '/matriz-pop',
@@ -181,6 +188,8 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/relatorios') return 'Gerador de Relatórios e Laudos'
     if (path === '/usuarios') return 'Gestão de Usuários & Construtoras'
     if (path === '/matriz-pop') return 'Matriz POP NeRo × Registro'
+    if (path === '/pops-nero') return 'POPs NeRo — Procedimentos Operacionais'
+    if (path.startsWith('/pops-nero/')) return 'Procedimento Operacional Padrão'
     return 'AltGruas Control'
   }
 
@@ -251,7 +260,7 @@ export default function Layout({ children }: LayoutProps) {
         <div className="p-4 border-t border-white/10 bg-black/10 space-y-3">
           {canRegistrarEventos && (
             <button
-              onClick={() => setModalEventoOpen(true)}
+              onClick={() => abrirModalRegistro()}
               className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-[#FF8C42] hover:bg-[#E6782E] text-white rounded-xl font-bold text-xs shadow-md transition-transform hover:scale-[1.02] active:scale-[0.98]"
             >
               <PlusCircle className="w-4 h-4" />
@@ -376,7 +385,7 @@ export default function Layout({ children }: LayoutProps) {
                 <Button
                   onClick={() => {
                     setMobileMenuOpen(false)
-                    setModalEventoOpen(true)
+                    abrirModalRegistro()
                   }}
                   className="w-full bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-sm h-11"
                 >
@@ -614,7 +623,7 @@ export default function Layout({ children }: LayoutProps) {
             {/* Botão Registrar Serviço Desktop */}
             {canRegistrarEventos && (
               <Button
-                onClick={() => setModalEventoOpen(true)}
+                onClick={() => abrirModalRegistro()}
                 className="hidden sm:inline-flex bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 px-3.5 rounded-lg shadow-sm"
               >
                 <PlusCircle className="w-4 h-4 mr-1.5" />
@@ -672,7 +681,7 @@ export default function Layout({ children }: LayoutProps) {
       {canRegistrarEventos && (
         <div className="fixed bottom-6 right-6 z-40 sm:hidden">
           <button
-            onClick={() => setModalEventoOpen(true)}
+            onClick={() => abrirModalRegistro()}
             className="w-14 h-14 rounded-full bg-[#FF8C42] text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
             aria-label="Registrar Serviço"
           >
@@ -682,7 +691,26 @@ export default function Layout({ children }: LayoutProps) {
       )}
 
       {/* MODAL GLOBAL DE REGISTRO DE EVENTO */}
-      <ModalRegistroEvento open={modalEventoOpen} onOpenChange={setModalEventoOpen} />
+      <ModalRegistroEvento
+        open={modalRegistroConfig.aberto}
+        onOpenChange={(aberto) => {
+          if (!aberto) fecharModalRegistro()
+        }}
+        equipamentoIdInicial={modalRegistroConfig.equipamentoId}
+        tipoRegistroNeRoInicial={modalRegistroConfig.tipoRegistroNeRo}
+        popPreSelecionado={
+          modalRegistroConfig.pop
+            ? {
+                numero: modalRegistroConfig.pop.numero,
+                codigo: modalRegistroConfig.pop.codigo,
+                titulo: modalRegistroConfig.pop.titulo,
+                categoria: modalRegistroConfig.pop.categoria,
+                revisao: modalRegistroConfig.pop.revisao,
+                dataRevisao: modalRegistroConfig.pop.dataRevisao,
+              }
+            : null
+        }
+      />
     </div>
   )
 }

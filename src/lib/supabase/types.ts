@@ -492,6 +492,33 @@ export type Database = {
           },
         ]
       }
+      termos_aceites: {
+        Row: {
+          aceito_em: string
+          id: string
+          ip_address: string | null
+          user_agent: string | null
+          user_id: string
+          versao_termos: string
+        }
+        Insert: {
+          aceito_em?: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id: string
+          versao_termos: string
+        }
+        Update: {
+          aceito_em?: string
+          id?: string
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id?: string
+          versao_termos?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

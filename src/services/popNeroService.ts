@@ -35,6 +35,10 @@ export async function carregarPopsNeRo(): Promise<PopNeRoItem[]> {
       descricao: item.descricao || undefined,
       revisao: item.revisao || 'Rev. 01',
       dataRevisao: item.data_revisao || '2026-01-15',
+      avaliacaoRisco: item.avaliacao_risco || undefined,
+      solucaoProcedimento: item.solucao_procedimento || undefined,
+      anexoPdfUrl: item.anexo_pdf_url || undefined,
+      anexoPdfNome: item.anexo_pdf_nome || undefined,
     }))
   } catch (err) {
     console.warn('Erro ao carregar POPs do Supabase, fallback acionado:', err)
@@ -69,6 +73,61 @@ export async function atualizarRevisaoPop(
     return { sucesso: true }
   } catch (err: any) {
     console.error('Exceção ao atualizar revisão do POP:', err)
+    return { sucesso: false, erro: err?.message || 'Falha de comunicação' }
+  }
+}
+
+export interface AtualizarConteudoPopParams {
+  avaliacaoRisco?: string | null
+  solucaoProcedimento?: string | null
+  anexoPdfUrl?: string | null
+  anexoPdfNome?: string | null
+  revisao?: string
+  dataRevisao?: string
+}
+
+/**
+ * Atualiza o conteúdo completo do POP (Avaliação de Risco, Solução/Procedimento, Anexo PDF, Revisão).
+ * Restrito a gestores e administradores.
+ */
+export async function atualizarConteudoPop(
+  id: string,
+  params: AtualizarConteudoPopParams,
+): Promise<{ sucesso: boolean; erro?: string }> {
+  try {
+    const client = supabase as any
+    const payload: Record<string, any> = {
+      updated_at: new Date().toISOString(),
+    }
+
+    if (params.avaliacaoRisco !== undefined) {
+      payload.avaliacao_risco = params.avaliacaoRisco?.trim() || null
+    }
+    if (params.solucaoProcedimento !== undefined) {
+      payload.solucao_procedimento = params.solucaoProcedimento?.trim() || null
+    }
+    if (params.anexoPdfUrl !== undefined) {
+      payload.anexo_pdf_url = params.anexoPdfUrl || null
+    }
+    if (params.anexoPdfNome !== undefined) {
+      payload.anexo_pdf_nome = params.anexoPdfNome || null
+    }
+    if (params.revisao !== undefined) {
+      payload.revisao = params.revisao.trim()
+    }
+    if (params.dataRevisao !== undefined) {
+      payload.data_revisao = params.dataRevisao
+    }
+
+    const { error } = await client.from('pop_nero').update(payload).eq('id', id)
+
+    if (error) {
+      console.error('Erro ao salvar conteúdo do POP:', error)
+      return { sucesso: false, erro: error.message }
+    }
+    return { sucesso: true }
+  } catch (err: any) {
+    console.error('Exceção ao atualizar conteúdo do POP:', err)
     return { sucesso: false, erro: err?.message || 'Falha de comunicação' }
   }
 }

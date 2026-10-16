@@ -65,12 +65,16 @@ interface ModalRegistroEventoProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   equipamentoIdInicial?: string
+  tipoRegistroNeRoInicial?: string
+  popPreSelecionado?: PopAssociado | null
 }
 
 export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   open,
   onOpenChange,
   equipamentoIdInicial,
+  tipoRegistroNeRoInicial,
+  popPreSelecionado,
 }) => {
   const {
     equipamentos,
@@ -272,23 +276,46 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
         setInterrompidoPor(usuarioLogadoNome)
       }
 
-      // Garantir que o tipo selecionado seja permitido para o papel atual
-      const tipoValido = tiposPermitidos.some((t) => t.value === tipo)
-        ? tipo
-        : tiposPermitidos[0]?.value || 'inspecao'
-      setTipo(tipoValido)
-
-      // Atualizar classificação NeRo coerente com o papel
-      if (isOperador || isSinaleiro) {
-        setTipoRegistroNeRo(
-          tipoValido === 'inspecao' ? 'Checklist pré-operação' : 'Ocorrência/anomalia',
-        )
-      } else if (isSST) {
-        setTipoRegistroNeRo(
-          tipoValido === 'inspecao' ? 'Desvio/plano de ação' : 'Ocorrência/anomalia',
-        )
+      // Se veio tipo NeRo pré-definido via atalho de POP
+      if (tipoRegistroNeRoInicial) {
+        setTipoRegistroNeRo(tipoRegistroNeRoInicial)
+        // Mapear de volta para o TipoEvento interno mais próximo
+        const tLower = tipoRegistroNeRoInicial.toLowerCase()
+        if (tLower.includes('checklist') || tLower.includes('inspeção')) {
+          setTipo('inspecao')
+        } else if (tLower.includes('manutenção')) {
+          setTipo('preventiva')
+        } else if (tLower.includes('ocorrência') || tLower.includes('anomalia')) {
+          setTipo('avaria')
+        } else if (tLower.includes('frota')) {
+          setTipo('montagem')
+        } else if (tLower.includes('entrega')) {
+          setTipo('laudo')
+        }
       } else {
-        setTipoRegistroNeRo(mapearTipoEventoParaNeRo(tipoValido))
+        // Garantir que o tipo selecionado seja permitido para o papel atual
+        const tipoValido = tiposPermitidos.some((t) => t.value === tipo)
+          ? tipo
+          : tiposPermitidos[0]?.value || 'inspecao'
+        setTipo(tipoValido)
+
+        // Atualizar classificação NeRo coerente com o papel
+        if (isOperador || isSinaleiro) {
+          setTipoRegistroNeRo(
+            tipoValido === 'inspecao' ? 'Checklist pré-operação' : 'Ocorrência/anomalia',
+          )
+        } else if (isSST) {
+          setTipoRegistroNeRo(
+            tipoValido === 'inspecao' ? 'Desvio/plano de ação' : 'Ocorrência/anomalia',
+          )
+        } else {
+          setTipoRegistroNeRo(mapearTipoEventoParaNeRo(tipoValido))
+        }
+      }
+
+      // Pré-vincular o POP se fornecido
+      if (popPreSelecionado) {
+        setPopsAssociados([popPreSelecionado])
       }
 
       setEtapa(1)
@@ -296,6 +323,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   }, [
     open,
     equipamentoIdInicial,
+    tipoRegistroNeRoInicial,
+    popPreSelecionado,
     equipamentos,
     getEquipamentoById,
     usuarioLogadoNome,

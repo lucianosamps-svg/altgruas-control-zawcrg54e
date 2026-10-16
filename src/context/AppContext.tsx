@@ -59,6 +59,19 @@ interface AppContextType {
   popsNeRo: PopNeRoItem[]
   recarregarPopsNeRo: () => Promise<void>
   recarregarEventos: () => Promise<void>
+  // Fluxo de registro de serviço com pré-configuração (ex: via detalhe de POP)
+  abrirModalRegistro: (opcoes?: {
+    equipamentoId?: string
+    tipoRegistroNeRo?: string
+    pop?: PopNeRoItem | null
+  }) => void
+  modalRegistroConfig: {
+    aberto: boolean
+    equipamentoId?: string
+    tipoRegistroNeRo?: string
+    pop?: PopNeRoItem | null
+  }
+  fecharModalRegistro: () => void
   // Modo Offline e Sincronização
   isOnline: boolean
   totalPendenciasOffline: number
@@ -151,6 +164,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [alertasResolvidos, setAlertasResolvidos] = useState<string[]>([])
   const [popsNeRo, setPopsNeRo] = useState<PopNeRoItem[]>(MATRIZ_POP_NERO_DATA)
   const [carregando, setCarregando] = useState<boolean>(true)
+
+  // Modal global de registro com pré-configuração
+  const [modalRegistroConfig, setModalRegistroConfig] = useState<{
+    aberto: boolean
+    equipamentoId?: string
+    tipoRegistroNeRo?: string
+    pop?: PopNeRoItem | null
+  }>({ aberto: false })
+
+  const abrirModalRegistro = useCallback(
+    (opcoes?: { equipamentoId?: string; tipoRegistroNeRo?: string; pop?: PopNeRoItem | null }) => {
+      setModalRegistroConfig({
+        aberto: true,
+        equipamentoId: opcoes?.equipamentoId,
+        tipoRegistroNeRo: opcoes?.tipoRegistroNeRo,
+        pop: opcoes?.pop || null,
+      })
+    },
+    [],
+  )
+
+  const fecharModalRegistro = useCallback(() => {
+    setModalRegistroConfig((prev) => ({ ...prev, aberto: false }))
+  }, [])
 
   // Estado da Conexão e Fila Offline
   const [isOnline, setIsOnline] = useState<boolean>(
@@ -989,6 +1026,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         popsNeRo,
         recarregarPopsNeRo,
         recarregarEventos,
+        abrirModalRegistro,
+        modalRegistroConfig,
+        fecharModalRegistro,
         isOnline,
         totalPendenciasOffline,
         pendenciasOffline,
