@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
+import { triggerPwaInstall, useInstallPromptState } from '@/components/InstallPrompt'
 import { toast } from 'sonner'
 import {
   DropdownMenu,
@@ -40,6 +41,7 @@ export default function Layout({ children }: LayoutProps) {
   const location = useLocation()
   const navigate = useNavigate()
   const { equipamentos, alertasAtivos, resetDados } = useApp()
+  const { isStandalone } = useInstallPromptState()
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
@@ -178,6 +180,15 @@ export default function Layout({ children }: LayoutProps) {
             </div>
 
             <div className="flex items-center gap-1">
+              {!isStandalone && (
+                <button
+                  onClick={triggerPwaInstall}
+                  title="Instalar AltGruas Control"
+                  className="p-1.5 text-[#FF8C42] hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                </button>
+              )}
               <button
                 onClick={handleReset}
                 title="Resetar dados para fábrica"
@@ -268,6 +279,21 @@ export default function Layout({ children }: LayoutProps) {
               >
                 + Registrar Serviço
               </Button>
+
+              {!isStandalone && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    triggerPwaInstall()
+                  }}
+                  className="w-full bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold text-xs h-10 flex items-center justify-center gap-2"
+                >
+                  <ShieldCheck className="w-4 h-4 text-[#FF8C42]" />
+                  <span>Instalar no Celular</span>
+                </Button>
+              )}
+
               <div className="flex items-center justify-between text-xs text-white/80 px-1">
                 <span>AltGruas Gestão</span>
                 <button onClick={handleReset} className="underline text-white/60">
@@ -413,6 +439,19 @@ export default function Layout({ children }: LayoutProps) {
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
+
+            {/* Botão Instalar App (Desktop / barra superior, se ainda não estiver instalado) */}
+            {!isStandalone && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={triggerPwaInstall}
+                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F4C5C] border-[#0F4C5C]/30 hover:bg-[#0F4C5C]/5 h-9 px-3 rounded-lg"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#FF8C42]" />
+                <span>Instalar App</span>
+              </Button>
+            )}
 
             {/* Botão Registrar Serviço Desktop */}
             <Button
