@@ -18,6 +18,7 @@ import {
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
+import { CompartilharAppCard } from '@/components/CompartilharAppCard'
 import {
   BarChart,
   Bar,
@@ -37,7 +38,7 @@ import { Badge } from '@/components/ui/badge'
 export default function Index() {
   const navigate = useNavigate()
   const { equipamentos, obras, eventos, alertasAtivos } = useApp()
-  const { profile } = useAuth()
+  const { profile, isAdmin, isGestor } = useAuth()
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
 
   // Nome do usuário logado para saudação
@@ -164,6 +165,9 @@ export default function Index() {
           </Button>
         </div>
       </div>
+
+      {/* CARD DE COMPARTILHAMENTO DO APP (VISÍVEL PARA GESTOR/ADMIN) */}
+      {(isAdmin || isGestor) && <CompartilharAppCard />}
 
       {/* 4 CARDS DE INDICADORES (KPIs) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
