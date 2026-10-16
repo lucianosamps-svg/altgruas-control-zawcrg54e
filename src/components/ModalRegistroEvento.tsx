@@ -60,7 +60,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   const [tipo, setTipo] = useState<TipoEvento>('preventiva')
   const [titulo, setTitulo] = useState('')
   const [descricao, setDescricao] = useState('')
-  const [tecnico, setTecnico] = useState('Carlos Mota')
+  const [tecnico, setTecnico] = useState('AltGruas Gestão')
   const [data, setData] = useState(new Date().toISOString().split('T')[0])
   const [horasUso, setHorasUso] = useState<number>(0)
   const [custo, setCusto] = useState<number>(0)
@@ -227,7 +227,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       descricao:
         descricao.trim() ||
         'Serviço técnico realizado conforme diretrizes do fabricante e normas vigentes.',
-      tecnico: tecnico.trim() || 'Carlos Mota',
+      tecnico: tecnico.trim() || 'AltGruas Gestão',
       horasUso: Number(horasUso) || (selectedEquipamento?.horasUso ?? 0),
       custo: Number(custo) || 0,
       problema: problema.trim() || undefined,

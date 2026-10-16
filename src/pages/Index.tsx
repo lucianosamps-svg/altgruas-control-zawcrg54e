@@ -134,7 +134,7 @@ export default function Index() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-2xl md:text-3xl font-extrabold text-[#0F4C5C] tracking-tight">
-            Olá, Carlos 👋
+            AltGruas Gestão 👋
           </h2>
           <p className="text-xs md:text-sm text-slate-500 capitalize mt-0.5">{dataExtenso}</p>
           <p className="text-sm md:text-base font-medium text-slate-700 mt-1">

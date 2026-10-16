@@ -15,7 +15,7 @@ export const INITIAL_OBRAS: Obra[] = [
     cliente: 'Mendes & Cia Engenharia',
     endereco: 'Av. das Castanheiras, 1420 - Morumbi, São Paulo - SP',
     contato: '(11) 98765-4321 - Eng. Rodrigo Mendes',
-    responsavelTecnico: 'Carlos Mota (CREA-SP 506987)',
+    responsavelTecnico: 'AltGruas Gestão',
     dataInicio: '2023-08-15',
   },
   {
@@ -24,7 +24,7 @@ export const INITIAL_OBRAS: Obra[] = [
     cliente: 'Prisma Incorporadora',
     endereco: 'Rua Bela Cintra, 890 - Consolação, São Paulo - SP',
     contato: '(11) 97123-9988 - Arq. Luciana Ferraz',
-    responsavelTecnico: 'Carlos Mota (CREA-SP 506987)',
+    responsavelTecnico: 'AltGruas Gestão',
     dataInicio: '2023-11-01',
   },
   {
@@ -50,7 +50,7 @@ export const INITIAL_EQUIPAMENTOS: Equipamento[] = [
     anoFabricacao: 2021,
     status: 'em_obra',
     obraId: 'obr-1',
-    responsavelTecnico: 'Carlos Mota',
+    responsavelTecnico: 'AltGruas Gestão',
     horasUso: 1480,
     dataAquisicao: '2021-03-10',
   },
@@ -65,7 +65,7 @@ export const INITIAL_EQUIPAMENTOS: Equipamento[] = [
     anoFabricacao: 2020,
     status: 'em_obra',
     obraId: 'obr-2',
-    responsavelTecnico: 'Carlos Mota',
+    responsavelTecnico: 'AltGruas Gestão',
     horasUso: 2150,
     dataAquisicao: '2020-07-22',
   },
@@ -80,7 +80,7 @@ export const INITIAL_EQUIPAMENTOS: Equipamento[] = [
     anoFabricacao: 2022,
     status: 'em_obra',
     obraId: 'obr-1',
-    responsavelTecnico: 'Carlos Mota',
+    responsavelTecnico: 'AltGruas Gestão',
     horasUso: 980,
     dataAquisicao: '2022-02-15',
   },
@@ -125,7 +125,7 @@ export const INITIAL_EQUIPAMENTOS: Equipamento[] = [
     anoFabricacao: 2023,
     status: 'parado',
     obraId: 'obr-2',
-    responsavelTecnico: 'Carlos Mota',
+    responsavelTecnico: 'AltGruas Gestão',
     horasUso: 410,
     dataAquisicao: '2023-04-12',
   },
@@ -278,7 +278,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-280),
     descricao:
       'Montagem completa da base chumbada, 3 seções de mastro e lança de 50m com auxílio de guindaste rodoviário 120t.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 100,
     custo: 18500,
     providencias: 'Testes de carga com 6t a 15m e 1,4t na ponta homologados.',
@@ -311,7 +311,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-190),
     descricao:
       'Revisão periódica de 500 horas de operação. Lubrificação geral da coroa de giro e troca de óleo do redutor.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 500,
     custo: 2400,
     pecas: [
@@ -339,7 +339,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-95),
     descricao:
       'Revisão de 1000 horas. Ajuste dos freios eletromagnéticos de giro e elevação, medição de desgaste de discos.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 1000,
     custo: 3800,
     pecas: [
@@ -355,7 +355,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-35),
     descricao:
       'Inspeção magneto-indutiva nos cabos de elevação e translação do carrinho. Encontrada conformidade conforme ISO 4309.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 1320,
     custo: 4200,
   },
@@ -367,7 +367,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-2),
     descricao:
       'Horímetro atual em 1480h (a 20h da meta de 1500h). Verificação preventiva dos fins de curso e anemômetro.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 1480,
     custo: 1200,
     fotos: [
@@ -392,7 +392,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-150),
     descricao:
       'Adição de 3 elementos de mastro com gaiola de ascensão para acompanhar a evolução do 18º para o 26º pavimento.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 1650,
     custo: 14500,
     fotos: [
@@ -415,7 +415,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-45),
     descricao:
       'Disparo de sobrecorrente intermitente no inversor ATV71 Schneider sob cargas superiores a 4 toneladas.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 1980,
     custo: 8600,
     problema: 'Código de falha OCF (sobrecorrente) ao iniciar içamento em velocidade 2.',
@@ -448,7 +448,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-20),
     descricao:
       'Identificado rompimento de 4 arames em um passo no cabo de 10mm do trole durante ronda de rotina.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 2110,
     custo: 3400,
     pecas: [
@@ -470,7 +470,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-80),
     descricao:
       'Ensaio de queda livre acionado com carga nominal de 2.000 kg. Travamento instantâneo a 1,8m de curso, dentro da norma NR-18.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 720,
     custo: 2800,
     fotos: [
@@ -493,7 +493,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-15),
     descricao:
       'Aplicação de lubrificante adesivo de alta pressão em toda extensão da cremalheira (90 metros instalados).',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 940,
     custo: 1100,
     pecas: [
@@ -566,7 +566,7 @@ export const INITIAL_EVENTOS: Evento[] = [
     data: formatDateOffset(-60),
     descricao:
       'Desmontagem da grua após conclusão da fase de estrutura da Torre Aurora. Módulos guardados no pátio anexo aguardando liberação de novo contrato.',
-    tecnico: 'Carlos Mota',
+    tecnico: 'AltGruas Gestão',
     horasUso: 410,
     custo: 12000,
   },

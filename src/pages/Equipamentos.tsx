@@ -57,7 +57,7 @@ export default function Equipamentos() {
   const [novoAno, setNovoAno] = useState(new Date().getFullYear())
   const [novoStatus, setNovoStatus] = useState<StatusEquipamento>('em_obra')
   const [novaObraId, setNovaObraId] = useState('')
-  const [novoResponsavel, setNovoResponsavel] = useState('Carlos Mota')
+  const [novoResponsavel, setNovoResponsavel] = useState('AltGruas Gestão')
   const [novoHorimetro, setNovoHorimetro] = useState(0)
 
   // Criar nova obra rápida no modal
@@ -182,7 +182,7 @@ export default function Equipamentos() {
       anoFabricacao: Number(novoAno) || new Date().getFullYear(),
       status: novoStatus,
       obraId: finalObraId || (obras[0]?.id ?? ''),
-      responsavelTecnico: novoResponsavel.trim() || 'Carlos Mota',
+      responsavelTecnico: novoResponsavel.trim() || 'AltGruas Gestão',
       horasUso: Number(novoHorimetro) || 0,
     })
 

@@ -324,7 +324,7 @@ export default function Relatorios() {
               <p className="text-slate-500">
                 Responsável Técnico:{' '}
                 <strong className="text-slate-900">
-                  {equipamentoSelecionado?.responsavelTecnico || 'Carlos Mota'}
+                  {equipamentoSelecionado?.responsavelTecnico || 'AltGruas Gestão'}
                 </strong>
               </p>
             </div>
@@ -535,11 +535,9 @@ export default function Relatorios() {
             <div className="space-y-2">
               <div className="w-4/5 mx-auto border-b border-slate-400 h-10" />
               <p className="font-bold text-slate-900">
-                {equipamentoSelecionado?.responsavelTecnico || 'Carlos Mota'}
+                {equipamentoSelecionado?.responsavelTecnico || 'AltGruas Gestão'}
               </p>
-              <p className="text-slate-500 text-[11px]">
-                Engenheiro Mecânico / RT AltGruas · CREA-SP 506987
-              </p>
+              <p className="text-slate-500 text-[11px]">Responsável Técnico / AltGruas Gestão</p>
             </div>
 
             <div className="space-y-2">

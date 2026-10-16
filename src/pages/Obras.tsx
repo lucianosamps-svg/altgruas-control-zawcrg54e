@@ -36,7 +36,7 @@ export default function Obras() {
   const [cliente, setCliente] = useState('')
   const [endereco, setEndereco] = useState('')
   const [contato, setContato] = useState('')
-  const [responsavelTecnico, setResponsavelTecnico] = useState('Carlos Mota')
+  const [responsavelTecnico, setResponsavelTecnico] = useState('AltGruas Gestão')
 
   const handleSalvarObra = () => {
     if (!nome.trim() || !cliente.trim()) {
@@ -49,7 +49,7 @@ export default function Obras() {
       cliente: cliente.trim(),
       endereco: endereco.trim() || 'São Paulo - SP',
       contato: contato.trim() || '(11) 98000-0000',
-      responsavelTecnico: responsavelTecnico.trim() || 'Carlos Mota',
+      responsavelTecnico: responsavelTecnico.trim() || 'AltGruas Gestão',
       dataInicio: new Date().toISOString().split('T')[0],
     })
 

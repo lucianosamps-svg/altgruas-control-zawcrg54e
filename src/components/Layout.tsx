@@ -167,10 +167,12 @@ export default function Layout({ children }: LayoutProps) {
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2.5 overflow-hidden">
               <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-sm text-white shrink-0">
-                CM
+                AG
               </div>
               <div className="truncate">
-                <p className="text-xs font-bold text-white truncate leading-tight">Carlos Mota</p>
+                <p className="text-xs font-bold text-white truncate leading-tight">
+                  AltGruas Gestão
+                </p>
                 <p className="text-[11px] text-white/70 truncate">Gestor de Frota</p>
               </div>
             </div>
@@ -267,7 +269,7 @@ export default function Layout({ children }: LayoutProps) {
                 + Registrar Serviço
               </Button>
               <div className="flex items-center justify-between text-xs text-white/80 px-1">
-                <span>Carlos Mota · Gestor</span>
+                <span>AltGruas Gestão</span>
                 <button onClick={handleReset} className="underline text-white/60">
                   Resetar dados
                 </button>
