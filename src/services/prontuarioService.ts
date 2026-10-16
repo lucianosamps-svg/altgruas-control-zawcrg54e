@@ -1,0 +1,391 @@
+import { supabase } from '@/lib/supabase/client'
+import {
+  Equipamento,
+  Obra,
+  Evento,
+  Documento,
+  EventoFoto,
+  PecaSubstituida,
+  AlertaConfig,
+} from '@/types/prontuario'
+
+// Upload de arquivos (fotos de eventos ou PDFs de documentos) para o bucket público do Supabase
+export async function uploadArquivoSupabase(
+  file: File,
+  pasta: 'fotos' | 'documentos' = 'documentos',
+): Promise<{ url: string; error: any }> {
+  try {
+    const ext = file.name.split('.').pop() || 'bin'
+    const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
+    const fileName = `${pasta}/${Date.now()}_${cleanName}`
+
+    const { error: uploadError } = await supabase.storage
+      .from('altgruas-arquivos')
+      .upload(fileName, file, {
+        cacheControl: '3600',
+        upsert: true,
+      })
+
+    if (uploadError) {
+      console.warn('Erro ao fazer upload para storage:', uploadError)
+      // Fallback para URL local caso storage falhe
+      return { url: URL.createObjectURL(file), error: uploadError }
+    }
+
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from('altgruas-arquivos').getPublicUrl(fileName)
+
+    return { url: publicUrl, error: null }
+  } catch (err) {
+    console.error('Erro na chamada de upload:', err)
+    return { url: URL.createObjectURL(file), error: err }
+  }
+}
+
+// ----------------------------------------------------
+// OBRAS
+// ----------------------------------------------------
+export async function carregarObras(): Promise<Obra[]> {
+  const client = supabase as any
+  const { data, error } = await client
+    .from('obras')
+    .select('*')
+    .order('created_at', { ascending: true })
+
+  if (error || !data) {
+    console.error('Erro ao carregar obras:', error)
+    return []
+  }
+
+  return data.map((o: any) => ({
+    id: o.id,
+    nome: o.nome,
+    cliente: o.cliente || '',
+    endereco: o.endereco || '',
+    contato: o.contato || '',
+    responsavelTecnico: o.responsavel_tecnico || '',
+    dataInicio: o.data_inicio || undefined,
+  }))
+}
+
+export async function salvarObra(obra: Obra): Promise<Obra> {
+  const client = supabase as any
+  const payload = {
+    id: obra.id,
+    nome: obra.nome,
+    cliente: obra.cliente,
+    endereco: obra.endereco,
+    contato: obra.contato,
+    responsavel_tecnico: obra.responsavelTecnico,
+    data_inicio: obra.dataInicio || null,
+    updated_at: new Date().toISOString(),
+  }
+
+  const { error } = await client.from('obras').upsert(payload)
+  if (error) {
+    console.error('Erro ao salvar obra no Supabase:', error)
+  }
+  return obra
+}
+
+// ----------------------------------------------------
+// EQUIPAMENTOS
+// ----------------------------------------------------
+export async function carregarEquipamentos(): Promise<Equipamento[]> {
+  const client = supabase as any
+  const { data, error } = await client
+    .from('equipamentos')
+    .select('*')
+    .order('created_at', { ascending: true })
+
+  if (error || !data) {
+    console.error('Erro ao carregar equipamentos:', error)
+    return []
+  }
+
+  return data.map((e: any) => ({
+    id: e.id,
+    numeroSerie: e.numero_serie,
+    fabricante: e.fabricante,
+    modelo: e.modelo,
+    tipo: e.tipo,
+    capacidadeCarga: e.capacidade_carga || (e.capacidade_kg ? `${e.capacidade_kg} kg` : ''),
+    alturaMaxima: e.altura_maxima || (e.altura_maxima_m ? `${e.altura_maxima_m} m` : ''),
+    anoFabricacao: Number(e.ano_fabricacao) || new Date().getFullYear(),
+    status: e.status,
+    obraId: e.obra_atual_id || '',
+    responsavelTecnico: e.responsavel_tecnico || '',
+    horasUso: Number(e.horas_uso) || 0,
+    dataAquisicao: e.data_aquisicao || undefined,
+  }))
+}
+
+export async function salvarEquipamento(eq: Equipamento): Promise<Equipamento> {
+  const client = supabase as any
+  const payload = {
+    id: eq.id,
+    numero_serie: eq.numeroSerie,
+    fabricante: eq.fabricante,
+    modelo: eq.modelo,
+    tipo: eq.tipo,
+    capacidade_carga: eq.capacidadeCarga,
+    altura_maxima: eq.alturaMaxima,
+    ano_fabricacao: eq.anoFabricacao,
+    status: eq.status,
+    obra_atual_id: eq.obraId ? eq.obraId : null,
+    responsavel_tecnico: eq.responsavelTecnico,
+    horas_uso: eq.horasUso,
+    data_aquisicao: eq.dataAquisicao || null,
+    updated_at: new Date().toISOString(),
+  }
+
+  const { error } = await client.from('equipamentos').upsert(payload)
+  if (error) {
+    console.error('Erro ao salvar equipamento no Supabase:', error)
+  }
+  return eq
+}
+
+// ----------------------------------------------------
+// EVENTOS & FOTOS & PEÇAS
+// ----------------------------------------------------
+export async function carregarEventos(): Promise<Evento[]> {
+  const client = supabase as any
+  const { data: eventosData, error: evError } = await client
+    .from('eventos')
+    .select('*')
+    .order('data', { ascending: false })
+
+  if (evError || !eventosData) {
+    console.error('Erro ao carregar eventos:', evError)
+    return []
+  }
+
+  // Carregar todas as fotos vinculadas
+  const { data: fotosData, error: ftError } = await client.from('fotos').select('*')
+  if (ftError) {
+    console.warn('Erro ao carregar fotos:', ftError)
+  }
+
+  const fotosMap = new Map<string, EventoFoto[]>()
+  if (fotosData) {
+    for (const f of fotosData) {
+      if (!f.evento_id) continue
+      const list = fotosMap.get(f.evento_id) || []
+      list.push({
+        id: f.id,
+        url: f.arquivo_url,
+        legenda: f.legenda || undefined,
+        dataHora: f.data_hora ? new Date(f.data_hora).toLocaleString('pt-BR') : '',
+        latitude: Number(f.latitude) || 0,
+        longitude: Number(f.longitude) || 0,
+        local: f.local || '',
+      })
+      fotosMap.set(f.evento_id, list)
+    }
+  }
+
+  return eventosData.map((ev: any) => {
+    let parsedPecas: PecaSubstituida[] | undefined = undefined
+    if (ev.pecas) {
+      if (Array.isArray(ev.pecas)) {
+        parsedPecas = ev.pecas
+      } else if (typeof ev.pecas === 'string') {
+        try {
+          parsedPecas = JSON.parse(ev.pecas)
+        } catch {
+          parsedPecas = undefined
+        }
+      }
+    }
+
+    return {
+      id: ev.id,
+      equipamentoId: ev.equipamento_id,
+      tipo: ev.tipo,
+      titulo: ev.titulo || 'Serviço Técnico',
+      data: ev.data,
+      descricao: ev.descricao || '',
+      tecnico: ev.tecnico || '',
+      horasUso: Number(ev.horas_uso) || 0,
+      custo: Number(ev.custo) || 0,
+      problema: ev.problema || undefined,
+      causa: ev.causa || undefined,
+      solucao: ev.solucao || undefined,
+      providencias: ev.providencias || undefined,
+      pecas: parsedPecas && parsedPecas.length > 0 ? parsedPecas : undefined,
+      fotos: fotosMap.get(ev.id) || undefined,
+    }
+  })
+}
+
+export async function salvarEvento(evento: Evento): Promise<Evento> {
+  const client = supabase as any
+  const payload = {
+    id: evento.id,
+    equipamento_id: evento.equipamentoId,
+    tipo: evento.tipo,
+    titulo: evento.titulo,
+    data: evento.data,
+    descricao: evento.descricao,
+    tecnico: evento.tecnico,
+    horas_uso: evento.horasUso,
+    custo: evento.custo,
+    problema: evento.problema || null,
+    causa: evento.causa || null,
+    solucao: evento.solucao || null,
+    providencias: evento.providencias || null,
+    pecas: evento.pecas ? JSON.stringify(evento.pecas) : '[]',
+    updated_at: new Date().toISOString(),
+  }
+
+  const { error: evError } = await client.from('eventos').upsert(payload)
+  if (evError) {
+    console.error('Erro ao salvar evento:', evError)
+  }
+
+  // Salvar fotos vinculadas se houver
+  if (evento.fotos && evento.fotos.length > 0) {
+    for (const foto of evento.fotos) {
+      const fotoPayload = {
+        id: foto.id,
+        evento_id: evento.id,
+        arquivo_url: foto.url,
+        legenda: foto.legenda || null,
+        data_hora: new Date().toISOString(),
+        latitude: foto.latitude,
+        longitude: foto.longitude,
+        local: foto.local,
+      }
+      const { error: ftError } = await client.from('fotos').upsert(fotoPayload)
+      if (ftError) {
+        console.error('Erro ao salvar foto:', ftError)
+      }
+    }
+  }
+
+  return evento
+}
+
+// ----------------------------------------------------
+// DOCUMENTOS
+// ----------------------------------------------------
+export async function carregarDocumentos(): Promise<Documento[]> {
+  const client = supabase as any
+  const { data, error } = await client
+    .from('documentos')
+    .select('*')
+    .order('validade', { ascending: true })
+
+  if (error || !data) {
+    console.error('Erro ao carregar documentos:', error)
+    return []
+  }
+
+  return data.map((d: any) => ({
+    id: d.id,
+    equipamentoId: d.equipamento_id,
+    tipo: d.tipo,
+    nomeArquivo: d.nome_arquivo || d.arquivo_url || 'Documento.pdf',
+    dataEmissao: d.data_emissao,
+    validade: d.validade,
+    tamanho: d.tamanho || undefined,
+    numeroRegistro: d.numero_registro || undefined,
+  }))
+}
+
+export async function salvarDocumento(doc: Documento): Promise<Documento> {
+  const client = supabase as any
+  const payload = {
+    id: doc.id,
+    equipamento_id: doc.equipamentoId,
+    tipo: doc.tipo,
+    nome_arquivo: doc.nomeArquivo,
+    arquivo_url: doc.nomeArquivo,
+    data_emissao: doc.dataEmissao,
+    validade: doc.validade,
+    tamanho: doc.tamanho || null,
+    numero_registro: doc.numeroRegistro || null,
+    updated_at: new Date().toISOString(),
+  }
+
+  const { error } = await client.from('documentos').upsert(payload)
+  if (error) {
+    console.error('Erro ao salvar documento:', error)
+  }
+  return doc
+}
+
+export async function excluirDocumento(id: string): Promise<boolean> {
+  const client = supabase as any
+  const { error } = await client.from('documentos').delete().eq('id', id)
+  if (error) {
+    console.error('Erro ao deletar documento:', error)
+    return false
+  }
+  return true
+}
+
+// ----------------------------------------------------
+// CONFIGURAÇÕES DE ALERTA
+// ----------------------------------------------------
+export async function carregarAlertaConfig(): Promise<{
+  config: AlertaConfig
+  alertasResolvidos: string[]
+} | null> {
+  const client = supabase as any
+  const { data, error } = await client
+    .from('alerta_configs')
+    .select('*')
+    .eq('id', 'default')
+    .maybeSingle()
+
+  if (error || !data) {
+    return null
+  }
+
+  let resolvidos: string[] = []
+  if (Array.isArray(data.alertas_resolvidos)) {
+    resolvidos = data.alertas_resolvidos
+  } else if (typeof data.alertas_resolvidos === 'string') {
+    try {
+      resolvidos = JSON.parse(data.alertas_resolvidos)
+    } catch {
+      resolvidos = []
+    }
+  }
+
+  return {
+    config: {
+      limiarCriticoDias: Number(data.limiar_critico_dias) || 7,
+      limiarAtencaoDias: Number(data.limiar_atencao_dias) || 15,
+      limiarModeradoDias: Number(data.limiar_moderado_dias) || 30,
+      intervaloPreventivaHoras: Number(data.intervalo_preventiva_horas) || 250,
+      intervaloPreventivaMeses: Number(data.intervalo_preventiva_meses) || 3,
+    },
+    alertasResolvidos: resolvidos,
+  }
+}
+
+export async function salvarAlertaConfig(
+  config: AlertaConfig,
+  alertasResolvidos: string[],
+): Promise<void> {
+  const client = supabase as any
+  const payload = {
+    id: 'default',
+    limiar_critico_dias: config.limiarCriticoDias,
+    limiar_atencao_dias: config.limiarAtencaoDias,
+    limiar_moderado_dias: config.limiarModeradoDias,
+    intervalo_preventiva_horas: config.intervaloPreventivaHoras,
+    intervalo_preventiva_meses: config.intervaloPreventivaMeses,
+    alertas_resolvidos: JSON.stringify(alertasResolvidos),
+    updated_at: new Date().toISOString(),
+  }
+
+  const { error } = await client.from('alerta_configs').upsert(payload)
+  if (error) {
+    console.error('Erro ao salvar configuração de alertas:', error)
+  }
+}

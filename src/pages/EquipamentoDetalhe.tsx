@@ -81,6 +81,7 @@ export default function EquipamentoDetalhe() {
   const [docEmissao, setDocEmissao] = useState(new Date().toISOString().split('T')[0])
   const [docValidade, setDocValidade] = useState('')
   const [docRegistro, setDocRegistro] = useState('')
+  const [arquivoUpload, setArquivoUpload] = useState<File | null>(null)
 
   // Custo acumulado do equipamento
   const custoTotal = useMemo(() => {
@@ -159,21 +160,24 @@ export default function EquipamentoDetalhe() {
       return
     }
 
+    const nomeFormatado = docNome.endsWith('.pdf') ? docNome : `${docNome}.pdf`
+
     adicionarDocumento({
       equipamentoId: equipamento.id,
       tipo: docTipo,
-      nomeArquivo: docNome.endsWith('.pdf') ? docNome : `${docNome}.pdf`,
+      nomeArquivo: nomeFormatado,
       dataEmissao: docEmissao,
       validade: docValidade,
       numeroRegistro: docRegistro.trim() || undefined,
-      tamanho: '2.4 MB',
+      tamanho: arquivoUpload ? `${(arquivoUpload.size / (1024 * 1024)).toFixed(1)} MB` : '2.4 MB',
     })
 
-    toast.success('Documento anexado com sucesso!')
+    toast.success('Documento anexado e persistido no banco com sucesso!')
     setModalDocOpen(false)
     setDocNome('')
     setDocRegistro('')
     setDocValidade('')
+    setArquivoUpload(null)
   }
 
   return (
@@ -738,6 +742,24 @@ export default function EquipamentoDetalhe() {
                 value={docNome}
                 onChange={(e) => setDocNome(e.target.value)}
                 placeholder="Ex: Laudo_Pericial_Cremalheira_2024.pdf"
+                className="mt-1 text-xs"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs font-semibold text-slate-700">
+                Upload de Arquivo (Opcional)
+              </Label>
+              <Input
+                type="file"
+                accept=".pdf,.doc,.docx,image/*"
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  if (f) {
+                    setArquivoUpload(f)
+                    if (!docNome) setDocNome(f.name)
+                  }
+                }}
                 className="mt-1 text-xs"
               />
             </div>

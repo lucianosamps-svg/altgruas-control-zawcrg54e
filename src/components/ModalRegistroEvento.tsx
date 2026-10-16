@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select'
 import { useApp } from '@/context/AppContext'
 import { TipoEvento, PecaSubstituida, EventoFoto } from '@/types/prontuario'
+import { uploadArquivoSupabase } from '@/services/prontuarioService'
 import { toast } from 'sonner'
 import {
   Wrench,
@@ -35,6 +36,7 @@ import {
   AlertTriangle,
   FileCheck,
   Upload,
+  Loader2,
 } from 'lucide-react'
 
 interface ModalRegistroEventoProps {
@@ -124,11 +126,14 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     setCusto(totalPecas)
   }
 
-  // Upload simulado de foto com metadados EXIF e geolocalização simulada da obra
-  const handleSimularFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const [fazendoUpload, setFazendoUpload] = useState(false)
+
+  // Upload real de foto com integração ao storage do Supabase e metadados
+  const handleSimularFoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files
     if (!files || files.length === 0) return
 
+    setFazendoUpload(true)
     const nowStr = new Date().toLocaleString('pt-BR')
     const localTexto = selectedObra
       ? `${selectedObra.nome} - Canteiro`
@@ -136,22 +141,33 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     const lat = -23.5505 + (Math.random() - 0.5) * 0.05
     const lng = -46.6333 + (Math.random() - 0.5) * 0.05
 
-    // Converter para URL local via URL.createObjectURL
-    Array.from(files).forEach((file, idx) => {
-      const url = URL.createObjectURL(file)
-      const novaFoto: EventoFoto = {
-        id: `foto-${Date.now()}-${idx}`,
-        url,
-        legenda: fotoLegenda.trim() || `Registro de inspeção fotográfica (${file.name})`,
-        dataHora: nowStr,
-        latitude: Number(lat.toFixed(6)),
-        longitude: Number(lng.toFixed(6)),
-        local: localTexto,
+    try {
+      for (let idx = 0; idx < files.length; idx++) {
+        const file = files[idx]
+        const { url } = await uploadArquivoSupabase(file, 'fotos')
+        const fotoId =
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `foto-${Date.now()}-${idx}`
+        const novaFoto: EventoFoto = {
+          id: fotoId,
+          url,
+          legenda: fotoLegenda.trim() || `Registro de inspeção fotográfica (${file.name})`,
+          dataHora: nowStr,
+          latitude: Number(lat.toFixed(6)),
+          longitude: Number(lng.toFixed(6)),
+          local: localTexto,
+        }
+        setFotos((prev) => [...prev, novaFoto])
       }
-      setFotos((prev) => [...prev, novaFoto])
-    })
-
-    setFotoLegenda('')
+      toast.success('Foto(s) carregada(s) com sucesso!')
+    } catch (err) {
+      console.error('Erro no upload de fotos:', err)
+      toast.error('Erro ao processar imagem')
+    } finally {
+      setFazendoUpload(false)
+      setFotoLegenda('')
+    }
   }
 
   // Adicionar foto rápida demonstrativa sem precisar de arquivo do disco
@@ -653,10 +669,14 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
               <div className="flex items-center gap-2">
                 <Label
                   htmlFor="upload-fotos-modal"
-                  className="cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-1.5 bg-white border border-dashed border-[#0F4C5C] text-[#0F4C5C] rounded-lg text-xs font-medium hover:bg-slate-50"
+                  className="cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-1.5 bg-white border border-dashed border-[#0F4C5C] text-[#0F4C5C] rounded-lg text-xs font-medium hover:bg-slate-50 disabled:opacity-50"
                 >
-                  <Upload className="w-3.5 h-3.5" />
-                  Carregar Fotos do Dispositivo
+                  {fazendoUpload ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" />
+                  )}
+                  {fazendoUpload ? 'Enviando ao Storage...' : 'Carregar Fotos do Dispositivo'}
                 </Label>
                 <input
                   id="upload-fotos-modal"

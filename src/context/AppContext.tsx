@@ -15,6 +15,19 @@ import {
   INITIAL_DOCUMENTOS,
   INITIAL_EVENTOS,
 } from '@/data/mockData'
+import {
+  carregarEquipamentos,
+  salvarEquipamento,
+  carregarObras,
+  salvarObra,
+  carregarEventos,
+  salvarEvento,
+  carregarDocumentos,
+  salvarDocumento,
+  excluirDocumento,
+  carregarAlertaConfig,
+  salvarAlertaConfig,
+} from '@/services/prontuarioService'
 
 interface AppContextType {
   equipamentos: Equipamento[]
@@ -88,7 +101,51 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : []
   })
 
-  // Sincroniza com sessionStorage
+  // Carregar dados reais do Supabase na inicialização
+  useEffect(() => {
+    let isMounted = true
+
+    async function carregarDadosDoBanco() {
+      try {
+        const [dbObras, dbEquipamentos, dbEventos, dbDocumentos, dbConfig] = await Promise.all([
+          carregarObras(),
+          carregarEquipamentos(),
+          carregarEventos(),
+          carregarDocumentos(),
+          carregarAlertaConfig(),
+        ])
+
+        if (!isMounted) return
+
+        if (dbObras && dbObras.length > 0) {
+          setObras(dbObras)
+        }
+        if (dbEquipamentos && dbEquipamentos.length > 0) {
+          setEquipamentos(dbEquipamentos)
+        }
+        if (dbEventos && dbEventos.length > 0) {
+          setEventos(dbEventos)
+        }
+        if (dbDocumentos && dbDocumentos.length > 0) {
+          setDocumentos(dbDocumentos)
+        }
+        if (dbConfig) {
+          setAlertaConfig(dbConfig.config)
+          setAlertasResolvidos(dbConfig.alertasResolvidos)
+        }
+      } catch (err) {
+        console.warn('Erro ao conectar ao banco Supabase:', err)
+      }
+    }
+
+    carregarDadosDoBanco()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  // Sincroniza com sessionStorage para cache rápido
   useEffect(() => {
     sessionStorage.setItem(`${STORAGE_KEY_PREFIX}equipamentos`, JSON.stringify(equipamentos))
   }, [equipamentos])
@@ -116,35 +173,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     )
   }, [alertasResolvidos])
 
-  // Ações CRUD
+  // Ações CRUD com persistência no Supabase
   const adicionarEquipamento = useCallback((eqData: Omit<Equipamento, 'id'>): Equipamento => {
+    const id =
+      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `eq-${Date.now()}`
     const novo: Equipamento = {
       ...eqData,
-      id: `eq-${Date.now()}`,
+      id,
     }
     setEquipamentos((prev) => [novo, ...prev])
+    salvarEquipamento(novo).catch((err) => console.error('Erro ao persistir equipamento:', err))
     return novo
   }, [])
 
   const atualizarEquipamento = useCallback((id: string, eqData: Partial<Equipamento>) => {
-    setEquipamentos((prev) => prev.map((eq) => (eq.id === id ? { ...eq, ...eqData } : eq)))
+    setEquipamentos((prev) => {
+      const atualizados = prev.map((eq) => {
+        if (eq.id === id) {
+          const modificado = { ...eq, ...eqData }
+          salvarEquipamento(modificado).catch((err) =>
+            console.error('Erro ao atualizar equipamento:', err),
+          )
+          return modificado
+        }
+        return eq
+      })
+      return atualizados
+    })
   }, [])
 
   const adicionarObra = useCallback((obData: Omit<Obra, 'id'>): Obra => {
+    const id =
+      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `obr-${Date.now()}`
     const nova: Obra = {
       ...obData,
-      id: `obr-${Date.now()}`,
+      id,
     }
     setObras((prev) => [nova, ...prev])
+    salvarObra(nova).catch((err) => console.error('Erro ao persistir obra:', err))
     return nova
   }, [])
 
   const adicionarEvento = useCallback((evtData: Omit<Evento, 'id'>): Evento => {
+    const id =
+      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `evt-${Date.now()}`
     const novo: Evento = {
       ...evtData,
-      id: `evt-${Date.now()}`,
+      id,
     }
     setEventos((prev) => [novo, ...prev])
+    salvarEvento(novo).catch((err) => console.error('Erro ao persistir evento:', err))
 
     // Atualiza horímetro do equipamento se o novo for maior
     if (evtData.horasUso) {
@@ -152,7 +230,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         prev.map((eq) => {
           if (eq.id === evtData.equipamentoId) {
             const horasAtualizadas = Math.max(eq.horasUso, evtData.horasUso)
-            return { ...eq, horasUso: horasAtualizadas }
+            const eqAtualizado = { ...eq, horasUso: horasAtualizadas }
+            salvarEquipamento(eqAtualizado).catch((err) =>
+              console.error('Erro ao atualizar horímetro:', err),
+            )
+            return eqAtualizado
           }
           return eq
         }),
@@ -163,25 +245,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [])
 
   const adicionarDocumento = useCallback((docData: Omit<Documento, 'id'>): Documento => {
+    const id =
+      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `doc-${Date.now()}`
     const novo: Documento = {
       ...docData,
-      id: `doc-${Date.now()}`,
+      id,
     }
     setDocumentos((prev) => [novo, ...prev])
+    salvarDocumento(novo).catch((err) => console.error('Erro ao persistir documento:', err))
     return novo
   }, [])
 
   const removerDocumento = useCallback((id: string) => {
     setDocumentos((prev) => prev.filter((d) => d.id !== id))
+    excluirDocumento(id).catch((err) => console.error('Erro ao excluir documento:', err))
   }, [])
 
-  const resolverAlerta = useCallback((alertaId: string) => {
-    setAlertasResolvidos((prev) => (prev.includes(alertaId) ? prev : [...prev, alertaId]))
-  }, [])
+  const resolverAlerta = useCallback(
+    (alertaId: string) => {
+      setAlertasResolvidos((prev) => {
+        const novaLista = prev.includes(alertaId) ? prev : [...prev, alertaId]
+        salvarAlertaConfig(alertaConfig, novaLista).catch((err) =>
+          console.error('Erro ao persistir alerta resolvido:', err),
+        )
+        return novaLista
+      })
+    },
+    [alertaConfig],
+  )
 
-  const atualizarAlertaConfig = useCallback((cfg: Partial<AlertaConfig>) => {
-    setAlertaConfig((prev) => ({ ...prev, ...cfg }))
-  }, [])
+  const atualizarAlertaConfig = useCallback(
+    (cfg: Partial<AlertaConfig>) => {
+      setAlertaConfig((prev) => {
+        const novaConfig = { ...prev, ...cfg }
+        salvarAlertaConfig(novaConfig, alertasResolvidos).catch((err) =>
+          console.error('Erro ao persistir nova config de alertas:', err),
+        )
+        return novaConfig
+      })
+    },
+    [alertasResolvidos],
+  )
 
   const resetDados = useCallback(() => {
     setEquipamentos(INITIAL_EQUIPAMENTOS)
