@@ -672,7 +672,7 @@ export default function Index() {
             size="sm"
             className="text-xs font-semibold text-[#0F4C5C] border-slate-300 hover:bg-slate-100"
           >
-            <Link to="/matriz-pop-nero">Matriz POP NeRo &rarr;</Link>
+            <Link to="/matriz-pop">Matriz POP NeRo &rarr;</Link>
           </Button>
         </CardHeader>
         <CardContent className="p-6">

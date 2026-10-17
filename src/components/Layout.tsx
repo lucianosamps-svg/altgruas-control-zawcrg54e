@@ -28,6 +28,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { triggerPwaInstall, useInstallPromptState } from '@/components/InstallPrompt'
+import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { toast } from 'sonner'
 import {
   DropdownMenu,
@@ -247,18 +248,22 @@ export default function Layout({ children }: LayoutProps) {
       <aside className="hidden md:flex flex-col w-[260px] bg-[#0D3B45] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-xl justify-between">
         {/* Topo / Logo */}
         <div>
-          <div className="h-16 flex items-center px-6 border-b border-white/10 gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FF8C42] flex items-center justify-center text-white shadow-md shadow-[#FF8C42]/30">
-              <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
+          <div className="h-16 flex items-center px-4 border-b border-white/10 gap-3">
+            <div className="w-11 h-11 rounded-xl bg-[#002642] p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
+              <img
+                src={logoAltGruasControl}
+                alt="AltGruas Control"
+                className="w-full h-full object-contain rounded-lg select-none"
+              />
             </div>
-            <div>
-              <h1 className="text-xl font-black text-white tracking-tight leading-none">
+            <div className="min-w-0">
+              <h1 className="text-lg font-black text-white tracking-tight leading-none truncate">
                 AltGruas
               </h1>
-              <span className="text-[10px] font-semibold text-[#FF8C42] uppercase tracking-wider block mt-0.5">
+              <span className="text-[10px] font-bold text-[#FF8C42] uppercase tracking-wider block mt-0.5">
                 {isConstrutora ? 'Portal do Cliente' : 'Control'}
               </span>
-            </div>{' '}
+            </div>
           </div>
 
           {/* Navegação */}
@@ -363,9 +368,13 @@ export default function Layout({ children }: LayoutProps) {
           <div className="relative w-4/5 max-w-xs bg-[#0D3B45] text-white h-full flex flex-col justify-between shadow-2xl p-4 z-10">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-white/15">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#FF8C42] flex items-center justify-center text-white">
-                    <ShieldCheck className="w-5 h-5" />
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#002642] p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
+                    <img
+                      src={logoAltGruasControl}
+                      alt="AltGruas Control"
+                      className="w-full h-full object-contain rounded-lg select-none"
+                    />
                   </div>
                   <div className="flex items-baseline gap-1">
                     <span className="font-bold text-lg text-white">AltGruas</span>
@@ -761,7 +770,7 @@ export default function Layout({ children }: LayoutProps) {
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
               <span className="text-slate-500 font-bold">&bull;</span>
-              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.60</span>
+              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.62</span>
             </div>
           </div>
           {/* Seção 11 da Política de Uso (VERBATIM) */}

@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { ModalSolicitarAcesso } from '@/components/ModalSolicitarAcesso'
+import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -191,36 +192,33 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex flex-col justify-center items-center p-4 md:p-6 text-[#1D2A32] font-sans antialiased selection:bg-[#FF8C42]/20">
+    <div className="min-h-screen bg-[#072433] bg-radial-[at_top] from-[#0d3f57] via-[#072433] to-[#041620] flex flex-col justify-center items-center p-4 md:p-6 text-[#1D2A32] font-sans antialiased selection:bg-[#FF8C42]/30">
       {/* Background Decorativo sutil */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-[#0F4C5C]/5 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-[#FF8C42]/5 blur-3xl" />
+        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-[#00529B]/20 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-[#FF8C42]/15 blur-3xl" />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
         {/* Card Principal */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden">
-          {/* Topo Brand AltGruas (Azul-petróleo #0F4C5C) */}
-          <div className="bg-[#0F4C5C] text-white p-7 text-center relative overflow-hidden">
-            {/* Padrão decorativo sutil */}
-            <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden">
+          {/* Topo Brand AltGruas com Logomarca Oficial em Capa Harmonizada */}
+          <div className="bg-[#002B49] text-white p-6 sm:p-7 text-center relative overflow-hidden border-b border-white/10">
+            {/* Padrão de brilho sutil */}
+            <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/30 pointer-events-none" />
 
             <div className="relative z-10 flex flex-col items-center">
-              <div className="w-14 h-14 rounded-2xl bg-[#FF8C42] flex items-center justify-center text-white shadow-lg shadow-[#FF8C42]/30 mb-3 transform hover:scale-105 transition-transform">
-                <ShieldCheck className="w-8 h-8 stroke-[2.2]" />
+              {/* Bloco de Capa da Logomarca Oficial com cantos arredondados e sombra */}
+              <div className="relative mb-3 flex items-center justify-center p-1 rounded-2xl bg-[#002642] ring-1 ring-white/15 shadow-xl transition-transform hover:scale-[1.02]">
+                <img
+                  src={logoAltGruasControl}
+                  alt="AltGruas Control - Gestão de Gruas e Elevadores"
+                  className="w-48 sm:w-56 h-auto object-contain rounded-xl max-h-48 drop-shadow-md select-none"
+                  loading="eager"
+                />
               </div>
 
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-extrabold text-2xl tracking-tight text-white leading-none">
-                  AltGruas
-                </span>
-                <span className="text-xs uppercase tracking-widest text-[#FF8C42] font-bold">
-                  Control
-                </span>
-              </div>
-
-              <p className="text-xs text-white/80 mt-2 font-medium max-w-sm leading-relaxed">
+              <p className="text-xs text-white/85 mt-1 font-medium max-w-sm leading-relaxed">
                 Gestão de frota, gruas e elevadores de cremalheira. Rastreabilidade, controles,
                 compliance, diagnóstico de risco e implantação de POPs.
               </p>
@@ -590,12 +588,12 @@ export default function Login() {
         </div>
 
         {/* Rodapé externo discreto */}
-        <div className="text-center text-xs text-slate-400 mt-6 space-y-1">
+        <div className="text-center text-xs text-slate-300/80 mt-6 space-y-1">
           <p>© {new Date().getFullYear()} AltGruas Control · Gruas e Elevadores de Cremalheira</p>
           <p>
             <a
               href="/termos?modo=leitura"
-              className="text-slate-500 hover:text-[#0F4C5C] underline transition-colors"
+              className="text-slate-300 hover:text-[#FF8C42] underline transition-colors"
             >
               Termos de Uso & Confidencialidade
             </a>

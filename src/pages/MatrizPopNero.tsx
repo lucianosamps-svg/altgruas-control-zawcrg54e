@@ -26,6 +26,7 @@ import { CATEGORIAS_POP, TIPOS_REGISTRO_NERO } from '@/data/matrizPopNeroData'
 import { normalizarTipoRegistroSlug } from '@/data/modelosRegistroData'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { atualizarRevisaoPop } from '@/services/popNeroService'
+import logoNeRo from '@/assets/logo-nero-c9b53.png'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -175,38 +176,57 @@ export default function MatrizPopNero() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* CABEÇALHO COM DISCLAIMER REGULATÓRIO */}
-      <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-[#0F4C5C]/10 text-[#0F4C5C]">
-                <Layers className="w-5 h-5" />
-              </span>
-              <h2 className="text-2xl font-black text-[#0F4C5C] tracking-tight">
-                Matriz POP NeRo × Registro
-              </h2>
+      {/* CABEÇALHO COM LOGOMARCA NERO & DISCLAIMER REGULATÓRIO */}
+      <div className="space-y-4">
+        {/* Banner Hero com Logomarca Oficial NeRo */}
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4">
+            <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 text-center sm:text-left">
+              {/* Bloco Logomarca NeRo Oficial */}
+              <div className="w-20 sm:w-24 h-20 sm:h-24 p-1.5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-sm flex items-center justify-center shrink-0">
+                <img
+                  src={logoNeRo}
+                  alt="NeRo - Prevenção · Organização Operacional"
+                  className="w-full h-full object-contain rounded-xl drop-shadow-sm select-none"
+                  loading="eager"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                  <span className="p-1 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C]">
+                    <Layers className="w-4 h-4" />
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-black text-[#0F4C5C] tracking-tight">
+                    Matriz POP NeRo × Registro
+                  </h2>
+                </div>
+                <p className="text-xs text-[#0F4C5C] font-semibold mt-0.5 tracking-wider uppercase">
+                  Núcleo Estratégico de Risco Operacional &bull; Prevenção &bull; Organização
+                  Operacional
+                </p>
+                <p className="text-xs text-slate-500 mt-1 max-w-2xl">
+                  Catálogo oficial dos 56 Procedimentos Operacionais com Potencial de Acidente
+                  mapeados aos 10 tipos de registro do aplicativo.
+                </p>
+              </div>
             </div>
-            <p className="text-xs md:text-sm text-slate-500 mt-1">
-              Catálogo oficial dos 56 Procedimentos Operacionais com Potencial de Acidente mapeados
-              aos 10 tipos de registro do aplicativo.
-            </p>
-          </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-            <Link to="/pops-nero">
-              <Button
-                size="sm"
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold h-9 gap-1.5 shadow-sm"
-              >
-                <FileText className="w-3.5 h-3.5 text-[#FF8C42]" />
-                <span>Consultar POPs NeRo (Conteúdo)</span>
-              </Button>
-            </Link>
+            <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end flex-wrap">
+              <Link to="/pops-nero">
+                <Button
+                  size="sm"
+                  className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold h-9 gap-1.5 shadow-sm"
+                >
+                  <FileText className="w-3.5 h-3.5 text-[#FF8C42]" />
+                  <span>Consultar POPs NeRo (Conteúdo)</span>
+                </Button>
+              </Link>
 
-            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-              {popsFiltrados.length} de {popsNeRo.length} POPs
-            </span>
+              <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                {popsFiltrados.length} de {popsNeRo.length} POPs
+              </span>
+            </div>
           </div>
         </div>
 

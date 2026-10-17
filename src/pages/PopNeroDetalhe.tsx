@@ -30,6 +30,7 @@ import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { atualizarConteudoPop } from '@/services/popNeroService'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
 import { normalizarTipoRegistroSlug } from '@/data/modelosRegistroData'
+import logoNeRo from '@/assets/logo-nero-c9b53.png'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
@@ -302,12 +303,15 @@ export default function PopNeroDetalhe() {
       {/* CARD PRINCIPAL DO CABEÇALHO DO POP */}
       <div className="bg-white border border-slate-200/90 rounded-2xl p-5 md:p-6 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-3">
-            <span className="font-mono font-black text-lg md:text-xl px-3.5 py-1.5 rounded-xl bg-[#0F4C5C] text-white shadow-sm">
-              {popAtual.codigo}
-            </span>
+          <div className="flex items-center gap-3.5">
+            <div className="w-14 h-14 p-1 rounded-xl bg-slate-50 border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
+              <img src={logoNeRo} alt="NeRo" className="w-full h-full object-contain rounded-lg" />
+            </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-mono font-black text-base md:text-lg px-2.5 py-1 rounded-lg bg-[#0F4C5C] text-white shadow-sm">
+                  {popAtual.codigo}
+                </span>
                 <Badge
                   variant="secondary"
                   className="text-xs font-bold bg-[#FF8C42]/15 text-[#C45E1B] border-[#FF8C42]/30"
