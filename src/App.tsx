@@ -32,6 +32,8 @@ import PortalRelatorios from '@/pages/portal/PortalRelatorios'
 import PortalObraDetalhe from '@/pages/portal/PortalObraDetalhe'
 import PortalSolicitacoes from '@/pages/portal/PortalSolicitacoes'
 import Solicitacoes from '@/pages/Solicitacoes'
+import RastreabilidadeQR from '@/pages/RastreabilidadeQR'
+import EquipamentoTagPublica from '@/pages/EquipamentoTagPublica'
 import { ShieldCheck, Loader2 } from 'lucide-react'
 
 // Guard para rota interna da AltGruas (admin, gestor, tecnico, etc.)
@@ -269,6 +271,9 @@ const App = () => (
           <Route path="/login" element={<PublicLoginRoute />} />
           <Route path="/termos" element={<TermosRoute />} />
 
+          {/* Rota pública de leitura de tag QR afixada na máquina: https://app.altgruas.com.br/e/:codigo */}
+          <Route path="/e/:codigo" element={<EquipamentoTagPublica />} />
+
           {/* Rotas protegidas dentro do Layout */}
           <Route element={<ProtectedLayout />}>
             {/* Raiz dinâmica */}
@@ -330,6 +335,14 @@ const App = () => (
               element={
                 <InternoRoute>
                   <Relatorios />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/rastreabilidade"
+              element={
+                <InternoRoute>
+                  <RastreabilidadeQR />
                 </InternoRoute>
               }
             />

@@ -538,7 +538,8 @@ export default function Index() {
               </div>
             </div>
             <div className="mt-4 flex items-baseline justify-between">
-              <span className="text-3xl font-extrabold text-[#002B49]">{totalEquipamentos}</span>              <span className="text-xs font-medium text-slate-500">
+              <span className="text-3xl font-extrabold text-[#002B49]">{totalEquipamentos}</span>{' '}
+              <span className="text-xs font-medium text-slate-500">
                 {totalEquipamentos === 1 ? 'equipamento' : 'equipamentos'}
               </span>
             </div>

@@ -21,6 +21,7 @@ import {
   Wifi,
   WifiOff,
   ClipboardList,
+  QrCode,
 } from 'lucide-react'
 import { carregarSolicitacoesAcesso } from '@/services/solicitacoesAcessoService'
 import { useApp } from '@/context/AppContext'
@@ -163,6 +164,7 @@ export default function Layout({ children }: LayoutProps) {
           icon: Bell,
           badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
         },
+        { label: 'Rastreabilidade QR', path: '/rastreabilidade', icon: QrCode },
         { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
         ...(!isOperadorOuSinaleiro && canAcessarMatrizPop
           ? [
@@ -234,6 +236,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path.startsWith('/obras/')) return 'Ficha da Obra'
     if (path === '/alertas') return 'Central de Alertas & Conformidade'
     if (path === '/relatorios') return 'Gerador de Relatórios e Laudos'
+    if (path === '/rastreabilidade') return 'Rastreabilidade por QR Code'
     if (path === '/usuarios') return 'Gestão de Usuários & Construtoras'
     if (path === '/matriz-pop') return 'Matriz POP NeRo × Registro'
     if (path === '/pops-nero') return 'POPs NeRo — Procedimentos Operacionais'

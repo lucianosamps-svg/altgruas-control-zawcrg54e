@@ -214,7 +214,8 @@ export default function Alertas() {
         <div>
           <h2 className="text-2xl font-extrabold text-[#002B49] tracking-tight">
             Central de Alertas & Controles Operacionais
-          </h2>          <p className="text-xs md:text-sm text-slate-500">
+          </h2>{' '}
+          <p className="text-xs md:text-sm text-slate-500">
             Apoio à rastreabilidade de prazos legais (NR-18/NR-35) e planos de manutenção por
             horímetro
           </p>
@@ -404,7 +405,8 @@ export default function Alertas() {
                 <CardTitle className="text-base font-bold text-[#002B49]">
                   Parâmetros de Alerta
                 </CardTitle>
-              </div>              <CardDescription className="text-xs text-slate-500 mt-1">
+              </div>{' '}
+              <CardDescription className="text-xs text-slate-500 mt-1">
                 {canManageFleet
                   ? 'Ajuste os parâmetros matemáticos que geram os avisos automáticos para toda a frota.'
                   : 'Parâmetros matemáticos configurados pela Gestão de Frota (Somente leitura para Técnicos).'}
@@ -540,7 +542,8 @@ export default function Alertas() {
                 <CardTitle className="text-sm font-bold text-[#002B49]">
                   Sincronização & Fila Offline
                 </CardTitle>
-              </div>              <CardDescription className="text-[11px] text-slate-500 mt-0.5">
+              </div>{' '}
+              <CardDescription className="text-[11px] text-slate-500 mt-0.5">
                 Regra permanente para divergências entre registros sem internet.
               </CardDescription>
             </CardHeader>

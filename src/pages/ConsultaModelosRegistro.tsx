@@ -19,6 +19,7 @@ import {
   Clock,
   UserCheck,
   ShieldAlert,
+  FileSpreadsheet,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -214,7 +215,8 @@ export default function ConsultaModelosRegistro() {
               </span>
               <h1 className="text-xl md:text-2xl font-black text-[#002B49] tracking-tight">
                 Modelos de Registro NeRo
-              </h1>            </div>
+              </h1>{' '}
+            </div>
             <p className="text-xs md:text-sm text-slate-600 mt-1 max-w-3xl">
               {modeloAtual.subtitulo}
             </p>

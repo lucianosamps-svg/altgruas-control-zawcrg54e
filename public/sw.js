@@ -1,7 +1,7 @@
 // Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets da aplicação, navegação resiliente e cache seguro
 
-const CACHE_NAME = 'altgruas-pwa-v31-novas-cores-oficiais'
+const CACHE_NAME = 'altgruas-pwa-v32-rastreabilidade-qr-code'
 
 // Assets críticos pre-cacheados na instalação
 const PRECACHE_ASSETS = [
