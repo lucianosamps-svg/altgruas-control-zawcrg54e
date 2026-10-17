@@ -504,6 +504,106 @@ export type Database = {
           },
         ]
       }
+      solicitacoes_servico: {
+        Row: {
+          agendada_em: string | null
+          atualizado_por_id: string | null
+          atualizado_por_nome: string | null
+          concluida_em: string | null
+          construtora_id: string | null
+          created_at: string
+          descricao: string
+          em_execucao_em: string | null
+          equipamento_id: string | null
+          evento_id: string | null
+          foto_url: string | null
+          id: string
+          recebida_em: string
+          resposta_orcamento: string | null
+          solicitante_email: string | null
+          solicitante_id: string | null
+          solicitante_nome: string | null
+          status: string
+          tipo: string
+          tipo_fluxo: string
+          updated_at: string
+          urgencia: string
+          valor_orcamento: number | null
+        }
+        Insert: {
+          agendada_em?: string | null
+          atualizado_por_id?: string | null
+          atualizado_por_nome?: string | null
+          concluida_em?: string | null
+          construtora_id?: string | null
+          created_at?: string
+          descricao: string
+          em_execucao_em?: string | null
+          equipamento_id?: string | null
+          evento_id?: string | null
+          foto_url?: string | null
+          id?: string
+          recebida_em?: string
+          resposta_orcamento?: string | null
+          solicitante_email?: string | null
+          solicitante_id?: string | null
+          solicitante_nome?: string | null
+          status?: string
+          tipo: string
+          tipo_fluxo?: string
+          updated_at?: string
+          urgencia?: string
+          valor_orcamento?: number | null
+        }
+        Update: {
+          agendada_em?: string | null
+          atualizado_por_id?: string | null
+          atualizado_por_nome?: string | null
+          concluida_em?: string | null
+          construtora_id?: string | null
+          created_at?: string
+          descricao?: string
+          em_execucao_em?: string | null
+          equipamento_id?: string | null
+          evento_id?: string | null
+          foto_url?: string | null
+          id?: string
+          recebida_em?: string
+          resposta_orcamento?: string | null
+          solicitante_email?: string | null
+          solicitante_id?: string | null
+          solicitante_nome?: string | null
+          status?: string
+          tipo?: string
+          tipo_fluxo?: string
+          updated_at?: string
+          urgencia?: string
+          valor_orcamento?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'solicitacoes_servico_construtora_id_fkey'
+            columns: ['construtora_id']
+            isOneToOne: false
+            referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'solicitacoes_servico_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamentos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'solicitacoes_servico_evento_id_fkey'
+            columns: ['evento_id']
+            isOneToOne: false
+            referencedRelation: 'eventos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       termos_aceites: {
         Row: {
           aceito_em: string

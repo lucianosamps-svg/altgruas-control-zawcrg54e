@@ -16,13 +16,13 @@ export interface ContatoFixoAltGruas {
 }
 
 export const CONTATO_FIXO_ALTGRUAS: ContatoFixoAltGruas = {
-  nome: 'Plantão Técnico & Operações AltGruas',
+  nome: 'Plantão de Atendimento AltGruas',
   cargo: 'Coordenação Técnica e Atendimento de Frotas',
   empresa: 'AltGruas Equipamentos e Serviços',
-  telefoneFormatado: '(47) 99972-4328',
-  telefoneRaw: '47999724328',
-  whatsappFormatado: '(47) 99972-4328',
-  whatsappRaw: '5547999724328',
+  telefoneFormatado: '(47) 99675-5038',
+  telefoneRaw: '47996755038',
+  whatsappFormatado: '(47) 99675-5038',
+  whatsappRaw: '5547996755038',
   email: 'suporte@altgruas.com.br',
   horarioAtendimento:
     'Segunda a Sexta das 07h30 às 18h00 · Plantão 24h para emergências em canteiro',
