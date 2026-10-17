@@ -11,7 +11,7 @@ export const CONTATO_PLANTAO_ALTGRUAS = {
 }
 
 export const TEXTO_RESUMO_POLITICA_SECAO_11 =
-  'O AltGruas Control é o prontuário digital da AltGruas para gruas e elevadores de cremalheira. Clientes da base e clientes NeRo usam gratuitamente, sem limite de equipamentos. Não clientes podem testar por 30 dias com 1 equipamento. O app registra e organiza informações; não substitui entrega técnica, laudo, ART ou avaliação de profissional habilitado, e não aprova operações ou equipamentos. Seus registros pertencem à sua empresa e podem ser exportados a qualquer momento.'
+  'O AltGruas Control é o prontuário digital da AltGruas para gruas e elevadores de cremalheira. Clientes da base e clientes NeRo usam gratuitamente, sem limite de equipamentos. Não clientes podem testar por 30 dias com 1 equipamento; depois, continuam com acesso de consulta e exportação até contratar ou assinar. O app registra e organiza informações; não substitui entrega técnica, laudo, ART ou avaliação de profissional habilitado, e não aprova operações ou equipamentos. Seus registros pertencem à sua empresa e podem ser exportados a qualquer momento.'
 
 export const MENSAGEM_BLOQUEIO_SEGUNDO_EQUIPAMENTO = `Modo Demonstração: sua conta permite cadastrar 1 equipamento. Contrate um serviço da Fator 4/AltGruas ou um pacote NeRo para liberar a frota completa — fale com o ${CONTATO_PLANTAO_ALTGRUAS.textoContato}.`
 
@@ -19,15 +19,16 @@ export interface EstadoDemoConstrutora {
   perfilCalculado: PerfilAcessoConstrutora
   isCliente: boolean // true se base ou nero (pleno)
   isDemo: boolean // true se perfil é demonstracao
-  isSuspenso: boolean // true se statusComercial === 'suspenso' ou perfil === 'suspenso'
-  isSomenteLeitura: boolean // true se demo passou dos 30 dias mas está nos 30 seguintes, ou statusComercial === 'somente_leitura'
-  isDemoExpiradaTotal: boolean // true se passou dos 60 dias (30 ativa + 30 somente leitura)
+  isSuspenso: boolean // true se statusComercial === 'suspenso' ou perfil === 'suspenso' (suspensão MANUAL por decisão comercial/inadimplência)
+  isSomenteLeitura: boolean // true se demo passou dos 30 dias (consulta permanente) ou statusComercial === 'somente_leitura'
+  isConsultaPermanente: boolean // true se demo completou os 30 dias de registros e está em consulta/exportação permanente
+  isDemoExpiradaTotal: boolean // mantido por compatibilidade: fim do trial NÃO expira mais o acesso (sempre false na demo por tempo)
   diasAtivaRestantes: number // 30 - diasCorridos (se positivo)
-  diasSomenteLeituraRestantes: number // 60 - diasCorridos (se entre 30 e 60)
+  diasSomenteLeituraRestantes: number // mantido por compatibilidade de tipagem (retorna 0 ou ilimitado)
   diasDesdeAtivacao: number
   limiteEquipamentos: number | null // 1 na demo, null (ilimitado) para clientes
   permiteNovoEquipamento: boolean
-  permiteNovosRegistros: boolean // false se somente leitura ou suspenso
+  permiteNovosRegistros: boolean // false se consulta permanente, somente leitura ou suspenso
   recursosBloqueados: {
     multiobra: boolean
     indicadoresAvancados: boolean
@@ -37,7 +38,7 @@ export interface EstadoDemoConstrutora {
 
 /**
  * Avalia o status e restrições comerciais da construtora de acordo com a
- * POLÍTICA DE USO DO ALTGRUAS CONTROL (Versão 1.0 — 16 de outubro de 2026)
+ * POLÍTICA DE USO DO ALTGRUAS CONTROL (Versão 1.1 — Opção C: Consulta Permanente Pós-Trial)
  */
 export function avaliarStatusConstrutora(
   construtora?: Construtora | null,
@@ -51,9 +52,10 @@ export function avaliarStatusConstrutora(
       isDemo: false,
       isSuspenso: false,
       isSomenteLeitura: false,
+      isConsultaPermanente: false,
       isDemoExpiradaTotal: false,
       diasAtivaRestantes: 30,
-      diasSomenteLeituraRestantes: 30,
+      diasSomenteLeituraRestantes: 0,
       diasDesdeAtivacao: 0,
       limiteEquipamentos: null,
       permiteNovoEquipamento: true,
@@ -94,6 +96,7 @@ export function avaliarStatusConstrutora(
       isDemo: false,
       isSuspenso: true,
       isSomenteLeitura: true,
+      isConsultaPermanente: false,
       isDemoExpiradaTotal: true,
       diasAtivaRestantes: 0,
       diasSomenteLeituraRestantes: 0,
@@ -116,9 +119,10 @@ export function avaliarStatusConstrutora(
       isDemo: false,
       isSuspenso: false,
       isSomenteLeitura: statusComercial === 'somente_leitura',
+      isConsultaPermanente: false,
       isDemoExpiradaTotal: false,
       diasAtivaRestantes: 999,
-      diasSomenteLeituraRestantes: 999,
+      diasSomenteLeituraRestantes: 0,
       diasDesdeAtivacao: 0,
       limiteEquipamentos: null, // sem limite de equipamentos
       permiteNovoEquipamento: statusComercial !== 'somente_leitura',
@@ -131,7 +135,7 @@ export function avaliarStatusConstrutora(
     }
   }
 
-  // É DEMONSTRAÇÃO
+  // É DEMONSTRAÇÃO (Política v1.1 - Opção C)
   // Cálculo de dias corridos desde ativação
   const ativacaoStr = construtora.demoAtivadoEm || construtora.createdAt || new Date().toISOString()
   const dataAtivacao = new Date(ativacaoStr)
@@ -141,13 +145,11 @@ export function avaliarStatusConstrutora(
 
   const diasAtivaRestantes = Math.max(0, 30 - diasCorridos)
   const isPeriodoAtivo = diasCorridos < 30
-  const isPeriodoSomenteLeitura = diasCorridos >= 30 && diasCorridos < 60
-  const isDemoExpiradaTotal = diasCorridos >= 60
+  // Na Opção C (v1.1): após 30 dias vira consulta e exportação permanente (nunca expira por tempo nem suspende)
+  const isConsultaPermanente = diasCorridos >= 30
+  const isDemoExpiradaTotal = false
 
-  const diasSomenteLeituraRestantes = Math.max(0, 60 - diasCorridos)
-
-  const isSomenteLeitura =
-    statusComercial === 'somente_leitura' || isPeriodoSomenteLeitura || isDemoExpiradaTotal
+  const isSomenteLeitura = statusComercial === 'somente_leitura' || isConsultaPermanente
 
   const limiteEquipamentos = 1
   const permiteNovoEquipamento = isPeriodoAtivo && totalEquipamentosCadastrados < limiteEquipamentos
@@ -159,9 +161,10 @@ export function avaliarStatusConstrutora(
     isDemo: true,
     isSuspenso: false,
     isSomenteLeitura,
+    isConsultaPermanente,
     isDemoExpiradaTotal,
     diasAtivaRestantes,
-    diasSomenteLeituraRestantes,
+    diasSomenteLeituraRestantes: 0,
     diasDesdeAtivacao: diasCorridos,
     limiteEquipamentos,
     permiteNovoEquipamento,

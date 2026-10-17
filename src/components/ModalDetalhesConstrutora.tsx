@@ -396,14 +396,15 @@ export function ModalDetalhesConstrutora({
                         Status da Demonstração:
                       </span>
                       <span>
-                        {estadoDemo.isSomenteLeitura
-                          ? `Modo Somente Leitura (${estadoDemo.diasSomenteLeituraRestantes}d restantes para exportar)`
+                        {estadoDemo.isConsultaPermanente || estadoDemo.isSomenteLeitura
+                          ? 'Consulta Permanente (Trial Concluído)'
                           : `${estadoDemo.diasAtivaRestantes} dias ativos restantes`}
                       </span>
                     </div>
                     <p className="text-[11px] text-amber-800">
-                      Limite: 1 equipamento cadastrado ({equipamentosDesta.length}/1 em uso). Dados
-                      do período preservados integralmente em caso de contratação.
+                      {estadoDemo.isConsultaPermanente || estadoDemo.isSomenteLeitura
+                        ? 'Novos registros pausados. Histórico disponível para consulta e exportação permanente. Converta para retomar registros.'
+                        : `Limite: 1 equipamento cadastrado (${equipamentosDesta.length}/1 em uso). Dados do período preservados integralmente em caso de contratação.`}
                     </p>
                   </div>
                 )}

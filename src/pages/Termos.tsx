@@ -294,7 +294,7 @@ export default function Termos() {
                 Política de Uso do AltGruas Control — Seção 11
               </span>
               <Badge className="bg-amber-200 text-amber-900 border-amber-300 text-[10px] font-bold">
-                Versão 1.0 — 16 de outubro de 2026
+                Versão 1.1 — 18 de outubro de 2026
               </Badge>
             </div>
             <p className="text-xs sm:text-sm text-amber-950 leading-relaxed font-medium italic">

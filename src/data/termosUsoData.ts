@@ -5,8 +5,8 @@ import {
   CONTATO_PLANTAO_ALTGRUAS,
 } from '@/services/politicaUsoService'
 
-export const VERSAO_TERMOS_ATUAL = '1.0 — 16 de outubro de 2026'
-export const DATA_VIGENCIA_TERMOS = '16 de outubro de 2026'
+export const VERSAO_TERMOS_ATUAL = '1.1 — 18 de outubro de 2026'
+export const DATA_VIGENCIA_TERMOS = '18 de outubro de 2026'
 export const EMISSOR_TERMOS = 'AltGruas em conjunto com a Fator 4'
 
 export interface SecaoTermo {
@@ -22,10 +22,10 @@ export const SECOES_TERMOS_USO: SecaoTermo[] = [
     titulo: 'Política de Uso do AltGruas Control — Resumo Institucional (Seção 11)',
     conteudo: [
       TEXTO_RESUMO_POLITICA_SECAO_11,
-      `Emissão conjunta: AltGruas & Fator 4 — Versão 1.0 (16 de outubro de 2026). Atendimento permanente: ${CONTATO_PLANTAO_ALTGRUAS.textoContato}.`,
+      `Emissão conjunta: AltGruas & Fator 4 — Versão 1.1 (18 de outubro de 2026). Atendimento permanente: ${CONTATO_PLANTAO_ALTGRUAS.textoContato}.`,
     ],
     destaque:
-      'Clientes da base e clientes NeRo usam gratuitamente sem limite de equipamentos. Não clientes contam com 30 dias de demonstração para 1 equipamento.',
+      'Clientes da base e clientes NeRo usam gratuitamente sem limite de equipamentos. Não clientes podem testar por 30 dias com 1 equipamento; depois, continuam com acesso de consulta e exportação até contratar ou assinar.',
   },
   {
     numero: '2',
@@ -44,7 +44,7 @@ export const SECOES_TERMOS_USO: SecaoTermo[] = [
     conteudo: [
       '1. Cliente da Base: construtora com relacionamento comercial ativo com a Fator 4 ou a AltGruas. Uso gratuito sem limite de equipamentos enquanto durar o relacionamento.',
       '2. Cliente NeRo: construtora que contratou qualquer pacote do Projeto NeRo (Base, Implantação, Formação, Gestão ou Licença Parceira). Uso gratuito sem limite de equipamentos durante a vigência do pacote.',
-      '3. Demonstração: empresa sem qualificação anterior. Uso gratuito por 30 dias corridos para 1 equipamento. Ao final, novos registros são bloqueados e a conta passa a Modo Somente Leitura por 30 dias adicionais para consulta e exportação.',
+      '3. Demonstração: empresa sem qualificação anterior. Uso gratuito por 30 dias corridos para 1 equipamento. Ao final dos 30 dias: novos registros são bloqueados e a conta permanece em modo de consulta e exportação, de forma permanente, até a conversão em cliente da base, cliente NeRo ou assinante. Os registros pertencem à construtora e a exportação é garantida a qualquer momento.',
       '4. Conversão: ao contratar serviços ou pacotes NeRo, o perfil é ampliado imediatamente e todos os dados e históricos do período de demonstração são preservados.',
     ],
   },

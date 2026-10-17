@@ -1462,13 +1462,13 @@ export default function Usuarios() {
                           />
                         </div>
 
-                        {/* Se for demonstração, exibe aviso dos dias restantes */}
+                        {/* Se for demonstração, exibe aviso dos dias restantes ou consulta permanente */}
                         {estadoDemo.isDemo && (
                           <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between">
                             <span className="font-semibold flex items-center gap-1">
                               <Clock className="w-3.5 h-3.5 text-amber-600" />
-                              {estadoDemo.isSomenteLeitura
-                                ? `Somente Leitura (${estadoDemo.diasSomenteLeituraRestantes}d p/ exportar)`
+                              {estadoDemo.isConsultaPermanente || estadoDemo.isSomenteLeitura
+                                ? 'Consulta Permanente'
                                 : `${estadoDemo.diasAtivaRestantes} dias ativos`}
                             </span>
                             <span className="font-mono text-[10px] text-amber-800">
@@ -1893,8 +1893,9 @@ export default function Usuarios() {
 
               {!formClienteBase && !formClienteNero && (
                 <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
-                  <strong>Perfil Demonstração:</strong> Sem marcação de cliente, a construtora opera
-                  por 30 dias corridos com limite de 1 equipamento cadastrado.
+                  <strong>Perfil Demonstração (Política v1.1):</strong> Sem marcação de cliente, a
+                  construtora opera por 30 dias corridos de registros com limite de 1 equipamento.
+                  Após os 30 dias, passa a consulta e exportação permanente até a conversão.
                 </div>
               )}
 

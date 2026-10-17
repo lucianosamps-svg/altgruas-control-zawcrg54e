@@ -725,15 +725,16 @@ export default function PortalDashboard() {
       <div className="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 text-xs text-amber-950 space-y-2">
         <div className="font-bold text-amber-900 flex items-center gap-1.5">
           <ShieldCheck className="w-4 h-4 text-[#FF8C42]" />
-          <span>Política de Uso do AltGruas Control (Versão 1.0 — 16 de outubro de 2026)</span>
+          <span>Política de Uso do AltGruas Control (Versão 1.1 — 18 de outubro de 2026)</span>
         </div>
         <p className="text-[11px] leading-relaxed italic text-amber-950">
           "O AltGruas Control é o prontuário digital da AltGruas para gruas e elevadores de
           cremalheira. Clientes da base e clientes NeRo usam gratuitamente, sem limite de
-          equipamentos. Não clientes podem testar por 30 dias com 1 equipamento. O app registra e
-          organiza informações; não substitui entrega técnica, laudo, ART ou avaliação de
-          profissional habilitado, e não aprova operações ou equipamentos. Seus registros pertencem
-          à sua empresa e podem ser exportados a qualquer momento."
+          equipamentos. Não clientes podem testar por 30 dias com 1 equipamento; depois, continuam
+          com acesso de consulta e exportação até contratar ou assinar. O app registra e organiza
+          informações; não substitui entrega técnica, laudo, ART ou avaliação de profissional
+          habilitado, e não aprova operações ou equipamentos. Seus registros pertencem à sua empresa
+          e podem ser exportados a qualquer momento."
         </p>
         <p className="text-[10px] text-amber-900 font-medium">
           Dúvidas ou conversão comercial: {CONTATO_PLANTAO_ALTGRUAS.textoContato}

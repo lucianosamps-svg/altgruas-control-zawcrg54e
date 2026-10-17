@@ -3,8 +3,8 @@ import {
   CONTATO_PLANTAO_ALTGRUAS,
 } from '@/services/politicaUsoService'
 
-export const VERSAO_POLITICA_USO = '1.0 — 16 de outubro de 2026'
-export const DATA_EMISSAO_POLITICA = '16 de outubro de 2026'
+export const VERSAO_POLITICA_USO = '1.1 — 18 de outubro de 2026'
+export const DATA_EMISSAO_POLITICA = '18 de outubro de 2026'
 export const EMISSOR_POLITICA = 'AltGruas em conjunto com a Fator 4'
 
 export interface SecaoPoliticaIntegral {
@@ -56,8 +56,8 @@ export const POLITICA_USO_INTEGRAL: SecaoPoliticaIntegral[] = [
       '4.1. Limite de Frota: a conta em demonstração permite cadastrar e vincular no máximo 1 (um) equipamento.',
       '4.2. Período de Ativação: uso gratuito por 30 (trinta) dias corridos a partir da ativação da conta.',
       '4.3. Funcionalidades da Demonstração: no período de 30 dias, a conta de demonstração permite o registro de checklist pré-operação, inspeções, ocorrências e consultas à ficha técnica do equipamento demonstrado. Recursos de gestão multiobra, indicadores e integração NeRo ficam reservados aos perfis de cliente.',
-      '4.4. Transição para Modo Somente Leitura: ao final dos 30 dias corridos, novos registros são bloqueados e a conta entra em MODO SOMENTE LEITURA por 30 (trinta) dias adicionais, exclusivamente para consulta e exportação do histórico acumulado.',
-      '4.5. Bloqueio de novos registros: durante o modo somente leitura, registros técnicos do prontuário (checklists, inspeções, ocorrências e alterações) são bloqueados.',
+      '4.4. Transição para Modo Consulta Permanente: ao final dos 30 dias corridos, novos registros são bloqueados e a conta permanece em modo de consulta e exportação, de forma permanente, até a conversão em cliente da base, cliente NeRo ou assinante. Os registros pertencem à construtora e a exportação é garantida a qualquer momento.',
+      '4.5. Bloqueio de novos registros: durante a consulta permanente, novos registros técnicos do prontuário (checklists, inspeções, ocorrências, fotos e alterações) e cadastro de novos equipamentos ficam bloqueados, mantendo-se irrestrita a visualização e emissão de relatórios.',
     ],
     destaque: `Tentativa de cadastrar 2º equipamento na Demonstração: bloqueada com aviso para contato com o ${CONTATO_PLANTAO_ALTGRUAS.textoContato}.`,
   },
@@ -77,8 +77,8 @@ export const POLITICA_USO_INTEGRAL: SecaoPoliticaIntegral[] = [
       '6.1. Titularidade: Todos os registros operacionais pertencem à respectiva empresa construtora e podem ser exportados a qualquer momento em formato digital.',
       '6.2. Custódia: A AltGruas e a Fator 4 mantêm os registros como custodiantes tecnológicos de apoio à rastreabilidade.',
       '6.3. Prazo de Exportação: A construtora tem o direito garantido de solicitar e obter a exportação integral de relatórios em até 10 dias corridos.',
-      '6.4. Período de Consulta Pós-Demonstração: 30 dias de Somente Leitura adicionais para exportação do acervo.',
-      '6.5. Arquivamento Legal: Transcorrido o prazo de 30 dias de somente leitura sem contratação, os dados são arquivados de forma segura pelo prazo legalmente exigido.',
+      '6.4. Consulta Permanente Pós-Demonstração: Concluídos os 30 dias de trial, a conta permanece em modo de consulta e exportação indefinidamente, sem expiração da janela de leitura e sem suspensão automática da conta.',
+      '6.5. Arquivamento e Segurança: Todos os registros operacionais são custodiados com segurança tecnológica e integridade histórica para suporte à governança e conformidade regulamentar.',
     ],
   },
   {
@@ -114,7 +114,7 @@ export const POLITICA_USO_INTEGRAL: SecaoPoliticaIntegral[] = [
     numero: '10',
     titulo: 'Vigência e Atualizações',
     conteudo: [
-      'Versão 1.0 — 16 de outubro de 2026, emitida pela AltGruas em conjunto com a Fator 4.',
+      'Versão 1.1 — 18 de outubro de 2026, emitida pela AltGruas em conjunto com a Fator 4 (atualização da regra do fim do trial para Consulta Permanente — Opção C).',
       'A versão vigente deste documento estará sempre disponível no aplicativo para consulta pública e de todos os usuários cadastrados.',
     ],
   },

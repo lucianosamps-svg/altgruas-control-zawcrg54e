@@ -130,14 +130,14 @@ export function BannerModoDemoPortal({
   }
 
   // É DEMONSTRAÇÃO
-  const isSomenteLeitura = estadoDemo.isSomenteLeitura
+  const isConsultaPermanente = estadoDemo.isConsultaPermanente || estadoDemo.isSomenteLeitura
 
   return (
     <>
       <Card
         className={`relative overflow-hidden border-2 ${
-          isSomenteLeitura
-            ? 'border-amber-400 bg-gradient-to-r from-amber-50 via-orange-50 to-white'
+          isConsultaPermanente
+            ? 'border-amber-400/90 bg-gradient-to-r from-amber-50/90 via-orange-50/50 to-white'
             : 'border-[#0F4C5C]/30 bg-gradient-to-r from-teal-50/70 via-amber-50/40 to-white'
         } shadow-sm ${className}`}
       >
@@ -148,14 +148,14 @@ export function BannerModoDemoPortal({
                 <Badge
                   variant="outline"
                   className={`${
-                    isSomenteLeitura
-                      ? 'bg-amber-100 text-amber-900 border-amber-400'
+                    isConsultaPermanente
+                      ? 'bg-amber-100 text-amber-950 border-amber-400'
                       : 'bg-[#0F4C5C]/10 text-[#0F4C5C] border-[#0F4C5C]/30'
                   } font-extrabold text-xs px-2.5 py-0.5 flex items-center gap-1.5`}
                 >
                   <Clock className="w-3.5 h-3.5" />
-                  {isSomenteLeitura
-                    ? `Modo Somente Leitura — ${estadoDemo.diasSomenteLeituraRestantes} dias restantes`
+                  {isConsultaPermanente
+                    ? 'Demonstração Concluída · Consulta Permanente'
                     : `Demonstração — ${estadoDemo.diasAtivaRestantes} dias restantes`}
                 </Badge>
 
@@ -169,30 +169,31 @@ export function BannerModoDemoPortal({
                   className="text-[11px] font-bold text-[#0F4C5C] hover:underline flex items-center gap-1 ml-auto sm:ml-0"
                 >
                   <FileText className="w-3 h-3 text-[#FF8C42]" />
-                  Ver Política v1.0
+                  Ver Política v1.1
                 </button>
               </div>
 
               <div>
                 <h3 className="text-base font-extrabold text-[#0F4C5C] tracking-tight">
-                  {isSomenteLeitura
-                    ? 'Período de Demonstração Concluído (30 dias)'
+                  {isConsultaPermanente
+                    ? 'Período de Demonstração Concluído — Consulta e Exportação Permanentes'
                     : 'Conta em Período de Demonstração Gratuita (30 dias)'}
                 </h3>
                 <p className="text-xs text-slate-700 mt-1 leading-relaxed">
-                  {isSomenteLeitura ? (
+                  {isConsultaPermanente ? (
                     <>
-                      Novos registros e cadastros estão pausados. Sua conta está em{' '}
-                      <strong>MODO SOMENTE LEITURA</strong> por 30 dias adicionais para consulta e
-                      exportação do histórico acumulado. Ao contratar um serviço ou pacote NeRo, o
-                      acesso pleno é reativado imediatamente e{' '}
-                      <strong>todos os seus dados são preservados</strong>.
+                      Seu período de demonstração terminou. Seus registros continuam{' '}
+                      <strong>disponíveis para consulta e exportação indefinidamente</strong>. Para
+                      retomar os registros no dia a dia e liberar a frota completa, contrate a
+                      manutenção da AltGruas, um pacote NeRo ou fale com o nosso Plantão. Ao
+                      converter, <strong>todos os seus dados são integralmente preservados</strong>.
                     </>
                   ) : (
                     <>
                       Sua empresa pode cadastrar <strong>1 equipamento</strong> e registrar
-                      checklists pré-operação, inspeções e ocorrências. Recursos multiobra,
-                      indicadores e integração NeRo são exclusivos dos planos de clientes.
+                      checklists pré-operação, inspeções e ocorrências por 30 dias corridos.
+                      Recursos multiobra, indicadores e integração NeRo são exclusivos dos planos de
+                      clientes.
                     </>
                   )}
                 </p>
@@ -209,13 +210,13 @@ export function BannerModoDemoPortal({
                   {CONTATO_PLANTAO_ALTGRUAS.email}
                 </span>
                 <span className="text-slate-300">•</span>
-                <span className="italic text-slate-500">
-                  Dados pertencem à sua empresa (exportáveis a qualquer momento).
+                <span className="italic text-slate-600 font-medium">
+                  Seus dados pertencem à sua empresa e podem ser exportados a qualquer momento.
                 </span>
               </div>
             </div>
 
-            {/* Ações de Conversão Comercial */}
+            {/* Ações de Conversão Comercial (Tom consultivo) */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 pt-2 lg:pt-0">
               <Button
                 type="button"
@@ -223,7 +224,9 @@ export function BannerModoDemoPortal({
                 className="bg-[#FF8C42] hover:bg-[#e0752d] text-white font-extrabold text-xs shadow-md h-9 px-4 flex items-center justify-center gap-1.5"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>Liberar Frota Completa</span>
+                <span>
+                  {isConsultaPermanente ? 'Retomar Registros Plenos' : 'Liberar Frota Completa'}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Button>
 

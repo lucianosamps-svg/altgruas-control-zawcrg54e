@@ -713,7 +713,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
           const status = avaliarStatusConstrutora(constrObra)
           if (!status.permiteNovosRegistros) {
             toast.error(
-              `Modo Somente Leitura ativo: o período de demonstração desta conta expirou. Novos registros estão bloqueados. Consulte ou exporte o histórico, ou fale com o ${CONTATO_PLANTAO_ALTGRUAS.textoContato} para liberar a conta plena.`,
+              `Período de demonstração encerrado: esta conta está em consulta e exportação permanentes. Novos registros estão bloqueados. Para retomar os registros, contrate a manutenção da AltGruas, um pacote NeRo ou fale com o ${CONTATO_PLANTAO_ALTGRUAS.textoContato}.`,
               { duration: 8000 },
             )
             return
