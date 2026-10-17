@@ -56,9 +56,8 @@ export function ModalModelosEmail({ open, onOpenChange }: ModalModelosEmailProps
     .replace(/\{\{\s*if\s*\.Data\.nome\s*\}\}(.*?)\{\{\s*end\s*\}\}/gis, '$1')
     .replace(/\{\{\s*\.Data\.nome\s*\}\}/g, 'Carlos Mota (Técnico)')
     .replace(/\{\{\s*\.Email\s*\}\}/g, 'carlos.mota@altgruas.com.br')
-    .replace(/\{\{\s*\.ConfirmationURL\s*\}\}/g, 'https://altgruas.com.br/#confirmacao-exemplo')
+    .replace(/\{\{\s*\.ConfirmationURL\s*\}\}/g, 'https://app.altgruas.com.br/#confirmacao-exemplo')
     .replace(/\{\{\s*\.Token\s*\}\}/g, '849201')
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[92vh] flex flex-col p-0 overflow-hidden">
@@ -117,6 +116,38 @@ export function ModalModelosEmail({ open, onOpenChange }: ModalModelosEmailProps
               Passo manual: Copiar &rarr; Colar na aba correspondente
             </span>
           </div>
+        </div>
+
+        {/* Bloco de Domínio Próprio Hostinger & Redirect URLs */}
+        <div className="bg-emerald-50/90 border-b border-emerald-200/80 px-5 py-2.5 text-xs text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-[#FF8C42] shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-emerald-900">
+                Domínio Próprio Hostinger:{' '}
+                <code className="text-[#0F4C5C] font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-emerald-200">
+                  app.altgruas.com.br
+                </code>
+              </p>
+              <p className="text-[11px] text-emerald-800 mt-0.5">
+                Para que confirmações e recuperações de senha funcionem neste endereço, adicione{' '}
+                <code className="font-mono bg-white px-1 rounded border border-emerald-200">
+                  https://app.altgruas.com.br/**
+                </code>{' '}
+                em <strong>Authentication &gt; URL Configuration &gt; Redirect URLs</strong> no
+                Dashboard Supabase.
+              </p>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => copiarTexto('https://app.altgruas.com.br/**', 'Redirect URL')}
+            className="h-7 text-[11px] border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-900 shrink-0 font-semibold gap-1"
+          >
+            <Copy className="w-3 h-3 text-emerald-700" />
+            Copiar Redirect URL
+          </Button>
         </div>
 
         {/* Seleção do Template */}
@@ -354,6 +385,11 @@ export function ModalModelosEmail({ open, onOpenChange }: ModalModelosEmailProps
               </li>
               <li>
                 Clique em <strong>Save changes</strong> no rodapé da página.
+              </li>
+              <li>
+                Em <strong>Authentication &gt; URL Configuration &gt; Redirect URLs</strong>,
+                adicione <code>https://app.altgruas.com.br/**</code> (mantendo também os endereços
+                goskip.app).
               </li>
             </ol>
           </div>

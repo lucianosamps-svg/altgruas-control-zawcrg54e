@@ -15,9 +15,15 @@ A confirmação de e-mail **permanece LIGADA**, garantindo conformidade e segura
 ## 2. Passo a Passo Rápido no Dashboard do Supabase
 
 1. Acesse o **Dashboard do Supabase**:
+   👉 `https://supabase.com/dashboard/project/_/auth/url-configuration`
+2. Em **Redirect URLs**, inclua o novo subdomínio próprio criado na Hostinger sem remover os existentes:
+   - `https://app.altgruas.com.br/**`
+   - `https://prontuario-altgruas-0e7eb.goskip.app/**` (mantido)
+   - `https://prontuario-altgruas-0e7eb--preview.goskip.app/**` (mantido)
+3. (Opcional seguro) O **Site URL** pode permanecer `http://localhost:3000` para desenvolvimento local, ou ser configurado para `https://app.altgruas.com.br` quando o apontamento de DNS da Hostinger estiver ativo.
+4. No menu lateral, navegue até **Authentication** > **Email Templates**:
    👉 `https://supabase.com/dashboard/project/_/auth/templates`
-2. No menu lateral, navegue até **Authentication** > **Email Templates**.
-3. Em **Email Settings** (configuração geral do remetente):
+5. Em **Email Settings** (configuração geral do remetente):
    - **Sender Name** (Nome do Remetente): `AltGruas Control`
    - **Sender Email** (opcional no nível 1): manter o padrão do Supabase (ex: `noreply@mail.app.supabase.io`) ou seu próprio se configurar SMTP no futuro.
 

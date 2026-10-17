@@ -21,7 +21,13 @@ import {
 import { toast } from 'sonner'
 import { QRCodeSVG } from './QRCodeSVG'
 
-export const APP_PUBLIC_URL = 'https://prontuario-altgruas-0e7eb.goskip.app'
+// Domínio próprio oficial criado na Hostinger (app.altgruas.com.br)
+// Mantemos compatibilidade com https://prontuario-altgruas-0e7eb.goskip.app
+export const APP_CUSTOM_DOMAIN = 'https://app.altgruas.com.br'
+export const APP_PUBLIC_URL =
+  typeof window !== 'undefined' && window.location.hostname.includes('altgruas.com.br')
+    ? 'https://app.altgruas.com.br'
+    : 'https://prontuario-altgruas-0e7eb.goskip.app'
 
 export const CompartilharAppCard: React.FC = () => {
   const [copiado, setCopiado] = useState(false)

@@ -118,10 +118,13 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    // Prioriza o redirect enviado pelo cliente, depois a origem HTTP da requisição,
+    // e por fim o domínio de produção oficial (com fallback para preview)
+    const requestOrigin = req.headers.get('origin')
     const redirectTo =
       body.emailRedirectTo ||
-      req.headers.get('origin') ||
-      'https://prontuario-altgruas-0e7eb.goskip.app/'
+      (requestOrigin && requestOrigin.startsWith('http') ? requestOrigin : null) ||
+      'https://app.altgruas.com.br/'
 
     // ==========================================
     // AÇÃO: RESEND (Reenviar confirmação)
