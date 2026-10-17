@@ -1,7 +1,7 @@
 // Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets da aplicação, navegação resiliente e cache seguro
 
-const CACHE_NAME = 'altgruas-pwa-v30-logomarcas-oficiais'
+const CACHE_NAME = 'altgruas-pwa-v31-novas-cores-oficiais'
 
 // Assets críticos pre-cacheados na instalação
 const PRECACHE_ASSETS = [
@@ -117,7 +117,7 @@ self.addEventListener('fetch', (event) => {
           if (cachedIndex) return cachedIndex
 
           return new Response(
-            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>AltGruas - Offline</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="font-family:sans-serif;padding:24px;text-align:center;background:#0F4C5C;color:#fff;"><h1>AltGruas</h1><p>Você está desconectado. Conecte-se à internet para sincronizar os dados da obra.</p></body></html>',
+            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>AltGruas - Offline</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="font-family:sans-serif;padding:24px;text-align:center;background:#002B49;color:#fff;"><h1 style="color:#EA6A1E;">AltGruas Control</h1><p>Você está desconectado. Conecte-se à internet para sincronizar os dados da obra.</p></body></html>',
             { headers: { 'Content-Type': 'text/html' } },
           )
         }),

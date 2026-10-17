@@ -31,18 +31,18 @@
     --popover: 0 0% 100%;
     --popover-foreground: 203 27% 16%;
 
-    /* Azul-petróleo AltGruas #0F4C5C -> HSL(192, 72%, 21%) */
-    --primary: 192 72% 21%;
+    /* Azul-marinho profundo oficial AltGruas Control #002B49 -> HSL(205, 100%, 14%) */
+    --primary: 205 100% 14%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 204 14% 93%;
-    --secondary-foreground: 203 27% 16%;
+    --secondary-foreground: 205 80% 12%;
 
     --muted: 210 20% 96%;
-    --muted-foreground: 201 11% 41%; /* #5C6B73 */
+    --muted-foreground: 205 16% 40%; /* #556B7D */
 
-    /* Laranja AltGruas #FF8C42 */
-    --accent: 24 100% 63%;
+    /* Laranja oficial do gancho da logo AltGruas Control #F97316 / #EA6A1E -> HSL(24, 94%, 53%) */
+    --accent: 24 94% 53%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 11 75% 61%; /* #E76F51 */
@@ -50,24 +50,23 @@
 
     --border: 214 20% 88%;
     --input: 214 20% 88%;
-    --ring: 192 72% 21%;
+    --ring: 205 100% 14%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 192 72% 21%; /* #0F4C5C */
+    --sidebar-background: 205 100% 14%; /* #002B49 */
     --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 24 100% 63%;
+    --sidebar-primary: 24 94% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 192 70% 17%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 192 60% 26%;
-    --sidebar-ring: 24 100% 63%;
+    --sidebar-accent: 202 76% 11%; /* #072433 */
+    --sidebar-border: 205 70% 22%;
+    --sidebar-ring: 24 94% 53%;
 
-    --chart-1: 192 72% 21%; /* Azul-petróleo */
-    --chart-2: 24 100% 63%; /* Laranja */
-    --chart-3: 173 58% 39%; /* Verde #2A9D8F */
-    --chart-4: 28 87% 67%; /* Âmbar #F4A261 */
-    --chart-5: 271 76% 63%; /* Violeta #9B5DE5 */
+    --chart-1: 205 100% 14%; /* Azul-marinho profundo #002B49 */
+    --chart-2: 24 94% 53%; /* Laranja gancho #F97316 */
+    --chart-3: 201 100% 30%; /* Azul intermediário #005A94 */
+    --chart-4: 173 58% 39%; /* Verde sutil #2A9D8F */
+    --chart-5: 28 87% 67%; /* Âmbar suave #F4A261 */
   }
 
   .dark {

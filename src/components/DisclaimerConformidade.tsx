@@ -32,7 +32,7 @@ export function DisclaimerConformidade({
           className,
         )}
       >
-        <ShieldAlert className="w-4 h-4 text-[#0F4C5C] shrink-0 mt-0.5" />
+        <ShieldAlert className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" />
         <p className="text-[11px] leading-relaxed text-slate-600">
           <strong className="text-slate-800">Aviso Regulatório: </strong>
           {TEXTO_DISCLAIMER_CONFORMIDADE}
@@ -49,7 +49,7 @@ export function DisclaimerConformidade({
           className,
         )}
       >
-        <ShieldAlert className="w-4 h-4 text-[#0F4C5C] shrink-0 mt-0.5" />
+        <ShieldAlert className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" />
         <p className="text-[11px] text-slate-500 leading-relaxed">
           <strong className="text-slate-700">Aviso: </strong>
           {TEXTO_DISCLAIMER_CONFORMIDADE_CURTO}
@@ -78,7 +78,7 @@ export function DisclaimerConformidade({
 
   return (
     <span className={cn('text-[11px] text-slate-500 inline-flex items-center gap-1.5', className)}>
-      {showIcon && <ShieldAlert className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />}
+      {showIcon && <ShieldAlert className="w-3.5 h-3.5 text-[#002B49] shrink-0" />}
       <span>{TEXTO_DISCLAIMER_CONFORMIDADE}</span>
     </span>
   )

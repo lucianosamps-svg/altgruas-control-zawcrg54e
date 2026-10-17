@@ -81,6 +81,16 @@ export default {
           4: 'hsl(var(--chart-4))',
           5: 'hsl(var(--chart-5))',
         },
+        brand: {
+          navy: '#002B49',
+          'navy-dark': '#072433',
+          'navy-deep': '#001E33',
+          'navy-surface': '#002642',
+          orange: '#F97316',
+          'orange-hook': '#EA6A1E',
+          'orange-hover': '#DD5D12',
+          blue: '#00529B',
+        },
       },
       borderRadius: {
         lg: 'var(--radius)',

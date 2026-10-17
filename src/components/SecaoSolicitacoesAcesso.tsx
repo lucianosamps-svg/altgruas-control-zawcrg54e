@@ -290,9 +290,9 @@ export function SecaoSolicitacoesAcesso() {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* BANNER DE GOVERNANÇA */}
-      <div className="p-4 rounded-2xl bg-gradient-to-r from-[#0D3B45] to-[#0F4C5C] text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+      <div className="p-4 rounded-2xl bg-gradient-to-r from-[#002B49] to-[#072433] text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FF8C42]/20 text-[#FF8C42] text-[11px] font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EA6A1E]/20 text-[#EA6A1E] text-[11px] font-bold uppercase tracking-wider">
             <UserCheck className="w-3.5 h-3.5" />
             Controle de Cadastro AltGruas
           </div>
@@ -326,17 +326,17 @@ export function SecaoSolicitacoesAcesso() {
           onClick={() => setFiltroStatus(filtroStatus === 'pendente' ? 'todos' : 'pendente')}
           className={`p-3.5 rounded-2xl border text-left transition-all ${
             filtroStatus === 'pendente'
-              ? 'border-[#FF8C42] bg-orange-50 ring-2 ring-[#FF8C42]/30 shadow-sm'
-              : 'border-slate-200 bg-white hover:bg-slate-50'
+              ? 'border-[#EA6A1E] bg-orange-50 ring-2 ring-[#EA6A1E]/30 shadow-sm'
+              : 'border-slate-200 bg-white hover:border-slate-300'
           }`}
         >
-          <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-1">
-            <span>Pendentes</span>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-600">Aguardando Análise</span>
             {contadores.pendentes > 0 && (
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FF8C42] animate-ping" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#EA6A1E] animate-ping" />
             )}
           </div>
-          <p className="text-2xl font-black text-[#0D3B45]">{contadores.pendentes}</p>
+          <p className="text-2xl font-black text-[#002B49]">{contadores.pendentes}</p>{' '}
           <p className="text-[10px] text-slate-400 mt-0.5">Aguardando decisão</p>
         </button>
 
@@ -427,7 +427,7 @@ export function SecaoSolicitacoesAcesso() {
                   setBusca('')
                   setFiltroStatus('todos')
                 }}
-                className="text-xs text-[#FF8C42] hover:text-[#E6782E] font-bold h-6 px-2"
+                className="text-xs text-[#EA6A1E] hover:text-[#DD5D12] font-bold h-6 px-2"
               >
                 Limpar filtros
               </Button>
@@ -478,14 +478,14 @@ export function SecaoSolicitacoesAcesso() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2 flex-wrap">
                         {isPendente && (
-                          <Badge className="bg-[#FF8C42] text-white font-black text-xs animate-pulse">
+                          <Badge className="bg-[#EA6A1E] text-white font-black text-xs animate-pulse">
                             PENDENTE
                           </Badge>
                         )}
                         <Badge className={`${statusInfo.badgeClass} text-xs font-bold border`}>
                           {statusInfo.label}
                         </Badge>
-                        <Badge className="bg-[#0F4C5C]/10 text-[#0F4C5C] border border-[#0F4C5C]/20 text-xs font-bold">
+                        <Badge className="bg-[#002B49]/10 text-[#002B49] border border-[#002B49]/20 text-xs font-bold">
                           Papel pretendido: {papelInfo.label}
                         </Badge>
                       </div>
@@ -540,7 +540,7 @@ export function SecaoSolicitacoesAcesso() {
                           Empresa / Construtora
                         </span>
                         <p className="font-bold text-slate-800 text-xs mt-0.5 flex items-center gap-1">
-                          <Building className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                          <Building className="w-3.5 h-3.5 text-[#002B49]" />
                           {sol.empresa}
                         </p>
                         <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
@@ -611,7 +611,7 @@ export function SecaoSolicitacoesAcesso() {
                               className="border-emerald-600/30 text-emerald-800 hover:bg-emerald-50 font-semibold text-xs gap-1"
                               title="Reenviar dados de acesso ou link para o solicitante"
                             >
-                              <Share2 className="w-3.5 h-3.5 text-[#FF8C42]" />
+                              <Share2 className="w-3.5 h-3.5 text-[#EA6A1E]" />
                               <span>Reenviar Convite</span>
                             </Button>
                           </div>
@@ -622,9 +622,9 @@ export function SecaoSolicitacoesAcesso() {
                               type="button"
                               size="sm"
                               onClick={() => handleAprovarECriar(sol)}
-                              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs gap-1.5 shadow-sm"
+                              className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs gap-1.5 shadow-sm"
                             >
-                              <UserPlus className="w-3.5 h-3.5 text-[#FF8C42]" />
+                              <UserPlus className="w-3.5 h-3.5 text-white" />
                               <span>Aprovar e Criar Usuário</span>
                             </Button>
 
@@ -634,10 +634,10 @@ export function SecaoSolicitacoesAcesso() {
                               variant="outline"
                               size="sm"
                               onClick={() => handleEnviarComoConvite(sol)}
-                              className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold text-xs gap-1.5"
+                              className="border-[#002B49]/30 text-[#002B49] hover:bg-[#002B49]/10 font-bold text-xs gap-1.5"
                               title="Gera convite oficial via WhatsApp/cópia com senha padrão 123456"
                             >
-                              <Share2 className="w-3.5 h-3.5 text-[#FF8C42]" />
+                              <Share2 className="w-3.5 h-3.5 text-[#EA6A1E]" />
                               <span>Enviar como Convite</span>
                             </Button>
 

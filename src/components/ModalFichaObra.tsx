@@ -193,14 +193,14 @@ export function ModalFichaObra({
           <DialogHeader className="p-6 bg-white border-b border-slate-200 shrink-0">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-12 h-12 rounded-2xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center shrink-0">
-                  <Building2 className="w-6 h-6 text-[#0F4C5C]" />
+                <div className="w-12 h-12 rounded-2xl bg-[#002B49]/10 text-[#002B49] flex items-center justify-center shrink-0">
+                  <Building2 className="w-6 h-6 text-[#002B49]" />
                 </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[11px] font-bold text-[#FF8C42] uppercase tracking-wider">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-[#EA6A1E] uppercase tracking-wider">
                       Ficha da Obra
-                    </span>
+                    </span>{' '}
                     {construtoraVinculada ? (
                       <Badge className="bg-emerald-50 text-emerald-800 border-emerald-200 text-[10px] font-bold">
                         <Building className="w-3 h-3 mr-1 text-emerald-600" />
@@ -212,11 +212,11 @@ export function ModalFichaObra({
                       </Badge>
                     )}
                   </div>
-                  <DialogTitle className="text-xl font-extrabold text-[#0F4C5C] tracking-tight mt-0.5 truncate">
+                  <DialogTitle className="text-xl font-extrabold text-[#002B49] tracking-tight mt-0.5 truncate">
                     {obra.nome}
                   </DialogTitle>
                   <DialogDescription className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 truncate">
-                    <MapPin className="w-3.5 h-3.5 text-[#FF8C42] shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-[#EA6A1E] shrink-0" />
                     <span>{obra.endereco || 'Endereço não informado'}</span>
                   </DialogDescription>
                 </div>
@@ -230,10 +230,10 @@ export function ModalFichaObra({
                     variant="outline"
                     size="sm"
                     onClick={abrirEdicao}
-                    className="h-8 px-2.5 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 gap-1"
+                    className="h-8 px-2.5 text-xs font-bold border-[#002B49]/30 text-[#002B49] hover:bg-[#002B49]/10 gap-1"
                     title="Editar dados da obra"
                   >
-                    <Pencil className="w-3.5 h-3.5 text-[#FF8C42]" />
+                    <Pencil className="w-3.5 h-3.5 text-[#EA6A1E]" />
                     <span className="hidden sm:inline">Editar Obra</span>
                   </Button>
                 )}
@@ -300,11 +300,11 @@ export function ModalFichaObra({
                 onClick={() => setAbaInterna('alertas')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
                   abaInterna === 'alertas'
-                    ? 'bg-[#0F4C5C] text-white shadow-sm'
+                    ? 'bg-[#002B49] text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <AlertTriangle className="w-3.5 h-3.5 text-[#FF8C42]" />
+                <AlertTriangle className="w-3.5 h-3.5 text-[#EA6A1E]" />
                 <span>Pendências / Alertas ({alertasDaObra.length})</span>
               </button>
             </div>
@@ -321,7 +321,7 @@ export function ModalFichaObra({
                     <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
                       Equipamentos no Canteiro
                     </span>
-                    <div className="text-2xl font-black text-[#0F4C5C] mt-1">
+                    <div className="text-2xl font-black text-[#002B49] mt-1">
                       {equipamentosDaObra.length}
                     </div>
                     <span className="text-[11px] text-slate-500">gruas e elevadores alocados</span>
@@ -358,7 +358,7 @@ export function ModalFichaObra({
                 <div className="p-4 bg-white rounded-2xl border border-slate-200/80 space-y-3 shadow-sm">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                     <h5 className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
-                      <Building2 className="w-4 h-4 text-[#FF8C42]" />
+                      <Building2 className="w-4 h-4 text-[#EA6A1E]" />
                       Dados Cadastrais da Obra
                     </h5>
                     {canManageFleet && (
@@ -367,7 +367,7 @@ export function ModalFichaObra({
                         variant="ghost"
                         size="sm"
                         onClick={abrirEdicao}
-                        className="h-6 text-[11px] font-bold text-[#0F4C5C] hover:bg-[#0F4C5C]/10"
+                        className="h-6 text-[11px] font-bold text-[#002B49] hover:bg-[#002B49]/10"
                       >
                         <Pencil className="w-3 h-3 mr-1" />
                         Editar
@@ -402,7 +402,7 @@ export function ModalFichaObra({
                         Responsável Técnico no Canteiro
                       </span>
                       <span className="font-medium text-slate-800 flex items-center gap-1">
-                        <HardHat className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                        <HardHat className="w-3.5 h-3.5 text-[#002B49]" />
                         {obra.responsavelTecnico || 'Não informado'}
                       </span>
                     </div>
@@ -434,7 +434,7 @@ export function ModalFichaObra({
                         Endereço Completo
                       </span>
                       <span className="font-medium text-slate-800 flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-[#FF8C42] shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#EA6A1E] shrink-0" />
                         <span>{obra.endereco || 'Não informado'}</span>
                       </span>
                     </div>
@@ -444,7 +444,7 @@ export function ModalFichaObra({
                 {/* Ações de Gestão de Vínculo na Construtora */}
                 <div className="p-4 bg-white rounded-2xl border border-slate-200/80 space-y-2 shadow-sm">
                   <h5 className="font-bold text-slate-900 text-xs flex items-center gap-1.5 pb-1 border-b border-slate-100">
-                    <ArrowRightLeft className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                    <ArrowRightLeft className="w-3.5 h-3.5 text-[#002B49]" />
                     Gestão de Vínculo da Obra
                   </h5>
                   <p className="text-xs text-slate-500">
@@ -460,7 +460,7 @@ export function ModalFichaObra({
                         onClick={() => onMover(obra)}
                         className="text-xs border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold"
                       >
-                        <ArrowRightLeft className="w-3.5 h-3.5 mr-1.5 text-[#0F4C5C]" />
+                        <ArrowRightLeft className="w-3.5 h-3.5 mr-1.5 text-[#002B49]" />
                         Mover para Outra Construtora
                       </Button>
                     )}
@@ -480,7 +480,7 @@ export function ModalFichaObra({
                       size="sm"
                       variant="ghost"
                       onClick={navegarParaObraCompleta}
-                      className="text-xs text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold gap-1 ml-auto"
+                      className="text-xs text-[#002B49] hover:bg-[#002B49]/10 font-bold gap-1 ml-auto"
                     >
                       <span>Abrir na Tela Global de Obras</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -490,7 +490,7 @@ export function ModalFichaObra({
 
                 {/* Nota de rastreabilidade NeRo */}
                 <div className="p-3 bg-teal-50/70 border border-teal-200/80 rounded-xl text-[11px] text-teal-900 flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#0F4C5C] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#002B49] shrink-0 mt-0.5" />
                   <span>
                     Apoio à rastreabilidade e organização de controles operacionais conforme NR-18 e
                     NR-35. Liberação e operação dependem de profissional legalmente habilitado.
@@ -504,7 +504,7 @@ export function ModalFichaObra({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-[#FF8C42]" />
+                    <Layers className="w-4 h-4 text-[#EA6A1E]" />
                     Equipamentos Alocados neste Canteiro ({equipamentosDaObra.length})
                   </h4>
                   <span className="text-xs text-slate-500">
@@ -529,14 +529,14 @@ export function ModalFichaObra({
                         <div
                           key={eq.id}
                           onClick={() => navegarParaEquipamento(eq.id)}
-                          className="bg-white p-4 rounded-2xl border border-slate-200/80 hover:border-[#0F4C5C]/50 hover:shadow-md transition-all cursor-pointer group space-y-2.5"
+                          className="bg-white p-4 rounded-2xl border border-slate-200/80 hover:border-[#002B49]/50 hover:shadow-md transition-all cursor-pointer group space-y-2.5"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <span className="font-mono text-[11px] font-bold text-[#0F4C5C] bg-[#0F4C5C]/10 px-2 py-0.5 rounded">
+                              <span className="font-mono text-[11px] font-bold text-[#002B49] bg-[#002B49]/10 px-2 py-0.5 rounded">
                                 {eq.numeroSerie}
                               </span>
-                              <h5 className="font-bold text-slate-900 group-hover:text-[#0F4C5C] text-sm mt-1 transition-colors">
+                              <h5 className="font-bold text-slate-900 group-hover:text-[#002B49] text-sm mt-1 transition-colors">
                                 {eq.fabricante} {eq.modelo}
                               </h5>
                               <span className="text-[11px] text-slate-500 capitalize block">
@@ -571,12 +571,12 @@ export function ModalFichaObra({
 
                           {alertasEq.length > 0 && (
                             <div className="p-2 rounded-xl bg-amber-50 text-[11px] text-amber-900 flex items-center gap-1.5">
-                              <AlertTriangle className="w-3.5 h-3.5 text-[#FF8C42] shrink-0" />
+                              <AlertTriangle className="w-3.5 h-3.5 text-[#EA6A1E] shrink-0" />
                               <span className="truncate">{alertasEq[0].titulo}</span>
                             </div>
                           )}
 
-                          <div className="pt-1 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#FF8C42]">
+                          <div className="pt-1 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#EA6A1E]">
                             <span>Acessar Ficha Técnica</span>
                             <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                           </div>
@@ -593,7 +593,7 @@ export function ModalFichaObra({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                    <History className="w-4 h-4 text-[#0F4C5C]" />
+                    <History className="w-4 h-4 text-[#002B49]" />
                     Histórico de Eventos e Serviços ({eventosDaObra.length})
                   </h4>
                   <span className="text-xs text-slate-500">
@@ -659,7 +659,7 @@ export function ModalFichaObra({
                             <button
                               type="button"
                               onClick={() => navegarParaEquipamento(evt.equipamentoId)}
-                              className="text-[#0F4C5C] hover:text-[#FF8C42] font-semibold underline text-[11px]"
+                              className="text-[#002B49] hover:text-[#EA6A1E] font-semibold underline text-[11px]"
                             >
                               Ver Equipamento
                             </button>
@@ -677,7 +677,7 @@ export function ModalFichaObra({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4 text-[#FF8C42]" />
+                    <AlertTriangle className="w-4 h-4 text-[#EA6A1E]" />
                     Pendências e Alertas Ativos ({alertasDaObra.length})
                   </h4>
                   <span className="text-xs text-slate-500">
@@ -757,7 +757,7 @@ export function ModalFichaObra({
                 variant="outline"
                 size="sm"
                 onClick={navegarParaObraCompleta}
-                className="text-xs font-semibold gap-1 text-[#0F4C5C]"
+                className="text-xs font-semibold gap-1 text-[#002B49]"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Página Completa</span>
@@ -767,7 +767,7 @@ export function ModalFichaObra({
                 variant="default"
                 size="sm"
                 onClick={() => onOpenChange(false)}
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-semibold"
+                className="bg-[#002B49] hover:bg-[#072433] text-white text-xs font-semibold"
               >
                 Fechar Ficha
               </Button>
@@ -780,8 +780,8 @@ export function ModalFichaObra({
       <Dialog open={modalEditarOpen} onOpenChange={setModalEditarOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-[#FF8C42]" />
+            <DialogTitle className="text-lg font-bold text-[#002B49] flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-[#EA6A1E]" />
               Editar Ficha da Obra
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -818,7 +818,7 @@ export function ModalFichaObra({
                     if (match.contato && !editContato) setEditContato(match.contato)
                   }
                 }}
-                className="mt-1 w-full h-9 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs shadow-sm focus:border-[#0F4C5C] focus:outline-none"
+                className="mt-1 w-full h-9 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs shadow-sm focus:border-[#002B49] focus:outline-none"
               >
                 <option value="">Selecione ou mantenha manual...</option>
                 {construtoras.map((c) => (
@@ -916,7 +916,7 @@ export function ModalFichaObra({
                 type="button"
                 size="sm"
                 onClick={handleSalvarEdicao}
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+                className="bg-[#002B49] hover:bg-[#072433] text-white font-bold"
               >
                 Salvar Alterações
               </Button>
@@ -954,7 +954,7 @@ export function ModalFichaObra({
 
           <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
             <div className="flex items-center gap-2 font-bold text-amber-950">
-              <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-[#EA6A1E] shrink-0" />
               <span>O que acontecerá com os registros vinculados:</span>
             </div>
             <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-900 pl-1">

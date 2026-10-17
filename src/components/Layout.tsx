@@ -244,12 +244,12 @@ export default function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] flex flex-col md:flex-row text-[#1D2A32] font-sans antialiased">
-      {/* SIDEBAR DESKTOP (Fixa, 260px, azul-petróleo #0D3B45 padronizado) */}
-      <aside className="hidden md:flex flex-col w-[260px] bg-[#0D3B45] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-xl justify-between">
+      {/* SIDEBAR DESKTOP (Fixa, 260px, azul-marinho profundo #002B49 oficial AltGruas Control) */}
+      <aside className="hidden md:flex flex-col w-[260px] bg-[#002B49] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-2xl justify-between border-r border-[#001E33]">
         {/* Topo / Logo */}
         <div>
-          <div className="h-16 flex items-center px-4 border-b border-white/10 gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#002642] p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
+          <div className="h-16 flex items-center px-4 border-b border-white/10 gap-3 bg-[#002642]">
+            <div className="w-11 h-11 rounded-xl bg-[#001E33] p-1 border border-white/15 flex items-center justify-center shrink-0 shadow-md">
               <img
                 src={logoAltGruasControl}
                 alt="AltGruas Control"
@@ -260,7 +260,7 @@ export default function Layout({ children }: LayoutProps) {
               <h1 className="text-lg font-black text-white tracking-tight leading-none truncate">
                 AltGruas
               </h1>
-              <span className="text-[10px] font-bold text-[#FF8C42] uppercase tracking-wider block mt-0.5">
+              <span className="text-[10px] font-bold text-[#EA6A1E] uppercase tracking-wider block mt-0.5">
                 {isConstrutora ? 'Portal do Cliente' : 'Control'}
               </span>
             </div>
@@ -285,21 +285,21 @@ export default function Layout({ children }: LayoutProps) {
                   to={item.path}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group ${
                     isActive
-                      ? 'bg-white/15 text-white shadow-sm border-l-4 border-[#FF8C42]'
+                      ? 'bg-white/15 text-white shadow-sm border-l-4 border-[#EA6A1E]'
                       : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <Icon
                       className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                        isActive ? 'text-[#FF8C42]' : 'text-white/70'
+                        isActive ? 'text-[#EA6A1E]' : 'text-white/70'
                       }`}
                     />
                     <span>{item.label}</span>
                   </div>
 
                   {item.badge !== undefined && (
-                    <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#E76F51] text-white shadow-sm animate-pulse">
+                    <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#EA6A1E] text-white shadow-sm animate-pulse">
                       {item.badge}
                     </span>
                   )}
@@ -309,8 +309,8 @@ export default function Layout({ children }: LayoutProps) {
           </nav>
         </div>
 
-        {/* Rodapé da Sidebar - Usuário & Ações (Ação de registro unificada no header/FAB) */}
-        <div className="p-4 border-t border-white/10 bg-black/10 space-y-3">
+        {/* Rodapé da Sidebar - Usuário & Ações */}
+        <div className="p-4 border-t border-white/10 bg-[#001E33]/70 space-y-3">
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2.5 overflow-hidden">
               <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-xs text-white shrink-0">
@@ -323,7 +323,7 @@ export default function Layout({ children }: LayoutProps) {
                 >
                   {nomeExibicao}
                 </p>
-                <p className="text-[11px] text-[#FF8C42] font-medium truncate">{papelExibicao}</p>
+                <p className="text-[11px] text-[#EA6A1E] font-medium truncate">{papelExibicao}</p>
               </div>
             </div>
 
@@ -332,7 +332,7 @@ export default function Layout({ children }: LayoutProps) {
                 <button
                   onClick={triggerPwaInstall}
                   title="Instalar AltGruas Control"
-                  className="p-1.5 text-[#FF8C42] hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                  className="p-1.5 text-[#EA6A1E] hover:text-white hover:bg-white/10 rounded-lg transition-colors"
                 >
                   <ShieldCheck className="w-4 h-4" />
                 </button>
@@ -365,7 +365,7 @@ export default function Layout({ children }: LayoutProps) {
             className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-4/5 max-w-xs bg-[#0D3B45] text-white h-full flex flex-col justify-between shadow-2xl p-4 z-10">
+          <div className="relative w-4/5 max-w-xs bg-[#002B49] text-white h-full flex flex-col justify-between shadow-2xl p-4 z-10 border-r border-[#001E33]">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-white/15">
                 <div className="flex items-center gap-2.5">
@@ -378,7 +378,7 @@ export default function Layout({ children }: LayoutProps) {
                   </div>
                   <div className="flex items-baseline gap-1">
                     <span className="font-bold text-lg text-white">AltGruas</span>
-                    <span className="text-xs font-semibold text-[#FF8C42]">Control</span>
+                    <span className="text-xs font-semibold text-[#EA6A1E]">Control</span>
                   </div>
                 </div>
                 <button
@@ -408,7 +408,7 @@ export default function Layout({ children }: LayoutProps) {
                       onClick={() => setMobileMenuOpen(false)}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
                         isActive
-                          ? 'bg-white/20 text-white border-l-4 border-[#FF8C42]'
+                          ? 'bg-white/20 text-white border-l-4 border-[#EA6A1E]'
                           : 'text-white/80 hover:bg-white/10'
                       }`}
                     >
@@ -417,7 +417,7 @@ export default function Layout({ children }: LayoutProps) {
                         <span>{item.label}</span>
                       </div>
                       {item.badge !== undefined && (
-                        <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#E76F51] text-white">
+                        <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#EA6A1E] text-white">
                           {item.badge}
                         </span>
                       )}
@@ -437,7 +437,7 @@ export default function Layout({ children }: LayoutProps) {
                   }}
                   className="w-full bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold text-xs h-10 flex items-center justify-center gap-2"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#FF8C42]" />
+                  <ShieldCheck className="w-4 h-4 text-[#EA6A1E]" />
                   <span>Instalar no Celular</span>
                 </Button>
               )}
@@ -449,7 +449,7 @@ export default function Layout({ children }: LayoutProps) {
                   </div>
                   <div className="truncate">
                     <p className="font-bold text-white truncate leading-tight">{nomeExibicao}</p>
-                    <p className="text-[10px] text-[#FF8C42]">{papelExibicao}</p>
+                    <p className="text-[10px] text-[#EA6A1E]">{papelExibicao}</p>
                   </div>
                 </div>
                 <button
@@ -478,7 +478,7 @@ export default function Layout({ children }: LayoutProps) {
               <Menu className="w-6 h-6" />
             </button>
 
-            <h1 className="text-lg md:text-xl font-bold text-[#0F4C5C] truncate">
+            <h1 className="text-lg md:text-xl font-bold text-[#002B49] truncate">
               {getPageTitle()}
             </h1>
           </div>
@@ -494,7 +494,7 @@ export default function Layout({ children }: LayoutProps) {
                   <WifiOff className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                   <span>Modo Offline</span>
                   {totalPendenciasOffline > 0 && (
-                    <span className="ml-1 px-1.5 py-0.2 rounded-full bg-[#FF8C42] text-white text-[10px] font-black">
+                    <span className="ml-1 px-1.5 py-0.2 rounded-full bg-[#EA6A1E] text-white text-[10px] font-black">
                       {totalPendenciasOffline}
                     </span>
                   )}
@@ -523,7 +523,7 @@ export default function Layout({ children }: LayoutProps) {
                   }}
                   disabled={sincronizandoOffline || !isOnline}
                   title="Registros pendentes no celular. Clique para sincronizar agora (regra: mais recente vence, histórico preservado)."
-                  className="min-h-[36px] flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF8C42] hover:bg-[#E6782E] text-white text-xs font-bold transition-all shadow-sm ring-2 ring-[#FF8C42]/30 active:scale-95 disabled:opacity-80"
+                  className="min-h-[36px] flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EA6A1E] hover:bg-[#DD5D12] text-white text-xs font-bold transition-all shadow-sm ring-2 ring-[#EA6A1E]/30 active:scale-95 disabled:opacity-80"
                 >
                   <RotateCcw
                     className={`w-3.5 h-3.5 ${sincronizandoOffline ? 'animate-spin' : ''}`}
@@ -548,7 +548,7 @@ export default function Layout({ children }: LayoutProps) {
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setTimeout(() => setSearchFocused(false), 250)}
                   placeholder="Buscar série, modelo, fabricante..."
-                  className="pl-9 pr-3 h-9 text-xs bg-slate-50 border-slate-200 rounded-full focus:bg-white focus:ring-[#0F4C5C]"
+                  className="pl-9 pr-3 h-9 text-xs bg-slate-50 border-slate-200 rounded-full focus:bg-white focus:ring-[#002B49] focus:border-[#002B49]"
                 />
               </div>
 
@@ -587,26 +587,29 @@ export default function Layout({ children }: LayoutProps) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="relative p-2 rounded-full text-slate-600 hover:text-[#0F4C5C] hover:bg-slate-100 transition-colors"
+                  className="relative p-2 rounded-full text-slate-600 hover:text-[#002B49] hover:bg-slate-100 transition-colors"
                   aria-label="Notificações de alertas"
                 >
                   <Bell className="w-5 h-5" />
                   {alertasAtivos.length > 0 && (
-                    <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#E76F51] rounded-full ring-2 ring-white animate-ping" />
+                    <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#EA6A1E] rounded-full ring-2 ring-white animate-ping" />
                   )}
                   {alertasAtivos.length > 0 && (
-                    <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#E76F51] rounded-full ring-2 ring-white" />
+                    <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#EA6A1E] rounded-full ring-2 ring-white" />
                   )}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-80 md:w-96 p-2">
+              <DropdownMenuContent
+                align="end"
+                className="w-80 md:w-96 p-2 border-slate-200 shadow-xl"
+              >
                 <div className="flex items-center justify-between px-2 py-1.5">
-                  <DropdownMenuLabel className="p-0 font-bold text-sm text-[#0F4C5C]">
+                  <DropdownMenuLabel className="p-0 font-bold text-sm text-[#002B49]">
                     Alertas da Frota ({alertasAtivos.length})
                   </DropdownMenuLabel>
                   <Link
                     to={isConstrutora ? '/portal/alertas' : '/alertas'}
-                    className="text-xs font-semibold text-[#FF8C42] hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-[#EA6A1E] hover:underline flex items-center gap-1"
                   >
                     Ver central <ExternalLink className="w-3 h-3" />
                   </Link>
@@ -618,7 +621,7 @@ export default function Layout({ children }: LayoutProps) {
                   solicitacoes.filter((s) => s.status !== 'concluida').length > 0 && (
                     <div className="mx-2 mb-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
-                        <ClipboardList className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                        <ClipboardList className="w-4 h-4 text-[#002B49] shrink-0" />
                         <div>
                           <p className="font-bold text-slate-900">
                             {solicitacoes.filter((s) => s.status !== 'concluida').length}{' '}
@@ -635,7 +638,7 @@ export default function Layout({ children }: LayoutProps) {
                       </div>
                       <Link
                         to="/portal/solicitacoes"
-                        className="text-[11px] font-bold text-[#FF8C42] hover:underline shrink-0"
+                        className="text-[11px] font-bold text-[#EA6A1E] hover:underline shrink-0"
                       >
                         Acompanhar &rarr;
                       </Link>
@@ -644,20 +647,20 @@ export default function Layout({ children }: LayoutProps) {
 
                 {/* Notificação de novas solicitações de serviço para equipe interna (oculta para operador e sinaleiro) */}
                 {!isConstrutora && !isOperadorOuSinaleiro && totalSolicitacoesNovas > 0 && (
-                  <div className="mx-2 mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between text-xs">
+                  <div className="mx-2 mb-2 p-2.5 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <ClipboardList className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                      <ClipboardList className="w-4 h-4 text-[#EA6A1E] shrink-0" />
                       <div>
-                        <p className="font-bold text-amber-950">
+                        <p className="font-bold text-slate-950">
                           {totalSolicitacoesNovas} nova{totalSolicitacoesNovas > 1 ? 's' : ''}{' '}
                           solicitação{totalSolicitacoesNovas > 1 ? 'ões' : ''}
                         </p>
-                        <p className="text-[11px] text-amber-800">Aguardando análise da AltGruas</p>
+                        <p className="text-[11px] text-slate-700">Aguardando análise da AltGruas</p>
                       </div>
                     </div>
                     <Link
                       to="/solicitacoes"
-                      className="text-[11px] font-bold text-[#0F4C5C] hover:underline shrink-0"
+                      className="text-[11px] font-bold text-[#002B49] hover:underline shrink-0"
                     >
                       Atender &rarr;
                     </Link>
@@ -710,9 +713,9 @@ export default function Layout({ children }: LayoutProps) {
                 variant="outline"
                 size="sm"
                 onClick={triggerPwaInstall}
-                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F4C5C] border-[#0F4C5C]/30 hover:bg-[#0F4C5C]/5 h-9 px-3 rounded-lg"
+                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-[#002B49] border-[#002B49]/30 hover:bg-[#002B49]/5 h-9 px-3 rounded-lg"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#FF8C42]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#EA6A1E]" />
                 <span>Instalar App</span>
               </Button>
             )}
@@ -721,7 +724,7 @@ export default function Layout({ children }: LayoutProps) {
             {canRegistrarEventos && (
               <Button
                 onClick={() => abrirModalRegistro()}
-                className="hidden sm:inline-flex bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 px-3.5 rounded-lg shadow-sm"
+                className="hidden sm:inline-flex bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-9 px-3.5 rounded-lg shadow-sm"
               >
                 <PlusCircle className="w-4 h-4 mr-1.5" />
                 Registrar Serviço
@@ -763,7 +766,7 @@ export default function Layout({ children }: LayoutProps) {
             <div className="flex items-center gap-3 flex-wrap">
               <Link
                 to="/termos?modo=leitura"
-                className="text-slate-900 hover:text-[#0F4C5C] underline font-bold"
+                className="text-slate-900 hover:text-[#002B49] underline font-bold"
               >
                 Política de Uso & Termos
               </Link>
@@ -796,7 +799,7 @@ export default function Layout({ children }: LayoutProps) {
         <div className="fixed bottom-6 right-6 z-40 sm:hidden">
           <button
             onClick={() => abrirModalRegistro()}
-            className="w-14 h-14 rounded-full bg-[#FF8C42] text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+            className="w-14 h-14 rounded-full bg-[#EA6A1E] text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
             aria-label="Registrar Serviço"
           >
             <PlusCircle className="w-7 h-7" />

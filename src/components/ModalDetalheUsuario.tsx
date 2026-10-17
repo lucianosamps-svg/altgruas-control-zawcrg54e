@@ -217,21 +217,21 @@ export function ModalDetalheUsuario({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center font-black text-base shrink-0">
-              {usuario.nome ? usuario.nome.substring(0, 2).toUpperCase() : 'AG'}
+            <div className="w-12 h-12 rounded-2xl bg-[#002B49]/10 text-[#002B49] flex items-center justify-center font-black text-base shrink-0">
+              {iniciais}
             </div>
             <div>
-              <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+              <DialogTitle className="text-lg font-bold text-[#002B49] flex items-center gap-2">
                 <span>{usuario.nome}</span>
-                {isCurrent && (
+                {usuario.isCriador && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] text-[#FF8C42] border-[#FF8C42]/40"
+                    className="text-[10px] text-[#EA6A1E] border-[#EA6A1E]/40"
                   >
-                    Sua conta
+                    Criador
                   </Badge>
                 )}
-              </DialogTitle>
+              </DialogTitle>{' '}
               <DialogDescription className="text-xs text-slate-500">
                 Ficha de usuário para apoio à rastreabilidade de acessos e permissões.
               </DialogDescription>
@@ -328,10 +328,10 @@ export function ModalDetalheUsuario({
                           onOpenChange(false)
                           onAbrirConvite(usuario)
                         }}
-                        className="h-7 px-2.5 text-[11px] font-bold bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white gap-1.5 shadow-sm"
+                        className="h-7 px-2.5 text-[11px] font-bold bg-[#EA6A1E] hover:bg-[#DD5D12] text-white gap-1.5 shadow-sm"
                         title="Abrir convite personalizado completo (WhatsApp, PDF, cópia)"
                       >
-                        <Send className="w-3 h-3 text-[#FF8C42]" />
+                        <Send className="w-3 h-3 text-white" />
                         <span>Gerar Convite</span>
                       </Button>
                     )}
@@ -418,7 +418,7 @@ export function ModalDetalheUsuario({
                   <button
                     type="button"
                     onClick={handleIrParaConstrutora}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F4C5C] hover:text-[#FF8C42] hover:underline focus:outline-none focus:ring-2 focus:ring-[#0F4C5C] rounded"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#002B49] hover:text-[#EA6A1E] hover:underline focus:outline-none focus:ring-2 focus:ring-[#002B49] rounded"
                     title={`Abrir detalhes da construtora ${construtoraVinculadaObj.nome}`}
                   >
                     <span>Ver detalhes da construtora</span>
@@ -477,7 +477,7 @@ export function ModalDetalheUsuario({
                       size="sm"
                       variant="outline"
                       onClick={handleIrParaConstrutora}
-                      className="h-7 text-xs border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold gap-1"
+                      className="h-7 text-xs border-[#002B49]/30 text-[#002B49] hover:bg-[#002B49]/10 font-bold gap-1"
                     >
                       <span>Abrir</span>
                       <ExternalLink className="w-3 h-3" />

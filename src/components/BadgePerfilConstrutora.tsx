@@ -70,9 +70,9 @@ export function BadgePerfilConstrutora({
     return (
       <Badge
         variant="outline"
-        className={`bg-blue-50 text-blue-800 border-blue-300 gap-1.5 ${tamanhoClasses} ${className}`}
+        className={`bg-[#002B49]/10 text-[#002B49] border-[#002B49]/30 gap-1.5 ${tamanhoClasses} ${className}`}
       >
-        <Building className="w-3 h-3 text-blue-600" />
+        <Building className="w-3 h-3 text-[#002B49]" />
         Cliente da Base
       </Badge>
     )
@@ -94,9 +94,9 @@ export function BadgePerfilConstrutora({
   return (
     <Badge
       variant="outline"
-      className={`bg-amber-50 text-amber-800 border-amber-300 gap-1.5 ${tamanhoClasses} ${className}`}
+      className={`bg-orange-50 text-orange-900 border-orange-300 gap-1.5 ${tamanhoClasses} ${className}`}
     >
-      <Clock className="w-3 h-3 text-amber-600" />
+      <Clock className="w-3 h-3 text-[#EA6A1E]" />
       Demonstração
     </Badge>
   )

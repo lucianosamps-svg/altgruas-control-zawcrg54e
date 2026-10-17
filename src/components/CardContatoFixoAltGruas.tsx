@@ -24,11 +24,11 @@ export function CardContatoFixoAltGruas() {
   )}`
 
   return (
-    <Card className="border-2 border-[#0F4C5C]/20 bg-gradient-to-br from-[#0D3B45] to-[#124955] text-white shadow-lg rounded-3xl overflow-hidden relative">
+    <Card className="border-2 border-[#002B49]/30 bg-gradient-to-br from-[#002B49] to-[#072433] text-white shadow-xl rounded-3xl overflow-hidden relative">
       <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none" />
 
       {/* Faixa superior de Alerta de Urgência */}
-      <div className="bg-[#FF8C42] text-white px-5 py-3 flex items-center gap-2.5 font-bold text-xs md:text-sm shadow-inner">
+      <div className="bg-[#EA6A1E] text-white px-5 py-3 flex items-center gap-2.5 font-bold text-xs md:text-sm shadow-inner">
         <AlertTriangle className="w-5 h-5 text-white shrink-0 animate-bounce" />
         <span className="leading-snug">
           <strong>Atenção:</strong> Para urgências operacionais, quebras ou risco de paralisação no
@@ -40,8 +40,8 @@ export function CardContatoFixoAltGruas() {
       <CardContent className="p-6 md:p-8 space-y-6 relative z-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold tracking-wider text-[#FF8C42] uppercase flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#FF8C42]" />
+            <span className="text-[11px] font-bold tracking-wider text-[#EA6A1E] uppercase flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-[#EA6A1E]" />
               Responsável Fixo de Atendimento AltGruas
             </span>
             <h3 className="text-xl md:text-2xl font-black text-white tracking-tight">
@@ -53,7 +53,7 @@ export function CardContatoFixoAltGruas() {
           </div>
 
           <div className="flex items-center gap-2 text-[11px] text-white/70 bg-white/10 px-3 py-1.5 rounded-xl border border-white/10 self-start sm:self-auto">
-            <Clock className="w-3.5 h-3.5 text-[#FF8C42]" />
+            <Clock className="w-3.5 h-3.5 text-[#EA6A1E]" />
             <span>Plantão 24h para emergências em canteiro</span>
           </div>
         </div>
@@ -94,7 +94,7 @@ export function CardContatoFixoAltGruas() {
             className="group flex flex-col justify-between p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition-all hover:scale-[1.02] active:scale-[0.98] text-white"
           >
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FF8C42] flex items-center justify-center text-white shadow-md shadow-[#FF8C42]/30">
+              <div className="w-10 h-10 rounded-xl bg-[#EA6A1E] flex items-center justify-center text-white shadow-md shadow-[#EA6A1E]/30">
                 <Phone className="w-5 h-5" />
               </div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
@@ -105,7 +105,7 @@ export function CardContatoFixoAltGruas() {
               <span className="text-[11px] text-white/70 block uppercase font-semibold">
                 Central Telefônica
               </span>
-              <p className="text-base font-black text-white group-hover:text-[#FF8C42] transition-colors">
+              <p className="text-base font-black text-white group-hover:text-[#EA6A1E] transition-colors">
                 {contato.telefoneFormatado}
               </p>
               <p className="text-[11px] text-white/70 mt-1 flex items-center gap-1 font-medium">
@@ -143,7 +143,7 @@ export function CardContatoFixoAltGruas() {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 text-xs text-white/70">
           <p className="flex items-center gap-1.5">
-            <Building2 className="w-3.5 h-3.5 text-[#FF8C42]" />
+            <Building2 className="w-3.5 h-3.5 text-[#EA6A1E]" />
             <span>Horário de coordenação: {contato.horarioAtendimento}</span>
           </p>
         </div>

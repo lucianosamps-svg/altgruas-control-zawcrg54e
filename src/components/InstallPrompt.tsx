@@ -224,13 +224,13 @@ export function InstallPrompt({ onlyAuthenticated = true }: InstallPromptProps) 
       {/* Banner Flutuante */}
       {showBanner && (
         <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:max-w-md z-50 animate-fade-in-up">
-          <div className="bg-[#0F4C5C] text-white p-4 rounded-2xl shadow-2xl border border-white/20 flex flex-col gap-3 backdrop-blur-md">
+          <div className="bg-[#002B49] text-white p-4 rounded-2xl shadow-2xl border border-white/20 flex flex-col gap-3 backdrop-blur-md">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
                   src="/icon-192.png"
                   alt="AltGruas Control"
-                  className="w-11 h-11 rounded-xl object-contain shrink-0 shadow-lg border border-white/20 bg-[#0D3B45]"
+                  className="w-11 h-11 rounded-xl object-contain shrink-0 shadow-lg border border-white/20 bg-[#001E33]"
                 />
                 <div>
                   <p className="font-bold text-sm text-white leading-tight">
@@ -274,7 +274,7 @@ export function InstallPrompt({ onlyAuthenticated = true }: InstallPromptProps) 
                 <Button
                   size="sm"
                   onClick={handleInstallClick}
-                  className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-8 px-3.5 shadow-md flex items-center gap-1.5"
+                  className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-8 px-3.5 shadow-md flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>{isIOS ? 'Como Adicionar' : 'Instalar App'}</span>
@@ -292,11 +292,11 @@ export function InstallPrompt({ onlyAuthenticated = true }: InstallPromptProps) 
             <img
               src="/icon-192.png"
               alt="AltGruas Control"
-              className="w-14 h-14 rounded-2xl mx-auto mb-2 shadow-md border border-slate-200 bg-[#0D3B45] object-contain"
+              className="w-14 h-14 rounded-2xl mx-auto mb-2 shadow-md border border-slate-200 bg-[#002B49] object-contain"
             />
-            <DialogTitle className="text-lg font-bold text-center text-[#0F4C5C]">
-              Como instalar o AltGruas Control
-            </DialogTitle>
+            <DialogTitle className="text-lg font-bold text-center text-[#002B49]">
+              Instalar o AltGruas Control
+            </DialogTitle>{' '}
             <DialogDescription className="text-xs text-center text-slate-500">
               O aplicativo é um PWA completo (Progressive Web App). Siga os passos conforme seu
               dispositivo:
@@ -307,7 +307,7 @@ export function InstallPrompt({ onlyAuthenticated = true }: InstallPromptProps) 
             {/* Opção 1: Chrome ou Edge no Computador (Desktop) */}
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2">
               <div className="flex items-center gap-2 font-bold text-slate-800">
-                <Monitor className="w-4 h-4 text-[#0F4C5C]" />
+                <Monitor className="w-4 h-4 text-[#002B49]" />
                 <span>No Computador (Chrome / Edge / Brave):</span>
               </div>
               <ul className="list-disc list-inside space-y-1 text-slate-600 pl-1">
@@ -330,7 +330,7 @@ export function InstallPrompt({ onlyAuthenticated = true }: InstallPromptProps) 
             {/* Opção 2: Android (Chrome / Samsung Internet) */}
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2">
               <div className="flex items-center gap-2 font-bold text-slate-800">
-                <Smartphone className="w-4 h-4 text-[#FF8C42]" />
+                <Smartphone className="w-4 h-4 text-[#EA6A1E]" />
                 <span>No Celular Android (Google Chrome):</span>
               </div>
               <ul className="list-disc list-inside space-y-1 text-slate-600 pl-1">
@@ -351,43 +351,43 @@ export function InstallPrompt({ onlyAuthenticated = true }: InstallPromptProps) 
             {/* Opção 3: iPhone / iPad (Safari) */}
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2">
               <div className="flex items-center gap-2 font-bold text-slate-800">
-                <Share2 className="w-4 h-4 text-[#0F4C5C]" />
+                <Share2 className="w-4 h-4 text-[#002B49]" />
                 <span>No iPhone / iPad (Safari):</span>
               </div>
               <div className="space-y-1.5 text-slate-600">
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-full bg-[#0F4C5C] text-white flex items-center justify-center font-bold text-[10px]">
+                  <span className="w-4 h-4 rounded-full bg-[#002B49] text-white flex items-center justify-center font-bold text-[10px]">
                     1
                   </span>
                   <span>
                     Toque no botão <strong>Compartilhar</strong>{' '}
-                    <Share2 className="w-3.5 h-3.5 inline text-[#FF8C42]" /> na barra inferior do
+                    <Share2 className="w-3.5 h-3.5 inline text-[#EA6A1E]" /> na barra inferior do
                     Safari.
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-full bg-[#0F4C5C] text-white flex items-center justify-center font-bold text-[10px]">
+                  <span className="w-4 h-4 rounded-full bg-[#002B49] text-white flex items-center justify-center font-bold text-[10px]">
                     2
                   </span>
                   <span>
-                    Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>{' '}
-                    <PlusSquare className="w-3.5 h-3.5 inline text-[#FF8C42]" />.
+                    Role e toque em <strong>Adicionar à Tela de Início</strong>{' '}
+                    <PlusSquare className="w-3.5 h-3.5 inline text-[#EA6A1E]" />.
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-full bg-[#0F4C5C] text-white flex items-center justify-center font-bold text-[10px]">
+                  <span className="w-4 h-4 rounded-full bg-[#002B49] text-white flex items-center justify-center font-bold text-[10px]">
                     3
                   </span>
                   <span>
                     Toque em <strong>Adicionar</strong> no canto superior direito.
-                  </span>
+                  </span>{' '}
                 </div>
               </div>
             </div>
 
             <Button
               onClick={() => setShowHelpModal(false)}
-              className="w-full bg-[#0F4C5C] hover:bg-[#092B34] text-white font-bold text-xs h-10 mt-2"
+              className="w-full bg-[#002B49] hover:bg-[#072433] text-white font-bold text-xs h-10 mt-2"
             >
               Entendido
             </Button>

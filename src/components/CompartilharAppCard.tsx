@@ -104,17 +104,17 @@ export const CompartilharAppCard: React.FC = () => {
 
   return (
     <>
-      <Card className="border border-slate-200/80 bg-gradient-to-r from-slate-50 via-white to-[#0F4C5C]/5 shadow-sm rounded-2xl overflow-hidden">
+      <Card className="border border-slate-200/80 bg-gradient-to-r from-slate-50 via-white to-[#002B49]/5 shadow-sm rounded-2xl overflow-hidden">
         <CardContent className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             {/* Bloco explicativo com ícone */}
             <div className="flex items-start sm:items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center shrink-0">
-                <Share2 className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-[#002B49]/10 text-[#002B49] flex items-center justify-center shrink-0">
+                <Share2 className="w-5 h-5 text-[#EA6A1E]" />
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm font-bold text-[#0F4C5C]">
+                  <h3 className="text-sm font-bold text-[#002B49]">
                     Compartilhar o AltGruas Control
                   </h3>
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full">
@@ -137,11 +137,11 @@ export const CompartilharAppCard: React.FC = () => {
                   href={APP_PUBLIC_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-mono text-slate-700 hover:text-[#0F4C5C] truncate flex-1 flex items-center gap-1.5 mr-2"
+                  className="text-xs font-mono text-slate-700 hover:text-[#002B49] truncate flex-1 flex items-center gap-1.5 mr-2"
                   title="Abrir aplicativo em nova aba"
                 >
                   <span className="truncate">{APP_PUBLIC_URL}</span>
-                  <ExternalLink className="w-3 h-3 shrink-0 text-slate-400 hover:text-[#0F4C5C]" />
+                  <ExternalLink className="w-3 h-3 shrink-0 text-slate-400 hover:text-[#002B49]" />
                 </a>
               </div>
 
@@ -171,7 +171,7 @@ export const CompartilharAppCard: React.FC = () => {
                   type="button"
                   size="sm"
                   onClick={handleCompartilhar}
-                  className="text-xs font-semibold bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white flex-1 sm:flex-initial"
+                  className="text-xs font-semibold bg-[#EA6A1E] hover:bg-[#DD5D12] text-white flex-1 sm:flex-initial shadow-sm"
                 >
                   <Smartphone className="w-3.5 h-3.5 mr-1.5" />
                   Compartilhar
@@ -182,10 +182,10 @@ export const CompartilharAppCard: React.FC = () => {
                   size="sm"
                   variant="outline"
                   onClick={() => setModalQrAberto(true)}
-                  className="text-xs font-semibold border-slate-300 text-[#0F4C5C] hover:bg-[#0F4C5C]/5 flex-1 sm:flex-initial"
+                  className="text-xs font-semibold border-[#002B49]/30 text-[#002B49] hover:bg-[#002B49]/5 flex-1 sm:flex-initial"
                   title="Exibir QR Code para escanear ou imprimir"
                 >
-                  <QrCode className="w-3.5 h-3.5 mr-1.5 text-[#0F4C5C]" />
+                  <QrCode className="w-3.5 h-3.5 mr-1.5 text-[#EA6A1E]" />
                   QR Code
                 </Button>
               </div>
@@ -198,8 +198,8 @@ export const CompartilharAppCard: React.FC = () => {
       <Dialog open={modalQrAberto} onOpenChange={setModalQrAberto}>
         <DialogContent className="sm:max-w-md bg-white">
           <DialogHeader className="text-center sm:text-center">
-            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center justify-center gap-2">
-              <QrCode className="w-5 h-5 text-[#FF8C42]" />
+            <DialogTitle className="text-lg font-bold text-[#002B49] flex items-center justify-center gap-2">
+              <QrCode className="w-5 h-5 text-[#EA6A1E]" />
               QR Code do AltGruas Control
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500 mt-1">
@@ -214,7 +214,7 @@ export const CompartilharAppCard: React.FC = () => {
                 <QRCodeSVG
                   value={APP_PUBLIC_URL}
                   size={220}
-                  fgColor="#0F4C5C"
+                  fgColor="#002B49"
                   bgColor="#FFFFFF"
                   includeMargin={true}
                 />
@@ -258,7 +258,7 @@ export const CompartilharAppCard: React.FC = () => {
                 type="button"
                 size="sm"
                 onClick={() => setModalQrAberto(false)}
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs"
+                className="bg-[#002B49] hover:bg-[#072433] text-white text-xs font-semibold"
               >
                 Concluir
               </Button>
