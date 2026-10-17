@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { PerfilUsuario, PapelUsuario, Construtora } from '@/types/prontuario'
 import { APP_PUBLIC_URL } from '@/components/CompartilharAppCard'
+import { CONTATO_FIXO_ALTGRUAS } from '@/data/contatoAltGruasData'
 import { QRCodeSVG } from '@/components/QRCodeSVG'
 import { confirmarUsuarioPeloAdmin } from '@/services/adminUsersService'
 import { Button } from '@/components/ui/button'
@@ -94,14 +95,18 @@ export function ModalConviteUsuario({
   const [copiadoAtivacao, setCopiadoAtivacao] = useState(false)
   const [confirmando, setConfirmando] = useState(false)
   const [telefoneDestino, setTelefoneDestino] = useState('')
-  const [contatoSuporte, setContatoSuporte] = useState('contato@altgruas.com.br')
-  const [telefoneSuporte, setTelefoneSuporte] = useState('(11) 3000-0000')
+  const [contatoSuporte, setContatoSuporte] = useState(CONTATO_FIXO_ALTGRUAS.email)
+  const [telefoneSuporte, setTelefoneSuporte] = useState(CONTATO_FIXO_ALTGRUAS.telefoneFormatado)
 
   const printableId = useId()
 
   // Sincroniza telefone padrão quando o modal abrir para um novo usuário
   React.useEffect(() => {
     if (usuario) {
+      // Se o modal for aberto para o usuário, garante dados de suporte oficiais caso estejam vazios
+      if (!contatoSuporte) setContatoSuporte(CONTATO_FIXO_ALTGRUAS.email)
+      if (!telefoneSuporte) setTelefoneSuporte(CONTATO_FIXO_ALTGRUAS.telefoneFormatado)
+
       // Se tiver telefone na construtora vinculada ou no perfil, usa como ponto de partida
       let tel = usuario.telefone || ''
       if (!tel && usuario.construtoraId) {
@@ -110,7 +115,7 @@ export function ModalConviteUsuario({
       }
       setTelefoneDestino(tel)
     }
-  }, [usuario, construtoras])
+  }, [usuario, construtoras, contatoSuporte, telefoneSuporte])
 
   if (!usuario) return null
 
@@ -147,11 +152,11 @@ export function ModalConviteUsuario({
     // Passo 2
     if (precisaConfirmacao && !linkAtivacaoDisponivel) {
       passos.push(
-        `2️⃣ *Entre com seu e-mail:*\n   E-mail: *${usuario.email}*\n   ⚠️ Seu e-mail precisa de confirmação: verifique a mensagem enviada pelo AltGruas Control na sua caixa de entrada antes ou durante o primeiro login (ou solicite ativação direta ao gestor da AltGruas).`,
+        `2️⃣ *Entre com sua conta:*\n   E-mail: *${usuario.email}*\n   Senha padrão inicial: *123456*\n   ⚠️ Seu e-mail precisa de confirmação: verifique a mensagem enviada pelo AltGruas Control na sua caixa de entrada antes ou durante o primeiro login (ou solicite ativação direta ao gestor da AltGruas).`,
       )
     } else {
       passos.push(
-        `2️⃣ *Entre com sua conta:*\n   E-mail: *${usuario.email}*\n   Utilize a senha provisória combinada com a equipe AltGruas.`,
+        `2️⃣ *Entre com sua conta:*\n   E-mail: *${usuario.email}*\n   Senha padrão inicial: *123456* (ou a senha combinada com a equipe AltGruas).`,
       )
     }
 
@@ -228,7 +233,7 @@ export function ModalConviteUsuario({
   const handleEnviarWhatsApp = () => {
     const texto = gerarTextoConvite()
     const textoCodificado = encodeURIComponent(texto)
-    // Se o telefone foi informado, limpa caracteres não-numéricos
+    // Se o telefone de destino foi informado, limpa caracteres não-numéricos
     const numerosApenas = telefoneDestino.replace(/\D/g, '')
     let url = ''
     if (numerosApenas.length >= 10) {
@@ -236,7 +241,8 @@ export function ModalConviteUsuario({
       const ddiNumero = numerosApenas.startsWith('55') ? numerosApenas : `55${numerosApenas}`
       url = `https://wa.me/${ddiNumero}?text=${textoCodificado}`
     } else {
-      url = `https://wa.me/?text=${textoCodificado}`
+      // Fallback padrão para o canal oficial de atendimento/plantão AltGruas (5547996755038)
+      url = `https://wa.me/${CONTATO_FIXO_ALTGRUAS.whatsappRaw}?text=${textoCodificado}`
     }
     window.open(url, '_blank', 'noopener,noreferrer')
   }
@@ -423,7 +429,7 @@ export function ModalConviteUsuario({
               </div>
               <div class="passo">
                 <span class="passo-num">2. Entre com suas Credenciais:</span><br>
-                Informe o e-mail <strong>${usuario.email}</strong> e a senha informada pela AltGruas.
+                Informe o e-mail <strong>${usuario.email}</strong> e a senha inicial <strong>123456</strong> (senha padrão AltGruas).
                 ${
                   precisaConfirmacao
                     ? '<br><span style="color: #b45309; font-size: 11px;">⚠️ E-mail com confirmação pendente: utilize o link de ativação ou confirme sua caixa de entrada.</span>'
@@ -816,7 +822,11 @@ export function ModalConviteUsuario({
                       <p className="text-[11px] text-slate-600 leading-relaxed">
                         Faça login utilizando seu e-mail{' '}
                         <strong className="font-mono text-slate-900">{usuario.email}</strong> e a
-                        senha provisória informada pela equipe AltGruas.
+                        senha inicial padrão{' '}
+                        <strong className="font-mono text-slate-900 bg-amber-100 px-1 py-0.5 rounded">
+                          123456
+                        </strong>{' '}
+                        (ou a senha definida pela equipe AltGruas).
                       </p>
                       {precisaConfirmacao && (
                         <div className="p-2 bg-amber-100/70 border border-amber-200 rounded-lg text-[11px] text-amber-900 font-medium">
@@ -966,7 +976,7 @@ export function ModalConviteUsuario({
                   <Input
                     value={contatoSuporte}
                     onChange={(e) => setContatoSuporte(e.target.value)}
-                    placeholder="contato@altgruas.com.br"
+                    placeholder="suporte@altgruas.com.br"
                     className="pl-8 text-xs h-8"
                   />
                 </div>
@@ -981,7 +991,7 @@ export function ModalConviteUsuario({
                   <Input
                     value={telefoneSuporte}
                     onChange={(e) => setTelefoneSuporte(e.target.value)}
-                    placeholder="(11) 3000-0000"
+                    placeholder="(47) 99675-5038"
                     className="pl-8 text-xs h-8"
                   />
                 </div>

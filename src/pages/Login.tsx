@@ -538,14 +538,14 @@ export default function Login() {
                   <User className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-semibold text-slate-800">Sem acesso?</span> Fale com o
-                    gestor ou administração da obra.
+                    gestor ou suporte AltGruas.
                   </div>
                 </div>
                 <a
-                  href="mailto:contato@altgruas.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20Acesso%20-%20AltGruas%20Control"
+                  href="mailto:suporte@altgruas.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20Acesso%20-%20AltGruas%20Control"
                   className="font-bold text-[#0F4C5C] hover:text-[#FF8C42] hover:underline whitespace-nowrap"
                 >
-                  Fale com o gestor &rarr;
+                  Fale com o suporte &rarr;
                 </a>
               </div>
 

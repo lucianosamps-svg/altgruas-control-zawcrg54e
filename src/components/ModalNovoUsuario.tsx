@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from 'react'
-import { UserPlus, Mail, User, KeyRound, AlertCircle, Building } from 'lucide-react'
+import {
+  UserPlus,
+  Mail,
+  User,
+  KeyRound,
+  AlertCircle,
+  Building,
+  Eye,
+  EyeOff,
+  RotateCcw,
+} from 'lucide-react'
 import { Construtora, PapelUsuario } from '@/types/prontuario'
 import { cadastrarUsuarioPeloAdmin, traduzirErroSupabase } from '@/services/adminUsersService'
 import { Button } from '@/components/ui/button'
@@ -55,9 +65,12 @@ export function ModalNovoUsuario({
   onAbrirNovaConstrutora,
   onUsuarioCriado,
 }: ModalNovoUsuarioProps) {
+  const SENHA_PADRAO_NOVO_USUARIO = '123456'
+
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
-  const [senha, setSenha] = useState('')
+  const [senha, setSenha] = useState(SENHA_PADRAO_NOVO_USUARIO)
+  const [mostrarSenha, setMostrarSenha] = useState(true)
   const [papel, setPapel] = useState<PapelUsuario>(
     construtoraPredefinida ? 'construtora' : 'tecnico_manutencao',
   )
@@ -68,12 +81,13 @@ export function ModalNovoUsuario({
   const [erroModal, setErroModal] = useState<string | null>(null)
   const [rateLimitAlerta, setRateLimitAlerta] = useState<boolean>(false)
 
-  // Sempre que o modal abrir ou a construtora predefinida mudar, reseta o formulário
+  // Sempre que o modal abrir ou a construtora predefinida mudar, reseta o formulário com a senha padrão pré-preenchida
   useEffect(() => {
     if (open) {
       setNome('')
       setEmail('')
-      setSenha('')
+      setSenha(SENHA_PADRAO_NOVO_USUARIO)
+      setMostrarSenha(true)
       setErroModal(null)
       setRateLimitAlerta(false)
       if (construtoraPredefinida) {
@@ -263,22 +277,47 @@ export function ModalNovoUsuario({
           </div>
 
           <div>
-            <Label className="text-xs font-semibold text-slate-700">
-              Senha Inicial de Acesso *
-            </Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-semibold text-slate-700">
+                Senha Inicial de Acesso *
+              </Label>
+              {senha !== SENHA_PADRAO_NOVO_USUARIO ? (
+                <button
+                  type="button"
+                  onClick={() => setSenha(SENHA_PADRAO_NOVO_USUARIO)}
+                  className="text-[11px] font-bold text-[#FF8C42] hover:underline flex items-center gap-1"
+                >
+                  <RotateCcw className="w-3 h-3" /> Restaurar padrão (123456)
+                </button>
+              ) : (
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  Padrão AltGruas: 123456
+                </span>
+              )}
+            </div>
             <div className="relative mt-1">
               <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
-                type="text"
+                type={mostrarSenha ? 'text' : 'password'}
                 required
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
-                placeholder="Defina uma senha provisória (mín. 6 chars)"
-                className="pl-9 text-xs h-9 font-mono"
+                placeholder="Defina uma senha (mín. 6 chars)"
+                className="pl-9 pr-10 text-xs h-9 font-mono"
               />
+              <button
+                type="button"
+                onClick={() => setMostrarSenha((v) => !v)}
+                tabIndex={-1}
+                aria-label={mostrarSenha ? 'Ocultar senha' : 'Exibir senha'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+              >
+                {mostrarSenha ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
-            <span className="text-[10px] text-slate-400 mt-0.5 block">
-              O usuário usará este e-mail e senha na tela de login.
+            <span className="text-[10px] text-slate-500 mt-0.5 block leading-snug">
+              A senha padrão <strong>123456</strong> já vem preenchida para todo novo usuário. Você
+              pode alterá-la caso queira.
             </span>
           </div>
 
