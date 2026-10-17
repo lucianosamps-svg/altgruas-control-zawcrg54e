@@ -54,6 +54,7 @@ interface AuthContextType {
   isConstrutora: boolean
   isOperador: boolean
   isSinaleiro: boolean
+  isOperadorOuSinaleiro: boolean
   isSST: boolean
   canManageUsers: boolean
   canManageFleet: boolean // Criar/editar obras, equipamentos, configs de alerta
@@ -63,6 +64,8 @@ interface AuthContextType {
   canRegistrarDesvioPlanoAcao: boolean // SST, técnico manutenção, gestor, admin
   canInterromperOperacao: boolean // SST, operador, sinaleiro, técnico manutenção, gestor, admin
   canAcessarMatrizPop: boolean // Admin, gestor, técnico de diagnóstico e SST
+  canAcessarPainelSolicitacoes: boolean // hasProfile && !isOperadorOuSinaleiro
+  isAcessoApenasChecklist: boolean // isOperadorOuSinaleiro
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -374,9 +377,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isConstrutora = hasProfile && role === 'construtora'
   const isOperador = hasProfile && role === 'operador'
   const isSinaleiro = hasProfile && role === 'sinaleiro'
+  const isOperadorOuSinaleiro = isOperador || isSinaleiro
   const isSST = hasProfile && role === 'sst'
   const canManageUsers = isAdmin
   const canManageFleet = isAdmin || isGestor
+
+  // Permissões específicas de painel e checklist (regra do usuário):
+  // "Sinaleiro e operador acessam ao canteiro de obras ao equipamento, não acessa matriz POP nem POP,
+  // apenas checklist diário, não acessa painel de solicitação, mas pode fazer solicitação."
+  const canAcessarPainelSolicitacoes = hasProfile && !isOperadorOuSinaleiro
+  const isAcessoApenasChecklist = isOperadorOuSinaleiro
 
   // Permissões granulares NeRo:
   // - Checklist pré-operação: admin, gestor, tecnico_manutencao, operador, sinaleiro
@@ -432,6 +442,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isConstrutora,
       isOperador,
       isSinaleiro,
+      isOperadorOuSinaleiro,
       isSST,
       canManageUsers,
       canManageFleet,
@@ -441,6 +452,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       canRegistrarDesvioPlanoAcao,
       canInterromperOperacao,
       canAcessarMatrizPop,
+      canAcessarPainelSolicitacoes,
+      isAcessoApenasChecklist,
     }),
     [
       user,
@@ -467,6 +480,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isConstrutora,
       isOperador,
       isSinaleiro,
+      isOperadorOuSinaleiro,
       isSST,
       canManageUsers,
       canManageFleet,
@@ -476,6 +490,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       canRegistrarDesvioPlanoAcao,
       canInterromperOperacao,
       canAcessarMatrizPop,
+      canAcessarPainelSolicitacoes,
+      isAcessoApenasChecklist,
     ],
   )
 

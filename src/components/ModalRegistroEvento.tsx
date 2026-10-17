@@ -94,6 +94,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     isTecnicoManutencao,
     isOperador,
     isSinaleiro,
+    isOperadorOuSinaleiro,
     isSST,
     canRegistrarEventos,
     canRegistrarChecklistPreOp,
@@ -107,11 +108,21 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
 
   // Determina tipos de eventos permitidos para o papel atual
   // - Admin, Gestor, Técnico de Manutenção: todos os tipos
-  // - Operador e Sinaleiro: apenas 'inspecao' (Checklist pré-operação) e 'avaria' (Ocorrência/anomalia)
-  // - SST: apenas 'avaria' (Ocorrência/anomalia) e 'inspecao' (Desvio/auditoria)
+  // - Operador e Sinaleiro: exclusivamente 'inspecao' (Checklist Diário Pré-Operação NR-18/35) conforme regra do usuário:
+  //   "Sinaleiro e operador acessam ao canteiro de obras ao equipamento, não acessa matriz POP nem POP, apenas checklist diário"
+  // - SST: 'avaria' (Ocorrência/anomalia) e 'inspecao' (Desvio/auditoria)
   const tiposPermitidos = React.useMemo<
     { value: TipoEvento; label: string; desc?: string }[]
   >(() => {
+    if (isOperadorOuSinaleiro) {
+      return [
+        {
+          value: 'inspecao',
+          label: 'Checklist Diário Pré-Operação (NR-18 / NR-35)',
+          desc: 'Inspeção diária obrigatória antes do início do turno e da movimentação de cargas',
+        },
+      ]
+    }
     if (isAdmin || isGestor || isTecnicoManutencao) {
       return [
         { value: 'inspecao', label: 'Inspeção Periódica / Checklist NR-18 / NR-35' },
@@ -121,20 +132,6 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
         { value: 'avaria', label: 'Ocorrência / Avaria / Incidente NeRo' },
         { value: 'troca_peca', label: 'Troca de Peça' },
         { value: 'montagem', label: 'Montagem / Ascensão (Frota)' },
-      ]
-    }
-    if (isOperador || isSinaleiro) {
-      return [
-        {
-          value: 'inspecao',
-          label: 'Checklist Pré-Operação (NR-18 / NR-35)',
-          desc: 'Inspeção diária/turno antes do início da movimentação de carga',
-        },
-        {
-          value: 'avaria',
-          label: 'Ocorrência / Anomalia Operacional',
-          desc: 'Registro imediato de condição insegura, ruído, folga ou interrupção',
-        },
       ]
     }
     if (isSST) {
@@ -152,7 +149,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       ]
     }
     return []
-  }, [isAdmin, isGestor, isTecnicoManutencao, isOperador, isSinaleiro, isSST])
+  }, [isAdmin, isGestor, isTecnicoManutencao, isOperador, isSinaleiro, isOperadorOuSinaleiro, isSST])
 
   // Etapas: 1 (Equipamento), 2 (Tipo de Registro), 3 (Formulário de Campo & Checklist & Fotos)
   // Permite fluxo em até 3 toques: toque 1 (escolhe equipamento) -> toque 2 (escolhe tipo) -> toque 3 (abre direto o formulário pré-preenchido)
@@ -397,10 +394,10 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
         setTipo(tipoValido)
 
         // Atualizar classificação NeRo coerente com o papel
-        if (isOperador || isSinaleiro) {
-          setTipoRegistroNeRo(
-            tipoValido === 'inspecao' ? 'Checklist pré-operação' : 'Ocorrência/anomalia',
-          )
+        if (isOperadorOuSinaleiro) {
+          setTipo('inspecao')
+          setTipoRegistroNeRo('Checklist pré-operação')
+          setPopsAssociados([])
         } else if (isSST) {
           setTipoRegistroNeRo(
             tipoValido === 'inspecao' ? 'Desvio/plano de ação' : 'Ocorrência/anomalia',
@@ -428,6 +425,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     tiposPermitidos,
     isOperador,
     isSinaleiro,
+    isOperadorOuSinaleiro,
     isSST,
   ])
 
@@ -925,26 +923,39 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                 </span>
                 <span>Equipamento</span>
               </button>
+              {!isOperadorOuSinaleiro && (
+                <>
+                  <div className="w-4 sm:w-8 h-0.5 bg-slate-200" />
+                  <button
+                    type="button"
+                    onClick={() => equipamentoId && setEtapa(2)}
+                    disabled={!equipamentoId}
+                    className={`min-h-[44px] flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl transition-all ${
+                      etapa === 2
+                        ? 'bg-[#0F4C5C] text-white shadow-sm ring-2 ring-[#0F4C5C]/20'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50'
+                    }`}
+                  >
+                    <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">
+                      2
+                    </span>
+                    <span>Tipo de Registro</span>
+                  </button>
+                </>
+              )}
               <div className="w-4 sm:w-8 h-0.5 bg-slate-200" />
               <button
                 type="button"
-                onClick={() => equipamentoId && setEtapa(2)}
-                disabled={!equipamentoId}
-                className={`min-h-[44px] flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl transition-all ${
-                  etapa === 2
-                    ? 'bg-[#0F4C5C] text-white shadow-sm ring-2 ring-[#0F4C5C]/20'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50'
-                }`}
-              >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">
-                  2
-                </span>
-                <span>Tipo de Registro</span>
-              </button>
-              <div className="w-4 sm:w-8 h-0.5 bg-slate-200" />
-              <button
-                type="button"
-                onClick={() => equipamentoId && setEtapa(3)}
+                onClick={() => {
+                  if (equipamentoId) {
+                    if (isOperadorOuSinaleiro) {
+                      setTipo('inspecao')
+                      setTipoRegistroNeRo('Checklist pré-operação')
+                      setPopsAssociados([])
+                    }
+                    setEtapa(3)
+                  }
+                }}
                 disabled={!equipamentoId}
                 className={`min-h-[44px] flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl transition-all ${
                   etapa === 3
@@ -953,9 +964,9 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                 }`}
               >
                 <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px]">
-                  3
+                  {isOperadorOuSinaleiro ? '2' : '3'}
                 </span>
-                <span>Formulário de Campo</span>
+                <span>{isOperadorOuSinaleiro ? 'Checklist Diário' : 'Formulário de Campo'}</span>
               </button>
             </div>
 
@@ -1029,8 +1040,15 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                             type="button"
                             onClick={() => {
                               handleSelecionarEquipamento(eq.id)
-                              // Avanço imediato e fluido para o Toque 2 (Tipo de Registro)
-                              setEtapa(2)
+                              // Para Operador e Sinaleiro: tipo é fixado em checklist diário, avança direto para a etapa 3
+                              if (isOperadorOuSinaleiro) {
+                                setTipo('inspecao')
+                                setTipoRegistroNeRo('Checklist pré-operação')
+                                setPopsAssociados([])
+                                setEtapa(3)
+                              } else {
+                                setEtapa(2)
+                              }
                             }}
                             className={`min-h-[56px] p-3 rounded-2xl text-left border transition-all flex items-center justify-between gap-3 ${
                               isSelected
@@ -1059,8 +1077,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                       })}
                     </div>
                   )}
-                </div>
-
+              </div>
+              )}
                 {selectedEquipamento && (
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
@@ -1142,12 +1160,11 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                     })}
                   </div>
 
-                  {(isOperador || isSinaleiro || isSST) && (
+                  {isSST && (
                     <div className="mt-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2">
                       <ShieldAlert className="w-4 h-4 text-[#FF8C42] shrink-0" />
                       <span>
-                        Regra de papéis NeRo ativa: Operador/Sinaleiro registram Checklist e
-                        Ocorrência; SST registra Ocorrência e Auditoria/Desvio.
+                        Regra de papéis NeRo ativa: SST registra Ocorrência e Auditoria/Desvio de Campo.
                       </span>
                     </div>
                   )}
@@ -1183,7 +1200,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                   </div>
                 </div>
 
-                {/* ASSOCIAÇÃO DE POPS NERO COM SUGESTÃO AUTOMÁTICA */}
+                {/* ASSOCIAÇÃO DE POPS NERO COM SUGESTÃO AUTOMÁTICA (Oculto para Operador e Sinaleiro) */}
+                {!isOperadorOuSinaleiro && (
                 <div className="bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 rounded-xl p-3.5 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
@@ -2161,7 +2179,13 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                 {etapa > 1 && (
                   <button
                     type="button"
-                    onClick={() => setEtapa((prev) => (prev - 1) as 1 | 2)}
+                    onClick={() => {
+                      if (isOperadorOuSinaleiro) {
+                        setEtapa(1)
+                      } else {
+                        setEtapa((prev) => (prev - 1) as 1 | 2)
+                      }
+                    }}
                     className="min-h-[44px] px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 border border-slate-300 rounded-xl hover:bg-slate-100 transition-colors"
                   >
                     &larr; Voltar
@@ -2180,11 +2204,20 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                 {etapa < 3 ? (
                   <button
                     type="button"
-                    onClick={() => setEtapa((prev) => (prev + 1) as 2 | 3)}
+                    onClick={() => {
+                      if (isOperadorOuSinaleiro) {
+                        setTipo('inspecao')
+                        setTipoRegistroNeRo('Checklist pré-operação')
+                        setPopsAssociados([])
+                        setEtapa(3)
+                      } else {
+                        setEtapa((prev) => (prev + 1) as 2 | 3)
+                      }
+                    }}
                     disabled={!equipamentoId}
                     className="min-h-[48px] px-4 py-2 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold rounded-xl shadow-md transition-colors disabled:opacity-50"
                   >
-                    Avançar &rarr;
+                    {isOperadorOuSinaleiro ? 'Abrir Checklist Diário →' : 'Avançar →'}
                   </button>
                 ) : (
                   <button

@@ -67,8 +67,10 @@ export default function Layout({ children }: LayoutProps) {
     isAdmin,
     isGestor,
     isConstrutora,
+    isOperadorOuSinaleiro,
     canRegistrarEventos,
     canAcessarMatrizPop,
+    canAcessarPainelSolicitacoes,
   } = useAuth()
   const { isStandalone } = useInstallPromptState()
 
@@ -107,15 +109,19 @@ export default function Layout({ children }: LayoutProps) {
   const navItems = isConstrutora
     ? [
         { label: 'Meu Canteiro', path: '/portal', icon: LayoutDashboard },
-        {
-          label: 'Solicitações de Serviço',
-          path: '/portal/solicitacoes',
-          icon: ClipboardList,
-          badge:
-            solicitacoes.filter((s) => s.status !== 'concluida').length > 0
-              ? solicitacoes.filter((s) => s.status !== 'concluida').length
-              : undefined,
-        },
+        ...(canAcessarPainelSolicitacoes
+          ? [
+              {
+                label: 'Solicitações de Serviço',
+                path: '/portal/solicitacoes',
+                icon: ClipboardList,
+                badge:
+                  solicitacoes.filter((s) => s.status !== 'concluida').length > 0
+                    ? solicitacoes.filter((s) => s.status !== 'concluida').length
+                    : undefined,
+              },
+            ]
+          : []),
         { label: 'Nossas Obras', path: '/portal#obras', icon: Building2 },
         { label: 'Equipamentos', path: '/portal/equipamentos', icon: Wrench },
         { label: 'Alertas & Validades', path: '/portal/alertas', icon: Bell },
@@ -123,12 +129,16 @@ export default function Layout({ children }: LayoutProps) {
       ]
     : [
         { label: 'Dashboard', path: '/', icon: LayoutDashboard },
-        {
-          label: 'Solicitações',
-          path: '/solicitacoes',
-          icon: ClipboardList,
-          badge: totalSolicitacoesNovas > 0 ? totalSolicitacoesNovas : undefined,
-        },
+        ...(!isOperadorOuSinaleiro && canAcessarPainelSolicitacoes
+          ? [
+              {
+                label: 'Solicitações',
+                path: '/solicitacoes',
+                icon: ClipboardList,
+                badge: totalSolicitacoesNovas > 0 ? totalSolicitacoesNovas : undefined,
+              },
+            ]
+          : []),
         { label: 'Equipamentos', path: '/equipamentos', icon: Wrench },
         { label: 'Obras & Clientes', path: '/obras', icon: Building2 },
         {
@@ -138,7 +148,7 @@ export default function Layout({ children }: LayoutProps) {
           badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
         },
         { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
-        ...(canAcessarMatrizPop
+        ...(!isOperadorOuSinaleiro && canAcessarMatrizPop
           ? [
               {
                 label: 'POPs NeRo',
@@ -580,6 +590,7 @@ export default function Layout({ children }: LayoutProps) {
 
                 {/* Notificação no Dropdown: se for Construtora, mostra link para suas solicitações ativas */}
                 {isConstrutora &&
+                  canAcessarPainelSolicitacoes &&
                   solicitacoes.filter((s) => s.status !== 'concluida').length > 0 && (
                     <div className="mx-2 mb-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
@@ -607,8 +618,8 @@ export default function Layout({ children }: LayoutProps) {
                     </div>
                   )}
 
-                {/* Notificação de novas solicitações de serviço para equipe interna */}
-                {!isConstrutora && totalSolicitacoesNovas > 0 && (
+                {/* Notificação de novas solicitações de serviço para equipe interna (oculta para operador e sinaleiro) */}
+                {!isConstrutora && !isOperadorOuSinaleiro && totalSolicitacoesNovas > 0 && (
                   <div className="mx-2 mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <ClipboardList className="w-4 h-4 text-[#FF8C42] shrink-0" />

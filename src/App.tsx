@@ -90,9 +90,10 @@ function AdminRoute({ children }: { children: React.ReactElement }) {
 }
 
 // Guard para rota da Matriz POP NeRo (admin, gestor, técnico de diagnóstico e SST)
-// Conta sem perfil: NUNCA autorizada
+// Conta sem perfil: NUNCA autorizada; Operador e Sinaleiro são expressamente redirecionados para "/"
 function MatrizPopRoute({ children }: { children: React.ReactElement }) {
-  const { canAcessarMatrizPop, isConstrutora, hasProfile, loading } = useAuth()
+  const { canAcessarMatrizPop, isConstrutora, isOperadorOuSinaleiro, hasProfile, loading } =
+    useAuth()
 
   if (loading) return null
 
@@ -104,8 +105,50 @@ function MatrizPopRoute({ children }: { children: React.ReactElement }) {
     return <Navigate to="/portal" replace />
   }
 
-  if (!canAcessarMatrizPop) {
+  if (isOperadorOuSinaleiro || !canAcessarMatrizPop) {
     return <Navigate to="/" replace />
+  }
+
+  return children
+}
+
+// Guard para rotas de Solicitações de Serviço (/solicitacoes e /portal/solicitacoes)
+// Operador e Sinaleiro NÃO acessam o painel de solicitações (bloqueados com Navigate to "/")
+// Construtora pode acessar /portal/solicitacoes; equipe interna autorizada acessa /solicitacoes
+function SolicitacoesRoute({
+  children,
+  tipoPortal = false,
+}: {
+  children: React.ReactElement
+  tipoPortal?: boolean
+}) {
+  const {
+    canAcessarPainelSolicitacoes,
+    isOperadorOuSinaleiro,
+    isConstrutora,
+    hasProfile,
+    loading,
+  } = useAuth()
+
+  if (loading) return null
+
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
+
+  // Operador e Sinaleiro são expressamente barrados do painel de solicitações
+  if (isOperadorOuSinaleiro || !canAcessarPainelSolicitacoes) {
+    return <Navigate to="/" replace />
+  }
+
+  if (tipoPortal) {
+    if (!isConstrutora) {
+      return <Navigate to="/solicitacoes" replace />
+    }
+  } else {
+    if (isConstrutora) {
+      return <Navigate to="/portal/solicitacoes" replace />
+    }
   }
 
   return children
@@ -236,7 +279,9 @@ const App = () => (
               path="/solicitacoes"
               element={
                 <InternoRoute>
-                  <Solicitacoes />
+                  <SolicitacoesRoute>
+                    <Solicitacoes />
+                  </SolicitacoesRoute>
                 </InternoRoute>
               }
             />
@@ -342,7 +387,9 @@ const App = () => (
               path="/portal/solicitacoes"
               element={
                 <ConstrutoraPortalRoute>
-                  <PortalSolicitacoes />
+                  <SolicitacoesRoute tipoPortal={true}>
+                    <PortalSolicitacoes />
+                  </SolicitacoesRoute>
                 </ConstrutoraPortalRoute>
               }
             />
