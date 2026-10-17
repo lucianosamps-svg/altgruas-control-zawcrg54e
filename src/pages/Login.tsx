@@ -12,12 +12,14 @@ import {
   EyeOff,
   Building2,
   CheckCircle2,
+  UserPlus,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { ModalSolicitarAcesso } from '@/components/ModalSolicitarAcesso'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -36,6 +38,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [modalSolicitarAcessoOpen, setModalSolicitarAcessoOpen] = useState(false)
 
   // Modos alternativos: Login normal, Esqueci minha senha, Reenviar confirmação
   const [modoAuth, setModoAuth] = useState<'login' | 'esqueci' | 'reenviar'>('login')
@@ -531,14 +534,40 @@ export default function Login() {
               </form>
             )}
 
-            {/* Aviso de segurança e política de cadastro com link direto de suporte */}
+            {/* Solicitação de Acesso ao App e Apoio Suporte */}
             <div className="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
+              <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-amber-100 text-[#0F4C5C] flex items-center justify-center shrink-0">
+                    <UserPlus className="w-4 h-4 text-[#FF8C42]" />
+                  </div>
+                  <div>
+                    <span className="font-bold text-slate-900 block leading-tight">
+                      Ainda não tem acesso?
+                    </span>
+                    <span className="text-[11px] text-slate-600">
+                      Operadores, sinaleiros e equipes de obra.
+                    </span>
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setModalSolicitarAcessoOpen(true)}
+                  className="h-8 px-3 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 shrink-0"
+                >
+                  Solicitar Acesso
+                </Button>
+              </div>
+
               <div className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
                 <div className="flex items-start gap-2">
                   <User className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold text-slate-800">Sem acesso?</span> Fale com o
-                    gestor ou suporte AltGruas.
+                    <span className="font-semibold text-slate-800">Dúvidas cadastrais?</span> Fale
+                    com o Plantão AltGruas.
                   </div>
                 </div>
                 <a
@@ -573,6 +602,12 @@ export default function Login() {
           </p>
         </div>
       </div>
+
+      {/* Modal Público de Solicitação de Acesso ao App */}
+      <ModalSolicitarAcesso
+        open={modalSolicitarAcessoOpen}
+        onOpenChange={setModalSolicitarAcessoOpen}
+      />
     </div>
   )
 }

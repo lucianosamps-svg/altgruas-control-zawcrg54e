@@ -50,6 +50,16 @@ interface ModalNovoUsuarioProps {
   isAdmin: boolean
   // Quando fornecido, fixa a construtora e trava o papel como 'construtora'
   construtoraPredefinida?: Construtora | null
+  // Dados pré-preenchidos vindos de aprovação de solicitação de acesso
+  dadosPredefinidos?: {
+    nome?: string
+    email?: string
+    papel?: PapelUsuario
+    empresa?: string
+    obra?: string
+    telefone?: string
+    solicitacaoAcessoId?: string
+  } | null
   // Callback opcional para abrir modal de criação de construtora
   onAbrirNovaConstrutora?: () => void
   // Callback executado ao concluir cadastro com sucesso
@@ -62,6 +72,7 @@ export function ModalNovoUsuario({
   construtoras,
   isAdmin,
   construtoraPredefinida,
+  dadosPredefinidos,
   onAbrirNovaConstrutora,
   onUsuarioCriado,
 }: ModalNovoUsuarioProps) {
@@ -81,24 +92,28 @@ export function ModalNovoUsuario({
   const [erroModal, setErroModal] = useState<string | null>(null)
   const [rateLimitAlerta, setRateLimitAlerta] = useState<boolean>(false)
 
-  // Sempre que o modal abrir ou a construtora predefinida mudar, reseta o formulário com a senha padrão pré-preenchida
+  // Sempre que o modal abrir ou dados predefinidos mudarem, reseta o formulário com a senha padrão pré-preenchida
   useEffect(() => {
     if (open) {
-      setNome('')
-      setEmail('')
+      setNome(dadosPredefinidos?.nome || '')
+      setEmail(dadosPredefinidos?.email || '')
       setSenha(SENHA_PADRAO_NOVO_USUARIO)
       setMostrarSenha(true)
       setErroModal(null)
       setRateLimitAlerta(false)
+
       if (construtoraPredefinida) {
         setPapel('construtora')
         setConstrutoraId(construtoraPredefinida.id)
+      } else if (dadosPredefinidos?.papel) {
+        setPapel(dadosPredefinidos.papel)
+        setConstrutoraId('')
       } else {
         setPapel('tecnico_manutencao')
         setConstrutoraId('')
       }
     }
-  }, [open, construtoraPredefinida])
+  }, [open, construtoraPredefinida, dadosPredefinidos])
 
   const getPapelLabel = (p: PapelUsuario) => {
     switch (p) {
@@ -212,16 +227,35 @@ export function ModalNovoUsuario({
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
             <UserPlus className="w-5 h-5 text-[#FF8C42]" />
-            {isFluxoConstrutoraTravada
-              ? `Novo Usuário — ${construtoraPredefinida?.nome}`
-              : 'Cadastrar Novo Usuário'}
+            {dadosPredefinidos?.solicitacaoAcessoId
+              ? 'Aprovar Pedido & Criar Usuário'
+              : isFluxoConstrutoraTravada
+                ? `Novo Usuário — ${construtoraPredefinida?.nome}`
+                : 'Cadastrar Novo Usuário'}
           </DialogTitle>
           <DialogDescription>
-            {isFluxoConstrutoraTravada
-              ? `Crie a conta de acesso ao portal para um colaborador da construtora ${construtoraPredefinida?.nome}.`
-              : 'Crie a conta corporativa de um técnico, gestor ou construtora com senha inicial.'}
+            {dadosPredefinidos?.solicitacaoAcessoId
+              ? `Dados pré-preenchidos a partir da solicitação de ${dadosPredefinidos.nome || 'acesso'}. O pedido será convertido automaticamente.`
+              : isFluxoConstrutoraTravada
+                ? `Crie a conta de acesso ao portal para um colaborador da construtora ${construtoraPredefinida?.nome}.`
+                : 'Crie a conta corporativa de um técnico, gestor ou construtora com senha inicial.'}
           </DialogDescription>
         </DialogHeader>
+
+        {dadosPredefinidos?.solicitacaoAcessoId && (
+          <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex items-center justify-between">
+            <div>
+              <span className="font-bold block">Origem: Solicitação de Acesso ao App</span>
+              <span className="text-[11px] text-blue-700">
+                Empresa: {dadosPredefinidos.empresa || 'Não informada'}
+                {dadosPredefinidos.obra ? ` · Obra: ${dadosPredefinidos.obra}` : ''}
+              </span>
+            </div>
+            <span className="text-[10px] font-bold bg-blue-200 text-blue-900 px-2 py-0.5 rounded-full uppercase">
+              Fila de Aprovação
+            </span>
+          </div>
+        )}
 
         {erroModal && (
           <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-start gap-2">

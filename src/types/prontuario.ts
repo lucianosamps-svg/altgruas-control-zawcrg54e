@@ -273,6 +273,27 @@ export type StatusSolicitacao = 'recebida' | 'agendada' | 'em_execucao' | 'concl
 
 export type TipoFluxoSolicitacao = 'ordem_servico' | 'orcamento' | 'cotacao_comercial'
 
+export type PapelPretendidoAcesso = 'operador' | 'sinaleiro' | 'sst' | 'gestor'
+export type StatusSolicitacaoAcesso = 'pendente' | 'aprovada' | 'recusada' | 'convertida'
+
+export interface SolicitacaoAcesso {
+  id: string
+  nome: string
+  email: string
+  telefone: string
+  empresa: string
+  obra?: string
+  papelPretendido: PapelPretendidoAcesso
+  observacao?: string
+  status: StatusSolicitacaoAcesso
+  motivoRecusa?: string
+  aprovadoPorId?: string
+  aprovadoPorNome?: string
+  usuarioCriadoId?: string
+  createdAt: string
+  updatedAt: string
+}
+
 export interface SolicitacaoServico {
   id: string
   construtoraId?: string

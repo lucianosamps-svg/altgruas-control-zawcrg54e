@@ -122,3 +122,55 @@ export const URGENCIA_MAP: Record<
     destaque: 'text-rose-700 font-bold',
   },
 }
+
+export const PAPEL_PRETENDIDO_ACESSO_MAP: Record<
+  string,
+  { label: string; papelSistema: string; descricao: string }
+> = {
+  operador: {
+    label: 'Operador de Equipamento',
+    papelSistema: 'operador',
+    descricao: 'Checklists diários e apontamento de horímetro',
+  },
+  sinaleiro: {
+    label: 'Sinaleiro',
+    papelSistema: 'sinaleiro',
+    descricao: 'Inspeção de amarração e apoio à operação',
+  },
+  sst: {
+    label: 'Profissional de SST',
+    papelSistema: 'sst',
+    descricao: 'Auditoria de checklists e rastreabilidade NR-18/NR-35',
+  },
+  gestor: {
+    label: 'Gestor (Construtora / Frota)',
+    papelSistema: 'gestor',
+    descricao: 'Gestão de obras, relatórios e solicitações',
+  },
+}
+
+export const STATUS_SOLICITACAO_ACESSO_MAP: Record<
+  string,
+  { label: string; cor: string; badgeClass: string }
+> = {
+  pendente: {
+    label: 'Pendente',
+    cor: '#D97706',
+    badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+  },
+  aprovada: {
+    label: 'Aprovada / Convite Enviado',
+    cor: '#0284C7',
+    badgeClass: 'bg-blue-100 text-blue-900 border-blue-300',
+  },
+  convertida: {
+    label: 'Convertida em Usuário',
+    cor: '#059669',
+    badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+  },
+  recusada: {
+    label: 'Recusada',
+    cor: '#DC2626',
+    badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
+  },
+}

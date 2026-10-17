@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -22,6 +22,7 @@ import {
   WifiOff,
   ClipboardList,
 } from 'lucide-react'
+import { carregarSolicitacoesAcesso } from '@/services/solicitacoesAcessoService'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
@@ -77,6 +78,17 @@ export default function Layout({ children }: LayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchFocused, setSearchFocused] = useState(false)
+  const [totalAcessosPendentesBadge, setTotalAcessosPendentesBadge] = useState(0)
+
+  // Atualiza contador de solicitações de acesso pendentes para admin/gestor interno
+  useEffect(() => {
+    if (isAdmin || isGestor) {
+      carregarSolicitacoesAcesso().then((res) => {
+        const pend = res.filter((r) => r.status === 'pendente').length
+        setTotalAcessosPendentesBadge(pend)
+      })
+    }
+  }, [isAdmin, isGestor, location.pathname])
 
   // Nome e papel do usuário logado
   const nomeExibicao = profile?.nome || 'Usuário AltGruas'
@@ -132,10 +144,13 @@ export default function Layout({ children }: LayoutProps) {
         ...(!isOperadorOuSinaleiro && canAcessarPainelSolicitacoes
           ? [
               {
-                label: 'Solicitações',
+                label: 'Solicitações & Acessos',
                 path: '/solicitacoes',
                 icon: ClipboardList,
-                badge: totalSolicitacoesNovas > 0 ? totalSolicitacoesNovas : undefined,
+                badge:
+                  totalSolicitacoesNovas + totalAcessosPendentesBadge > 0
+                    ? totalSolicitacoesNovas + totalAcessosPendentesBadge
+                    : undefined,
               },
             ]
           : []),
@@ -205,7 +220,7 @@ export default function Layout({ children }: LayoutProps) {
     const path = location.pathname
     if (path === '/portal') return `Portal do Cliente — ${profile?.construtoraNome || 'Painel'}`
     if (path === '/portal/solicitacoes') return 'Solicitações de Serviço & Atendimento'
-    if (path === '/solicitacoes') return 'Gestão de Solicitações de Serviço'
+    if (path === '/solicitacoes') return 'Gestão de Solicitações & Acessos ao App'
     if (path.startsWith('/portal/obras/')) return 'Ficha da Obra (Somente Leitura)'
     if (path === '/portal/equipamentos') return 'Equipamentos no Canteiro (Somente Leitura)'
     if (path.startsWith('/portal/equipamentos/')) return 'Ficha do Equipamento (Somente Leitura)'
