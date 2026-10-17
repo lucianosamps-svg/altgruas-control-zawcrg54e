@@ -149,7 +149,15 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
       ]
     }
     return []
-  }, [isAdmin, isGestor, isTecnicoManutencao, isOperador, isSinaleiro, isOperadorOuSinaleiro, isSST])
+  }, [
+    isAdmin,
+    isGestor,
+    isTecnicoManutencao,
+    isOperador,
+    isSinaleiro,
+    isOperadorOuSinaleiro,
+    isSST,
+  ])
 
   // Etapas: 1 (Equipamento), 2 (Tipo de Registro), 3 (Formulário de Campo & Checklist & Fotos)
   // Permite fluxo em até 3 toques: toque 1 (escolhe equipamento) -> toque 2 (escolhe tipo) -> toque 3 (abre direto o formulário pré-preenchido)
@@ -1164,7 +1172,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                     <div className="mt-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2">
                       <ShieldAlert className="w-4 h-4 text-[#FF8C42] shrink-0" />
                       <span>
-                        Regra de papéis NeRo ativa: SST registra Ocorrência e Auditoria/Desvio de Campo.
+                        Regra de papéis NeRo ativa: SST registra Ocorrência e Auditoria/Desvio de
+                        Campo.
                       </span>
                     </div>
                   )}
@@ -1202,188 +1211,191 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
 
                 {/* ASSOCIAÇÃO DE POPS NERO COM SUGESTÃO AUTOMÁTICA (Oculto para Operador e Sinaleiro) */}
                 {!isOperadorOuSinaleiro && (
-                <div className="bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 rounded-xl p-3.5 space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-[#FF8C42]" />
-                        <h5 className="text-xs font-bold text-[#0F4C5C]">
-                          Matriz POP NeRo — Procedimentos com Potencial de Acidente
-                        </h5>
+                  <div className="bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 rounded-xl p-3.5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <Sparkles className="w-4 h-4 text-[#FF8C42]" />
+                          <h5 className="text-xs font-bold text-[#0F4C5C]">
+                            Matriz POP NeRo — Procedimentos com Potencial de Acidente
+                          </h5>
+                        </div>
+                        <p className="text-[11px] text-slate-600 mt-0.5">
+                          Vincule os POPs aplicáveis a esta operação para rastreabilidade NR-18/35.
+                        </p>
                       </div>
-                      <p className="text-[11px] text-slate-600 mt-0.5">
-                        Vincule os POPs aplicáveis a esta operação para rastreabilidade NR-18/35.
-                      </p>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setModalPopsAberto(!modalPopsAberto)}
+                        className="h-8 text-xs font-semibold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 self-start sm:self-auto"
+                      >
+                        <Search className="w-3.5 h-3.5 mr-1" />
+                        {modalPopsAberto ? 'Recolher Matriz' : 'Explorar Catálogo de 56 POPs'}
+                      </Button>
                     </div>
 
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setModalPopsAberto(!modalPopsAberto)}
-                      className="h-8 text-xs font-semibold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 self-start sm:self-auto"
-                    >
-                      <Search className="w-3.5 h-3.5 mr-1" />
-                      {modalPopsAberto ? 'Recolher Matriz' : 'Explorar Catálogo de 56 POPs'}
-                    </Button>
-                  </div>
-
-                  {/* POPs selecionados atualmente */}
-                  {popsAssociados.length > 0 ? (
-                    <div className="space-y-1.5 pt-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">
-                        POPs Vinculados ({popsAssociados.length}):
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {popsAssociados.map((pop) => (
-                          <span
-                            key={pop.numero}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#0F4C5C]/30 text-[#0F4C5C] shadow-sm flex-wrap"
-                          >
-                            <span className="font-mono text-[11px] font-bold bg-[#0F4C5C] text-white px-1.5 py-0.2 rounded">
-                              {pop.codigo}
-                            </span>
-                            <span className="font-mono text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-900 border border-amber-200">
-                              {pop.revisao || 'Rev. 01'}
-                            </span>
-                            <span className="max-w-[200px] truncate" title={pop.titulo}>
-                              {pop.titulo}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePop(pop)}
-                              className="hover:text-rose-600 ml-1 text-slate-400 font-bold"
-                              title="Remover POP"
-                            >
-                              ×
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-[11px] text-slate-500 italic bg-white/70 p-2 rounded-lg border border-slate-200/60">
-                      Nenhum POP vinculado até o momento. Selecione abaixo entre as sugestões ou
-                      explore o catálogo.
-                    </div>
-                  )}
-
-                  {/* Sugestões inteligentes para o tipo de registro selecionado */}
-                  {(() => {
-                    const sugestoes = sugerirPopsPorTipoRegistro(tipoRegistroNeRo, popsNeRo).slice(
-                      0,
-                      6,
-                    )
-                    if (sugestoes.length === 0) return null
-                    return (
-                      <div className="pt-2 border-t border-[#0F4C5C]/15 space-y-1.5">
-                        <span className="text-[10px] font-bold text-slate-600 uppercase flex items-center gap-1">
-                          <Sparkles className="w-3 h-3 text-[#FF8C42]" /> Sugestões NeRo para{' '}
-                          <span className="text-[#0F4C5C] lowercase">"{tipoRegistroNeRo}"</span>:
+                    {/* POPs selecionados atualmente */}
+                    {popsAssociados.length > 0 ? (
+                      <div className="space-y-1.5 pt-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">
+                          POPs Vinculados ({popsAssociados.length}):
                         </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                          {sugestoes.map((pop) => {
-                            const selecionado = popsAssociados.some((p) => p.numero === pop.numero)
-                            return (
+                        <div className="flex flex-wrap gap-1.5">
+                          {popsAssociados.map((pop) => (
+                            <span
+                              key={pop.numero}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#0F4C5C]/30 text-[#0F4C5C] shadow-sm flex-wrap"
+                            >
+                              <span className="font-mono text-[11px] font-bold bg-[#0F4C5C] text-white px-1.5 py-0.2 rounded">
+                                {pop.codigo}
+                              </span>
+                              <span className="font-mono text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                                {pop.revisao || 'Rev. 01'}
+                              </span>
+                              <span className="max-w-[200px] truncate" title={pop.titulo}>
+                                {pop.titulo}
+                              </span>
                               <button
-                                key={pop.numero}
                                 type="button"
                                 onClick={() => handleTogglePop(pop)}
-                                className={`p-2 rounded-lg text-left text-xs border transition-all flex items-center justify-between gap-2 ${
-                                  selecionado
-                                    ? 'bg-white border-[#0F4C5C] ring-1 ring-[#0F4C5C] text-[#0F4C5C] shadow-sm'
-                                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                                }`}
+                                className="hover:text-rose-600 ml-1 text-slate-400 font-bold"
+                                title="Remover POP"
                               >
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-1">
-                                    <span className="font-mono text-[10px] font-bold px-1 rounded bg-slate-100 text-slate-800">
-                                      {pop.codigo}
-                                    </span>
-                                    <span className="font-mono text-[9px] font-bold px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
-                                      {pop.revisao || 'Rev. 01'}
-                                    </span>
-                                    <span className="text-[10px] text-slate-400">
-                                      {pop.categoria}
-                                    </span>
-                                  </div>
-                                  <p className="truncate text-[11px] font-medium mt-0.5">
-                                    {pop.titulo}
-                                  </p>
-                                </div>
-                                <span className="shrink-0 text-xs font-bold">
-                                  {selecionado ? '✓' : '+'}
-                                </span>
+                                ×
                               </button>
-                            )
-                          })}
+                            </span>
+                          ))}
                         </div>
                       </div>
-                    )
-                  })()}
-
-                  {/* Seletor expandido completo da matriz */}
-                  {modalPopsAberto && (
-                    <div className="bg-white rounded-xl border border-slate-300 p-3 space-y-2 mt-2 shadow-sm">
-                      <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                        <Input
-                          value={buscaPop}
-                          onChange={(e) => setBuscaPop(e.target.value)}
-                          placeholder="Buscar por código ou descrição do POP..."
-                          className="text-xs pl-8 h-8 bg-slate-50"
-                        />
+                    ) : (
+                      <div className="text-[11px] text-slate-500 italic bg-white/70 p-2 rounded-lg border border-slate-200/60">
+                        Nenhum POP vinculado até o momento. Selecione abaixo entre as sugestões ou
+                        explore o catálogo.
                       </div>
+                    )}
 
-                      <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
-                        {popsNeRo
-                          .filter((p) => {
-                            if (!buscaPop.trim()) return true
-                            const q = buscaPop.toLowerCase()
-                            return (
-                              p.codigo.toLowerCase().includes(q) ||
-                              p.titulo.toLowerCase().includes(q) ||
-                              p.categoria.toLowerCase().includes(q) ||
-                              p.quandoRegistrar.toLowerCase().includes(q)
-                            )
-                          })
-                          .map((pop) => {
-                            const ativo = popsAssociados.some((p) => p.numero === pop.numero)
-                            return (
-                              <div
-                                key={pop.numero}
-                                onClick={() => handleTogglePop(pop)}
-                                className={`p-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 transition-colors ${
-                                  ativo
-                                    ? 'bg-blue-50 border-blue-300 text-blue-900 font-semibold'
-                                    : 'hover:bg-slate-50 border-slate-200 text-slate-700'
-                                }`}
-                              >
-                                <div className="min-w-0">
-                                  <span className="font-mono text-[10px] font-black mr-1.5 px-1 rounded bg-slate-100 text-slate-800">
-                                    {pop.codigo}
+                    {/* Sugestões inteligentes para o tipo de registro selecionado */}
+                    {(() => {
+                      const sugestoes = sugerirPopsPorTipoRegistro(
+                        tipoRegistroNeRo,
+                        popsNeRo,
+                      ).slice(0, 6)
+                      if (sugestoes.length === 0) return null
+                      return (
+                        <div className="pt-2 border-t border-[#0F4C5C]/15 space-y-1.5">
+                          <span className="text-[10px] font-bold text-slate-600 uppercase flex items-center gap-1">
+                            <Sparkles className="w-3 h-3 text-[#FF8C42]" /> Sugestões NeRo para{' '}
+                            <span className="text-[#0F4C5C] lowercase">"{tipoRegistroNeRo}"</span>:
+                          </span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            {sugestoes.map((pop) => {
+                              const selecionado = popsAssociados.some(
+                                (p) => p.numero === pop.numero,
+                              )
+                              return (
+                                <button
+                                  key={pop.numero}
+                                  type="button"
+                                  onClick={() => handleTogglePop(pop)}
+                                  className={`p-2 rounded-lg text-left text-xs border transition-all flex items-center justify-between gap-2 ${
+                                    selecionado
+                                      ? 'bg-white border-[#0F4C5C] ring-1 ring-[#0F4C5C] text-[#0F4C5C] shadow-sm'
+                                      : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1">
+                                      <span className="font-mono text-[10px] font-bold px-1 rounded bg-slate-100 text-slate-800">
+                                        {pop.codigo}
+                                      </span>
+                                      <span className="font-mono text-[9px] font-bold px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                                        {pop.revisao || 'Rev. 01'}
+                                      </span>
+                                      <span className="text-[10px] text-slate-400">
+                                        {pop.categoria}
+                                      </span>
+                                    </div>
+                                    <p className="truncate text-[11px] font-medium mt-0.5">
+                                      {pop.titulo}
+                                    </p>
+                                  </div>
+                                  <span className="shrink-0 text-xs font-bold">
+                                    {selecionado ? '✓' : '+'}
                                   </span>
-                                  <span className="font-mono text-[9px] font-bold mr-1 px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
-                                    {pop.revisao || 'Rev. 01'}
-                                  </span>
-                                  <span className="text-slate-400 text-[10px] mr-1">
-                                    [{pop.categoria}]
-                                  </span>
-                                  <span>{pop.titulo}</span>
-                                  <span className="text-[10px] text-slate-400 block mt-0.5">
-                                    Quando: {pop.quandoRegistrar}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )
+                    })()}
+
+                    {/* Seletor expandido completo da matriz */}
+                    {modalPopsAberto && (
+                      <div className="bg-white rounded-xl border border-slate-300 p-3 space-y-2 mt-2 shadow-sm">
+                        <div className="relative">
+                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                          <Input
+                            value={buscaPop}
+                            onChange={(e) => setBuscaPop(e.target.value)}
+                            placeholder="Buscar por código ou descrição do POP..."
+                            className="text-xs pl-8 h-8 bg-slate-50"
+                          />
+                        </div>
+
+                        <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
+                          {popsNeRo
+                            .filter((p) => {
+                              if (!buscaPop.trim()) return true
+                              const q = buscaPop.toLowerCase()
+                              return (
+                                p.codigo.toLowerCase().includes(q) ||
+                                p.titulo.toLowerCase().includes(q) ||
+                                p.categoria.toLowerCase().includes(q) ||
+                                p.quandoRegistrar.toLowerCase().includes(q)
+                              )
+                            })
+                            .map((pop) => {
+                              const ativo = popsAssociados.some((p) => p.numero === pop.numero)
+                              return (
+                                <div
+                                  key={pop.numero}
+                                  onClick={() => handleTogglePop(pop)}
+                                  className={`p-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between gap-2 transition-colors ${
+                                    ativo
+                                      ? 'bg-blue-50 border-blue-300 text-blue-900 font-semibold'
+                                      : 'hover:bg-slate-50 border-slate-200 text-slate-700'
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <span className="font-mono text-[10px] font-black mr-1.5 px-1 rounded bg-slate-100 text-slate-800">
+                                      {pop.codigo}
+                                    </span>
+                                    <span className="font-mono text-[9px] font-bold mr-1 px-1 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                                      {pop.revisao || 'Rev. 01'}
+                                    </span>
+                                    <span className="text-slate-400 text-[10px] mr-1">
+                                      [{pop.categoria}]
+                                    </span>
+                                    <span>{pop.titulo}</span>
+                                    <span className="text-[10px] text-slate-400 block mt-0.5">
+                                      Quando: {pop.quandoRegistrar}
+                                    </span>
+                                  </div>
+                                  <span className="text-xs shrink-0 font-bold">
+                                    {ativo ? '✓ Vinculado' : '+ Vincular'}
                                   </span>
                                 </div>
-                                <span className="text-xs shrink-0 font-bold">
-                                  {ativo ? '✓ Vinculado' : '+ Vincular'}
-                                </span>
-                              </div>
-                            )
-                          })}
+                              )
+                            })}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                )}
 
                 {/* GOVERNANÇA DOCUMENTAL NERO (RESPONSABILIDADES E ASSINATURAS) */}
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
