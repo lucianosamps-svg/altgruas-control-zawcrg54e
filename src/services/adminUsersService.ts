@@ -125,7 +125,7 @@ export async function cadastrarUsuarioPeloAdmin(
       }
     }
 
-    // Se a Edge Function retornou erro explícito (ex.: permissão, usuário já existente)
+    // Se a Edge Function retornou erro explícito (ex.: permissão, dados inválidos)
     if (data?.error && !error) {
       return {
         sucesso: false,
@@ -135,12 +135,37 @@ export async function cadastrarUsuarioPeloAdmin(
 
     if (error) {
       console.warn('Edge Function admin-create-user falhou ou indisponível:', error.message)
-      // Se for rate limit capturado no body da edge function
-      const errMsg = error.message || ''
+      // Se o erro vier com corpo JSON retornado pela function (ex: 400, 403, 409)
+      const contextBody = (error as any)?.context?.body
+      let msgDoCorpo = ''
+      if (typeof contextBody === 'string') {
+        try {
+          const parsed = JSON.parse(contextBody)
+          msgDoCorpo = parsed.error || ''
+        } catch {
+          msgDoCorpo = contextBody
+        }
+      }
+
+      const errMsg = msgDoCorpo || error.message || ''
       if (errMsg.includes('rate limit') || errMsg.includes('429')) {
         return {
           sucesso: false,
           emailRateLimited: true,
+          erro: traduzirErroSupabase(errMsg),
+        }
+      }
+
+      // Se foi erro 400, 403 ou 409 com mensagem explicativa, retorne o erro real imediatamente sem cair no fallback silencioso
+      if (
+        errMsg.toLowerCase().includes('already registered') ||
+        errMsg.toLowerCase().includes('permissão') ||
+        errMsg.toLowerCase().includes('autorizado') ||
+        errMsg.toLowerCase().includes('sessão') ||
+        errMsg.toLowerCase().includes('papel')
+      ) {
+        return {
+          sucesso: false,
           erro: traduzirErroSupabase(errMsg),
         }
       }
@@ -178,24 +203,34 @@ export async function cadastrarUsuarioPeloAdmin(
       }
     }
 
+    // Se o usuário foi criado ou já existia retornado pelo signUp
+    const createdUserId = signUpData?.user?.id
+    if (!createdUserId) {
+      // Caso não retorne usuário (ex.: e-mail já registrado com confirmação pendente ou sem sessão)
+      return {
+        sucesso: false,
+        erro: 'Não foi possível confirmar a criação da conta. Verifique se o e-mail já está cadastrado.',
+      }
+    }
+
     // Upsert explícito em public.profiles para garantir
-    if (signUpData?.user) {
-      const profilePayload = {
-        id: signUpData.user.id,
-        email: emailLimpo,
-        nome: nomeLimpo,
-        papel: params.papel,
-        construtora_id: params.papel === 'construtora' ? params.construtoraId || null : null,
-      }
-      const { error: upsertErr } = await supabase.from('profiles').upsert(profilePayload)
-      if (upsertErr) {
-        console.warn('Aviso upsert profile no fallback:', upsertErr)
-      }
+    const profilePayload = {
+      id: createdUserId,
+      email: emailLimpo,
+      nome: nomeLimpo,
+      papel: params.papel,
+      construtora_id: params.papel === 'construtora' ? params.construtoraId || null : null,
+    }
+    const { error: upsertErr } = await supabase
+      .from('profiles')
+      .upsert(profilePayload, { onConflict: 'id' })
+    if (upsertErr) {
+      console.warn('Aviso upsert profile no fallback:', upsertErr)
     }
 
     return {
       sucesso: true,
-      userId: signUpData?.user?.id,
+      userId: createdUserId,
       mensagem: `Usuário ${nomeLimpo} cadastrado com sucesso! E-mail de confirmação enviado.`,
     }
   } catch (err: any) {

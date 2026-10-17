@@ -167,20 +167,28 @@ export function SecaoSolicitacoesAcesso() {
 
   // Callback ao criar usuário com sucesso
   const handleUsuarioCriadoSucesso = async (info: UsuarioCriadoSucessoInfo) => {
-    if (dadosPredefinidosUsuario?.solicitacaoAcessoId) {
+    const solicitacaoId = dadosPredefinidosUsuario?.solicitacaoAcessoId
+    const nomeAlvo = dadosPredefinidosUsuario?.nome || info.nome
+
+    if (solicitacaoId) {
       const respNome = profile?.nome || user?.email?.split('@')[0] || 'Admin AltGruas'
-      await atualizarStatusSolicitacaoAcesso({
-        id: dadosPredefinidosUsuario.solicitacaoAcessoId,
+      const res = await atualizarStatusSolicitacaoAcesso({
+        id: solicitacaoId,
         status: 'convertida',
         aprovadoPorId: user?.id,
         aprovadoPorNome: respNome,
         usuarioCriadoId: info.id,
       })
-      toast.success(
-        `Solicitação de ${dadosPredefinidosUsuario.nome} convertida em usuário com sucesso!`,
-      )
+
+      if (res.ok) {
+        toast.success(`Solicitação de ${nomeAlvo} aprovada e convertida em usuário com sucesso!`)
+      } else {
+        toast.error(
+          `Usuário criado, mas houve falha ao atualizar o status da solicitação: ${res.error || 'Erro desconhecido'}.`,
+        )
+      }
       setDadosPredefinidosUsuario(null)
-      fetchSolicitacoes()
+      await fetchSolicitacoes()
     }
   }
 
@@ -217,7 +225,9 @@ export function SecaoSolicitacoesAcesso() {
 
     if (res.ok) {
       toast.success('Pedido marcado como "Aprovada / Convite Enviado"!')
-      fetchSolicitacoes()
+      await fetchSolicitacoes()
+    } else {
+      toast.error(res.error || 'Erro ao atualizar status do pedido.')
     }
     setModalConviteOpen(false)
     setSolicitacaoParaConvite(null)
@@ -451,6 +461,8 @@ export function SecaoSolicitacoesAcesso() {
                 descricao: '',
               }
               const isPendente = sol.status === 'pendente'
+              const isConvertida = sol.status === 'convertida'
+              const isRecusada = sol.status === 'recusada'
 
               return (
                 <Card
@@ -584,42 +596,65 @@ export function SecaoSolicitacoesAcesso() {
                       </div>
 
                       <div className="flex items-center gap-2 flex-wrap">
-                        {/* Ação 1: Aprovar e Criar Usuário Direto */}
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={() => handleAprovarECriar(sol)}
-                          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs gap-1.5 shadow-sm"
-                        >
-                          <UserPlus className="w-3.5 h-3.5 text-[#FF8C42]" />
-                          <span>Aprovar e Criar Usuário</span>
-                        </Button>
+                        {/* Se já foi convertida, indicar status de conclusão e permitir reenvio de convite */}
+                        {isConvertida ? (
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                              Conta Ativa & Convertida
+                            </span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEnviarComoConvite(sol)}
+                              className="border-emerald-600/30 text-emerald-800 hover:bg-emerald-50 font-semibold text-xs gap-1"
+                              title="Reenviar dados de acesso ou link para o solicitante"
+                            >
+                              <Share2 className="w-3.5 h-3.5 text-[#FF8C42]" />
+                              <span>Reenviar Convite</span>
+                            </Button>
+                          </div>
+                        ) : (
+                          <>
+                            {/* Ação 1: Aprovar e Criar Usuário Direto */}
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => handleAprovarECriar(sol)}
+                              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs gap-1.5 shadow-sm"
+                            >
+                              <UserPlus className="w-3.5 h-3.5 text-[#FF8C42]" />
+                              <span>Aprovar e Criar Usuário</span>
+                            </Button>
 
-                        {/* Ação 2: Enviar como Convite (Pedido explícito do usuário) */}
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleEnviarComoConvite(sol)}
-                          className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold text-xs gap-1.5"
-                          title="Gera convite oficial via WhatsApp/cópia com senha padrão 123456"
-                        >
-                          <Share2 className="w-3.5 h-3.5 text-[#FF8C42]" />
-                          <span>Enviar como Convite</span>
-                        </Button>
+                            {/* Ação 2: Enviar como Convite */}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEnviarComoConvite(sol)}
+                              className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold text-xs gap-1.5"
+                              title="Gera convite oficial via WhatsApp/cópia com senha padrão 123456"
+                            >
+                              <Share2 className="w-3.5 h-3.5 text-[#FF8C42]" />
+                              <span>Enviar como Convite</span>
+                            </Button>
 
-                        {/* Ação 3: Recusar */}
-                        {sol.status !== 'recusada' && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleAbrirRecusa(sol)}
-                            className="text-rose-600 hover:text-rose-800 hover:bg-rose-50 font-semibold text-xs gap-1"
-                          >
-                            <XCircle className="w-3.5 h-3.5" />
-                            <span>Recusar</span>
-                          </Button>
+                            {/* Ação 3: Recusar */}
+                            {!isRecusada && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleAbrirRecusa(sol)}
+                                className="text-rose-600 hover:text-rose-800 hover:bg-rose-50 font-semibold text-xs gap-1"
+                              >
+                                <XCircle className="w-3.5 h-3.5" />
+                                <span>Recusar</span>
+                              </Button>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>

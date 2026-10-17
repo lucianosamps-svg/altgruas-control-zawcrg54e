@@ -215,8 +215,13 @@ Deno.serve(async (req: Request) => {
     // Estratégia de criação:
     // 1. Usar auth.admin.createUser com email_confirm: false para respeitar a decisão
     //    do usuário de manter confirmação ativa.
-    // 2. Em seguida, gerar o link de confirmação oficial via admin.generateLink.
-    // 3. O createUser administrativo NÃO dispara o e-mail anônimo que estoura o rate limit de signup client-side.
+    // 2. Se o usuário já existir no auth.users (ex: já se cadastrou antes ou solicitação aprovada novamente),
+    //    recuperamos o ID do usuário existente e atualizamos senha e metadata.
+    // 3. Em seguida, gerar o link de confirmação oficial via admin.generateLink.
+    let userId: string | null = null
+    let emailRateLimited = false
+    let usuarioJaExistia = false
+
     const { data: createdData, error: createErr } = await adminClient.auth.admin.createUser({
       email: emailLimpo,
       password: senha,
@@ -224,26 +229,54 @@ Deno.serve(async (req: Request) => {
       user_metadata: metadata,
     })
 
-    let userId: string | null = null
-    let emailRateLimited = false
-
     if (createErr) {
-      // Se o usuário já existe no auth.users
       const msg = (createErr.message || '').toLowerCase()
-      if (
+      const isAlreadyRegistered =
         msg.includes('already registered') ||
         msg.includes('user already exists') ||
         msg.includes('unique constraint')
-      ) {
-        return new Response(
-          JSON.stringify({
-            error: `O e-mail "${emailLimpo}" já está cadastrado no sistema. Se necessário, reenvie a confirmação ou altere o papel na lista.`,
-          }),
-          { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        )
-      }
 
-      if (msg.includes('rate limit')) {
+      if (isAlreadyRegistered) {
+        // Localizar o usuário existente para reaproveitar ou sincronizar
+        usuarioJaExistia = true
+        // 1ª tentativa: buscar em public.profiles
+        const { data: prof } = await adminClient
+          .from('profiles')
+          .select('id')
+          .eq('email', emailLimpo)
+          .maybeSingle()
+
+        if (prof?.id) {
+          userId = prof.id
+        } else {
+          // 2ª tentativa: listar via auth.admin
+          const { data: listData } = await adminClient.auth.admin.listUsers({ perPage: 100 })
+          const existingUser = listData?.users?.find(
+            (u) => (u.email || '').toLowerCase() === emailLimpo,
+          )
+          if (existingUser) {
+            userId = existingUser.id
+          }
+        }
+
+        if (userId) {
+          // Atualiza a senha e metadata do usuário existente com os dados aprovados pelo admin
+          const { error: updUserErr } = await adminClient.auth.admin.updateUserById(userId, {
+            password: senha,
+            user_metadata: metadata,
+          })
+          if (updUserErr) {
+            console.warn('Aviso ao atualizar usuário existente no auth.admin:', updUserErr)
+          }
+        } else {
+          return new Response(
+            JSON.stringify({
+              error: `O e-mail "${emailLimpo}" já está cadastrado no sistema. Não foi possível vincular a conta existente.`,
+            }),
+            { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          )
+        }
+      } else if (msg.includes('rate limit')) {
         emailRateLimited = true
       } else {
         console.error('Erro no createUser:', createErr)
@@ -316,6 +349,10 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    const mensagemSucesso = usuarioJaExistia
+      ? `Usuário ${nome} atualizado e aprovado com sucesso! (Conta pré-existente sincronizada).`
+      : `Usuário ${nome} cadastrado com sucesso!`
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -327,8 +364,9 @@ Deno.serve(async (req: Request) => {
         confirmation_link: confirmationLink,
         email_rate_limited: emailRateLimited,
         warning: linkErrorMsg
-          ? `Conta criada com sucesso. Aviso sobre o link de ativação: ${linkErrorMsg}`
+          ? `${mensagemSucesso} Aviso sobre o link de ativação: ${linkErrorMsg}`
           : undefined,
+        message: mensagemSucesso,
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     )
