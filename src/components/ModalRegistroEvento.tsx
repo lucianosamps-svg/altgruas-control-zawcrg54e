@@ -1077,8 +1077,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                       })}
                     </div>
                   )}
-              </div>
-              )}
+                </div>
+
                 {selectedEquipamento && (
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
