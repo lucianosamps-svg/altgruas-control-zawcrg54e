@@ -536,6 +536,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_delete_user: { Args: { target_user_id: string }; Returns: Json }
       current_user_construtora_id: { Args: never; Returns: string }
       current_user_role: { Args: never; Returns: string }
       has_any_user: { Args: never; Returns: boolean }

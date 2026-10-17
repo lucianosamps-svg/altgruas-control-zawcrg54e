@@ -245,3 +245,49 @@ export interface AlertaItem {
   dataReferencia: string // Data de vencimento ou marco
   resolvido?: boolean
 }
+
+// ----------------------------------------------------
+// SOLICITAÇÕES DE SERVIÇO (Portal Construtora & Gestão Interna)
+// ----------------------------------------------------
+export type TipoSolicitacaoServico =
+  | 'manutencao_corretiva'
+  | 'manutencao_preventiva'
+  | 'ascensao'
+  | 'montagem_desmontagem'
+  | 'vistoria'
+
+export type UrgenciaSolicitacao = 'baixa' | 'normal' | 'urgente'
+
+export type StatusSolicitacao = 'recebida' | 'agendada' | 'em_execucao' | 'concluida'
+
+export type TipoFluxoSolicitacao = 'ordem_servico' | 'orcamento'
+
+export interface SolicitacaoServico {
+  id: string
+  construtoraId?: string
+  construtoraNome?: string
+  equipamentoId?: string
+  equipamentoModelo?: string
+  equipamentoSerie?: string
+  obraNome?: string
+  tipo: TipoSolicitacaoServico
+  descricao: string
+  fotoUrl?: string
+  urgencia: UrgenciaSolicitacao
+  status: StatusSolicitacao
+  tipoFluxo: TipoFluxoSolicitacao
+  respostaOrcamento?: string
+  valorOrcamento?: number
+  eventoId?: string
+  recebidaEm: string
+  agendadaEm?: string
+  emExecucaoEm?: string
+  concluidaEm?: string
+  solicitanteId?: string
+  solicitanteNome?: string
+  solicitanteEmail?: string
+  atualizadoPorId?: string
+  atualizadoPorNome?: string
+  createdAt: string
+  updatedAt: string
+}

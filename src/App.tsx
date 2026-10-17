@@ -30,6 +30,8 @@ import PortalEquipamentoDetalhe from '@/pages/portal/PortalEquipamentoDetalhe'
 import PortalAlertas from '@/pages/portal/PortalAlertas'
 import PortalRelatorios from '@/pages/portal/PortalRelatorios'
 import PortalObraDetalhe from '@/pages/portal/PortalObraDetalhe'
+import PortalSolicitacoes from '@/pages/portal/PortalSolicitacoes'
+import Solicitacoes from '@/pages/Solicitacoes'
 import { ShieldCheck, Loader2 } from 'lucide-react'
 
 // Guard para rota interna da AltGruas (admin, gestor, tecnico, etc.)
@@ -231,6 +233,14 @@ const App = () => (
 
             {/* Rotas operacionais internas (AltGruas) */}
             <Route
+              path="/solicitacoes"
+              element={
+                <InternoRoute>
+                  <Solicitacoes />
+                </InternoRoute>
+              }
+            />
+            <Route
               path="/equipamentos"
               element={
                 <InternoRoute>
@@ -319,12 +329,20 @@ const App = () => (
               }
             />
 
-            {/* Rotas do Portal da Construtora (Fase 3 - Somente Leitura) */}
+            {/* Rotas do Portal da Construtora (Fase 3 - Somente Leitura + Solicitações) */}
             <Route
               path="/portal"
               element={
                 <ConstrutoraPortalRoute>
                   <PortalDashboard />
+                </ConstrutoraPortalRoute>
+              }
+            />
+            <Route
+              path="/portal/solicitacoes"
+              element={
+                <ConstrutoraPortalRoute>
+                  <PortalSolicitacoes />
                 </ConstrutoraPortalRoute>
               }
             />

@@ -228,6 +228,13 @@ export default function Alertas() {
           >
             {alertasAtivos.length} Alerta(s) Ativo(s)
           </Badge>
+          <Button
+            asChild
+            variant="outline"
+            className="text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/5 h-9"
+          >
+            <a href="/solicitacoes">Ver Solicitações de Serviço &rarr;</a>
+          </Button>
         </div>
       </div>
 

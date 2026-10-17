@@ -10,7 +10,20 @@ import {
   Construtora,
   Fabricante,
   PopNeRoItem,
+  SolicitacaoServico,
+  StatusSolicitacao,
+  TipoSolicitacaoServico,
+  UrgenciaSolicitacao,
+  TipoFluxoSolicitacao,
 } from '@/types/prontuario'
+import {
+  carregarSolicitacoesServico,
+  criarSolicitacaoServico,
+  atualizarStatusSolicitacao,
+  excluirSolicitacaoServico,
+  CriarSolicitacaoParams,
+  AtualizarStatusSolicitacaoParams,
+} from '@/services/solicitacoesService'
 import { carregarPopsNeRo } from '@/services/popNeroService'
 import { MATRIZ_POP_NERO_DATA } from '@/data/matrizPopNeroData'
 import { DEFAULT_ALERTA_CONFIG } from '@/data/mockData'
@@ -56,6 +69,17 @@ interface AppContextType {
   alertaConfig: AlertaConfig
   alertas: AlertaItem[]
   alertasAtivos: AlertaItem[]
+  // Módulo de Solicitações de Serviço
+  solicitacoes: SolicitacaoServico[]
+  totalSolicitacoesNovas: number // status === 'recebida'
+  recarregarSolicitacoes: () => Promise<void>
+  adicionarSolicitacao: (
+    params: CriarSolicitacaoParams,
+  ) => Promise<{ solicitacao: SolicitacaoServico | null; error: any }>
+  atualizarStatusSolicitacaoContext: (
+    params: AtualizarStatusSolicitacaoParams,
+  ) => Promise<{ solicitacao: SolicitacaoServico | null; error: any }>
+  removerSolicitacao: (id: string) => Promise<boolean>
   popsNeRo: PopNeRoItem[]
   recarregarPopsNeRo: () => Promise<void>
   recarregarEventos: () => Promise<void>
@@ -163,6 +187,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [alertaConfig, setAlertaConfig] = useState<AlertaConfig>(DEFAULT_ALERTA_CONFIG)
   const [alertasResolvidos, setAlertasResolvidos] = useState<string[]>([])
   const [popsNeRo, setPopsNeRo] = useState<PopNeRoItem[]>(MATRIZ_POP_NERO_DATA)
+  const [solicitacoes, setSolicitacoes] = useState<SolicitacaoServico[]>([])
   const [carregando, setCarregando] = useState<boolean>(true)
 
   // Modal global de registro com pré-configuração
@@ -257,6 +282,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           dbDocumentos,
           dbConfig,
           dbPops,
+          dbSolicitacoes,
         ] = await Promise.all([
           carregarConstrutoras(),
           carregarFabricantes(),
@@ -266,6 +292,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           carregarDocumentos(),
           carregarAlertaConfig(),
           carregarPopsNeRo(),
+          carregarSolicitacoesServico(),
         ])
 
         if (!isMounted) return
@@ -277,6 +304,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setEquipamentos(dbEquipamentos || [])
         setEventos(dbEventos || [])
         setDocumentos(dbDocumentos || [])
+        setSolicitacoes(dbSolicitacoes || [])
         if (dbConfig) {
           setAlertaConfig(dbConfig.config)
           setAlertasResolvidos(dbConfig.alertasResolvidos || [])
@@ -318,6 +346,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isMounted = false
     }
   }, [])
+
+  // Gerenciamento das Solicitações de Serviço
+  const recarregarSolicitacoes = useCallback(async () => {
+    const list = await carregarSolicitacoesServico()
+    setSolicitacoes(list)
+  }, [])
+
+  const adicionarSolicitacao = useCallback(async (params: CriarSolicitacaoParams) => {
+    const res = await criarSolicitacaoServico(params)
+    if (res.solicitacao) {
+      setSolicitacoes((prev) => [res.solicitacao!, ...prev])
+    }
+    return res
+  }, [])
+
+  const atualizarStatusSolicitacaoContext = useCallback(
+    async (params: AtualizarStatusSolicitacaoParams) => {
+      const res = await atualizarStatusSolicitacao(params)
+      if (res.solicitacao) {
+        setSolicitacoes((prev) =>
+          prev.map((s) => (s.id === res.solicitacao!.id ? res.solicitacao! : s)),
+        )
+      }
+      return res
+    },
+    [],
+  )
+
+  const removerSolicitacao = useCallback(async (id: string) => {
+    const ok = await excluirSolicitacaoServico(id)
+    if (ok) {
+      setSolicitacoes((prev) => prev.filter((s) => s.id !== id))
+    }
+    return ok
+  }, [])
+
+  const totalSolicitacoesNovas = useMemo(
+    () => solicitacoes.filter((s) => s.status === 'recebida').length,
+    [solicitacoes],
+  )
 
   // Sincroniza com sessionStorage para cache rápido
   useEffect(() => {
@@ -1023,6 +1091,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         alertaConfig,
         alertas,
         alertasAtivos,
+        solicitacoes,
+        totalSolicitacoesNovas,
+        recarregarSolicitacoes,
+        adicionarSolicitacao,
+        atualizarStatusSolicitacaoContext,
+        removerSolicitacao,
         popsNeRo,
         recarregarPopsNeRo,
         recarregarEventos,

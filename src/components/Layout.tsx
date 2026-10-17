@@ -20,6 +20,7 @@ import {
   Layers,
   Wifi,
   WifiOff,
+  ClipboardList,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -49,6 +50,8 @@ export default function Layout({ children }: LayoutProps) {
   const {
     equipamentos,
     alertasAtivos,
+    solicitacoes,
+    totalSolicitacoesNovas,
     resetDados,
     isOnline,
     totalPendenciasOffline,
@@ -104,6 +107,15 @@ export default function Layout({ children }: LayoutProps) {
   const navItems = isConstrutora
     ? [
         { label: 'Meu Canteiro', path: '/portal', icon: LayoutDashboard },
+        {
+          label: 'Solicitações de Serviço',
+          path: '/portal/solicitacoes',
+          icon: ClipboardList,
+          badge:
+            solicitacoes.filter((s) => s.status !== 'concluida').length > 0
+              ? solicitacoes.filter((s) => s.status !== 'concluida').length
+              : undefined,
+        },
         { label: 'Nossas Obras', path: '/portal#obras', icon: Building2 },
         { label: 'Equipamentos', path: '/portal/equipamentos', icon: Wrench },
         { label: 'Alertas & Validades', path: '/portal/alertas', icon: Bell },
@@ -111,6 +123,12 @@ export default function Layout({ children }: LayoutProps) {
       ]
     : [
         { label: 'Dashboard', path: '/', icon: LayoutDashboard },
+        {
+          label: 'Solicitações',
+          path: '/solicitacoes',
+          icon: ClipboardList,
+          badge: totalSolicitacoesNovas > 0 ? totalSolicitacoesNovas : undefined,
+        },
         { label: 'Equipamentos', path: '/equipamentos', icon: Wrench },
         { label: 'Obras & Clientes', path: '/obras', icon: Building2 },
         {
@@ -176,6 +194,8 @@ export default function Layout({ children }: LayoutProps) {
   const getPageTitle = () => {
     const path = location.pathname
     if (path === '/portal') return `Portal do Cliente — ${profile?.construtoraNome || 'Painel'}`
+    if (path === '/portal/solicitacoes') return 'Solicitações de Serviço & Atendimento'
+    if (path === '/solicitacoes') return 'Gestão de Solicitações de Serviço'
     if (path.startsWith('/portal/obras/')) return 'Ficha da Obra (Somente Leitura)'
     if (path === '/portal/equipamentos') return 'Equipamentos no Canteiro (Somente Leitura)'
     if (path.startsWith('/portal/equipamentos/')) return 'Ficha do Equipamento (Somente Leitura)'
@@ -551,12 +571,63 @@ export default function Layout({ children }: LayoutProps) {
                     Alertas da Frota ({alertasAtivos.length})
                   </DropdownMenuLabel>
                   <Link
-                    to="/alertas"
+                    to={isConstrutora ? '/portal/alertas' : '/alertas'}
                     className="text-xs font-semibold text-[#FF8C42] hover:underline flex items-center gap-1"
                   >
                     Ver central <ExternalLink className="w-3 h-3" />
                   </Link>
                 </div>
+
+                {/* Notificação no Dropdown: se for Construtora, mostra link para suas solicitações ativas */}
+                {isConstrutora &&
+                  solicitacoes.filter((s) => s.status !== 'concluida').length > 0 && (
+                    <div className="mx-2 mb-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2">
+                        <ClipboardList className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                        <div>
+                          <p className="font-bold text-slate-900">
+                            {solicitacoes.filter((s) => s.status !== 'concluida').length}{' '}
+                            solicitação
+                            {solicitacoes.filter((s) => s.status !== 'concluida').length > 1
+                              ? 'ões'
+                              : ''}{' '}
+                            em andamento
+                          </p>
+                          <p className="text-[11px] text-slate-600">
+                            Acompanhe o status em tempo real
+                          </p>
+                        </div>
+                      </div>
+                      <Link
+                        to="/portal/solicitacoes"
+                        className="text-[11px] font-bold text-[#FF8C42] hover:underline shrink-0"
+                      >
+                        Acompanhar &rarr;
+                      </Link>
+                    </div>
+                  )}
+
+                {/* Notificação de novas solicitações de serviço para equipe interna */}
+                {!isConstrutora && totalSolicitacoesNovas > 0 && (
+                  <div className="mx-2 mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2">
+                      <ClipboardList className="w-4 h-4 text-[#FF8C42] shrink-0" />
+                      <div>
+                        <p className="font-bold text-amber-950">
+                          {totalSolicitacoesNovas} nova{totalSolicitacoesNovas > 1 ? 's' : ''}{' '}
+                          solicitação{totalSolicitacoesNovas > 1 ? 'ões' : ''}
+                        </p>
+                        <p className="text-[11px] text-amber-800">Aguardando análise da AltGruas</p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/solicitacoes"
+                      className="text-[11px] font-bold text-[#0F4C5C] hover:underline shrink-0"
+                    >
+                      Atender &rarr;
+                    </Link>
+                  </div>
+                )}
                 <DropdownMenuSeparator />
 
                 {alertasAtivos.length === 0 ? (
@@ -663,7 +734,7 @@ export default function Layout({ children }: LayoutProps) {
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
               <span className="text-slate-500 font-bold">&bull;</span>
-              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.28</span>
+              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.29</span>
             </div>
           </div>
           <DisclaimerConformidade variant="footer" />
