@@ -79,14 +79,12 @@ export default function PortalEquipamentos() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* BANNER DEMO QUANDO APLICÁVEL */}
-      {estadoDemo.isDemo && (
-        <BannerModoDemoPortal
-          estadoDemo={estadoDemo}
-          construtoraNome={construtoraVinculada?.nome}
-          totalEquipamentos={equipamentosDaConstrutora.length}
-        />
-      )}
+      {/* BANNER DEMO QUANDO APLICÁVEL OU CONFIRMAÇÃO PLENA */}
+      <BannerModoDemoPortal
+        estadoDemo={estadoDemo}
+        construtoraNome={construtoraVinculada?.nome}
+        totalEquipamentos={meusEquipamentos.length}
+      />
 
       {/* CABEÇALHO */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

@@ -66,6 +66,7 @@ export function ModalDetalhesConstrutora({
   onExcluir,
   onSelecionarUsuario,
   onSelecionarObra,
+  onAtualizarConstrutora,
 }: ModalDetalhesConstrutoraProps) {
   // Estado local para abrir a ficha da obra diretamente de dentro dos detalhes da construtora
   const [obraParaFicha, setObraParaFicha] = useState<Obra | null>(null)

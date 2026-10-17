@@ -2156,6 +2156,10 @@ export default function Usuarios() {
         onNovoUsuario={(c) => handleAbrirModalNovoParaConstrutora(c)}
         onExcluir={(c) => handleAbrirConfirmacaoExclusaoConstrutora(c)}
         onSelecionarUsuario={(u) => handleAbrirDetalhesUsuario(u)}
+        onAtualizarConstrutora={() => {
+          recarregarConstrutoras()
+          carregarUsuarios()
+        }}
       />
       {/* MODAL DE CONVITE PERSONALIZADO (NOVO FLUXO) */}
       <ModalConviteUsuario

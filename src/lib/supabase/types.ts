@@ -44,35 +44,53 @@ export type Database = {
       }
       construtoras: {
         Row: {
+          cliente_base: boolean
+          cliente_nero: boolean
           cnpj: string | null
           contato: string | null
           created_at: string
+          decisao_encerramento: string | null
+          demo_ativado_em: string | null
           email: string | null
           endereco: string | null
           id: string
           nome: string
+          perfil_acesso: string | null
+          status_comercial: string | null
           telefone: string | null
           updated_at: string
         }
         Insert: {
+          cliente_base?: boolean
+          cliente_nero?: boolean
           cnpj?: string | null
           contato?: string | null
           created_at?: string
+          decisao_encerramento?: string | null
+          demo_ativado_em?: string | null
           email?: string | null
           endereco?: string | null
           id?: string
           nome: string
+          perfil_acesso?: string | null
+          status_comercial?: string | null
           telefone?: string | null
           updated_at?: string
         }
         Update: {
+          cliente_base?: boolean
+          cliente_nero?: boolean
           cnpj?: string | null
           contato?: string | null
           created_at?: string
+          decisao_encerramento?: string | null
+          demo_ativado_em?: string | null
           email?: string | null
           endereco?: string | null
           id?: string
           nome?: string
+          perfil_acesso?: string | null
+          status_comercial?: string | null
           telefone?: string | null
           updated_at?: string
         }
@@ -646,6 +664,14 @@ export type Database = {
     }
     Functions: {
       admin_delete_user: { Args: { target_user_id: string }; Returns: Json }
+      calcular_perfil_acesso: {
+        Args: {
+          p_cliente_base: boolean
+          p_cliente_nero: boolean
+          p_status_comercial: string
+        }
+        Returns: string
+      }
       current_user_construtora_id: { Args: never; Returns: string }
       current_user_role: { Args: never; Returns: string }
       has_any_user: { Args: never; Returns: boolean }

@@ -46,6 +46,7 @@ export default function Equipamentos() {
   const {
     equipamentos,
     obras,
+    construtoras,
     fabricantes,
     alertasAtivos,
     adicionarEquipamento,
@@ -342,7 +343,6 @@ export default function Equipamentos() {
                 'Modo Demonstração: sua conta permite cadastrar 1 equipamento. Contrate um serviço da Fator 4/AltGruas ou um pacote NeRo para liberar a frota completa — fale com o Plantão de Atendimento AltGruas: (47) 99675-5038 · suporte@altgruas.com.br',
                 { duration: 8000 },
               )
-              setSalvandoEquipamento(false)
               return
             }
           }
