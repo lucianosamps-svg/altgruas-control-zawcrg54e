@@ -24,10 +24,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { TipoEquipamento, StatusEquipamento } from '@/types/prontuario'
+import { BannerModoDemoPortal } from '@/components/portal/BannerModoDemoPortal'
+import { avaliarStatusConstrutora } from '@/services/politicaUsoService'
 
 export default function PortalEquipamentos() {
   const navigate = useNavigate()
-  const { equipamentos, obras, alertasAtivos } = useApp()
+  const { equipamentos, obras, alertasAtivos, construtoras } = useApp()
   const { profile } = useAuth()
 
   // Obras da construtora logada
@@ -43,6 +45,15 @@ export default function PortalEquipamentos() {
   const meusEquipamentos = useMemo(() => {
     return equipamentos.filter((eq) => obrasIds.has(eq.obraId))
   }, [equipamentos, obrasIds])
+
+  const construtoraVinculada = useMemo(() => {
+    if (!profile?.construtoraId) return null
+    return construtoras.find((c) => c.id === profile.construtoraId) || null
+  }, [construtoras, profile?.construtoraId])
+
+  const estadoDemo = useMemo(() => {
+    return avaliarStatusConstrutora(construtoraVinculada, meusEquipamentos.length)
+  }, [construtoraVinculada, meusEquipamentos.length])
 
   // Filtros
   const [busca, setBusca] = useState('')
@@ -68,6 +79,15 @@ export default function PortalEquipamentos() {
 
   return (
     <div className="space-y-6 animate-fade-in">
+      {/* BANNER DEMO QUANDO APLICÁVEL */}
+      {estadoDemo.isDemo && (
+        <BannerModoDemoPortal
+          estadoDemo={estadoDemo}
+          construtoraNome={construtoraVinculada?.nome}
+          totalEquipamentos={equipamentosDaConstrutora.length}
+        />
+      )}
+
       {/* CABEÇALHO */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

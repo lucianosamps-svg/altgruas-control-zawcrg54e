@@ -723,19 +723,33 @@ export default function Layout({ children }: LayoutProps) {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-800 font-medium">
             <p className="font-bold text-slate-900">
               © {new Date().getFullYear()} AltGruas Control — Gruas e Elevadores de Cremalheira
+              (AltGruas & Fator 4)
             </p>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <Link
                 to="/termos?modo=leitura"
                 className="text-slate-900 hover:text-[#0F4C5C] underline font-bold"
               >
-                Termos de Uso & Confidencialidade
+                Política de Uso & Termos
               </Link>
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.29</span>
             </div>
+          </div>
+          {/* Seção 11 da Política de Uso (VERBATIM) */}
+          <div className="rounded-xl bg-white/70 border border-slate-300/80 p-3 text-[11px] text-slate-700 leading-relaxed font-normal text-left">
+            <strong className="text-slate-900 block font-bold mb-1">
+              Política de Uso do AltGruas Control (Versão 1.0 — 16 de outubro de 2026 · AltGruas &
+              Fator 4):
+            </strong>
+            "O AltGruas Control é o prontuário digital da AltGruas para gruas e elevadores de
+            cremalheira. Clientes da base e clientes NeRo usam gratuitamente, sem limite de
+            equipamentos. Não clientes podem testar por 30 dias com 1 equipamento. O app registra e
+            organiza informações; não substitui entrega técnica, laudo, ART ou avaliação de
+            profissional habilitado, e não aprova operações ou equipamentos. Seus registros
+            pertencem à sua empresa e podem ser exportados a qualquer momento."
           </div>
           <DisclaimerConformidade variant="footer" />
         </footer>

@@ -28,6 +28,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { BannerComercialPortal } from '@/components/portal/BannerComercialPortal'
+import { BannerModoDemoPortal } from '@/components/portal/BannerModoDemoPortal'
+import { avaliarStatusConstrutora, CONTATO_PLANTAO_ALTGRUAS } from '@/services/politicaUsoService'
+import { Lock, Sparkles } from 'lucide-react'
 
 export default function PortalDashboard() {
   const navigate = useNavigate()
@@ -65,6 +68,11 @@ export default function PortalDashboard() {
     profile?.construtoraNome ||
     (profile?.construtoraId ? 'Sua Construtora' : 'Construtora Parceira')
 
+  // Avaliação da política de uso
+  const estadoDemo = useMemo(() => {
+    return avaliarStatusConstrutora(construtoraVinculada, meusEquipamentos.length)
+  }, [construtoraVinculada, meusEquipamentos.length])
+
   // Obras da construtora
   const minhasObras = useMemo(() => {
     if (!profile?.construtoraId) return obras
@@ -98,8 +106,15 @@ export default function PortalDashboard() {
 
   return (
     <div className="space-y-8 animate-fade-in">
-      {/* BANNER COMERCIAL: Apenas para perfil de gestor da construtora */}
-      {isGestorConstrutora && <BannerComercialPortal />}
+      {/* BANNER DE STATUS DA POLÍTICA DE USO (DEMO / CLIENTE / SUSPENSO) */}
+      <BannerModoDemoPortal
+        estadoDemo={estadoDemo}
+        construtoraNome={construtoraNome}
+        totalEquipamentos={totalEquipamentos}
+      />
+
+      {/* BANNER COMERCIAL CONSULTIVO: Apenas para perfil de gestor da construtora quando cliente */}
+      {isGestorConstrutora && estadoDemo.isCliente && <BannerComercialPortal />}
 
       {/* CABEÇALHO DO PORTAL DO CLIENTE */}
       <div className="bg-gradient-to-r from-[#0F4C5C] to-[#176B82] rounded-3xl p-6 md:p-8 text-white shadow-lg relative overflow-hidden">
@@ -295,107 +310,141 @@ export default function PortalDashboard() {
         </CardContent>
       </Card>
 
-      {/* CARDS DE INDICADORES (KPIs DA CONSTRUTORA) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-        <Card className="border border-slate-200/80 shadow-sm rounded-2xl">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Equipamentos em Canteiro
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center">
-                <Layers className="w-5 h-5" />
+      {/* CARDS DE INDICADORES (KPIs DA CONSTRUTORA) — Bloqueados ou restritos na Demonstração (Seção 4.3) */}
+      {estadoDemo.recursosBloqueados.indicadoresAvancados ? (
+        <Card className="border border-amber-200 bg-amber-50/40 shadow-sm rounded-2xl p-4 sm:p-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h4 className="font-bold text-sm text-amber-950">
+                    Indicadores Avançados e Gestão Integrada NeRo
+                  </h4>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] bg-amber-100 text-amber-800 border-amber-300"
+                  >
+                    Exclusivo Clientes
+                  </Badge>
+                </div>
+                <p className="text-xs text-amber-900 mt-0.5">
+                  Painel de indicadores gerenciais, telemetria e matriz NeRo reservados aos perfis
+                  de Cliente da Base e Cliente NeRo (Seção 4.3 da Política).
+                </p>
               </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#0F4C5C]">{totalEquipamentos}</span>
-              <span className="text-xs font-medium text-slate-500">unidades</span>
+            <div className="text-xs font-semibold text-amber-900">
+              Frota atual: <strong>{totalEquipamentos}/1 equipamento</strong>
             </div>
-            <p className="mt-3 text-xs text-slate-500">Alocados em {minhasObras.length} obra(s)</p>
-          </CardContent>
+          </div>
         </Card>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+          <Card className="border border-slate-200/80 shadow-sm rounded-2xl">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Equipamentos em Canteiro
+                </span>
+                <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center">
+                  <Layers className="w-5 h-5" />
+                </div>
+              </div>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold text-[#0F4C5C]">{totalEquipamentos}</span>
+                <span className="text-xs font-medium text-slate-500">unidades</span>
+              </div>
+              <p className="mt-3 text-xs text-slate-500">
+                Alocados em {minhasObras.length} obra(s)
+              </p>
+            </CardContent>
+          </Card>
 
-        <Card className="border border-slate-200/80 shadow-sm rounded-2xl">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Em Operação Normal
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                <CheckCircle2 className="w-5 h-5" />
+          <Card className="border border-slate-200/80 shadow-sm rounded-2xl">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Em Operação Normal
+                </span>
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
               </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-emerald-700">{emOperacao}</span>
-              <span className="text-xs font-medium text-slate-500">ativos</span>
-            </div>
-            <p className="mt-3 text-xs text-emerald-600 font-semibold">
-              Disponíveis para os trabalhos
-            </p>
-          </CardContent>
-        </Card>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold text-emerald-700">{emOperacao}</span>
+                <span className="text-xs font-medium text-slate-500">ativos</span>
+              </div>
+              <p className="mt-3 text-xs text-emerald-600 font-semibold">
+                Disponíveis para os trabalhos
+              </p>
+            </CardContent>
+          </Card>
 
-        <Card className="border border-slate-200/80 shadow-sm rounded-2xl">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Em Manutenção / Revisão
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
-                <Wrench className="w-5 h-5" />
+          <Card className="border border-slate-200/80 shadow-sm rounded-2xl">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Em Manutenção / Revisão
+                </span>
+                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                  <Wrench className="w-5 h-5" />
+                </div>
               </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-amber-600">{emManutencao}</span>
-              <span className="text-xs font-medium text-slate-500">unidade(s)</span>
-            </div>
-            <p className="mt-3 text-xs text-slate-500">
-              {parados > 0 ? `${parados} parada(s) preventiva` : 'Revisões da AltGruas'}
-            </p>
-          </CardContent>
-        </Card>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold text-amber-600">{emManutencao}</span>
+                <span className="text-xs font-medium text-slate-500">unidade(s)</span>
+              </div>
+              <p className="mt-3 text-xs text-slate-500">
+                {parados > 0 ? `${parados} parada(s) preventiva` : 'Revisões da AltGruas'}
+              </p>
+            </CardContent>
+          </Card>
 
-        <Card
-          className={`border shadow-sm rounded-2xl ${
-            meusAlertas.length > 0 ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200/80'
-          }`}
-        >
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Alertas de Validade
-              </span>
-              <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                  meusAlertas.length > 0
-                    ? 'bg-rose-100 text-rose-700'
-                    : 'bg-emerald-50 text-emerald-700'
-                }`}
-              >
-                <AlertCircle className="w-5 h-5" />
+          <Card
+            className={`border shadow-sm rounded-2xl ${
+              meusAlertas.length > 0 ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200/80'
+            }`}
+          >
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Alertas de Validade
+                </span>
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                    meusAlertas.length > 0
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-emerald-50 text-emerald-700'
+                  }`}
+                >
+                  <AlertCircle className="w-5 h-5" />
+                </div>
               </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span
-                className={`text-3xl font-extrabold ${
-                  meusAlertas.length > 0 ? 'text-[#E76F51]' : 'text-emerald-700'
-                }`}
-              >
-                {meusAlertas.length}
-              </span>
-              <span className="text-xs font-medium text-slate-500">pendências</span>
-            </div>
-            <p className="mt-3 text-xs font-semibold">
-              <Link
-                to="/portal/alertas"
-                className="text-[#FF8C42] hover:underline flex items-center"
-              >
-                Ver prazos e manutenções <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
-              </Link>
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span
+                  className={`text-3xl font-extrabold ${
+                    meusAlertas.length > 0 ? 'text-[#E76F51]' : 'text-emerald-700'
+                  }`}
+                >
+                  {meusAlertas.length}
+                </span>
+                <span className="text-xs font-medium text-slate-500">pendências</span>
+              </div>
+              <p className="mt-3 text-xs font-semibold">
+                <Link
+                  to="/portal/alertas"
+                  className="text-[#FF8C42] hover:underline flex items-center"
+                >
+                  Ver prazos e manutenções <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
+                </Link>
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* SEÇÃO: NOSSAS OBRAS */}
       <div id="obras" className="space-y-4 scroll-mt-20">
@@ -418,6 +467,19 @@ export default function PortalDashboard() {
           </Badge>
         </div>
 
+        {estadoDemo.isDemo && minhasObras.length > 1 ? (
+          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs mb-3 space-y-1">
+            <div className="font-bold flex items-center gap-1.5">
+              <Lock className="w-4 h-4 text-[#FF8C42]" />
+              Gestão Multiobra Reservada (Seção 4.3 da Política de Uso)
+            </div>
+            <p className="text-[11px] text-amber-900 leading-relaxed">
+              No Modo Demonstração, o acesso concentra-se em 1 equipamento alocado. O painel
+              unificado multiobra é reservado aos clientes da base e pacotes NeRo.
+            </p>
+          </div>
+        ) : null}
+
         {minhasObras.length === 0 ? (
           <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
             <div className="w-12 h-12 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
@@ -433,7 +495,7 @@ export default function PortalDashboard() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {minhasObras.map((obra) => {
+            {minhasObras.slice(0, estadoDemo.isDemo ? 1 : undefined).map((obra) => {
               const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
               const eqsIds = new Set(eqsObra.map((e) => e.id))
               const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
@@ -659,15 +721,36 @@ export default function PortalDashboard() {
       {/* AVISO REGULATÓRIO / DISCLAIMER PORTAL */}
       <DisclaimerConformidade variant="box" />
 
+      {/* BOX SEÇÃO 11 — TEXTO RESUMIDO DA POLÍTICA DE USO NO PORTAL */}
+      <div className="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 text-xs text-amber-950 space-y-2">
+        <div className="font-bold text-amber-900 flex items-center gap-1.5">
+          <ShieldCheck className="w-4 h-4 text-[#FF8C42]" />
+          <span>Política de Uso do AltGruas Control (Versão 1.0 — 16 de outubro de 2026)</span>
+        </div>
+        <p className="text-[11px] leading-relaxed italic text-amber-950">
+          "O AltGruas Control é o prontuário digital da AltGruas para gruas e elevadores de
+          cremalheira. Clientes da base e clientes NeRo usam gratuitamente, sem limite de
+          equipamentos. Não clientes podem testar por 30 dias com 1 equipamento. O app registra e
+          organiza informações; não substitui entrega técnica, laudo, ART ou avaliação de
+          profissional habilitado, e não aprova operações ou equipamentos. Seus registros pertencem
+          à sua empresa e podem ser exportados a qualquer momento."
+        </p>
+        <p className="text-[10px] text-amber-900 font-medium">
+          Dúvidas ou conversão comercial: {CONTATO_PLANTAO_ALTGRUAS.textoContato}
+        </p>
+      </div>
+
       {/* RODAPÉ DO PORTAL COM LINK PARA OS TERMOS DE USO */}
       <div className="pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <span>© {new Date().getFullYear()} AltGruas Control — Portal da Construtora</span>
+        <span>
+          © {new Date().getFullYear()} AltGruas Control — Portal da Construtora (AltGruas & Fator 4)
+        </span>
         <Link
           to="/termos?modo=leitura"
           className="text-[#0F4C5C] hover:text-[#FF8C42] hover:underline font-semibold flex items-center gap-1.5"
         >
           <FileCheck className="w-3.5 h-3.5 text-[#0F4C5C]" />
-          <span>Termos de Uso & Confidencialidade</span>
+          <span>Política de Uso & Termos</span>
         </Link>
       </div>
     </div>

@@ -39,6 +39,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { BadgePerfilConstrutora } from '@/components/BadgePerfilConstrutora'
+import { avaliarStatusConstrutora } from '@/services/politicaUsoService'
 import {
   Dialog,
   DialogContent,
@@ -99,7 +101,18 @@ export default function Usuarios() {
   const [formConstrutoraEmail, setFormConstrutoraEmail] = useState('')
   const [formConstrutoraTel, setFormConstrutoraTel] = useState('')
   const [formConstrutoraEndereco, setFormConstrutoraEndereco] = useState('')
+  const [formClienteBase, setFormClienteBase] = useState(true)
+  const [formClienteNero, setFormClienteNero] = useState(false)
+  const [formDecisaoEncerramento, setFormDecisaoEncerramento] = useState<
+    'demonstracao' | 'suspender'
+  >('demonstracao')
+  const [formStatusComercial, setFormStatusComercial] = useState<
+    'ativo' | 'somente_leitura' | 'suspenso'
+  >('ativo')
   const [salvandoConstrutora, setSalvandoConstrutora] = useState(false)
+
+  // Filtro de perfil de construtoras na aba construtoras
+  const [filtroPerfilConstrutora, setFiltroPerfilConstrutora] = useState<string>('todos')
 
   // Diálogo de confirmação de exclusão de construtora (exclusivo admin)
   const [construtoraParaExcluir, setConstrutoraParaExcluir] = useState<Construtora | null>(null)
@@ -415,6 +428,10 @@ export default function Usuarios() {
     setFormConstrutoraEmail('')
     setFormConstrutoraTel('')
     setFormConstrutoraEndereco('')
+    setFormClienteBase(true) // Padrão amigável do piloto
+    setFormClienteNero(false)
+    setFormDecisaoEncerramento('demonstracao')
+    setFormStatusComercial('ativo')
     setModalConstrutoraOpen(true)
   }
 
@@ -427,6 +444,10 @@ export default function Usuarios() {
     setFormConstrutoraEmail(c.email || '')
     setFormConstrutoraTel(c.telefone || '')
     setFormConstrutoraEndereco(c.endereco || '')
+    setFormClienteBase(c.clienteBase ?? true)
+    setFormClienteNero(c.clienteNero ?? false)
+    setFormDecisaoEncerramento(c.decisaoEncerramento ?? 'demonstracao')
+    setFormStatusComercial(c.statusComercial ?? 'ativo')
     setModalConstrutoraOpen(true)
   }
 
@@ -489,6 +510,10 @@ export default function Usuarios() {
           email: formConstrutoraEmail.trim() || undefined,
           telefone: formConstrutoraTel.trim() || undefined,
           endereco: formConstrutoraEndereco.trim() || undefined,
+          clienteBase: formClienteBase,
+          clienteNero: formClienteNero,
+          decisaoEncerramento: formDecisaoEncerramento,
+          statusComercial: formStatusComercial,
         })
 
         if (atualizada) {
@@ -509,6 +534,10 @@ export default function Usuarios() {
           email: formConstrutoraEmail.trim() || undefined,
           telefone: formConstrutoraTel.trim() || undefined,
           endereco: formConstrutoraEndereco.trim() || undefined,
+          clienteBase: formClienteBase,
+          clienteNero: formClienteNero,
+          decisaoEncerramento: formDecisaoEncerramento,
+          statusComercial: formStatusComercial,
         })
 
         if (criada) {
@@ -1227,11 +1256,123 @@ export default function Usuarios() {
       ) : (
         /* ABA: GESTÃO DE CONSTRUTORAS */
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-500">
-              Construtoras parceiras cadastradas. Cada construtora tem acesso somente leitura aos
-              equipamentos alocados em suas obras.
-            </p>
+          {/* Painel de Gestão Comercial e Demonstrações da Política de Uso */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Clientes da Base
+                </span>
+                <span className="text-xl font-black text-blue-700">
+                  {
+                    construtoras.filter(
+                      (c) => c.clienteBase && !c.clienteNero && c.statusComercial !== 'suspenso',
+                    ).length
+                  }
+                </span>
+                <span className="text-[10px] text-slate-500 block">Frota ilimitada</span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+                <Building className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Clientes NeRo
+                </span>
+                <span className="text-xl font-black text-purple-700">
+                  {
+                    construtoras.filter(
+                      (c) => c.clienteNero && !c.clienteBase && c.statusComercial !== 'suspenso',
+                    ).length
+                  }
+                </span>
+                <span className="text-[10px] text-slate-500 block">Pacote vigente</span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Base + NeRo
+                </span>
+                <span className="text-xl font-black text-emerald-700">
+                  {
+                    construtoras.filter(
+                      (c) => c.clienteBase && c.clienteNero && c.statusComercial !== 'suspenso',
+                    ).length
+                  }
+                </span>
+                <span className="text-[10px] text-slate-500 block">Condição mais ampla</span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                <Sparkles className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">
+                  Em Demonstração
+                </span>
+                <span className="text-xl font-black text-amber-600">
+                  {
+                    construtoras.filter(
+                      (c) => !c.clienteBase && !c.clienteNero && c.statusComercial !== 'suspenso',
+                    ).length
+                  }
+                </span>
+                <span className="text-[10px] text-slate-500 block">1 equipamento · 30d</span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+                <Clock className="w-5 h-5" />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-bold text-slate-600">Filtrar por Perfil:</span>
+              <button
+                type="button"
+                onClick={() => setFiltroPerfilConstrutora('todos')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                  filtroPerfilConstrutora === 'todos'
+                    ? 'bg-[#0F4C5C] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Todas ({construtoras.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFiltroPerfilConstrutora('clientes')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                  filtroPerfilConstrutora === 'clientes'
+                    ? 'bg-[#0F4C5C] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Clientes ({construtoras.filter((c) => c.clienteBase || c.clienteNero).length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFiltroPerfilConstrutora('demonstracao')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                  filtroPerfilConstrutora === 'demonstracao'
+                    ? 'bg-[#0F4C5C] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Demonstração ({construtoras.filter((c) => !c.clienteBase && !c.clienteNero).length})
+              </button>
+            </div>
+
             {canManageFleet && (
               <Button
                 onClick={handleAbrirNovaConstrutora}
@@ -1260,220 +1401,247 @@ export default function Usuarios() {
                 )}
               </div>
             ) : (
-              construtoras.map((c) => {
-                const usuariosDesta = usuarios.filter((u) => u.construtoraId === c.id)
-                const obrasDesta = obras.filter((o) => o.construtoraId === c.id)
-                const obrasIdsDesta = new Set(obrasDesta.map((o) => o.id))
-                const equipamentosDesta = equipamentos.filter((eq) => obrasIdsDesta.has(eq.obraId))
+              construtoras
+                .filter((c) => {
+                  if (filtroPerfilConstrutora === 'clientes') {
+                    return c.clienteBase || c.clienteNero
+                  }
+                  if (filtroPerfilConstrutora === 'demonstracao') {
+                    return !c.clienteBase && !c.clienteNero
+                  }
+                  return true
+                })
+                .map((c) => {
+                  const usuariosDesta = usuarios.filter((u) => u.construtoraId === c.id)
+                  const obrasDesta = obras.filter((o) => o.construtoraId === c.id)
+                  const obrasIdsDesta = new Set(obrasDesta.map((o) => o.id))
+                  const equipamentosDesta = equipamentos.filter((eq) =>
+                    obrasIdsDesta.has(eq.obraId),
+                  )
+                  const estadoDemo = avaliarStatusConstrutora(c, equipamentosDesta.length)
 
-                return (
-                  <div
-                    key={c.id}
-                    className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5 hover:shadow-md transition-all flex flex-col justify-between"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            type="button"
-                            onClick={() => handleAbrirDetalhesConstrutora(c)}
-                            className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 hover:bg-[#0F4C5C]/20 text-[#0F4C5C] flex items-center justify-center font-bold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
-                            title={`Ver dados completos de ${c.nome}`}
-                          >
-                            <Building className="w-5 h-5" />
-                          </button>
-                          <div>
+                  return (
+                    <div
+                      key={c.id}
+                      className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5 hover:shadow-md transition-all flex flex-col justify-between"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
                             <button
                               type="button"
                               onClick={() => handleAbrirDetalhesConstrutora(c)}
-                              className="font-bold text-sm text-slate-900 hover:text-[#0F4C5C] hover:underline leading-tight text-left block cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C] rounded"
-                              title={`Abrir dados e resumo de ${c.nome}`}
+                              className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 hover:bg-[#0F4C5C]/20 text-[#0F4C5C] flex items-center justify-center font-bold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
+                              title={`Ver dados completos de ${c.nome}`}
                             >
-                              {c.nome}
+                              <Building className="w-5 h-5" />
                             </button>
-                            {c.cnpj && (
-                              <span className="text-[11px] text-slate-500 font-mono block">
-                                CNPJ: {c.cnpj}
-                              </span>
-                            )}
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => handleAbrirDetalhesConstrutora(c)}
+                                className="font-bold text-sm text-slate-900 hover:text-[#0F4C5C] hover:underline leading-tight text-left block cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C] rounded"
+                                title={`Abrir dados e resumo de ${c.nome}`}
+                              >
+                                {c.nome}
+                              </button>
+                              {c.cnpj && (
+                                <span className="text-[11px] text-slate-500 font-mono block">
+                                  CNPJ: {c.cnpj}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <BadgePerfilConstrutora
+                            perfil={c.perfilAcesso}
+                            clienteBase={c.clienteBase}
+                            clienteNero={c.clienteNero}
+                            statusComercial={c.statusComercial}
+                            tamanho="sm"
+                          />
+                        </div>
+
+                        {/* Se for demonstração, exibe aviso dos dias restantes */}
+                        {estadoDemo.isDemo && (
+                          <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between">
+                            <span className="font-semibold flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5 text-amber-600" />
+                              {estadoDemo.isSomenteLeitura
+                                ? `Somente Leitura (${estadoDemo.diasSomenteLeituraRestantes}d p/ exportar)`
+                                : `${estadoDemo.diasAtivaRestantes} dias ativos`}
+                            </span>
+                            <span className="font-mono text-[10px] text-amber-800">
+                              Frota: {equipamentosDesta.length}/1 eq.
+                            </span>
+                          </div>
+                        )}
+
+                        {/* Resumo de Obras e Equipamentos */}
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                            <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                              Obras Vinculadas
+                            </span>
+                            <span className="text-base font-black text-[#0F4C5C]">
+                              {obrasDesta.length}
+                            </span>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/60">
+                            <span className="text-[10px] uppercase font-bold text-amber-700 block tracking-wider">
+                              Equipamentos
+                            </span>
+                            <span className="text-base font-black text-[#FF8C42]">
+                              {equipamentosDesta.length}
+                            </span>
                           </div>
                         </div>
-                        <Badge
-                          variant="outline"
-                          onClick={() => handleAbrirDetalhesConstrutora(c)}
-                          className="text-[10px] cursor-pointer hover:bg-slate-100"
-                          title="Ver lista de usuários no modal de detalhes"
-                        >
-                          {usuariosDesta.length} usuário(s)
-                        </Badge>
-                      </div>
 
-                      {/* Resumo de Obras e Equipamentos */}
-                      <div className="grid grid-cols-2 gap-2 pt-1">
-                        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
-                            Obras Vinculadas
-                          </span>
-                          <span className="text-base font-black text-[#0F4C5C]">
-                            {obrasDesta.length}
-                          </span>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/60">
-                          <span className="text-[10px] uppercase font-bold text-amber-700 block tracking-wider">
-                            Equipamentos
-                          </span>
-                          <span className="text-base font-black text-[#FF8C42]">
-                            {equipamentosDesta.length}
-                          </span>
+                        <div className="space-y-1 text-xs text-slate-600 border-t border-slate-100 pt-2">
+                          {c.contato && (
+                            <p>
+                              Contato: <strong>{c.contato}</strong>
+                            </p>
+                          )}
+                          {c.email && (
+                            <p>
+                              E-mail: <span className="font-mono">{c.email}</span>
+                            </p>
+                          )}
+                          {c.telefone && (
+                            <p>
+                              Telefone: <span>{c.telefone}</span>
+                            </p>
+                          )}
+                          {c.endereco && (
+                            <p className="text-slate-500 text-[11px] line-clamp-1">{c.endereco}</p>
+                          )}
                         </div>
                       </div>
 
-                      <div className="space-y-1 text-xs text-slate-600 border-t border-slate-100 pt-2">
-                        {c.contato && (
-                          <p>
-                            Contato: <strong>{c.contato}</strong>
-                          </p>
-                        )}
-                        {c.email && (
-                          <p>
-                            E-mail: <span className="font-mono">{c.email}</span>
-                          </p>
-                        )}
-                        {c.telefone && (
-                          <p>
-                            Telefone: <span>{c.telefone}</span>
-                          </p>
-                        )}
-                        {c.endereco && (
-                          <p className="text-slate-500 text-[11px] line-clamp-1">{c.endereco}</p>
-                        )}
-                      </div>
-                    </div>
+                      {/* Lista interativa dos usuários vinculados a esta construtora */}
+                      <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                            <Users className="w-3 h-3 text-[#FF8C42]" />
+                            Usuários do Portal ({usuariosDesta.length})
+                          </span>
+                          {canManageFleet && (
+                            <button
+                              type="button"
+                              onClick={() => handleAbrirModalNovoParaConstrutora(c)}
+                              className="text-[10px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline"
+                              title={`Cadastrar novo usuário para ${c.nome}`}
+                            >
+                              + Adicionar
+                            </button>
+                          )}
+                        </div>
 
-                    {/* Lista interativa dos usuários vinculados a esta construtora */}
-                    <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                          <Users className="w-3 h-3 text-[#FF8C42]" />
-                          Usuários do Portal ({usuariosDesta.length})
-                        </span>
-                        {canManageFleet && (
-                          <button
-                            type="button"
-                            onClick={() => handleAbrirModalNovoParaConstrutora(c)}
-                            className="text-[10px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline"
-                            title={`Cadastrar novo usuário para ${c.nome}`}
-                          >
-                            + Adicionar
-                          </button>
-                        )}
-                      </div>
-
-                      {usuariosDesta.length === 0 ? (
-                        <p className="text-[11px] text-slate-400 italic">
-                          Nenhum usuário cadastrado para esta construtora.
-                        </p>
-                      ) : (
-                        <div className="flex flex-wrap gap-1.5">
-                          {usuariosDesta.map((u) =>
-                            canManageUsers || isGestor ? (
-                              <button
-                                key={u.id}
-                                type="button"
-                                onClick={() => handleAbrirDetalhesUsuario(u)}
-                                className="group inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100/90 border border-amber-200/80 text-amber-950 text-[11px] font-semibold transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
-                                title={`Abrir dados de ${u.nome} (${u.email}) — ${
-                                  u.isConfirmed ? 'Confirmado' : 'Confirmação pendente'
-                                }`}
-                              >
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#FF8C42] group-hover:scale-125 transition-transform" />
-                                <span className="underline decoration-amber-300 group-hover:decoration-amber-600 underline-offset-2 truncate max-w-[140px]">
+                        {usuariosDesta.length === 0 ? (
+                          <p className="text-[11px] text-slate-400 italic">
+                            Nenhum usuário cadastrado para esta construtora.
+                          </p>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5">
+                            {usuariosDesta.map((u) =>
+                              canManageUsers || isGestor ? (
+                                <button
+                                  key={u.id}
+                                  type="button"
+                                  onClick={() => handleAbrirDetalhesUsuario(u)}
+                                  className="group inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100/90 border border-amber-200/80 text-amber-950 text-[11px] font-semibold transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
+                                  title={`Abrir dados de ${u.nome} (${u.email}) — ${
+                                    u.isConfirmed ? 'Confirmado' : 'Confirmação pendente'
+                                  }`}
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF8C42] group-hover:scale-125 transition-transform" />
+                                  <span className="underline decoration-amber-300 group-hover:decoration-amber-600 underline-offset-2 truncate max-w-[140px]">
+                                    {u.nome}
+                                  </span>
+                                  {u.isConfirmed === false && (
+                                    <span
+                                      className="w-1.5 h-1.5 rounded-full bg-amber-500"
+                                      title="Pendente de confirmação"
+                                    />
+                                  )}
+                                </button>
+                              ) : (
+                                <span
+                                  key={u.id}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px]"
+                                >
                                   {u.nome}
                                 </span>
-                                {u.isConfirmed === false && (
-                                  <span
-                                    className="w-1.5 h-1.5 rounded-full bg-amber-500"
-                                    title="Pendente de confirmação"
-                                  />
-                                )}
-                              </button>
-                            ) : (
-                              <span
-                                key={u.id}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px]"
-                              >
-                                {u.nome}
-                              </span>
-                            ),
-                          )}
-                        </div>
-                      )}
-                    </div>
+                              ),
+                            )}
+                          </div>
+                        )}
+                      </div>
 
-                    <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleAbrirDetalhesConstrutora(c)}
-                        className="text-[11px] font-bold text-[#0F4C5C] hover:text-[#0C3E4B] hover:bg-[#0F4C5C]/10 h-7 px-2 -ml-1 gap-1"
-                        title="Ver todos os detalhes da construtora"
-                      >
-                        <ExternalLink className="w-3 h-3 text-[#FF8C42]" />
-                        <span>Ver Ficha Completa</span>
-                      </Button>
+                      <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleAbrirDetalhesConstrutora(c)}
+                          className="text-[11px] font-bold text-[#0F4C5C] hover:text-[#0C3E4B] hover:bg-[#0F4C5C]/10 h-7 px-2 -ml-1 gap-1"
+                          title="Ver todos os detalhes da construtora"
+                        >
+                          <ExternalLink className="w-3 h-3 text-[#FF8C42]" />
+                          <span>Ver Ficha Completa</span>
+                        </Button>
 
-                      {canManageFleet && (
-                        <div className="flex items-center gap-1.5 self-end sm:self-auto flex-wrap justify-end">
-                          {/* Botão Novo Usuário vinculado diretamente a esta construtora (Apenas Admin/Gestor) */}
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleAbrirModalNovoParaConstrutora(c)}
-                            className="border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-400 font-bold text-xs h-8 px-2.5 gap-1"
-                            title={`Cadastrar novo usuário vinculado à construtora ${c.nome}`}
-                          >
-                            <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Novo Usuário</span>
-                          </Button>
-
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleAbrirEditarConstrutora(c)}
-                            className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold text-xs h-8 px-2.5"
-                            title={`Editar dados de ${c.nome}`}
-                          >
-                            <Pencil className="w-3.5 h-3.5 mr-1 text-[#FF8C42]" />
-                            Editar
-                          </Button>
-                          <Button
-                            onClick={() => handleAbrirGerenciadorObras(c)}
-                            size="sm"
-                            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-8 shadow-sm px-3"
-                          >
-                            Gerenciar Obras ({obrasDesta.length})
-                          </Button>
-
-                          {/* Botão Excluir Construtora (Exclusivo Administrador) */}
-                          {isAdmin && (
+                        {canManageFleet && (
+                          <div className="flex items-center gap-1.5 self-end sm:self-auto flex-wrap justify-end">
+                            {/* Botão Novo Usuário vinculado diretamente a esta construtora (Apenas Admin/Gestor) */}
                             <Button
-                              type="button"
-                              variant="ghost"
+                              variant="outline"
                               size="sm"
-                              onClick={() => handleAbrirConfirmacaoExclusaoConstrutora(c)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 h-8 w-8"
-                              title={`Excluir construtora "${c.nome}" (exclusivo admin)`}
+                              onClick={() => handleAbrirModalNovoParaConstrutora(c)}
+                              className="border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-400 font-bold text-xs h-8 px-2.5 gap-1"
+                              title={`Cadastrar novo usuário vinculado à construtora ${c.nome}`}
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
+                              <span>Novo Usuário</span>
                             </Button>
-                          )}
-                        </div>
-                      )}
+
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleAbrirEditarConstrutora(c)}
+                              className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold text-xs h-8 px-2.5"
+                              title={`Editar dados de ${c.nome}`}
+                            >
+                              <Pencil className="w-3.5 h-3.5 mr-1 text-[#FF8C42]" />
+                              Editar
+                            </Button>
+                            <Button
+                              onClick={() => handleAbrirGerenciadorObras(c)}
+                              size="sm"
+                              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-8 shadow-sm px-3"
+                            >
+                              Gerenciar Obras ({obrasDesta.length})
+                            </Button>
+
+                            {/* Botão Excluir Construtora (Exclusivo Administrador) */}
+                            {isAdmin && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleAbrirConfirmacaoExclusaoConstrutora(c)}
+                                className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 h-8 w-8"
+                                title={`Excluir construtora "${c.nome}" (exclusivo admin)`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )
-              })
+                  )
+                })
             )}
           </div>
         </div>
@@ -1677,6 +1845,86 @@ export default function Usuarios() {
                 placeholder="Av. Paulista, 1000 - São Paulo/SP"
                 className="mt-1 text-xs h-9"
               />
+            </div>
+
+            {/* SEÇÃO QUALIFICAÇÃO DO CLIENTE & POLÍTICA DE USO (RESTRITA A ADMIN/GESTOR) */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div className="flex items-center gap-1.5 font-bold text-xs text-[#0F4C5C]">
+                <ShieldCheck className="w-4 h-4 text-[#FF8C42]" />
+                <span>Qualificação Comercial & Perfil de Acesso</span>
+              </div>
+              <p className="text-[11px] text-slate-500 leading-snug">
+                A marcação dessas caixas define automaticamente o perfil de acesso da construtora no
+                app. Responsável: administração e gestão comercial da AltGruas.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <label className="flex items-start gap-2 p-2.5 rounded-lg border bg-white cursor-pointer hover:bg-slate-50">
+                  <input
+                    type="checkbox"
+                    checked={formClienteBase}
+                    onChange={(e) => setFormClienteBase(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-300 text-[#0F4C5C] focus:ring-[#0F4C5C]"
+                  />
+                  <div className="text-[11px]">
+                    <span className="font-bold text-slate-900 block">Cliente da base</span>
+                    <span className="text-slate-500 text-[10px]">
+                      Relacionamento ativo com AltGruas ou Fator 4. Uso gratuito e ilimitado.
+                    </span>
+                  </div>
+                </label>
+
+                <label className="flex items-start gap-2 p-2.5 rounded-lg border bg-white cursor-pointer hover:bg-slate-50">
+                  <input
+                    type="checkbox"
+                    checked={formClienteNero}
+                    onChange={(e) => setFormClienteNero(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-300 text-[#0F4C5C] focus:ring-[#0F4C5C]"
+                  />
+                  <div className="text-[11px]">
+                    <span className="font-bold text-slate-900 block">Cliente NeRo</span>
+                    <span className="text-slate-500 text-[10px]">
+                      Pacote NeRo contratado. Uso gratuito e ilimitado.
+                    </span>
+                  </div>
+                </label>
+              </div>
+
+              {!formClienteBase && !formClienteNero && (
+                <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
+                  <strong>Perfil Demonstração:</strong> Sem marcação de cliente, a construtora opera
+                  por 30 dias corridos com limite de 1 equipamento cadastrado.
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <Label className="text-[10px] font-bold text-slate-700">Status Comercial</Label>
+                  <select
+                    value={formStatusComercial}
+                    onChange={(e) => setFormStatusComercial(e.target.value as any)}
+                    className="w-full text-xs rounded-lg border border-slate-300 bg-white p-1.5 mt-0.5"
+                  >
+                    <option value="ativo">Ativo</option>
+                    <option value="somente_leitura">Somente Leitura</option>
+                    <option value="suspenso">Suspenso</option>
+                  </select>
+                </div>
+
+                <div>
+                  <Label className="text-[10px] font-bold text-slate-700">
+                    Decisão Encerramento
+                  </Label>
+                  <select
+                    value={formDecisaoEncerramento}
+                    onChange={(e) => setFormDecisaoEncerramento(e.target.value as any)}
+                    className="w-full text-xs rounded-lg border border-slate-300 bg-white p-1.5 mt-0.5"
+                  >
+                    <option value="demonstracao">Mover para Demo</option>
+                    <option value="suspender">Suspender Acesso</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             <DialogFooter className="border-t pt-3 mt-4 flex items-center justify-between">

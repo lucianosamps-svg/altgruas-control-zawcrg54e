@@ -326,6 +326,29 @@ export default function Equipamentos() {
       })
       setEquipamentoCompletandoCadastro(null)
     } else {
+      // Verificação da Política de Uso: se a obra pertencer a construtora em Demonstração
+      if (finalObraId) {
+        const obraAlvo = obras.find((o) => o.id === finalObraId)
+        if (obraAlvo?.construtoraId) {
+          const constrAlvo = construtoras.find((c) => c.id === obraAlvo.construtoraId)
+          if (constrAlvo && !constrAlvo.clienteBase && !constrAlvo.clienteNero) {
+            // Demonstração: verificar limite de 1 equipamento
+            const eqsObraDestaConstr = equipamentos.filter((eq) => {
+              const o = obras.find((ob) => ob.id === eq.obraId)
+              return o?.construtoraId === constrAlvo.id
+            })
+            if (eqsObraDestaConstr.length >= 1) {
+              toast.error(
+                'Modo Demonstração: sua conta permite cadastrar 1 equipamento. Contrate um serviço da Fator 4/AltGruas ou um pacote NeRo para liberar a frota completa — fale com o Plantão de Atendimento AltGruas: (47) 99675-5038 · suporte@altgruas.com.br',
+                { duration: 8000 },
+              )
+              setSalvandoEquipamento(false)
+              return
+            }
+          }
+        }
+      }
+
       const criado = adicionarEquipamento({
         numeroSerie: novoNumeroSerie.trim().toUpperCase(),
         fabricante: novoFabricante.trim(),

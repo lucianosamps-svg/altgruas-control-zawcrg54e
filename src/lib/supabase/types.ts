@@ -511,6 +511,7 @@ export type Database = {
           atualizado_por_nome: string | null
           concluida_em: string | null
           construtora_id: string | null
+          contato_telefone: string | null
           created_at: string
           descricao: string
           em_execucao_em: string | null
@@ -518,6 +519,8 @@ export type Database = {
           evento_id: string | null
           foto_url: string | null
           id: string
+          interesse_comercial: string | null
+          origem: string | null
           recebida_em: string
           resposta_orcamento: string | null
           solicitante_email: string | null
@@ -536,6 +539,7 @@ export type Database = {
           atualizado_por_nome?: string | null
           concluida_em?: string | null
           construtora_id?: string | null
+          contato_telefone?: string | null
           created_at?: string
           descricao: string
           em_execucao_em?: string | null
@@ -543,6 +547,8 @@ export type Database = {
           evento_id?: string | null
           foto_url?: string | null
           id?: string
+          interesse_comercial?: string | null
+          origem?: string | null
           recebida_em?: string
           resposta_orcamento?: string | null
           solicitante_email?: string | null
@@ -561,6 +567,7 @@ export type Database = {
           atualizado_por_nome?: string | null
           concluida_em?: string | null
           construtora_id?: string | null
+          contato_telefone?: string | null
           created_at?: string
           descricao?: string
           em_execucao_em?: string | null
@@ -568,6 +575,8 @@ export type Database = {
           evento_id?: string | null
           foto_url?: string | null
           id?: string
+          interesse_comercial?: string | null
+          origem?: string | null
           recebida_em?: string
           resposta_orcamento?: string | null
           solicitante_email?: string | null

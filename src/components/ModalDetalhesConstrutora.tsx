@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { Construtora, Obra, Equipamento, PerfilUsuario } from '@/types/prontuario'
 import { ModalFichaObra } from '@/components/ModalFichaObra'
+import { BadgePerfilConstrutora } from '@/components/BadgePerfilConstrutora'
 import {
   Dialog,
   DialogContent,
@@ -27,6 +28,10 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { ShieldCheck, Clock, Check, Sparkles } from 'lucide-react'
+import { avaliarStatusConstrutora } from '@/services/politicaUsoService'
+import { salvarConstrutora } from '@/services/prontuarioService'
+import { toast } from 'sonner'
 
 export interface ModalDetalhesConstrutoraProps {
   open: boolean
@@ -43,6 +48,7 @@ export interface ModalDetalhesConstrutoraProps {
   onExcluir?: (c: Construtora) => void
   onSelecionarUsuario?: (u: PerfilUsuario) => void
   onSelecionarObra?: (obra: Obra) => void
+  onAtualizarConstrutora?: () => void
 }
 
 export function ModalDetalhesConstrutora({
@@ -64,12 +70,134 @@ export function ModalDetalhesConstrutora({
   // Estado local para abrir a ficha da obra diretamente de dentro dos detalhes da construtora
   const [obraParaFicha, setObraParaFicha] = useState<Obra | null>(null)
 
+  // Gestão comercial do perfil (restrito a admin/gestor)
+  const [editandoPerfil, setEditandoPerfil] = useState(false)
+  const [clienteBaseLocal, setClienteBaseLocal] = useState<boolean>(true)
+  const [clienteNeroLocal, setClienteNeroLocal] = useState<boolean>(false)
+  const [statusComercialLocal, setStatusComercialLocal] = useState<
+    'ativo' | 'somente_leitura' | 'suspenso'
+  >('ativo')
+  const [decisaoEncerramentoLocal, setDecisaoEncerramentoLocal] = useState<
+    'demonstracao' | 'suspender'
+  >('demonstracao')
+  const [salvandoPerfil, setSalvandoPerfil] = useState(false)
+
+  React.useEffect(() => {
+    if (construtora) {
+      setClienteBaseLocal(construtora.clienteBase ?? true)
+      setClienteNeroLocal(construtora.clienteNero ?? false)
+      setStatusComercialLocal(construtora.statusComercial ?? 'ativo')
+      setDecisaoEncerramentoLocal(construtora.decisaoEncerramento ?? 'demonstracao')
+      setEditandoPerfil(false)
+    }
+  }, [construtora])
+
   if (!construtora) return null
 
   const obrasDesta = obras.filter((o) => o.construtoraId === construtora.id)
   const obrasIdsDesta = new Set(obrasDesta.map((o) => o.id))
   const equipamentosDesta = equipamentos.filter((eq) => obrasIdsDesta.has(eq.obraId))
   const usuariosDesta = usuarios.filter((u) => u.construtoraId === construtora.id)
+
+  const estadoDemo = avaliarStatusConstrutora(construtora, equipamentosDesta.length)
+
+  const handleSalvarPerfil = async () => {
+    setSalvandoPerfil(true)
+    try {
+      const res = await salvarConstrutora({
+        id: construtora.id,
+        nome: construtora.nome,
+        cnpj: construtora.cnpj,
+        contato: construtora.contato,
+        email: construtora.email,
+        telefone: construtora.telefone,
+        endereco: construtora.endereco,
+        clienteBase: clienteBaseLocal,
+        clienteNero: clienteNeroLocal,
+        statusComercial: statusComercialLocal,
+        decisaoEncerramento: decisaoEncerramentoLocal,
+      })
+      if (res) {
+        toast.success('Qualificação comercial atualizada!')
+        setEditandoPerfil(false)
+        if (onAtualizarConstrutora) {
+          onAtualizarConstrutora()
+        }
+      } else {
+        toast.error('Erro ao atualizar qualificações da construtora.')
+      }
+    } catch (err: any) {
+      toast.error('Falha ao salvar: ' + (err.message || 'Erro'))
+    } finally {
+      setSalvandoPerfil(false)
+    }
+  }
+
+  const handleAcaoRapida = async (
+    acao:
+      | 'converter_base'
+      | 'converter_nero'
+      | 'converter_ambos'
+      | 'mover_demo'
+      | 'suspender'
+      | 'reativar',
+  ) => {
+    setSalvandoPerfil(true)
+    try {
+      let b = clienteBaseLocal
+      let n = clienteNeroLocal
+      let s: 'ativo' | 'somente_leitura' | 'suspenso' = 'ativo'
+
+      if (acao === 'converter_base') {
+        b = true
+        s = 'ativo'
+      } else if (acao === 'converter_nero') {
+        n = true
+        s = 'ativo'
+      } else if (acao === 'converter_ambos') {
+        b = true
+        n = true
+        s = 'ativo'
+      } else if (acao === 'mover_demo') {
+        b = false
+        n = false
+        s = 'ativo'
+      } else if (acao === 'suspender') {
+        s = 'suspenso'
+      } else if (acao === 'reativar') {
+        s = 'ativo'
+      }
+
+      const res = await salvarConstrutora({
+        id: construtora.id,
+        nome: construtora.nome,
+        cnpj: construtora.cnpj,
+        contato: construtora.contato,
+        email: construtora.email,
+        telefone: construtora.telefone,
+        endereco: construtora.endereco,
+        clienteBase: b,
+        clienteNero: n,
+        statusComercial: s,
+        decisaoEncerramento: decisaoEncerramentoLocal,
+        demoAtivadoEm: !b && !n ? new Date().toISOString() : construtora.demoAtivadoEm,
+      })
+
+      if (res) {
+        toast.success('Qualificação atualizada com sucesso! Todos os dados preservados.')
+        setClienteBaseLocal(b)
+        setClienteNeroLocal(n)
+        setStatusComercialLocal(s)
+        if (onAtualizarConstrutora) {
+          onAtualizarConstrutora()
+        }
+      }
+    } catch (err: any) {
+      toast.error('Erro ao processar: ' + err.message)
+    } finally {
+      setSalvandoPerfil(false)
+    }
+  }
 
   return (
     <>
@@ -82,9 +210,17 @@ export function ModalDetalhesConstrutora({
                   <Building className="w-6 h-6" />
                 </div>
                 <div>
-                  <DialogTitle className="text-xl font-extrabold text-[#0F4C5C] tracking-tight">
-                    {construtora.nome}
-                  </DialogTitle>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <DialogTitle className="text-xl font-extrabold text-[#0F4C5C] tracking-tight">
+                      {construtora.nome}
+                    </DialogTitle>
+                    <BadgePerfilConstrutora
+                      perfil={construtora.perfilAcesso}
+                      clienteBase={construtora.clienteBase}
+                      clienteNero={construtora.clienteNero}
+                      statusComercial={construtora.statusComercial}
+                    />
+                  </div>
                   <DialogDescription className="text-xs text-slate-500 mt-0.5">
                     Ficha cadastral da construtora para apoio à rastreabilidade de obras e
                     equipamentos.
@@ -93,6 +229,253 @@ export function ModalDetalhesConstrutora({
               </div>
             </div>
           </DialogHeader>
+
+          {/* BOX DE QUALIFICAÇÃO COMERCIAL & POLÍTICA DE USO (EXCLUSIVO ADMIN/GESTOR) */}
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#0F4C5C]" />
+                <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                  Qualificação Comercial & Perfil de Acesso
+                </span>
+              </div>
+              {canManageFleet && !editandoPerfil && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEditandoPerfil(true)}
+                  className="h-7 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10"
+                >
+                  Editar Qualificação
+                </Button>
+              )}
+            </div>
+
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              A marcação dessas caixas define automaticamente o perfil de acesso da construtora no
+              app. Responsável pela marcação: administração e gestão comercial da AltGruas.
+            </p>
+
+            {editandoPerfil && canManageFleet ? (
+              <div className="space-y-3 pt-2 border-t border-slate-200">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="flex items-start gap-2.5 p-3 rounded-xl border bg-white cursor-pointer hover:bg-slate-50/80">
+                    <input
+                      type="checkbox"
+                      checked={clienteBaseLocal}
+                      onChange={(e) => setClienteBaseLocal(e.target.checked)}
+                      className="mt-0.5 rounded border-slate-300 text-[#0F4C5C] focus:ring-[#0F4C5C]"
+                    />
+                    <div className="text-xs">
+                      <span className="font-bold text-slate-900 block">Cliente da Base</span>
+                      <span className="text-[11px] text-slate-500 leading-tight">
+                        Relacionamento comercial ativo com AltGruas ou Fator 4. Uso gratuito e
+                        ilimitado.
+                      </span>
+                    </div>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 p-3 rounded-xl border bg-white cursor-pointer hover:bg-slate-50/80">
+                    <input
+                      type="checkbox"
+                      checked={clienteNeroLocal}
+                      onChange={(e) => setClienteNeroLocal(e.target.checked)}
+                      className="mt-0.5 rounded border-slate-300 text-[#0F4C5C] focus:ring-[#0F4C5C]"
+                    />
+                    <div className="text-xs">
+                      <span className="font-bold text-slate-900 block">Cliente NeRo</span>
+                      <span className="text-[11px] text-slate-500 leading-tight">
+                        Contratou pacote do Projeto NeRo (Base, Implantação, etc). Uso gratuito e
+                        ilimitado.
+                      </span>
+                    </div>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                      Status Comercial
+                    </label>
+                    <select
+                      value={statusComercialLocal}
+                      onChange={(e) => setStatusComercialLocal(e.target.value as any)}
+                      className="w-full text-xs rounded-lg border border-slate-300 bg-white p-2"
+                    >
+                      <option value="ativo">Ativo (Normal)</option>
+                      <option value="somente_leitura">
+                        Modo Somente Leitura (Consulta/Exportação)
+                      </option>
+                      <option value="suspenso">Acesso Suspenso</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                      Decisão ao Encerrar Contrato (Seção 9.1)
+                    </label>
+                    <select
+                      value={decisaoEncerramentoLocal}
+                      onChange={(e) => setDecisaoEncerramentoLocal(e.target.value as any)}
+                      className="w-full text-xs rounded-lg border border-slate-300 bg-white p-2"
+                    >
+                      <option value="demonstracao">Mudar para Demonstração (30 dias, 1 eq)</option>
+                      <option value="suspender">Suspender Acesso Diretamente</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setEditandoPerfil(false)}
+                    disabled={salvandoPerfil}
+                    className="text-xs"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleSalvarPerfil}
+                    disabled={salvandoPerfil}
+                    className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"
+                  >
+                    {salvandoPerfil ? 'Salvando...' : 'Salvar Qualificações'}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2 pt-2 border-t border-slate-200 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
+                  <div>
+                    <span className="font-semibold text-slate-500 block text-[11px]">
+                      Cliente da Base:
+                    </span>
+                    <span className="font-bold">
+                      {construtora.clienteBase ? ' Sim (Relacionamento Ativo)' : ' Não'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-500 block text-[11px]">
+                      Cliente NeRo:
+                    </span>
+                    <span className="font-bold">
+                      {construtora.clienteNero ? ' Sim (Pacote Vigente)' : ' Não'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-500 block text-[11px]">
+                      Decisão ao encerrar:
+                    </span>
+                    <span className="capitalize">
+                      {construtora.decisaoEncerramento === 'suspender'
+                        ? 'Suspender Acesso'
+                        : 'Mover para Demonstração'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-500 block text-[11px]">
+                      Status Comercial:
+                    </span>
+                    <span className="capitalize font-bold">
+                      {construtora.statusComercial || 'ativo'}
+                    </span>
+                  </div>
+                </div>
+
+                {estadoDemo?.isDemo && (
+                  <div className="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
+                    <div className="flex items-center justify-between font-bold text-[11px]">
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-amber-700" />
+                        Status da Demonstração:
+                      </span>
+                      <span>
+                        {estadoDemo.isSomenteLeitura
+                          ? `Modo Somente Leitura (${estadoDemo.diasSomenteLeituraRestantes}d restantes para exportar)`
+                          : `${estadoDemo.diasAtivaRestantes} dias ativos restantes`}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-amber-800">
+                      Limite: 1 equipamento cadastrado ({equipamentosDesta.length}/1 em uso). Dados
+                      do período preservados integralmente em caso de contratação.
+                    </p>
+                  </div>
+                )}
+
+                {canManageFleet && (
+                  <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-bold text-slate-500 mr-1">
+                      Ações Rápidas:
+                    </span>
+                    {estadoDemo?.isDemo && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={salvandoPerfil}
+                        onClick={() => handleAcaoRapida('converter_base')}
+                        className="h-7 text-[11px] border-blue-300 text-blue-700 hover:bg-blue-50 font-bold"
+                      >
+                        Converter p/ Base
+                      </Button>
+                    )}
+                    {estadoDemo?.isDemo && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={salvandoPerfil}
+                        onClick={() => handleAcaoRapida('converter_nero')}
+                        className="h-7 text-[11px] border-purple-300 text-purple-700 hover:bg-purple-50 font-bold"
+                      >
+                        Converter p/ NeRo
+                      </Button>
+                    )}
+                    {estadoDemo?.isCliente && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={salvandoPerfil}
+                        onClick={() => handleAcaoRapida('mover_demo')}
+                        className="h-7 text-[11px] border-amber-300 text-amber-700 hover:bg-amber-50 font-bold"
+                      >
+                        Mover para Demonstração
+                      </Button>
+                    )}
+                    {construtora.statusComercial !== 'suspenso' ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={salvandoPerfil}
+                        onClick={() => handleAcaoRapida('suspender')}
+                        className="h-7 text-[11px] border-rose-300 text-rose-700 hover:bg-rose-50 font-bold"
+                      >
+                        Suspender Acesso
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={salvandoPerfil}
+                        onClick={() => handleAcaoRapida('reativar')}
+                        className="h-7 text-[11px] border-emerald-300 text-emerald-700 hover:bg-emerald-50 font-bold"
+                      >
+                        Reativar Acesso
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
           <div className="space-y-4 py-2 text-xs">
             {/* Métricas rápidas */}

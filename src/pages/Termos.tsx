@@ -15,9 +15,20 @@ import {
   Info,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
-import { SECOES_TERMOS_USO, VERSAO_TERMOS_ATUAL, DATA_VIGENCIA_TERMOS } from '@/data/termosUsoData'
+import {
+  SECOES_TERMOS_USO,
+  VERSAO_TERMOS_ATUAL,
+  DATA_VIGENCIA_TERMOS,
+  EMISSOR_TERMOS,
+} from '@/data/termosUsoData'
+import {
+  TEXTO_RESUMO_POLITICA_SECAO_11,
+  CONTATO_PLANTAO_ALTGRUAS,
+} from '@/services/politicaUsoService'
+import { ModalPoliticaUso } from '@/components/ModalPoliticaUso'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 
 export default function Termos() {
@@ -40,6 +51,7 @@ export default function Termos() {
   const [aceitando, setAceitando] = useState(false)
   const [erroLocal, setErroLocal] = useState<string | null>(null)
   const [reverificando, setReverificando] = useState(false)
+  const [modalPoliticaOpen, setModalPoliticaOpen] = useState(false)
 
   // Modo leitura: usuário anônimo ou usuário que clicou expressamente em "Modo Leitura"
   // Se usuário estiver autenticado e já tiver aceito, também pode ler à vontade
@@ -251,12 +263,53 @@ export default function Termos() {
               <span className="text-slate-500 font-medium">Vigência: {DATA_VIGENCIA_TERMOS}</span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight pt-1">
-              Termos de Uso, Rastreabilidade Operacional & Confidencialidade
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              AltGruas Control — Gestão de Frota, Gruas e Elevadores de Cremalheira
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight pt-1">
+                  Política de Uso, Rastreabilidade & Confidencialidade
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  AltGruas Control — Gestão de Frota, Gruas e Elevadores de Cremalheira (
+                  {EMISSOR_TERMOS})
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setModalPoliticaOpen(true)}
+                className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 text-xs font-bold shrink-0 self-start sm:self-auto gap-1.5"
+              >
+                <FileText className="w-3.5 h-3.5 text-[#FF8C42]" />
+                Ver Política Integral
+              </Button>
+            </div>
+          </div>
+
+          {/* BOX SEÇÃO 11 — TEXTO RESUMIDO DA POLÍTICA DE USO (VERBATIM) */}
+          <div className="rounded-2xl bg-amber-50/90 border border-amber-300 p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#FF8C42]" />
+                Política de Uso do AltGruas Control — Seção 11
+              </span>
+              <Badge className="bg-amber-200 text-amber-900 border-amber-300 text-[10px] font-bold">
+                Versão 1.0 — 16 de outubro de 2026
+              </Badge>
+            </div>
+            <p className="text-xs sm:text-sm text-amber-950 leading-relaxed font-medium italic">
+              "{TEXTO_RESUMO_POLITICA_SECAO_11}"
             </p>
+            <div className="pt-2 border-t border-amber-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+              <span className="font-semibold">{CONTATO_PLANTAO_ALTGRUAS.textoContato}</span>
+              <button
+                type="button"
+                onClick={() => setModalPoliticaOpen(true)}
+                className="font-bold text-[#0F4C5C] hover:underline"
+              >
+                Abrir documento integral &rarr;
+              </button>
+            </div>
           </div>
 
           {/* BOX DE AVISO REGULATÓRIO NERO EM DESTAQUE */}
@@ -363,6 +416,8 @@ export default function Termos() {
           </div>
         </div>
       </footer>
+      {/* MODAL COM TEXTO INTEGRAL DA POLÍTICA DE USO */}
+      <ModalPoliticaUso open={modalPoliticaOpen} onOpenChange={setModalPoliticaOpen} />
     </div>
   )
 }

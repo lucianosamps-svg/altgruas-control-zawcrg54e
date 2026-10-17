@@ -18,6 +18,10 @@ export interface Equipamento {
   dataAquisicao?: string
 }
 
+export type PerfilAcessoConstrutora = 'base' | 'nero' | 'base_nero' | 'demonstracao' | 'suspenso'
+export type DecisaoEncerramento = 'demonstracao' | 'suspender'
+export type StatusComercial = 'ativo' | 'somente_leitura' | 'suspenso'
+
 export interface Construtora {
   id: string
   nome: string
@@ -26,6 +30,12 @@ export interface Construtora {
   email?: string
   telefone?: string
   endereco?: string
+  clienteBase?: boolean
+  clienteNero?: boolean
+  demoAtivadoEm?: string
+  perfilAcesso?: PerfilAcessoConstrutora
+  decisaoEncerramento?: DecisaoEncerramento
+  statusComercial?: StatusComercial
   createdAt?: string
   updatedAt?: string
 }
