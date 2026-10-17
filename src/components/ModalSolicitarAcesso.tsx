@@ -200,7 +200,7 @@ export function ModalSolicitarAcesso({ open, onOpenChange }: ModalSolicitarAcess
               </p>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-slate-800 text-[11px]">
                 <a
-                  href={`https://${CONTATO_FIXO_ALTGRUAS.whatsappLink}`}
+                  href={`https://wa.me/${CONTATO_FIXO_ALTGRUAS.whatsappRaw}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-emerald-400 hover:underline font-bold"
@@ -210,11 +210,11 @@ export function ModalSolicitarAcesso({ open, onOpenChange }: ModalSolicitarAcess
                   <ExternalLink className="w-3 h-3" />
                 </a>
                 <a
-                  href={`mailto:${CONTATO_FIXO_ALTGRUAS.emailSuporte}`}
+                  href={`mailto:${CONTATO_FIXO_ALTGRUAS.email}`}
                   className="inline-flex items-center gap-1.5 text-amber-300 hover:underline"
                 >
                   <Mail className="w-3.5 h-3.5" />
-                  <span>{CONTATO_FIXO_ALTGRUAS.emailSuporte}</span>
+                  <span>{CONTATO_FIXO_ALTGRUAS.email}</span>
                 </a>
               </div>
             </div>
@@ -378,7 +378,7 @@ export function ModalSolicitarAcesso({ open, onOpenChange }: ModalSolicitarAcess
                 <Building className="w-3.5 h-3.5 text-[#0F4C5C]" />
                 Plantão AltGruas: <strong>{CONTATO_FIXO_ALTGRUAS.telefoneFormatado}</strong>
               </span>
-              <span className="font-mono text-slate-500">{CONTATO_FIXO_ALTGRUAS.emailSuporte}</span>
+              <span className="font-mono text-slate-500">{CONTATO_FIXO_ALTGRUAS.email}</span>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">

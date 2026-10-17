@@ -38,12 +38,14 @@ import {
 import { toast } from 'sonner'
 
 export interface ConviteUsuarioTarget {
-  id: string
+  id?: string
   nome: string
   email: string
   papel?: PapelUsuario | null
   construtoraId?: string
   construtoraNome?: string
+  empresaNome?: string
+  obraNome?: string
   telefone?: string
   isConfirmed?: boolean
   linkAtivacao?: string | null
@@ -54,7 +56,9 @@ export interface ModalConviteUsuarioProps {
   usuario: ConviteUsuarioTarget | null
   construtoras?: Construtora[]
   canConfirmAdmin?: boolean
+  isAdmin?: boolean
   onUsuarioConfirmado?: (userId: string, email: string) => void
+  onConviteEnviado?: () => void
 }
 
 export function formatarPapelParaConvite(papel?: PapelUsuario | null): string {
@@ -88,8 +92,11 @@ export function ModalConviteUsuario({
   usuario,
   construtoras = [],
   canConfirmAdmin = true,
+  isAdmin,
   onUsuarioConfirmado,
+  onConviteEnviado,
 }: ModalConviteUsuarioProps) {
+  const permissaoAdminEfetiva = isAdmin !== undefined ? isAdmin : canConfirmAdmin
   const [copiadoTexto, setCopiadoTexto] = useState(false)
   const [copiadoLink, setCopiadoLink] = useState(false)
   const [copiadoAtivacao, setCopiadoAtivacao] = useState(false)
@@ -121,6 +128,7 @@ export function ModalConviteUsuario({
 
   const nomeConstrutora =
     usuario.construtoraNome ||
+    usuario.empresaNome ||
     (usuario.construtoraId
       ? construtoras.find((c) => c.id === usuario.construtoraId)?.nome
       : undefined)
@@ -657,7 +665,7 @@ export function ModalConviteUsuario({
                   </div>
                 </div>
 
-                {canConfirmAdmin && (
+                {permissaoAdminEfetiva && (
                   <Button
                     type="button"
                     size="sm"
@@ -1013,7 +1021,7 @@ export function ModalConviteUsuario({
             <span>Copiar link simples</span>
           </Button>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
             <Button
               type="button"
               variant="outline"
@@ -1023,6 +1031,19 @@ export function ModalConviteUsuario({
             >
               Fechar
             </Button>
+
+            {onConviteEnviado && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={onConviteEnviado}
+                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs gap-1.5 shadow-sm"
+                title="Registra que o convite foi despachado e atualiza a solicitação para aprovada"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#FF8C42]" />
+                <span>Marcar Convite Enviado</span>
+              </Button>
+            )}
 
             <Button
               type="button"

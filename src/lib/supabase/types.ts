@@ -522,6 +522,60 @@ export type Database = {
           },
         ]
       }
+      solicitacoes_acesso: {
+        Row: {
+          aprovado_por_id: string | null
+          aprovado_por_nome: string | null
+          created_at: string
+          email: string
+          empresa: string
+          id: string
+          motivo_recusa: string | null
+          nome: string
+          obra: string | null
+          observacao: string | null
+          papel_pretendido: string
+          status: string
+          telefone: string
+          updated_at: string
+          usuario_criado_id: string | null
+        }
+        Insert: {
+          aprovado_por_id?: string | null
+          aprovado_por_nome?: string | null
+          created_at?: string
+          email: string
+          empresa: string
+          id?: string
+          motivo_recusa?: string | null
+          nome: string
+          obra?: string | null
+          observacao?: string | null
+          papel_pretendido: string
+          status?: string
+          telefone: string
+          updated_at?: string
+          usuario_criado_id?: string | null
+        }
+        Update: {
+          aprovado_por_id?: string | null
+          aprovado_por_nome?: string | null
+          created_at?: string
+          email?: string
+          empresa?: string
+          id?: string
+          motivo_recusa?: string | null
+          nome?: string
+          obra?: string | null
+          observacao?: string | null
+          papel_pretendido?: string
+          status?: string
+          telefone?: string
+          updated_at?: string
+          usuario_criado_id?: string | null
+        }
+        Relationships: []
+      }
       solicitacoes_servico: {
         Row: {
           agendada_em: string | null
