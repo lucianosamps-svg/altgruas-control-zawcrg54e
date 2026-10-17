@@ -18,6 +18,7 @@ import {
   Phone,
   Mail,
   Share2,
+  KeyRound,
 } from 'lucide-react'
 import { PerfilUsuario, PapelUsuario, Construtora } from '@/types/prontuario'
 import { APP_PUBLIC_URL } from '@/components/CompartilharAppCard'
@@ -298,7 +299,7 @@ export function ModalConviteUsuario({
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 4px solid #FF8C42;
+            border-bottom: 4px solid #EA6A1E;
           }
           .header h1 {
             font-size: 22px;
@@ -306,7 +307,7 @@ export function ModalConviteUsuario({
             letter-spacing: -0.5px;
           }
           .header h1 span {
-            color: #FF8C42;
+            color: #EA6A1E;
             font-size: 13px;
             text-transform: uppercase;
             letter-spacing: 2px;
@@ -332,7 +333,7 @@ export function ModalConviteUsuario({
           .saudacao {
             font-size: 17px;
             font-weight: 700;
-            color: #0F4C5C;
+            color: #002B49;
             margin-bottom: 8px;
           }
           .cargo-box {
@@ -349,12 +350,12 @@ export function ModalConviteUsuario({
             margin: 14px 0;
             padding: 10px 14px;
             background: #f8fafc;
-            border-left: 3px solid #0F4C5C;
+            border-left: 3px solid #002B49;
             border-radius: 4px;
           }
           .passo-num {
             font-weight: 800;
-            color: #0F4C5C;
+            color: #002B49;
           }
           .qr-section {
             display: flex;
@@ -377,7 +378,7 @@ export function ModalConviteUsuario({
           }
           .suporte {
             padding: 12px 28px;
-            background: #0F4C5C;
+            background: #002B49;
             color: #ffffff;
             font-size: 11px;
             display: flex;
@@ -406,7 +407,7 @@ export function ModalConviteUsuario({
             <div class="cargo-box">
               <div>
                 <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700;">Papel no Sistema</div>
-                <div style="font-size: 14px; font-weight: 700; color: #0F4C5C;">${papelFormatado}</div>
+                <div style="font-size: 14px; font-weight: 700; color: #002B49;">${papelFormatado}</div>
               </div>
               <div style="text-align: right;">
                 <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700;">E-mail Cadastrado</div>
@@ -584,20 +585,20 @@ export function ModalConviteUsuario({
                 </span>
                 <span className="text-xs text-white/70">Produção Oficial</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
+              <DialogTitle className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
                 AltGruas <span className="text-[#EA6A1E] font-bold">Control</span>
-              </h2>
-              <p className="text-xs text-white/80 max-w-xl">
+              </DialogTitle>
+              <DialogDescription className="text-xs text-white/80 max-w-xl">
                 Gere e compartilhe as credenciais e o passo a passo com o destinatário por WhatsApp,
                 E-mail ou Ficha Impressa.
-              </p>
+              </DialogDescription>
             </div>
 
             <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur border border-white/20 text-[#EA6A1E] flex items-center justify-center shrink-0">
               <Share2 className="w-6 h-6" />
             </div>
           </div>
-        </div>        </div>
+        </div>
 
         {/* CORPO DO CONVITE */}
         <div className="p-4 sm:p-6 space-y-5 text-xs text-slate-700">
@@ -937,7 +938,7 @@ export function ModalConviteUsuario({
                 </div>
                 <div className="flex items-center gap-3 text-[11px] text-slate-700 font-medium">
                   <span className="flex items-center gap-1">
-                    <Mail className="w-3 h-3 text-[#FF8C42]" /> {contatoSuporte}
+                    <Mail className="w-3 h-3 text-[#EA6A1E]" /> {contatoSuporte}
                   </span>
                   {telefoneSuporte && (
                     <span className="flex items-center gap-1">
@@ -1036,10 +1037,10 @@ export function ModalConviteUsuario({
                 type="button"
                 size="sm"
                 onClick={onConviteEnviado}
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs gap-1.5 shadow-sm"
+                className="bg-[#EA6A1E] hover:bg-[#D55C15] text-white font-bold text-xs gap-1.5 shadow-sm"
                 title="Registra que o convite foi despachado e atualiza a solicitação para aprovada"
               >
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#FF8C42]" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-white" />
                 <span>Marcar Convite Enviado</span>
               </Button>
             )}
@@ -1047,9 +1048,10 @@ export function ModalConviteUsuario({
             <Button
               type="button"
               size="sm"
-              onClick={() => onOpenChange(false)}
+              onClick={handleEnviarWhatsApp}
               className="bg-[#002B49] hover:bg-[#072433] text-white font-bold text-xs gap-1.5 shadow-sm"
-            >              <MessageCircle className="w-3.5 h-3.5" />
+            >
+              <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
               <span>Enviar WhatsApp</span>
             </Button>
           </div>

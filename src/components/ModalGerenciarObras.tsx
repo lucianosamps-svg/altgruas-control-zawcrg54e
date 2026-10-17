@@ -270,11 +270,11 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
           <DialogHeader className="p-6 bg-white border-b border-slate-200 shrink-0">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center shrink-0">
-                  <Building className="w-6 h-6 text-[#0F4C5C]" />
+                <div className="w-12 h-12 rounded-2xl bg-[#002B49]/10 text-[#002B49] flex items-center justify-center shrink-0">
+                  <Building className="w-6 h-6 text-[#002B49]" />
                 </div>
                 <div>
-                  <DialogTitle className="text-xl font-extrabold text-[#0F4C5C] tracking-tight flex items-center gap-2">
+                  <DialogTitle className="text-xl font-extrabold text-[#002B49] tracking-tight flex items-center gap-2">
                     Gerenciador de Obras
                   </DialogTitle>
                   <DialogDescription className="text-xs text-slate-500 mt-0.5">
@@ -286,12 +286,12 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
 
               {/* Badges de resumo */}
               <div className="flex items-center gap-2">
-                <div className="px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                <div className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-[#002B49] text-xs font-bold flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-[#002B49]" />
                   <span>{obrasVinculadas.length} obra(s) vinculada(s)</span>
                 </div>
-                <div className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-[#FF8C42]" />
+                <div className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-[#EA6A1E]" />
                   <span>{totalEquipamentosConstrutora} eq. alocado(s)</span>
                 </div>
               </div>
@@ -306,7 +306,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                 }}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
                   subAba === 'vinculadas'
-                    ? 'bg-[#0F4C5C] text-white shadow-sm'
+                    ? 'bg-[#002B49] text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -321,7 +321,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                 }}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
                   subAba === 'disponiveis'
-                    ? 'bg-[#0F4C5C] text-white shadow-sm'
+                    ? 'bg-[#002B49] text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -374,8 +374,8 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
 
             {/* Ações em lote */}
             {selecionadas.length > 0 && (
-              <div className="flex items-center gap-2 bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 px-3 py-1.5 rounded-xl">
-                <span className="text-xs font-bold text-[#0F4C5C]">
+              <div className="flex items-center gap-2 bg-[#002B49]/5 border border-[#002B49]/20 px-3 py-1.5 rounded-xl">
+                <span className="text-xs font-bold text-[#002B49]">
                   {selecionadas.length} selecionada(s)
                 </span>
                 {subAba === 'vinculadas' ? (
@@ -394,9 +394,9 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                     size="sm"
                     onClick={handleVincularSelecionadas}
                     disabled={processando}
-                    className="h-7 text-xs bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+                    className="h-7 text-xs bg-[#002B49] hover:bg-[#072433] text-white font-bold"
                   >
-                    <LinkIcon className="w-3.5 h-3.5 mr-1 text-[#FF8C42]" />
+                    <LinkIcon className="w-3.5 h-3.5 mr-1 text-[#EA6A1E]" />
                     {processando ? 'Vinculando...' : 'Vincular Selecionadas'}
                   </Button>
                 )}
@@ -435,9 +435,9 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                     <Button
                       onClick={() => setSubAba('disponiveis')}
                       size="sm"
-                      className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
+                      className="bg-[#002B49] hover:bg-[#072433] text-white font-bold text-xs"
                     >
-                      <LinkIcon className="w-3.5 h-3.5 mr-1.5 text-[#FF8C42]" />
+                      <LinkIcon className="w-3.5 h-3.5 mr-1.5 text-[#EA6A1E]" />
                       Ver Obras Disponíveis ({obrasDisponiveis.length})
                     </Button>
                   )}
@@ -449,10 +449,10 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                     <button
                       type="button"
                       onClick={() => handleSelecionarTodasVisiveis(vinculadasFiltradas)}
-                      className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-[#0F4C5C]"
+                      className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-[#002B49]"
                     >
                       {vinculadasFiltradas.every((o) => selecionadas.includes(o.id)) ? (
-                        <CheckSquare className="w-4 h-4 text-[#0F4C5C]" />
+                        <CheckSquare className="w-4 h-4 text-[#002B49]" />
                       ) : (
                         <Square className="w-4 h-4 text-slate-400" />
                       )}
@@ -471,7 +471,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                         key={obra.id}
                         className={`bg-white rounded-2xl border transition-all p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm ${
                           isSelected
-                            ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.02] ring-1 ring-[#0F4C5C]/20'
+                            ? 'border-[#002B49] bg-[#002B49]/[0.02] ring-1 ring-[#002B49]/20'
                             : 'border-slate-200/80 hover:border-slate-300'
                         }`}
                       >
@@ -479,11 +479,11 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                           <button
                             type="button"
                             onClick={() => toggleSelecao(obra.id)}
-                            className="mt-1 text-slate-400 hover:text-[#0F4C5C] shrink-0"
+                            className="mt-1 text-slate-400 hover:text-[#002B49] shrink-0"
                             aria-label="Selecionar obra"
                           >
                             {isSelected ? (
-                              <CheckSquare className="w-4 h-4 text-[#0F4C5C]" />
+                              <CheckSquare className="w-4 h-4 text-[#002B49]" />
                             ) : (
                               <Square className="w-4 h-4" />
                             )}
@@ -494,7 +494,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                               <button
                                 type="button"
                                 onClick={() => setObraParaFicha(obra)}
-                                className="font-bold text-sm text-slate-900 hover:text-[#0F4C5C] hover:underline leading-tight truncate text-left cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#0F4C5C] rounded"
+                                className="font-bold text-sm text-slate-900 hover:text-[#002B49] hover:underline leading-tight truncate text-left cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#002B49] rounded"
                                 title="Clique para abrir a ficha completa da obra"
                               >
                                 {obra.nome}
@@ -506,7 +506,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                                 variant="outline"
                                 className="text-[10px] bg-slate-50 text-slate-700"
                               >
-                                <Layers className="w-3 h-3 mr-1 text-[#FF8C42]" />
+                                <Layers className="w-3 h-3 mr-1 text-[#EA6A1E]" />
                                 {qtdEq} equipamento(s)
                               </Badge>
                             </div>
@@ -514,13 +514,13 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                             <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
                               {obra.endereco && (
                                 <span className="flex items-center gap-1">
-                                  <MapPin className="w-3.5 h-3.5 text-[#FF8C42] shrink-0" />
+                                  <MapPin className="w-3.5 h-3.5 text-[#EA6A1E] shrink-0" />
                                   <span className="truncate max-w-xs">{obra.endereco}</span>
                                 </span>
                               )}
                               {obra.responsavelTecnico && (
                                 <span className="flex items-center gap-1">
-                                  <HardHat className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
+                                  <HardHat className="w-3.5 h-3.5 text-[#002B49] shrink-0" />
                                   <span>RT: {obra.responsavelTecnico}</span>
                                 </span>
                               )}
@@ -543,10 +543,10 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                             size="sm"
                             variant="default"
                             onClick={() => setObraParaFicha(obra)}
-                            className="h-8 text-xs bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold gap-1 shadow-sm"
+                            className="h-8 text-xs bg-[#002B49] hover:bg-[#072433] text-white font-bold gap-1 shadow-sm"
                             title="Abrir a ficha completa desta obra (dados, equipamentos, eventos, alertas)"
                           >
-                            <FileSpreadsheet className="w-3.5 h-3.5 text-[#FF8C42]" />
+                            <FileSpreadsheet className="w-3.5 h-3.5 text-[#EA6A1E]" />
                             <span>Ver Ficha da Obra</span>
                           </Button>
 
@@ -557,7 +557,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                             className="h-8 text-xs border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold"
                             title="Mover esta obra para outra construtora parceira"
                           >
-                            <ArrowRightLeft className="w-3.5 h-3.5 mr-1 text-[#0F4C5C]" />
+                            <ArrowRightLeft className="w-3.5 h-3.5 mr-1 text-[#002B49]" />
                             Mover
                           </Button>
 
@@ -602,10 +602,10 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                   <button
                     type="button"
                     onClick={() => handleSelecionarTodasVisiveis(disponiveisFiltradas)}
-                    className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-[#0F4C5C]"
+                    className="inline-flex items-center gap-1.5 font-semibold text-slate-600 hover:text-[#002B49]"
                   >
                     {disponiveisFiltradas.every((o) => selecionadas.includes(o.id)) ? (
-                      <CheckSquare className="w-4 h-4 text-[#0F4C5C]" />
+                      <CheckSquare className="w-4 h-4 text-[#002B49]" />
                     ) : (
                       <Square className="w-4 h-4 text-slate-400" />
                     )}
@@ -627,7 +627,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                       key={obra.id}
                       className={`bg-white rounded-2xl border transition-all p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm ${
                         isSelected
-                          ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.02] ring-1 ring-[#0F4C5C]/20'
+                          ? 'border-[#002B49] bg-[#002B49]/[0.02] ring-1 ring-[#002B49]/20'
                           : 'border-slate-200/80 hover:border-slate-300'
                       }`}
                     >
@@ -635,11 +635,11 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                         <button
                           type="button"
                           onClick={() => toggleSelecao(obra.id)}
-                          className="mt-1 text-slate-400 hover:text-[#0F4C5C] shrink-0"
+                          className="mt-1 text-slate-400 hover:text-[#002B49] shrink-0"
                           aria-label="Selecionar obra"
                         >
                           {isSelected ? (
-                            <CheckSquare className="w-4 h-4 text-[#0F4C5C]" />
+                            <CheckSquare className="w-4 h-4 text-[#002B49]" />
                           ) : (
                             <Square className="w-4 h-4" />
                           )}
@@ -650,7 +650,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                             <button
                               type="button"
                               onClick={() => setObraParaFicha(obra)}
-                              className="font-bold text-sm text-slate-900 hover:text-[#0F4C5C] hover:underline leading-tight truncate text-left cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#0F4C5C] rounded"
+                              className="font-bold text-sm text-slate-900 hover:text-[#002B49] hover:underline leading-tight truncate text-left cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#002B49] rounded"
                               title="Clique para abrir a ficha completa da obra"
                             >
                               {obra.nome}
@@ -668,7 +668,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                               variant="outline"
                               className="text-[10px] bg-slate-50 text-slate-700"
                             >
-                              <Layers className="w-3 h-3 mr-1 text-[#FF8C42]" />
+                              <Layers className="w-3 h-3 mr-1 text-[#EA6A1E]" />
                               {qtdEq} equipamento(s)
                             </Badge>
                           </div>
@@ -676,7 +676,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                           <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
                             {obra.endereco && (
                               <span className="flex items-center gap-1">
-                                <MapPin className="w-3.5 h-3.5 text-[#FF8C42] shrink-0" />
+                                <MapPin className="w-3.5 h-3.5 text-[#EA6A1E] shrink-0" />
                                 <span className="truncate max-w-xs">{obra.endereco}</span>
                               </span>
                             )}
@@ -687,7 +687,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                             )}
                             {obra.responsavelTecnico && (
                               <span className="flex items-center gap-1">
-                                <HardHat className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
+                                <HardHat className="w-3.5 h-3.5 text-[#002B49] shrink-0" />
                                 <span>RT: {obra.responsavelTecnico}</span>
                               </span>
                             )}
@@ -704,7 +704,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                           className="h-8 text-xs border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold gap-1"
                           title="Consultar ficha completa desta obra antes de vincular"
                         >
-                          <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F4C5C]" />
+                          <FileSpreadsheet className="w-3.5 h-3.5 text-[#002B49]" />
                           <span>Ver Ficha</span>
                         </Button>
 
@@ -712,9 +712,9 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                           size="sm"
                           onClick={() => handleVincular(obra.id, obra.nome)}
                           disabled={isProcessing}
-                          className="h-8 text-xs bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+                          className="h-8 text-xs bg-[#002B49] hover:bg-[#072433] text-white font-bold"
                         >
-                          <LinkIcon className="w-3.5 h-3.5 mr-1.5 text-[#FF8C42]" />
+                          <LinkIcon className="w-3.5 h-3.5 mr-1.5 text-[#EA6A1E]" />
                           {isProcessing
                             ? 'Vinculando...'
                             : construtorAtual
@@ -757,8 +757,8 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-[#0F4C5C] flex items-center gap-2">
-              <ArrowRightLeft className="w-5 h-5 text-[#FF8C42]" />
+            <DialogTitle className="text-base font-bold text-[#002B49] flex items-center gap-2">
+              <ArrowRightLeft className="w-5 h-5 text-[#EA6A1E]" />
               Mover Obra para Outra Construtora
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -815,7 +815,7 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
               size="sm"
               onClick={handleConfirmarMover}
               disabled={!destinoConstrutoraId || movendoObra}
-              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+              className="bg-[#002B49] hover:bg-[#072433] text-white font-bold"
             >
               {movendoObra ? 'Movendo...' : 'Confirmar Transferência'}
             </Button>

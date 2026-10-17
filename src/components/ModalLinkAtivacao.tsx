@@ -91,7 +91,7 @@ export function ModalLinkAtivacao({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+          <DialogTitle className="text-lg font-bold text-[#002B49] flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
             Usuário Registrado com Sucesso
           </DialogTitle>
@@ -113,8 +113,8 @@ export function ModalLinkAtivacao({
 
           {usuarioInfo.link ? (
             <div className="space-y-2">
-              <Label className="text-xs font-bold text-[#0F4C5C] flex items-center gap-1.5">
-                <ExternalLink className="w-4 h-4 text-[#FF8C42]" />
+              <Label className="text-xs font-bold text-[#002B49] flex items-center gap-1.5">
+                <ExternalLink className="w-4 h-4 text-[#EA6A1E]" />
                 Link Direto de Ativação / Confirmação:
               </Label>
               <div className="flex items-center gap-2">
@@ -127,9 +127,9 @@ export function ModalLinkAtivacao({
                   type="button"
                   size="sm"
                   onClick={handleCopiarLink}
-                  className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white shrink-0 font-bold gap-1 text-xs"
+                  className="bg-[#002B49] hover:bg-[#072433] text-white shrink-0 font-bold gap-1 text-xs"
                 >
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="w-3.5 h-3.5 mr-1" />
                   Copiar
                 </Button>
               </div>
@@ -161,7 +161,7 @@ export function ModalLinkAtivacao({
             <Button
               type="button"
               variant="outline"
-              className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold text-xs"
+              className="border-[#002B49]/30 text-[#002B49] hover:bg-[#002B49]/10 font-bold text-xs"
               onClick={() => {
                 onOpenChange(false)
                 onAbrirConvitePersonalizado(usuarioInfo)
@@ -174,7 +174,7 @@ export function ModalLinkAtivacao({
           )}
           <Button
             type="button"
-            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
+            className="bg-[#002B49] hover:bg-[#072433] text-white font-bold text-xs"
             onClick={() => onOpenChange(false)}
           >
             Concluir

@@ -261,7 +261,7 @@ export function ModalFichaObra({
                 onClick={() => setAbaInterna('visao_geral')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
                   abaInterna === 'visao_geral'
-                    ? 'bg-[#0F4C5C] text-white shadow-sm'
+                    ? 'bg-[#002B49] text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -274,7 +274,7 @@ export function ModalFichaObra({
                 onClick={() => setAbaInterna('equipamentos')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
                   abaInterna === 'equipamentos'
-                    ? 'bg-[#0F4C5C] text-white shadow-sm'
+                    ? 'bg-[#002B49] text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -287,7 +287,7 @@ export function ModalFichaObra({
                 onClick={() => setAbaInterna('historico')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
                   abaInterna === 'historico'
-                    ? 'bg-[#0F4C5C] text-white shadow-sm'
+                    ? 'bg-[#002B49] text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >

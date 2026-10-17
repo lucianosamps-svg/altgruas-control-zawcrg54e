@@ -212,10 +212,9 @@ export default function Alertas() {
       {/* CABEÇALHO */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#0F4C5C] tracking-tight">
-            Central de Alertas & Controles Técnicos
-          </h2>
-          <p className="text-xs md:text-sm text-slate-500">
+          <h2 className="text-2xl font-extrabold text-[#002B49] tracking-tight">
+            Central de Alertas & Controles Operacionais
+          </h2>          <p className="text-xs md:text-sm text-slate-500">
             Apoio à rastreabilidade de prazos legais (NR-18/NR-35) e planos de manutenção por
             horímetro
           </p>
@@ -233,7 +232,7 @@ export default function Alertas() {
             <Button
               asChild
               variant="outline"
-              className="text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/5 h-9"
+              className="text-xs font-bold border-[#002B49]/30 text-[#002B49] hover:bg-[#002B49]/5 h-9"
             >
               <a href="/solicitacoes">Ver Solicitações de Serviço &rarr;</a>
             </Button>
@@ -283,7 +282,7 @@ export default function Alertas() {
                   type="checkbox"
                   checked={mostrarResolvidos}
                   onChange={(e) => setMostrarResolvidos(e.target.checked)}
-                  className="rounded text-[#0F4C5C] focus:ring-[#0F4C5C]"
+                  className="rounded text-[#002B49] focus:ring-[#002B49]"
                 />
                 <span>Exibir resolvidos</span>
               </label>
@@ -368,7 +367,7 @@ export default function Alertas() {
                       <button
                         type="button"
                         onClick={() => navigate(`/equipamentos/${alerta.equipamentoId}`)}
-                        className="text-[#0F4C5C] hover:text-[#FF8C42] font-semibold flex items-center gap-1 transition-colors"
+                        className="text-[#002B49] hover:text-[#EA6A1E] font-semibold flex items-center gap-1 transition-colors"
                       >
                         <Wrench className="w-3.5 h-3.5" />
                         <span>
@@ -400,13 +399,12 @@ export default function Alertas() {
         <div className="lg:col-span-4 space-y-4">
           <Card className="border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden sticky top-24">
             <CardHeader className="bg-slate-50 border-b border-slate-100 p-5">
-              <div className="flex items-center gap-2 text-[#0F4C5C]">
-                <Settings className="w-5 h-5 text-[#FF8C42]" />
-                <CardTitle className="text-base font-bold text-[#0F4C5C]">
-                  Configuração de Alertas
+              <div className="flex items-center gap-2 text-[#002B49]">
+                <Settings className="w-5 h-5 text-[#EA6A1E]" />
+                <CardTitle className="text-base font-bold text-[#002B49]">
+                  Parâmetros de Alerta
                 </CardTitle>
-              </div>
-              <CardDescription className="text-xs text-slate-500 mt-1">
+              </div>              <CardDescription className="text-xs text-slate-500 mt-1">
                 {canManageFleet
                   ? 'Ajuste os parâmetros matemáticos que geram os avisos automáticos para toda a frota.'
                   : 'Parâmetros matemáticos configurados pela Gestão de Frota (Somente leitura para Técnicos).'}
@@ -519,7 +517,7 @@ export default function Alertas() {
                   <div className="pt-2">
                     <Button
                       type="submit"
-                      className="w-full bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-9 shadow-sm"
+                      className="w-full bg-[#002B49] hover:bg-[#072433] text-white font-bold text-xs h-9 shadow-sm"
                     >
                       <Save className="w-4 h-4 mr-1.5" />
                       Aplicar Novas Regras
@@ -537,13 +535,12 @@ export default function Alertas() {
           {/* SEÇÃO DE GOVERNANÇA: REGRA DE CONFLITO DA SINCRONIZAÇÃO OFFLINE */}
           <Card className="border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden bg-slate-50/60">
             <CardHeader className="p-4 bg-white border-b border-slate-100">
-              <div className="flex items-center gap-2 text-[#0F4C5C]">
-                <GitMerge className="w-4 h-4 text-[#FF8C42]" />
-                <CardTitle className="text-sm font-bold text-[#0F4C5C]">
-                  Governança Offline: Regra de Conflito
+              <div className="flex items-center gap-2 text-[#002B49]">
+                <GitMerge className="w-4 h-4 text-[#EA6A1E]" />
+                <CardTitle className="text-sm font-bold text-[#002B49]">
+                  Sincronização & Fila Offline
                 </CardTitle>
-              </div>
-              <CardDescription className="text-[11px] text-slate-500 mt-0.5">
+              </div>              <CardDescription className="text-[11px] text-slate-500 mt-0.5">
                 Regra permanente para divergências entre registros sem internet.
               </CardDescription>
             </CardHeader>
@@ -571,10 +568,10 @@ export default function Alertas() {
                     size="sm"
                     disabled={simulandoConflito}
                     onClick={handleTestarConflitoOffline}
-                    className="w-full text-xs font-semibold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 gap-1.5"
+                    className="w-full text-xs font-semibold border-[#002B49]/30 text-[#002B49] hover:bg-[#002B49]/10 gap-1.5"
                   >
                     <RefreshCw
-                      className={`w-3.5 h-3.5 text-[#FF8C42] ${simulandoConflito ? 'animate-spin' : ''}`}
+                      className={`w-3.5 h-3.5 text-[#EA6A1E] ${simulandoConflito ? 'animate-spin' : ''}`}
                     />
                     <span>
                       {simulandoConflito

@@ -93,7 +93,7 @@ export default function ConsultaModelosRegistro() {
         </div>
         <Button
           onClick={() => navigate('/pops-nero')}
-          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"
+          className="bg-[#002B49] hover:bg-[#072433] text-white text-xs font-bold"
         >
           Voltar para POPs NeRo
         </Button>
@@ -128,9 +128,9 @@ export default function ConsultaModelosRegistro() {
               type="button"
               variant="ghost"
               size="sm"
-              className="text-xs font-semibold h-8 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 gap-1"
+              className="text-xs font-semibold h-8 text-[#002B49] hover:bg-[#002B49]/10 gap-1"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#FF8C42]" />
+              <BookOpen className="w-3.5 h-3.5 text-[#EA6A1E]" />
               <span>Catálogo 56 POPs</span>
             </Button>
           </Link>
@@ -140,9 +140,9 @@ export default function ConsultaModelosRegistro() {
               type="button"
               variant="ghost"
               size="sm"
-              className="text-xs font-semibold h-8 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 gap-1"
+              className="text-xs font-semibold h-8 text-[#002B49] hover:bg-[#002B49]/10 gap-1"
             >
-              <Layers className="w-3.5 h-3.5 text-[#0F4C5C]" />
+              <Layers className="w-3.5 h-3.5 text-[#002B49]" />
               <span>Matriz POP × Registro</span>
             </Button>
           </Link>
@@ -151,7 +151,7 @@ export default function ConsultaModelosRegistro() {
         {/* SELO DE MODO CONSULTA / AUDITORIA */}
         <div className="flex items-center gap-1.5 self-start sm:self-auto">
           <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-            <Lock className="w-3 h-3 text-[#FF8C42]" />
+            <Lock className="w-3 h-3 text-[#EA6A1E]" />
             <span>Modo Consulta Técnica / Somente Leitura</span>
           </span>
         </div>
@@ -159,14 +159,14 @@ export default function ConsultaModelosRegistro() {
 
       {/* SELO DE CONTEXTO: VINDO DO POP (QUANDO ACIONADO A PARTIR DE UM POP) */}
       {popOrigem && (
-        <div className="p-3.5 md:p-4 rounded-2xl bg-gradient-to-r from-[#0F4C5C]/10 via-[#FF8C42]/10 to-white border border-[#0F4C5C]/30 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3.5 md:p-4 rounded-2xl bg-gradient-to-r from-[#002B49]/10 via-[#EA6A1E]/10 to-white border border-[#002B49]/30 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3">
-            <div className="p-2 rounded-xl bg-[#0F4C5C] text-white font-mono font-bold text-xs shrink-0 shadow-xs">
+            <div className="p-2 rounded-xl bg-[#002B49] text-white font-mono font-bold text-xs shrink-0 shadow-xs">
               {popOrigem.codigo}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C5C]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#002B49]">
                   Referência técnica originada do POP:
                 </span>
                 <Badge
@@ -183,7 +183,7 @@ export default function ConsultaModelosRegistro() {
                 {popOrigem.titulo}
               </h4>
               <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
-                <Clock className="w-3 h-3 text-[#FF8C42]" /> Quando registrar:{' '}
+                <Clock className="w-3 h-3 text-[#EA6A1E]" /> Quando registrar:{' '}
                 <strong className="text-slate-700 font-semibold">
                   {popOrigem.quandoRegistrar}
                 </strong>
@@ -195,10 +195,10 @@ export default function ConsultaModelosRegistro() {
             <Button
               size="sm"
               variant="outline"
-              className="text-xs font-bold text-[#0F4C5C] border-[#0F4C5C]/30 hover:bg-[#0F4C5C]/10 shrink-0 h-8 gap-1"
+              className="text-xs font-bold text-[#002B49] border-[#002B49]/30 hover:bg-[#002B49]/10 shrink-0 h-8 gap-1"
             >
               <span>Ver Diagnóstico & Risco do POP</span>
-              <ChevronRight className="w-3 h-3 text-[#FF8C42]" />
+              <ChevronRight className="w-3 h-3 text-[#EA6A1E]" />
             </Button>
           </Link>
         </div>
@@ -209,13 +209,12 @@ export default function ConsultaModelosRegistro() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-[#0F4C5C] text-white shadow-xs">
-                <FileCheck2 className="w-5 h-5" />
+              <span className="p-1.5 rounded-lg bg-[#002B49] text-white shadow-xs">
+                <FileSpreadsheet className="w-5 h-5" />
               </span>
-              <h1 className="text-xl md:text-2xl font-black text-[#0F4C5C] tracking-tight">
-                {modeloAtual.titulo}
-              </h1>
-            </div>
+              <h1 className="text-xl md:text-2xl font-black text-[#002B49] tracking-tight">
+                Modelos de Registro NeRo
+              </h1>            </div>
             <p className="text-xs md:text-sm text-slate-600 mt-1 max-w-3xl">
               {modeloAtual.subtitulo}
             </p>
@@ -250,7 +249,7 @@ export default function ConsultaModelosRegistro() {
                 onClick={() => handleMudarTipo(itemSlug)}
                 className={`px-3 py-1.5 rounded-xl font-semibold text-xs shrink-0 transition-all flex items-center gap-1.5 ${
                   isAtivo
-                    ? 'bg-[#0F4C5C] text-white shadow-xs'
+                    ? 'bg-[#002B49] text-white shadow-xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
                 }`}
               >
@@ -292,9 +291,9 @@ export default function ConsultaModelosRegistro() {
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200 shadow-xs bg-gradient-to-br from-[#0F4C5C]/5 to-amber-500/5">
+        <Card className="border-slate-200 shadow-xs bg-gradient-to-br from-[#002B49]/5 to-amber-500/5">
           <CardContent className="p-4 space-y-1.5 text-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C5C] block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#002B49] block">
               Normas Regulamentadoras
             </span>
             <div className="flex flex-wrap gap-1 pt-0.5">
@@ -400,7 +399,7 @@ export default function ConsultaModelosRegistro() {
                       onClick={() => setFiltroCategoriaChecklist('todas')}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-colors ${
                         filtroCategoriaChecklist === 'todas'
-                          ? 'bg-[#0F4C5C] text-white'
+                          ? 'bg-[#002B49] text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
@@ -415,7 +414,7 @@ export default function ConsultaModelosRegistro() {
                           onClick={() => setFiltroCategoriaChecklist(cat)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-colors ${
                             filtroCategoriaChecklist === cat
-                              ? 'bg-[#0F4C5C] text-white'
+                              ? 'bg-[#002B49] text-white'
                               : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                           }`}
                         >
@@ -434,7 +433,7 @@ export default function ConsultaModelosRegistro() {
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono font-bold text-[10px] px-2 py-0.5 rounded bg-[#0F4C5C]/10 text-[#0F4C5C]">
+                            <span className="font-mono font-bold text-[10px] px-2 py-0.5 rounded bg-[#002B49]/10 text-[#002B49]">
                               {item.norma}
                             </span>
                             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">
@@ -458,7 +457,7 @@ export default function ConsultaModelosRegistro() {
 
                         {item.descricaoAjuda && (
                           <div className="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-100 leading-relaxed flex items-start gap-1.5">
-                            <Info className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 mt-0.5" />
+                            <Info className="w-3.5 h-3.5 text-[#EA6A1E] shrink-0 mt-0.5" />
                             <span>
                               <strong>Critério técnico de aceitação:</strong> {item.descricaoAjuda}
                             </span>
@@ -477,7 +476,7 @@ export default function ConsultaModelosRegistro() {
       {/* FLUXO PASSO A PASSO OPERACIONAL DO MODELO */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <Sparkles className="w-5 h-5 text-[#FF8C42]" />
+          <Sparkles className="w-5 h-5 text-[#EA6A1E]" />
           <div>
             <h3 className="text-sm md:text-base font-bold text-slate-900">
               Passo a Passo Operacional Padronizado (Fluxo de Execução)
@@ -497,7 +496,7 @@ export default function ConsultaModelosRegistro() {
             >
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
-                  <span className="w-6 h-6 rounded-lg bg-[#0F4C5C] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                  <span className="w-6 h-6 rounded-lg bg-[#002B49] text-white flex items-center justify-center font-bold text-xs shrink-0">
                     {passo.ordem}
                   </span>
                   <span className="font-bold text-slate-900 text-xs leading-snug">
@@ -514,7 +513,7 @@ export default function ConsultaModelosRegistro() {
       {/* CAMPOS DE REFERÊNCIA EXIGIDOS NA ESTRUTURA DO REGISTRO */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <FileText className="w-5 h-5 text-[#0F4C5C]" />
+          <FileText className="w-5 h-5 text-[#002B49]" />
           <div>
             <h3 className="text-sm md:text-base font-bold text-slate-900">
               Estrutura de Dados e Evidências Exigidas

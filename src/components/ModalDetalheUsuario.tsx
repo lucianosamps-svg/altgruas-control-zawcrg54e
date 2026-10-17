@@ -86,6 +86,13 @@ export function ModalDetalheUsuario({
   const isCurrent = usuario.id === currentUserId
   const podeGerenciar = isAdmin || isGestor
 
+  const iniciais = (usuario.nome || usuario.email || 'U')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('')
+
   const construtoraVinculadaObj = usuario.construtoraId
     ? construtoras.find((c) => c.id === usuario.construtoraId)
     : undefined
@@ -223,15 +230,7 @@ export function ModalDetalheUsuario({
             <div>
               <DialogTitle className="text-lg font-bold text-[#002B49] flex items-center gap-2">
                 <span>{usuario.nome}</span>
-                {usuario.isCriador && (
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] text-[#EA6A1E] border-[#EA6A1E]/40"
-                  >
-                    Criador
-                  </Badge>
-                )}
-              </DialogTitle>{' '}
+              </DialogTitle>
               <DialogDescription className="text-xs text-slate-500">
                 Ficha de usuário para apoio à rastreabilidade de acessos e permissões.
               </DialogDescription>
@@ -411,7 +410,7 @@ export function ModalDetalheUsuario({
             <div className="p-3.5 bg-amber-50/70 rounded-2xl border border-amber-200/80 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                  <Building className="w-3.5 h-3.5 text-[#FF8C42]" />
+                  <Building className="w-3.5 h-3.5 text-[#EA6A1E]" />
                   Construtora Vinculada
                 </span>
                 {construtoraVinculadaObj && onNavegarParaConstrutora && (

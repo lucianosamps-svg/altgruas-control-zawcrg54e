@@ -14,7 +14,7 @@ export const QRCodeSVG: React.FC<QRCodeSVGProps> = ({
   value,
   size = 200,
   className = '',
-  fgColor = '#0F4C5C',
+  fgColor = '#002B49',
   bgColor = '#FFFFFF',
   includeMargin = true,
 }) => {

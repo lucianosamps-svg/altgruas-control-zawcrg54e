@@ -85,7 +85,7 @@ export default function Index() {
 
   // Dados para Gráfico Donut de Custo de Manutenção acumulado por Equipamento
   const chartCustosData = useMemo(() => {
-    const COLORS = ['#0F4C5C', '#FF8C42', '#2A9D8F', '#F4A261', '#9B5DE5', '#E76F51']
+    const COLORS = ['#002B49', '#EA6A1E', '#0A4B78', '#F59E0B', '#1E3A8A', '#D97706']
     const costMap: { [key: string]: number } = {}
 
     // Inicializa todos com zero
@@ -259,7 +259,7 @@ export default function Index() {
       {/* CABEÇALHO BOAS-VINDAS */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-[#0F4C5C] tracking-tight">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-[#002B49] tracking-tight">
             {profile?.nome ? `${profile.nome} 👋` : `Olá, ${primeiroNome} 👋`}
           </h2>
           <p className="text-xs md:text-sm text-slate-500 capitalize mt-0.5">{dataExtenso}</p>
@@ -272,7 +272,7 @@ export default function Index() {
           <Button
             asChild
             variant="outline"
-            className="border-slate-300 text-[#0F4C5C] hover:bg-slate-100"
+            className="border-slate-300 text-[#002B49] hover:bg-slate-100"
           >
             <Link to="/relatorios">Gerar Relatório</Link>
           </Button>
@@ -283,12 +283,12 @@ export default function Index() {
       {(isAdmin || isGestor) && <CompartilharAppCard />}
 
       {/* SEÇÃO RÁPIDA DE CAMPO (ITEM 8: EQUIPAMENTOS, ALERTAS CRÍTICOS E OCORRÊNCIAS NA PRIMEIRA TELA) */}
-      <div className="bg-gradient-to-br from-[#0F4C5C]/5 via-white to-slate-50 border border-[#0F4C5C]/20 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
+      <div className="bg-gradient-to-br from-[#002B49]/5 via-white to-slate-50 border border-[#002B49]/20 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FF8C42] animate-pulse" />
-              <h3 className="text-base md:text-lg font-black text-[#0F4C5C] tracking-tight">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#EA6A1E] animate-pulse" />
+              <h3 className="text-base md:text-lg font-black text-[#002B49] tracking-tight">
                 Painel de Campo & Prontidão Operacional
               </h3>
             </div>
@@ -303,7 +303,7 @@ export default function Index() {
               asChild
               variant="outline"
               size="sm"
-              className="text-xs font-semibold text-[#0F4C5C] border-slate-300 h-10 rounded-xl"
+              className="text-xs font-semibold text-[#002B49] border-slate-300 h-10 rounded-xl"
             >
               <Link to="/equipamentos">Ver Frota ({equipamentos.length})</Link>
             </Button>
@@ -324,7 +324,7 @@ export default function Index() {
                   <div
                     key={eq.id}
                     onClick={() => navigate(`/equipamentos/${eq.id}`)}
-                    className="p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#0F4C5C] hover:shadow-md transition-all cursor-pointer group flex items-start justify-between gap-3"
+                    className="p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#002B49] hover:shadow-md transition-all cursor-pointer group flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -348,7 +348,7 @@ export default function Index() {
                             : eq.status.replace(/_/g, ' ')}
                         </Badge>
                       </div>
-                      <p className="font-bold text-slate-900 text-xs mt-1.5 truncate group-hover:text-[#0F4C5C]">
+                      <p className="font-bold text-slate-900 text-xs mt-1.5 truncate group-hover:text-[#002B49]">
                         {eq.fabricante} {eq.modelo}
                       </p>
                       <p className="text-[11px] text-slate-500 mt-0.5 truncate">
@@ -372,7 +372,7 @@ export default function Index() {
                           <CheckCircle className="w-3.5 h-3.5" />
                         </span>
                       )}
-                      <span className="text-[10px] font-bold text-[#FF8C42] group-hover:underline">
+                      <span className="text-[10px] font-bold text-[#EA6A1E] group-hover:underline">
                         Ficha &rarr;
                       </span>
                     </div>
@@ -388,7 +388,7 @@ export default function Index() {
           <div className="pt-2 border-t border-slate-200/80">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <AlertCircle className="w-4 h-4 text-[#FF8C42]" />
+                <AlertCircle className="w-4 h-4 text-[#EA6A1E]" />
                 Ocorrências e Manutenções Recentes da Frota
               </span>
               <span className="text-[11px] text-slate-500">
@@ -429,7 +429,7 @@ export default function Index() {
           <div>
             <div className="flex items-center gap-2">
               <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-700">
-                <Clock className="w-5 h-5 text-[#FF8C42]" />
+                <Clock className="w-5 h-5 text-[#EA6A1E]" />
               </span>
               <h3 className="text-base md:text-lg font-black text-[#0D3B45] tracking-tight">
                 Próximas Pendências & Vencimentos (O Que Fazer Hoje)
@@ -513,7 +513,7 @@ export default function Index() {
                     >
                       <Link to={pend.link}>
                         <span>{pend.acaoLabel}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#FF8C42]" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[#EA6A1E]" />
                       </Link>
                     </Button>
                   </div>
@@ -533,13 +533,12 @@ export default function Index() {
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Frota Total
               </span>
-              <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-10 h-10 rounded-xl bg-[#002B49]/10 text-[#002B49] flex items-center justify-center group-hover:scale-110 transition-transform">
                 <Layers className="w-5 h-5" />
               </div>
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#0F4C5C]">{totalEquipamentos}</span>
-              <span className="text-xs font-medium text-slate-500">
+            <div className="mt-4 flex items-baseline justify-between">
+              <span className="text-3xl font-extrabold text-[#002B49]">{totalEquipamentos}</span>              <span className="text-xs font-medium text-slate-500">
                 {totalEquipamentos === 1 ? 'equipamento' : 'equipamentos'}
               </span>
             </div>
@@ -644,7 +643,7 @@ export default function Index() {
               </span>
             </div>
             <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold">
-              <Link to="/alertas" className="text-[#FF8C42] hover:underline flex items-center">
+              <Link to="/alertas" className="text-[#EA6A1E] hover:underline flex items-center">
                 Verificar central de alertas e controles
                 <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
               </Link>
@@ -657,7 +656,7 @@ export default function Index() {
       <Card className="border border-slate-200/90 shadow-sm rounded-3xl overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/60 border-b border-slate-200/80 py-4 px-6 flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="text-base font-bold text-[#0F4C5C] flex items-center gap-2">
+            <CardTitle className="text-base font-bold text-[#002B49] flex items-center gap-2">
               <Activity className="w-5 h-5 text-[#2A9D8F]" />
               Painel de Indicadores NeRo (Qualidade & Apoio à Rastreabilidade NR-18/35)
             </CardTitle>
@@ -670,7 +669,7 @@ export default function Index() {
             asChild
             variant="outline"
             size="sm"
-            className="text-xs font-semibold text-[#0F4C5C] border-slate-300 hover:bg-slate-100"
+            className="text-xs font-semibold text-[#002B49] border-slate-300 hover:bg-slate-100"
           >
             <Link to="/matriz-pop">Matriz POP NeRo &rarr;</Link>
           </Button>
@@ -686,7 +685,7 @@ export default function Index() {
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-[#0F4C5C]">
+                <span className="text-2xl font-black text-[#002B49]">
                   {kpisNero.totalInspecoes}
                 </span>
                 <span className="text-xs text-slate-500">
@@ -730,7 +729,7 @@ export default function Index() {
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-[#FF8C42]">
+                <span className="text-2xl font-black text-[#EA6A1E]">
                   {kpisNero.tempoMedioRespostaHoras}
                 </span>
                 <span className="text-xs text-slate-500">atendimento em campo</span>
@@ -750,7 +749,7 @@ export default function Index() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base font-bold text-[#0F4C5C]">
+                <CardTitle className="text-base font-bold text-[#002B49]">
                   Horímetro Acumulado por Equipamento
                 </CardTitle>
                 <CardDescription className="text-xs text-slate-500">
@@ -776,7 +775,7 @@ export default function Index() {
                   <Button
                     asChild
                     size="sm"
-                    className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs mt-2"
+                    className="bg-[#002B49] hover:bg-[#072433] text-white text-xs mt-2"
                   >
                     <Link to="/equipamentos">Cadastrar Equipamento</Link>
                   </Button>
@@ -802,7 +801,7 @@ export default function Index() {
                           return (
                             <div className="bg-white p-2.5 rounded-lg shadow-lg border border-slate-200 text-xs space-y-1">
                               <p className="font-bold text-slate-900">{data.nomeCompleto}</p>
-                              <p className="text-[#0F4C5C] font-semibold">
+                              <p className="text-[#002B49] font-semibold">
                                 Horas de uso: {data.horas}h
                               </p>
                             </div>
@@ -813,7 +812,7 @@ export default function Index() {
                     />
                     <Bar
                       dataKey="horas"
-                      fill="#0F4C5C"
+                      fill="#002B49"
                       radius={[6, 6, 0, 0]}
                       name="Horas de Operação"
                     />
@@ -829,7 +828,7 @@ export default function Index() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base font-bold text-[#0F4C5C]">
+                <CardTitle className="text-base font-bold text-[#002B49]">
                   Custo de Manutenção por Equipamento
                 </CardTitle>
                 <CardDescription className="text-xs text-slate-500">
@@ -892,8 +891,8 @@ export default function Index() {
       <Card className="border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden">
         <CardHeader className="bg-slate-50/50 border-b border-slate-200/70 py-4 px-6 flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="text-base font-bold text-[#0F4C5C] flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-[#FF8C42]" />
+            <CardTitle className="text-base font-bold text-[#002B49] flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-[#EA6A1E]" />
               Equipamentos com Pendências e Prazos Críticos
             </CardTitle>
             <CardDescription className="text-xs text-slate-500 mt-0.5">
@@ -904,10 +903,10 @@ export default function Index() {
             asChild
             variant="ghost"
             size="sm"
-            className="text-xs font-bold text-[#FF8C42] hover:text-[#E6782E] hover:bg-slate-100"
+            className="text-xs font-bold text-[#EA6A1E] hover:text-[#D55C15] hover:bg-slate-100"
           >
             <Link to="/equipamentos">
-              Ver todos os equipamentos <ChevronRight className="w-4 h-4 ml-1" />
+              Ver todos os equipamentos <ChevronRight className="w-4 h-4 ml-1 text-[#EA6A1E]" />
             </Link>
           </Button>
         </CardHeader>
@@ -945,7 +944,7 @@ export default function Index() {
                         onClick={() => navigate(`/equipamentos/${item.equipamentoId}`)}
                       >
                         <td className="py-3.5 px-6">
-                          <span className="font-bold text-slate-900 block group-hover:text-[#0F4C5C]">
+                          <span className="font-bold text-slate-900 block group-hover:text-[#002B49]">
                             {item.equipamentoNome}
                           </span>
                           <span className="text-[11px] text-slate-500">
@@ -985,7 +984,7 @@ export default function Index() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-[#0F4C5C] hover:bg-slate-200 text-xs font-semibold"
+                            className="text-[#002B49] hover:bg-slate-200 text-xs font-semibold"
                             onClick={(e) => {
                               e.stopPropagation()
                               navigate(`/equipamentos/${item.equipamentoId}`)
