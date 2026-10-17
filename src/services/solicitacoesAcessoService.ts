@@ -78,25 +78,28 @@ export async function criarSolicitacaoAcesso(
       return { ok: false, error: 'Informe o nome da sua empresa/construtora.' }
     }
 
-    // 4. Inserção na tabela solicitacoes_acesso (status inicial forçado 'pendente')
-    const { data, error } = await supabase
-      .from('solicitacoes_acesso')
-      .insert({
-        nome: nomeLimpo,
-        email: emailLimpo,
-        telefone: telefoneLimpo,
-        empresa: empresaLimpa,
-        obra: params.obra?.trim() || null,
-        papel_pretendido: params.papelPretendido,
-        observacao: params.observacao?.trim() || null,
-        status: 'pendente',
-      })
-      .select('id')
-      .single()
+    // 4. Inserção na tabela solicitacoes_acesso
+    // Não encadeamos .select('id') porque a leitura (SELECT) é restrita a admin/gestor interno.
+    // Em Postgres RLS, um INSERT com RETURNING/SELECT requer política de SELECT para a linha inserida;
+    // usuários públicos/anônimos não têm permissão de leitura por segurança e privacidade.
+    const { error } = await supabase.from('solicitacoes_acesso').insert({
+      nome: nomeLimpo,
+      email: emailLimpo,
+      telefone: telefoneLimpo,
+      empresa: empresaLimpa,
+      obra: params.obra?.trim() || null,
+      papel_pretendido: params.papelPretendido,
+      observacao: params.observacao?.trim() || null,
+      status: 'pendente',
+    })
 
     if (error) {
       console.error('Erro ao registrar solicitação de acesso:', error)
-      return { ok: false, error: error.message || 'Erro ao registrar solicitação.' }
+      // Tradução amigável caso ocorra erro inesperado
+      const msgAmigavel = error.message?.includes('violates row-level security policy')
+        ? 'Não foi possível registrar sua solicitação no momento. Entre em contato direto com o Plantão AltGruas.'
+        : error.message || 'Erro ao registrar solicitação.'
+      return { ok: false, error: msgAmigavel }
     }
 
     // Registra carimbo de envio para rate limit
@@ -108,7 +111,6 @@ export async function criarSolicitacaoAcesso(
 
     // 5. Dispara notificação assíncrona para a equipe AltGruas (Edge Function + Alerta)
     dispararNotificacaoNovaSolicitacaoAcesso({
-      solicitacaoId: data.id,
       nome: nomeLimpo,
       email: emailLimpo,
       telefone: telefoneLimpo,
@@ -121,7 +123,7 @@ export async function criarSolicitacaoAcesso(
       console.warn('Falha silenciosa ao notificar solicitação de acesso:', err)
     })
 
-    return { ok: true, id: data.id }
+    return { ok: true }
   } catch (err: any) {
     console.error('Exceção ao criar solicitação de acesso:', err)
     return { ok: false, error: err?.message || 'Falha de conexão ao enviar solicitação.' }
@@ -133,7 +135,7 @@ export async function criarSolicitacaoAcesso(
  * NUNCA envia e-mail ao solicitante.
  */
 export async function dispararNotificacaoNovaSolicitacaoAcesso(payload: {
-  solicitacaoId: string
+  solicitacaoId?: string
   nome: string
   email: string
   telefone: string
