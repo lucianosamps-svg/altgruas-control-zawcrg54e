@@ -27,12 +27,22 @@ import { useAuth } from '@/hooks/use-auth'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { BannerComercialPortal } from '@/components/portal/BannerComercialPortal'
 
 export default function PortalDashboard() {
   const navigate = useNavigate()
   const location = useLocation()
   const { equipamentos, obras, alertasAtivos, construtoras } = useApp()
   const { profile } = useAuth()
+
+  // O banner comercial aparece APENAS para o perfil de gestor da construtora
+  // Conforme requisito: "Aparece na Home do portal da construtora APENAS para o usuário com perfil de gestor da construtora (não para demais perfis do portal)"
+  const isGestorConstrutora = useMemo(() => {
+    if (!profile?.papel) return false
+    // Checagem se perfil é 'construtora' e não um perfil restrito/operador
+    // Na taxonomia de perfis: 'construtora' é o perfil padrão da construtora com acesso de gestão
+    return profile.papel === 'construtora'
+  }, [profile?.papel])
 
   // Se a rota tiver hash #obras, rolar suavemente até a seção
   useEffect(() => {
@@ -88,6 +98,9 @@ export default function PortalDashboard() {
 
   return (
     <div className="space-y-8 animate-fade-in">
+      {/* BANNER COMERCIAL: Apenas para perfil de gestor da construtora */}
+      {isGestorConstrutora && <BannerComercialPortal />}
+
       {/* CABEÇALHO DO PORTAL DO CLIENTE */}
       <div className="bg-gradient-to-r from-[#0F4C5C] to-[#176B82] rounded-3xl p-6 md:p-8 text-white shadow-lg relative overflow-hidden">
         <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none" />

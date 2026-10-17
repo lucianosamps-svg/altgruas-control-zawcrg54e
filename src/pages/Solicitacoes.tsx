@@ -145,6 +145,16 @@ export default function Solicitacoes() {
     () => solicitacoes.filter((s) => s.tipoFluxo === 'orcamento').length,
     [solicitacoes],
   )
+  const totalCotacoes = useMemo(
+    () =>
+      solicitacoes.filter(
+        (s) =>
+          s.tipo === 'cotacao_comercial' ||
+          s.tipoFluxo === 'cotacao_comercial' ||
+          s.origem === 'area_comercial_portal',
+      ).length,
+    [solicitacoes],
+  )
   const totalUrgentes = useMemo(
     () => solicitacoes.filter((s) => s.urgencia === 'urgente' && s.status !== 'concluida').length,
     [solicitacoes],
@@ -240,7 +250,7 @@ export default function Solicitacoes() {
       </div>
 
       {/* CHIPS DE CONTADORES E RESUMO */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
         {/* Novas / Recebidas */}
         <button
           onClick={() => setFiltroStatus(filtroStatus === 'recebida' ? 'todos' : 'recebida')}
@@ -314,6 +324,25 @@ export default function Solicitacoes() {
           <p className="text-[10px] text-slate-400 mt-0.5">Sem contrato</p>
         </button>
 
+        {/* Cotação Comercial */}
+        <button
+          onClick={() =>
+            setFiltroFluxo(filtroFluxo === 'cotacao_comercial' ? 'todos' : 'cotacao_comercial')
+          }
+          className={`p-3.5 rounded-2xl border text-left transition-all ${
+            filtroFluxo === 'cotacao_comercial'
+              ? 'border-orange-500 bg-orange-100 ring-2 ring-orange-400 shadow-sm'
+              : 'border-orange-200 bg-orange-50/50 hover:bg-orange-50'
+          }`}
+        >
+          <span className="text-xs text-orange-800 font-bold mb-1 block flex items-center justify-between">
+            <span>Cotações</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+          </span>
+          <p className="text-2xl font-black text-orange-800">{totalCotacoes}</p>
+          <p className="text-[10px] text-orange-600 font-medium mt-0.5">Área Comercial</p>
+        </button>
+
         {/* Urgentes */}
         <button
           onClick={() => setFiltroUrgencia(filtroUrgencia === 'urgente' ? 'todos' : 'urgente')}
@@ -384,6 +413,7 @@ export default function Solicitacoes() {
                 <SelectItem value="todos">Todos os Fluxos</SelectItem>
                 <SelectItem value="ordem_servico">Ordem de Serviço (Contrato)</SelectItem>
                 <SelectItem value="orcamento">Orçamento (Sem Contrato)</SelectItem>
+                <SelectItem value="cotacao_comercial">Cotação Comercial (Frota / Venda)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -472,8 +502,15 @@ export default function Solicitacoes() {
                           {tipoInfo.label}
                         </Badge>
 
-                        {/* Badge de Orçamento (Decisão 1 e requisito B) */}
-                        {sol.tipoFluxo === 'orcamento' ? (
+                        {/* Badge de Fluxo: Cotação Comercial vs Orçamento vs Ordem de Serviço */}
+                        {sol.tipo === 'cotacao_comercial' ||
+                        sol.tipoFluxo === 'cotacao_comercial' ||
+                        sol.origem === 'area_comercial_portal' ? (
+                          <Badge className="bg-orange-100 text-orange-900 border-orange-300 font-bold text-xs flex items-center gap-1 ring-1 ring-orange-400">
+                            <DollarSign className="w-3 h-3 text-orange-700" />
+                            Cotação Comercial
+                          </Badge>
+                        ) : sol.tipoFluxo === 'orcamento' ? (
                           <Badge className="bg-amber-100 text-amber-900 border-amber-300 font-bold text-xs flex items-center gap-1">
                             <DollarSign className="w-3 h-3 text-amber-700" />
                             Orçamento (Sem Contrato)
@@ -526,16 +563,26 @@ export default function Solicitacoes() {
 
                       <div>
                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                          Equipamento Alvo
+                          {sol.tipo === 'cotacao_comercial' || sol.tipoFluxo === 'cotacao_comercial'
+                            ? 'Interesse Comercial'
+                            : 'Equipamento Alvo'}
                         </span>
                         <p className="font-bold text-slate-800 text-sm mt-0.5">
-                          {sol.equipamentoModelo || 'Não vinculado a equipamento específico'}
+                          {sol.interesseComercial ||
+                            sol.equipamentoModelo ||
+                            (sol.tipo === 'cotacao_comercial'
+                              ? 'Consulta de Frota'
+                              : 'Não vinculado a equipamento específico')}
                         </p>
-                        {sol.equipamentoSerie && (
+                        {sol.equipamentoSerie ? (
                           <p className="font-mono text-[11px] text-slate-500">
                             Série: {sol.equipamentoSerie}
                           </p>
-                        )}
+                        ) : sol.contatoTelefone ? (
+                          <p className="text-[11px] text-orange-700 font-semibold flex items-center gap-1">
+                            <Phone className="w-3 h-3" /> {sol.contatoTelefone}
+                          </p>
+                        ) : null}
                       </div>
 
                       <div>

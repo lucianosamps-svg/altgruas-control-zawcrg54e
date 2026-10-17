@@ -1,8 +1,8 @@
 {
   "_versions": {
-    "admin-create-user": 49,
-    "admin-confirm-user": 18,
-    "admin-delete-user": 4,
-    "notificar-solicitacao-servico": 2
+    "admin-create-user": 52,
+    "admin-confirm-user": 21,
+    "admin-delete-user": 7,
+    "notificar-solicitacao-servico": 5
   }
 }

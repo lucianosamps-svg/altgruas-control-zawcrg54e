@@ -15,6 +15,9 @@ export interface CriarSolicitacaoParams {
   fotoUrl?: string
   urgencia: UrgenciaSolicitacao
   tipoFluxo?: TipoFluxoSolicitacao
+  origem?: string
+  contatoTelefone?: string
+  interesseComercial?: string
   solicitanteNome?: string
   solicitanteEmail?: string
 }
@@ -69,6 +72,9 @@ export async function carregarSolicitacoesServico(): Promise<SolicitacaoServico[
         urgencia: row.urgencia,
         status: row.status,
         tipoFluxo: row.tipo_fluxo || 'ordem_servico',
+        origem: row.origem || undefined,
+        contatoTelefone: row.contato_telefone || undefined,
+        interesseComercial: row.interesse_comercial || undefined,
         respostaOrcamento: row.resposta_orcamento || undefined,
         valorOrcamento:
           row.valor_orcamento !== null && row.valor_orcamento !== undefined
@@ -111,6 +117,9 @@ export async function criarSolicitacaoServico(
       urgencia: params.urgencia,
       status: 'recebida',
       tipo_fluxo: params.tipoFluxo || 'ordem_servico',
+      origem: params.origem || 'portal_servicos',
+      contato_telefone: params.contatoTelefone || null,
+      interesse_comercial: params.interesseComercial || null,
       recebida_em: new Date().toISOString(),
       solicitante_id: currentUser?.id || null,
       solicitante_nome:
@@ -150,6 +159,9 @@ export async function criarSolicitacaoServico(
       urgencia: data.urgencia,
       status: data.status,
       tipoFluxo: data.tipo_fluxo || 'ordem_servico',
+      origem: data.origem || undefined,
+      contatoTelefone: data.contato_telefone || undefined,
+      interesseComercial: data.interesse_comercial || undefined,
       respostaOrcamento: data.resposta_orcamento || undefined,
       valorOrcamento: data.valor_orcamento !== null ? Number(data.valor_orcamento) : undefined,
       eventoId: data.evento_id || undefined,
@@ -241,6 +253,9 @@ export async function atualizarStatusSolicitacao(
       urgencia: data.urgencia,
       status: data.status,
       tipoFluxo: data.tipo_fluxo || 'ordem_servico',
+      origem: data.origem || undefined,
+      contatoTelefone: data.contato_telefone || undefined,
+      interesseComercial: data.interesse_comercial || undefined,
       respostaOrcamento: data.resposta_orcamento || undefined,
       valorOrcamento: data.valor_orcamento !== null ? Number(data.valor_orcamento) : undefined,
       eventoId: data.evento_id || undefined,
@@ -290,6 +305,9 @@ export async function dispararNotificacaoNovaSolicitacao(
         tipo: solicitacao.tipo,
         urgencia: solicitacao.urgencia,
         tipoFluxo: solicitacao.tipoFluxo,
+        origem: solicitacao.origem,
+        contatoTelefone: solicitacao.contatoTelefone,
+        interesseComercial: solicitacao.interesseComercial,
         descricao: solicitacao.descricao,
         construtoraNome: solicitacao.construtoraNome || 'Construtora Cliente',
         equipamentoModelo: solicitacao.equipamentoModelo || 'Equipamento não especificado',

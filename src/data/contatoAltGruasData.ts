@@ -62,6 +62,11 @@ export const TIPOS_SOLICITACAO_MAP: Record<
     descricao: 'Inspeção preliminar, validação de base, laudo pericial ou teste de carga',
     badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
   },
+  cotacao_comercial: {
+    label: 'Cotação Comercial',
+    descricao: 'Consulta de ampliação ou renovação de frota (gruas e elevadores de cremalheira)',
+    badgeColor: 'bg-orange-100 text-orange-800 border-orange-300',
+  },
 }
 
 export const STATUS_SOLICITACAO_MAP: Record<

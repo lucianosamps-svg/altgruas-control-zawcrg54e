@@ -255,12 +255,13 @@ export type TipoSolicitacaoServico =
   | 'ascensao'
   | 'montagem_desmontagem'
   | 'vistoria'
+  | 'cotacao_comercial'
 
 export type UrgenciaSolicitacao = 'baixa' | 'normal' | 'urgente'
 
 export type StatusSolicitacao = 'recebida' | 'agendada' | 'em_execucao' | 'concluida'
 
-export type TipoFluxoSolicitacao = 'ordem_servico' | 'orcamento'
+export type TipoFluxoSolicitacao = 'ordem_servico' | 'orcamento' | 'cotacao_comercial'
 
 export interface SolicitacaoServico {
   id: string
@@ -276,6 +277,9 @@ export interface SolicitacaoServico {
   urgencia: UrgenciaSolicitacao
   status: StatusSolicitacao
   tipoFluxo: TipoFluxoSolicitacao
+  origem?: string
+  contatoTelefone?: string
+  interesseComercial?: string
   respostaOrcamento?: string
   valorOrcamento?: number
   eventoId?: string
