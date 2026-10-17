@@ -703,18 +703,24 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
 
     // Verificação de restrições da Política de Uso (Modo Demonstração / Somente Leitura)
     if (selectedObra?.construtoraId) {
-      const constrObra = construtoras.find((c) => c.id === selectedObra.construtoraId)
-      if (constrObra) {
-        const { avaliarStatusConstrutora, CONTATO_PLANTAO_ALTGRUAS } =
-          await import('@/services/politicaUsoService')
-        const status = avaliarStatusConstrutora(constrObra)
-        if (!status.permiteNovosRegistros) {
-          toast.error(
-            `Modo Somente Leitura ativo: o período de demonstração desta conta expirou. Novos registros estão bloqueados. Consulte ou exporte o histórico, ou fale com o ${CONTATO_PLANTAO_ALTGRUAS.textoContato} para liberar a conta plena.`,
-            { duration: 8000 },
-          )
-          return
+      try {
+        const { carregarConstrutoras } = await import('@/services/prontuarioService')
+        const listaConstrutoras = await carregarConstrutoras()
+        const constrObra = listaConstrutoras.find((c) => c.id === selectedObra.construtoraId)
+        if (constrObra) {
+          const { avaliarStatusConstrutora, CONTATO_PLANTAO_ALTGRUAS } =
+            await import('@/services/politicaUsoService')
+          const status = avaliarStatusConstrutora(constrObra)
+          if (!status.permiteNovosRegistros) {
+            toast.error(
+              `Modo Somente Leitura ativo: o período de demonstração desta conta expirou. Novos registros estão bloqueados. Consulte ou exporte o histórico, ou fale com o ${CONTATO_PLANTAO_ALTGRUAS.textoContato} para liberar a conta plena.`,
+              { duration: 8000 },
+            )
+            return
+          }
         }
+      } catch (err) {
+        console.warn('Erro ao avaliar status da construtora no registro:', err)
       }
     }
 

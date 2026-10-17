@@ -23,6 +23,7 @@ import {
   Clock,
   ShieldAlert,
   Layers,
+  Sparkles,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'

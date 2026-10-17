@@ -68,11 +68,6 @@ export default function PortalDashboard() {
     profile?.construtoraNome ||
     (profile?.construtoraId ? 'Sua Construtora' : 'Construtora Parceira')
 
-  // Avaliação da política de uso
-  const estadoDemo = useMemo(() => {
-    return avaliarStatusConstrutora(construtoraVinculada, meusEquipamentos.length)
-  }, [construtoraVinculada, meusEquipamentos.length])
-
   // Obras da construtora
   const minhasObras = useMemo(() => {
     if (!profile?.construtoraId) return obras
@@ -85,6 +80,11 @@ export default function PortalDashboard() {
   const meusEquipamentos = useMemo(() => {
     return equipamentos.filter((eq) => obrasIds.has(eq.obraId))
   }, [equipamentos, obrasIds])
+
+  // Avaliação da política de uso
+  const estadoDemo = useMemo(() => {
+    return avaliarStatusConstrutora(construtoraVinculada, meusEquipamentos.length)
+  }, [construtoraVinculada, meusEquipamentos.length])
 
   const meusEquipamentosIds = useMemo(
     () => new Set(meusEquipamentos.map((e) => e.id)),
