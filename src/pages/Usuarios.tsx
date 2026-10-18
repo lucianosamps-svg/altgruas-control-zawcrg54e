@@ -67,7 +67,14 @@ import { ModalDetalhesConstrutora } from '@/components/ModalDetalhesConstrutora'
 import { ModalConviteUsuario, ConviteUsuarioTarget } from '@/components/ModalConviteUsuario'
 
 export default function Usuarios() {
-  const { profile, isAdmin, isGestor, canManageUsers, canManageFleet } = useAuth()
+  const {
+    profile,
+    isAdmin,
+    isGestor,
+    canManageUsers,
+    canManageFleet,
+    canAprovarSolicitacoesUsuariosEmpresa,
+  } = useAuth()
   const {
     construtoras,
     obras,
@@ -1648,17 +1655,19 @@ export default function Usuarios() {
 
                         {canManageFleet && (
                           <div className="flex items-center gap-1.5 self-end sm:self-auto flex-wrap justify-end">
-                            {/* Botão Novo Usuário vinculado diretamente a esta construtora (Apenas Admin/Gestor) */}
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleAbrirModalNovoParaConstrutora(c)}
-                              className="border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-400 font-bold text-xs h-8 px-2.5 gap-1"
-                              title={`Cadastrar novo usuário vinculado à construtora ${c.nome}`}
-                            >
-                              <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>Novo Usuário</span>
-                            </Button>
+                            {/* Botão Novo Usuário vinculado diretamente a esta construtora (Apenas Admin/Gestor com permissão de usuários) */}
+                            {canManageUsers && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleAbrirModalNovoParaConstrutora(c)}
+                                className="border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-400 font-bold text-xs h-8 px-2.5 gap-1"
+                                title={`Cadastrar novo usuário vinculado à construtora ${c.nome}`}
+                              >
+                                <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Novo Usuário</span>
+                              </Button>
+                            )}
 
                             <Button
                               variant="outline"

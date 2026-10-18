@@ -53,7 +53,8 @@ import { toast } from 'sonner'
 
 export default function PortalSolicitacoes() {
   const { equipamentos, obras, construtoras, solicitacoes, adicionarSolicitacao } = useApp()
-  const { profile, user } = useAuth()
+  const { profile, user, canSolicitarAtendimento, canSolicitarServico } = useAuth()
+  const podeCriarSolicitacao = canSolicitarAtendimento || canSolicitarServico
 
   // Construtora vinculada
   const construtoraVinculada = useMemo(() => {
@@ -208,27 +209,29 @@ export default function PortalSolicitacoes() {
           </p>
         </div>
 
-        <Button
-          onClick={() => setMostrarFormulario(!mostrarFormulario)}
-          className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-10 px-4 rounded-xl shadow-md flex items-center gap-2 self-start sm:self-auto min-h-[48px]"
-        >
-          {mostrarFormulario ? (
-            <>
-              <X className="w-4 h-4" /> Cancelar Formulário
-            </>
-          ) : (
-            <>
-              <PlusCircle className="w-4 h-4" /> Nova Solicitação
-            </>
-          )}
-        </Button>
+        {podeCriarSolicitacao && (
+          <Button
+            onClick={() => setMostrarFormulario(!mostrarFormulario)}
+            className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-10 px-4 rounded-xl shadow-md flex items-center gap-2 self-start sm:self-auto min-h-[48px]"
+          >
+            {mostrarFormulario ? (
+              <>
+                <X className="w-4 h-4" /> Cancelar Formulário
+              </>
+            ) : (
+              <>
+                <PlusCircle className="w-4 h-4" /> Nova Solicitação
+              </>
+            )}
+          </Button>
+        )}
       </div>
 
       {/* BLOCO DE CONTATO FIXO ALTGRUAS (DECISÃO 3 DO USUÁRIO) */}
       <CardContatoFixoAltGruas />
 
-      {/* FORMULÁRIO DE NOVA SOLICITAÇÃO (QUANDO ABERTO) */}
-      {mostrarFormulario && (
+      {/* FORMULÁRIO DE NOVA SOLICITAÇÃO (QUANDO ABERTO E PERMITIDO) */}
+      {podeCriarSolicitacao && mostrarFormulario && (
         <Card className="border-2 border-[#FF8C42]/40 shadow-xl rounded-3xl overflow-hidden bg-white animate-in fade-in slide-in-from-top-4 duration-300">
           <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50 border-b border-orange-100 p-6">
             <div className="flex items-center justify-between">
@@ -572,7 +575,9 @@ export default function PortalSolicitacoes() {
             <h4 className="text-base font-bold text-slate-800">Nenhuma solicitação encontrada</h4>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
               {minhasSolicitacoes.length === 0
-                ? 'Sua construtora ainda não enviou solicitações de serviço. Clique no botão "Nova Solicitação" acima para programar intervenções ou orçamentos.'
+                ? podeCriarSolicitacao
+                  ? 'Sua construtora ainda não enviou solicitações de serviço. Clique no botão "Nova Solicitação" acima para programar intervenções ou orçamentos.'
+                  : 'Sua construtora não possui solicitações registradas no momento. A criação de novas ordens é restrita aos responsáveis pela gestão técnica e contratual da obra.'
                 : 'Nenhuma solicitação atende aos filtros selecionados acima.'}
             </p>
           </div>

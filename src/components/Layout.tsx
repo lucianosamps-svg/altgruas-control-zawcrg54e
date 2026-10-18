@@ -78,6 +78,7 @@ export default function Layout({ children }: LayoutProps) {
     isConstrutora,
     isOperadorOuSinaleiro,
     canRegistrarEventos,
+    canRegistrarServicoEvento,
     canAcessarMatrizPop,
     canAcessarPainelSolicitacoes,
     perfilEfetivoId,
@@ -755,7 +756,7 @@ export default function Layout({ children }: LayoutProps) {
             )}
 
             {/* Botão Registrar Serviço Desktop */}
-            {canRegistrarEventos && (
+            {canRegistrarServicoEvento && (
               <Button
                 onClick={() => abrirModalRegistro()}
                 className="hidden sm:inline-flex bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-9 px-3.5 rounded-lg shadow-sm"
@@ -807,7 +808,7 @@ export default function Layout({ children }: LayoutProps) {
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
               <span className="text-slate-500 font-bold">&bull;</span>
-              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.70 (v2)</span>
+              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.72 (v2)</span>
             </div>
           </div>
           {/* Seção 11 da Política de Uso (VERBATIM) */}
@@ -829,7 +830,7 @@ export default function Layout({ children }: LayoutProps) {
       </div>
 
       {/* FAB MOBILE (≤640px) - Apenas para técnicos habilitados (manutenção, gestor, admin) */}
-      {canRegistrarEventos && (
+      {canRegistrarServicoEvento && (
         <div className="fixed bottom-6 right-6 z-40 sm:hidden">
           <button
             onClick={() => abrirModalRegistro()}

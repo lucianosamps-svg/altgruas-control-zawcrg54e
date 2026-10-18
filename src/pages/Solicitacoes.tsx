@@ -76,7 +76,16 @@ export default function Solicitacoes() {
     atualizarStatusSolicitacaoContext,
     removerSolicitacao,
   } = useApp()
-  const { profile, user, isAdmin, isGestor } = useAuth()
+  const {
+    profile,
+    user,
+    isAdmin,
+    isGestor,
+    canManageUsers,
+    canAprovarSolicitacoesUsuariosEmpresa,
+  } = useAuth()
+  const podeAprovarAcessos =
+    canAprovarSolicitacoesUsuariosEmpresa || canManageUsers || isAdmin || isGestor
   const [searchParams, setSearchParams] = useSearchParams()
 
   // Aba selecionada: 'servico' (padrão) ou 'acesso' (Fila de Solicitações de Acesso ao App)
@@ -279,7 +288,7 @@ export default function Solicitacoes() {
             </div>
           )}
 
-          {totalAcessosPendentes > 0 && abaAtiva !== 'acesso' && (
+          {podeAprovarAcessos && totalAcessosPendentes > 0 && abaAtiva !== 'acesso' && (
             <button
               onClick={() => handleTrocarAba('acesso')}
               className="bg-amber-50 border-2 border-amber-400 text-amber-900 px-3.5 py-2 rounded-2xl flex items-center gap-2 text-xs font-bold shadow-sm hover:bg-amber-100 transition-colors"
@@ -306,29 +315,31 @@ export default function Solicitacoes() {
           <span>Solicitações de Serviço & Cotações ({solicitacoes.length})</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => handleTrocarAba('acesso')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all relative ${
-            abaAtiva === 'acesso'
-              ? 'bg-[#0F4C5C] text-white shadow-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          <UserPlus className="w-4 h-4" />
-          <span>Fila de Acessos ao App</span>
-          {totalAcessosPendentes > 0 && (
-            <span
-              className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
-                abaAtiva === 'acesso'
-                  ? 'bg-[#FF8C42] text-white'
-                  : 'bg-amber-500 text-white animate-pulse'
-              }`}
-            >
-              {totalAcessosPendentes}
-            </span>
-          )}
-        </button>
+        {podeAprovarAcessos && (
+          <button
+            type="button"
+            onClick={() => handleTrocarAba('acesso')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all relative ${
+              abaAtiva === 'acesso'
+                ? 'bg-[#0F4C5C] text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>Fila de Acessos ao App</span>
+            {totalAcessosPendentes > 0 && (
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                  abaAtiva === 'acesso'
+                    ? 'bg-[#FF8C42] text-white'
+                    : 'bg-amber-500 text-white animate-pulse'
+                }`}
+              >
+                {totalAcessosPendentes}
+              </span>
+            )}
+          </button>
+        )}
       </div>
 
       {/* RENDERIZAÇÃO CONDICIONAL DA ABA SELECIONADA */}
@@ -642,7 +653,7 @@ export default function Solicitacoes() {
                             <span>
                               Recebida em {new Date(sol.recebidaEm).toLocaleString('pt-BR')}
                             </span>
-                            {(isAdmin || isGestor) && (
+                            {(isAdmin || isGestor || canManageUsers) && (
                               <Button
                                 variant="ghost"
                                 size="icon"

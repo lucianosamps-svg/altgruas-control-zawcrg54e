@@ -53,7 +53,9 @@ import { toast } from 'sonner'
 export default function EquipamentoDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { canRegistrarEventos } = useAuth()
+  const { canRegistrarEventos, canRegistrarServicoEvento, canRegistrarChecklistPreOp } = useAuth()
+  const podeRegistrarQualquerEvento =
+    canRegistrarServicoEvento || canRegistrarChecklistPreOp || canRegistrarEventos
   const {
     getEquipamentoById,
     getObraById,
@@ -194,7 +196,7 @@ export default function EquipamentoDetalhe() {
         >
           <ArrowLeft className="w-4 h-4" /> Voltar para Frota
         </Link>
-        {canRegistrarEventos && (
+        {podeRegistrarQualquerEvento && (
           <Button
             onClick={() => setModalEventoOpen(true)}
             className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 shadow-md"
@@ -324,7 +326,7 @@ export default function EquipamentoDetalhe() {
               Linha do tempo cronológica com rastreabilidade total de manutenções, laudos e
               intervenções.
             </p>
-            {canRegistrarEventos && (
+            {podeRegistrarQualquerEvento && (
               <Button
                 size="sm"
                 onClick={() => setModalEventoOpen(true)}

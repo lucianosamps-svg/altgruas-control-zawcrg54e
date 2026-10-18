@@ -62,7 +62,15 @@ import { useAuth } from '@/hooks/use-auth'
 import { useApp } from '@/context/AppContext'
 
 export function SecaoSolicitacoesAcesso() {
-  const { profile, user, isAdmin } = useAuth()
+  const {
+    profile,
+    user,
+    isAdmin,
+    isGestor,
+    canManageUsers,
+    canAprovarSolicitacoesUsuariosEmpresa,
+  } = useAuth()
+  const podeAprovar = canAprovarSolicitacoesUsuariosEmpresa || canManageUsers || isAdmin || isGestor
   const { construtoras } = useApp()
 
   const [solicitacoes, setSolicitacoes] = useState<SolicitacaoAcesso[]>([])
@@ -628,45 +636,47 @@ export function SecaoSolicitacoesAcesso() {
                             </Button>
                           </div>
                         ) : (
-                          <>
-                            {/* Ação 1: Aprovar e Criar Usuário Direto */}
-                            <Button
-                              type="button"
-                              size="sm"
-                              onClick={() => handleAprovarECriar(sol)}
-                              className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs gap-1.5 shadow-sm"
-                            >
-                              <UserPlus className="w-3.5 h-3.5 text-white" />
-                              <span>Aprovar e Criar Usuário</span>
-                            </Button>
-
-                            {/* Ação 2: Enviar como Convite */}
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleEnviarComoConvite(sol)}
-                              className="border-[#002B49]/30 text-[#002B49] hover:bg-[#002B49]/10 font-bold text-xs gap-1.5"
-                              title="Gera convite oficial via WhatsApp/cópia com senha padrão 123456"
-                            >
-                              <Share2 className="w-3.5 h-3.5 text-[#EA6A1E]" />
-                              <span>Enviar como Convite</span>
-                            </Button>
-
-                            {/* Ação 3: Recusar */}
-                            {!isRecusada && (
+                          podeAprovar && (
+                            <>
+                              {/* Ação 1: Aprovar e Criar Usuário Direto */}
                               <Button
                                 type="button"
-                                variant="ghost"
                                 size="sm"
-                                onClick={() => handleAbrirRecusa(sol)}
-                                className="text-rose-600 hover:text-rose-800 hover:bg-rose-50 font-semibold text-xs gap-1"
+                                onClick={() => handleAprovarECriar(sol)}
+                                className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs gap-1.5 shadow-sm"
                               >
-                                <XCircle className="w-3.5 h-3.5" />
-                                <span>Recusar</span>
+                                <UserPlus className="w-3.5 h-3.5 text-white" />
+                                <span>Aprovar e Criar Usuário</span>
                               </Button>
-                            )}
-                          </>
+
+                              {/* Ação 2: Enviar como Convite */}
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleEnviarComoConvite(sol)}
+                                className="border-[#002B49]/30 text-[#002B49] hover:bg-[#002B49]/10 font-bold text-xs gap-1.5"
+                                title="Gera convite oficial via WhatsApp/cópia com senha padrão 123456"
+                              >
+                                <Share2 className="w-3.5 h-3.5 text-[#EA6A1E]" />
+                                <span>Enviar como Convite</span>
+                              </Button>
+
+                              {/* Ação 3: Recusar */}
+                              {!isRecusada && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleAbrirRecusa(sol)}
+                                  className="text-rose-600 hover:text-rose-800 hover:bg-rose-50 font-semibold text-xs gap-1"
+                                >
+                                  <XCircle className="w-3.5 h-3.5" />
+                                  <span>Recusar</span>
+                                </Button>
+                              )}
+                            </>
+                          )
                         )}
                       </div>
                     </div>

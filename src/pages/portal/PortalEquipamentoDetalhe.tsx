@@ -39,7 +39,14 @@ export default function PortalEquipamentoDetalhe() {
     getFotosByEquipamento,
     alertasAtivos,
   } = useApp()
-  const { profile } = useAuth()
+  const {
+    profile,
+    canSolicitarAtendimento,
+    canSolicitarServico,
+    canSolicitarCotacao,
+    canAcessarModulo,
+  } = useAuth()
+  const podeSolicitarServico = canSolicitarAtendimento || canSolicitarServico
 
   const equipamento = getEquipamentoById(id || '')
   const obra = equipamento ? getObraById(equipamento.obraId) : undefined
@@ -110,6 +117,32 @@ export default function PortalEquipamentoDetalhe() {
           <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-bold text-xs gap-1">
             <Eye className="w-3.5 h-3.5" /> Modo Consulta · Construtora
           </Badge>
+
+          {podeSolicitarServico && (
+            <Button
+              asChild
+              size="sm"
+              className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-8 shadow-sm"
+            >
+              <Link to="/portal/solicitacoes">
+                <Wrench className="w-3.5 h-3.5 mr-1.5" /> Solicitar Serviço
+              </Link>
+            </Button>
+          )}
+
+          {canSolicitarCotacao && (
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="border-orange-300 text-orange-800 hover:bg-orange-50 font-bold text-xs h-8 shadow-sm"
+            >
+              <Link to="/portal/solicitacoes?tipo=orcamento">
+                <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[#FF8C42]" /> Solicitar Cotação
+              </Link>
+            </Button>
+          )}
+
           <Button
             asChild
             size="sm"

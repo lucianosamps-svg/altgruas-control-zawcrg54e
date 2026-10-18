@@ -47,8 +47,14 @@ export default function Alertas() {
     equipamentos,
     recarregarEventos,
   } = useApp()
-  const { canManageFleet, canAcessarPainelSolicitacoes, isOperadorOuSinaleiro, profile, user } =
-    useAuth()
+  const {
+    canManageFleet,
+    canCriarGerenciarAlertas,
+    canAcessarPainelSolicitacoes,
+    isOperadorOuSinaleiro,
+    profile,
+    user,
+  } = useAuth()
 
   // Estado para teste de simulação de conciliação de conflito offline
   const [simulandoConflito, setSimulandoConflito] = useState(false)
@@ -407,9 +413,9 @@ export default function Alertas() {
                 </CardTitle>
               </div>{' '}
               <CardDescription className="text-xs text-slate-500 mt-1">
-                {canManageFleet
+                {canCriarGerenciarAlertas
                   ? 'Ajuste os parâmetros matemáticos que geram os avisos automáticos para toda a frota.'
-                  : 'Parâmetros matemáticos configurados pela Gestão de Frota (Somente leitura para Técnicos).'}
+                  : 'Parâmetros matemáticos configurados pela equipe técnica autorizada.'}
               </CardDescription>
             </CardHeader>
 
@@ -515,19 +521,15 @@ export default function Alertas() {
                   </div>
                 </div>
 
-                {canManageFleet ? (
+                {canCriarGerenciarAlertas && (
                   <div className="pt-2">
                     <Button
                       type="submit"
                       className="w-full bg-[#002B49] hover:bg-[#072433] text-white font-bold text-xs h-9 shadow-sm"
                     >
                       <Save className="w-4 h-4 mr-1.5" />
-                      Aplicar Novas Regras
+                      Configurar Parâmetros de Alerta
                     </Button>
-                  </div>
-                ) : (
-                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-center text-[11px] text-slate-500 font-medium">
-                    Alteração de limiares restrita a Gestores e Administradores
                   </div>
                 )}
               </form>

@@ -65,7 +65,17 @@ export function RastreabilidadeQR() {
   const navigate = useNavigate()
   const { equipamentos, obras, eventos, adicionarEquipamento, adicionarEvento, carregando } =
     useApp()
-  const { profile, isAdmin, isGestor, canRegistrarEventos, isMestreObra, isEngenheiro } = useAuth()
+  const {
+    profile,
+    isAdmin,
+    isGestor,
+    canRegistrarEventos,
+    isMestreObra,
+    isEngenheiro,
+    canCheckinCheckoutRelatorio,
+    canAssinarRecebimentoMestre,
+    canValidarAssinarRelatoriosEngenheiro,
+  } = useAuth()
   const { dispararDicaContextual } = useOnboarding()
 
   // Aba ativa: 'equipamentos' | 'agenda' | 'relatorios'
@@ -1309,36 +1319,43 @@ export function RastreabilidadeQR() {
 
                             {/* Botão Contextual de Ação */}
                             <div className="flex items-center justify-end gap-2 shrink-0">
-                              {apt.status === 'Agendado' || apt.status === 'Em rota' ? (
-                                <Button
-                                  onClick={() => handleFazerCheckin(apt)}
-                                  className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-9 px-4 rounded-lg shadow"
-                                >
-                                  <MapPin className="w-3.5 h-3.5 mr-1.5" /> Fazer check-in
-                                </Button>
-                              ) : apt.status === 'Em execução' ? (
+                              {(apt.status === 'Agendado' || apt.status === 'Em rota') &&
+                                canCheckinCheckoutRelatorio && (
+                                  <Button
+                                    onClick={() => handleFazerCheckin(apt)}
+                                    className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-9 px-4 rounded-lg shadow"
+                                  >
+                                    <MapPin className="w-3.5 h-3.5 mr-1.5" /> Fazer check-in
+                                  </Button>
+                                )}
+
+                              {apt.status === 'Em execução' && canCheckinCheckoutRelatorio && (
                                 <Button
                                   onClick={() => abrirModalExecucao(apt)}
                                   className="bg-[#DD5D12] hover:bg-[#C2410C] text-white font-bold text-xs h-9 px-4 rounded-lg shadow animate-pulse"
                                 >
                                   <Clock className="w-3.5 h-3.5 mr-1.5" /> Continuar / Check-out
                                 </Button>
-                              ) : (
-                                <Button
-                                  variant="outline"
-                                  onClick={() => {
-                                    const rel = relatorios.find((r) => r.id === apt.relatorioId)
-                                    if (rel) {
-                                      setModalRelatorioDetalhe(rel)
-                                    } else {
-                                      toast.info('Relatório associado não encontrado.')
-                                    }
-                                  }}
-                                  className="text-xs font-bold text-[#002B49] border-[#002B49]/30"
-                                >
-                                  <FileText className="w-3.5 h-3.5 mr-1.5" /> Ver Relatório
-                                </Button>
                               )}
+
+                              {apt.status !== 'Agendado' &&
+                                apt.status !== 'Em rota' &&
+                                apt.status !== 'Em execução' && (
+                                  <Button
+                                    variant="outline"
+                                    onClick={() => {
+                                      const rel = relatorios.find((r) => r.id === apt.relatorioId)
+                                      if (rel) {
+                                        setModalRelatorioDetalhe(rel)
+                                      } else {
+                                        toast.info('Relatório associado não encontrado.')
+                                      }
+                                    }}
+                                    className="text-xs font-bold text-[#002B49] border-[#002B49]/30"
+                                  >
+                                    <FileText className="w-3.5 h-3.5 mr-1.5" /> Ver Relatório
+                                  </Button>
+                                )}
                             </div>
                           </div>
                         )
@@ -2234,12 +2251,14 @@ export function RastreabilidadeQR() {
                   Salvar Parcial
                 </Button>
 
-                <Button
-                  onClick={handleFazerCheckout}
-                  className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-10 px-5 rounded-lg shadow"
-                >
-                  🏁 Fazer Check-out & Gerar Relatório
-                </Button>
+                {canCheckinCheckoutRelatorio && (
+                  <Button
+                    onClick={handleFazerCheckout}
+                    className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-10 px-5 rounded-lg shadow"
+                  >
+                    🏁 Fazer Check-out & Gerar Relatório
+                  </Button>
+                )}
               </div>
             </div>
           )}
@@ -2424,7 +2443,7 @@ export function RastreabilidadeQR() {
                         )}
                       </span>
                     ) : (
-                      (isMestreObra || isAdmin) && (
+                      canAssinarRecebimentoMestre && (
                         <button
                           type="button"
                           onClick={async () => {
@@ -2466,32 +2485,33 @@ export function RastreabilidadeQR() {
                         : 'Aguardando conferência e validação técnica do engenheiro.'}
                     </p>
                   </div>
-                  {!modalRelatorioDetalhe.engenheiroAssinadoEm && (isEngenheiro || isAdmin) && (
-                    <Button
-                      size="sm"
-                      onClick={async () => {
-                        dispararDicaContextual('validacao_engenheiro')
-                        const agoraIso = new Date().toISOString()
-                        const relAtualizado: RelatorioAtendimento = {
-                          ...modalRelatorioDetalhe,
-                          engenheiroAprovadorNome: profile?.nome || 'Eng. Responsável',
-                          engenheiroAssinadoEm: agoraIso,
-                          statusCadeiaAssinatura: modalRelatorioDetalhe.mestreObraAssinadoEm
-                            ? 'concluido'
-                            : 'aguardando_mestre',
-                        }
-                        await salvarRelatorioAtendimento(relAtualizado, modoOfflineSimulado)
-                        setRelatorios((prev) =>
-                          prev.map((r) => (r.id === relAtualizado.id ? relAtualizado : r)),
-                        )
-                        setModalRelatorioDetalhe(relAtualizado)
-                        toast.success('Validação técnica registrada com sucesso!')
-                      }}
-                      className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs shrink-0"
-                    >
-                      Validar Relatório
-                    </Button>
-                  )}
+                  {!modalRelatorioDetalhe.engenheiroAssinadoEm &&
+                    canValidarAssinarRelatoriosEngenheiro && (
+                      <Button
+                        size="sm"
+                        onClick={async () => {
+                          dispararDicaContextual('validacao_engenheiro')
+                          const agoraIso = new Date().toISOString()
+                          const relAtualizado: RelatorioAtendimento = {
+                            ...modalRelatorioDetalhe,
+                            engenheiroAprovadorNome: profile?.nome || 'Eng. Responsável',
+                            engenheiroAssinadoEm: agoraIso,
+                            statusCadeiaAssinatura: modalRelatorioDetalhe.mestreObraAssinadoEm
+                              ? 'concluido'
+                              : 'aguardando_mestre',
+                          }
+                          await salvarRelatorioAtendimento(relAtualizado, modoOfflineSimulado)
+                          setRelatorios((prev) =>
+                            prev.map((r) => (r.id === relAtualizado.id ? relAtualizado : r)),
+                          )
+                          setModalRelatorioDetalhe(relAtualizado)
+                          toast.success('Validação técnica registrada com sucesso!')
+                        }}
+                        className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs shrink-0"
+                      >
+                        Validar Relatório
+                      </Button>
+                    )}
                 </div>
 
                 {/* Disclaimer NeRo */}

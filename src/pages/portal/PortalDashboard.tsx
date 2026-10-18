@@ -36,16 +36,10 @@ export default function PortalDashboard() {
   const navigate = useNavigate()
   const location = useLocation()
   const { equipamentos, obras, alertasAtivos, construtoras } = useApp()
-  const { profile } = useAuth()
+  const { profile, canSolicitarAtendimento, canSolicitarCotacao, canAcessarModulo } = useAuth()
 
-  // O banner comercial aparece APENAS para o perfil de gestor da construtora
-  // Conforme requisito: "Aparece na Home do portal da construtora APENAS para o usuário com perfil de gestor da construtora (não para demais perfis do portal)"
-  const isGestorConstrutora = useMemo(() => {
-    if (!profile?.papel) return false
-    // Checagem se perfil é 'construtora' e não um perfil restrito/operador
-    // Na taxonomia de perfis: 'construtora' é o perfil padrão da construtora com acesso de gestão
-    return profile.papel === 'construtora'
-  }, [profile?.papel])
+  // O banner comercial aparece APENAS para o perfil de gestor com canSolicitarCotacao (nunca para técnicos ou perfis sem permissão)
+  const isGestorComercial = Boolean(canSolicitarCotacao)
 
   // Se a rota tiver hash #obras, rolar suavemente até a seção
   useEffect(() => {
@@ -113,8 +107,8 @@ export default function PortalDashboard() {
         totalEquipamentos={totalEquipamentos}
       />
 
-      {/* BANNER COMERCIAL CONSULTIVO: Apenas para perfil de gestor da construtora quando cliente */}
-      {isGestorConstrutora && estadoDemo.isCliente && <BannerComercialPortal />}
+      {/* BANNER COMERCIAL CONSULTIVO: estritamente ao gestor com canSolicitarCotacao */}
+      {isGestorComercial && estadoDemo.isCliente && <BannerComercialPortal />}
 
       {/* CABEÇALHO DO PORTAL DO CLIENTE */}
       <div className="bg-gradient-to-r from-[#0F4C5C] to-[#176B82] rounded-3xl p-6 md:p-8 text-white shadow-lg relative overflow-hidden">
@@ -134,16 +128,44 @@ export default function PortalDashboard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <Button
-              asChild
-              className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-10 shadow-md"
-            >
-              <Link to="/portal/relatorios">
-                <FileText className="w-4 h-4 mr-1.5" />
-                Relatórios Técnicos
-              </Link>
-            </Button>
+          <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
+            {canSolicitarAtendimento && (
+              <Button
+                asChild
+                className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-10 shadow-md"
+              >
+                <Link to="/portal/solicitacoes">
+                  <Wrench className="w-4 h-4 mr-1.5" />
+                  Solicitar Atendimento Técnico
+                </Link>
+              </Button>
+            )}
+
+            {canSolicitarCotacao && (
+              <Button
+                asChild
+                variant="outline"
+                className="bg-white/10 hover:bg-white/20 text-white border-white/30 font-bold text-xs h-10 shadow-md"
+              >
+                <Link to="/portal/solicitacoes?tipo=orcamento">
+                  <Sparkles className="w-4 h-4 mr-1.5 text-[#FF8C42]" />
+                  Solicitar Cotação / Orçamento
+                </Link>
+              </Button>
+            )}
+
+            {canAcessarModulo('Relatórios NR 18/35') && (
+              <Button
+                asChild
+                variant="outline"
+                className="bg-white/10 hover:bg-white/20 text-white border-white/30 font-bold text-xs h-10 shadow-md"
+              >
+                <Link to="/portal/relatorios">
+                  <FileText className="w-4 h-4 mr-1.5" />
+                  Relatórios & Laudos NR 18/35
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -433,14 +455,20 @@ export default function PortalDashboard() {
                 </span>
                 <span className="text-xs font-medium text-slate-500">pendências</span>
               </div>
-              <p className="mt-3 text-xs font-semibold">
-                <Link
-                  to="/portal/alertas"
-                  className="text-[#FF8C42] hover:underline flex items-center"
-                >
-                  Ver prazos e manutenções <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
-                </Link>
-              </p>
+              {canAcessarModulo('Alertas') ? (
+                <p className="mt-3 text-xs font-semibold">
+                  <Link
+                    to="/portal/alertas"
+                    className="text-[#FF8C42] hover:underline flex items-center"
+                  >
+                    Central de Alertas & Vencimentos <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
+                  </Link>
+                </p>
+              ) : (
+                <p className="mt-3 text-xs text-slate-400">
+                  {meusAlertas.length > 0 ? `${meusAlertas.length} pendência(s)` : 'Sem pendências'}
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
