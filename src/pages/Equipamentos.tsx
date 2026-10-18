@@ -384,12 +384,15 @@ export default function Equipamentos() {
       {/* CABEÇALHO */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#0F4C5C] tracking-tight">
-            Frota de Equipamentos
-          </h2>
+          <div className="flex items-center gap-2">
+            <Wrench className="w-6 h-6 text-[#004A99]" />
+            <h2 className="text-xl md:text-2xl font-black uppercase text-[#1A1A1A] tracking-tight">
+              EQUIPAMENTOS
+            </h2>
+          </div>
           <p className="text-xs md:text-sm text-slate-500">
-            {equipamentos.length} gruas e elevadores de cremalheira sob gestão e rastreabilidade
-            técnica
+            {equipamentos.length} gruas e elevadores de cremalheira com proprietário, localização
+            atual e prontuário digital
           </p>
         </div>
 

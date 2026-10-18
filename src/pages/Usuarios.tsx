@@ -795,13 +795,15 @@ export default function Usuarios() {
       {/* CABEÇALHO */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#0F4C5C] tracking-tight flex items-center gap-2">
-            <Users className="w-7 h-7 text-[#FF8C42]" />
-            Gestão de Usuários & Papéis
-          </h2>
+          <div className="flex items-center gap-2">
+            <Users className="w-6 h-6 text-[#004A99]" />
+            <h2 className="text-xl md:text-2xl font-black uppercase text-[#1A1A1A] tracking-tight">
+              USUÁRIOS
+            </h2>
+          </div>
           <p className="text-xs md:text-sm text-slate-500">
-            Controle de acesso por papel: Técnico Especialista em Manutenção, Técnico de Diagnóstico
-            e Avaliação de Risco, Gestor de Frota e Administrador Geral.
+            Módulo próprio que concentra cadastro, perfis e aprovação de acessos vinculados à
+            AltGruas ou clientes.
           </p>
         </div>
 

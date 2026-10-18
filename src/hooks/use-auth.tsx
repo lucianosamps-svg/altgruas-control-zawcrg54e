@@ -10,12 +10,15 @@ import React, {
 import { User, Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase/client'
 import { PerfilUsuario, PapelUsuario } from '@/types/prontuario'
+import { PerfilId, normalizarPerfil, PERFIS_SISTEMA } from '@/data/perfisPermissoesData'
 import {
   verificarAceiteTermos,
   registrarAceiteTermos as registrarAceiteTermosService,
   limparCacheTermos,
 } from '@/services/termosService'
 import { VERSAO_TERMOS_ATUAL } from '@/data/termosUsoData'
+
+const STORAGE_KEY_PERFIL_SIMULADO = 'altgruas_perfil_simulado_v2'
 
 interface AuthContextType {
   user: User | null
@@ -37,6 +40,10 @@ interface AuthContextType {
   resetPasswordForEmail: (email: string) => Promise<{ error: any }>
   resendConfirmationEmail: (email: string) => Promise<{ error: any }>
   refreshProfile: () => Promise<void>
+  // V2: Seletor de Perfil (Simulação de Login e troca em tempo real)
+  perfilEfetivoId: PerfilId
+  perfilSimuladoAtivo: boolean
+  setPerfilSimulado: (perfilId: PerfilId | null) => void
   // Controle de aceite de Termos de Uso & Confidencialidade
   termosAceitos: boolean | null
   termosAceitosEm: string | null
@@ -45,27 +52,47 @@ interface AuthContextType {
   versaoTermosVigente: string
   aceitarTermos: () => Promise<{ sucesso: boolean; error?: string | null }>
   reverificarTermos: () => Promise<boolean>
-  // Helpers de permissão
-  isAdmin: boolean
+  // 9 Perfis V2
+  isAdmin: boolean // 1. Administrador
+  isTecnicoManutencao: boolean // 2. Técnico especialista de manutenção
+  isTecnicoDiagnostico: boolean // 3. Técnico de diagnóstico e avaliação de risco
+  isRepresentanteLegal: boolean // 4. Representante legal
+  isEngenheiro: boolean // 5. Engenheiro
+  isTecnicoSeguranca: boolean // 6. Técnico de segurança do trabalho
+  isMestreObra: boolean // 7. Mestre de obra
+  isOperador: boolean // 8. Operador de equipamento
+  isSinaleiro: boolean // 9. Sinaleiro
+  // Compatibilidade legada
   isGestor: boolean
   isTecnico: boolean
-  isTecnicoManutencao: boolean
-  isTecnicoDiagnostico: boolean
   isConstrutora: boolean
-  isOperador: boolean
-  isSinaleiro: boolean
   isOperadorOuSinaleiro: boolean
   isSST: boolean
+  // Matriz de visibilidade de módulos (Item 4)
+  modulosPermitidos: string[]
+  canAcessarModulo: (moduloNome: string) => boolean
+  // Funções Ocultas e Ações Permitidas (Item 5)
+  canRegistrarServicoEvento: boolean // técnicos AltGruas e admin
+  canSolicitarCotacao: boolean // representante legal
+  canSolicitarAtendimento: boolean // representante legal, engenheiro, TST e mestre de obra
+  canSolicitarServico: boolean // representante legal e engenheiro
+  canCheckinCheckoutRelatorio: boolean // técnico especialista de manutenção
+  canCriarGerenciarAlertas: boolean // técnico de diagnóstico e admin
+  canRegistrarChecklistPreOp: boolean // operador de equipamento e sinaleiro (+ equipe técnica)
+  canRegistrarDesviosOrientar: boolean // técnico de segurança do trabalho (+ gestores)
+  canValidarAssinarRelatoriosEngenheiro: boolean // engenheiro
+  canAssinarRecebimentoMestre: boolean // mestre de obra
+  canAprovarSolicitacoesUsuariosEmpresa: boolean // representante legal
+  canVerTodasSolicitacoesGlobais: boolean // administrador
   canManageUsers: boolean
-  canManageFleet: boolean // Criar/editar obras, equipamentos, configs de alerta
-  canRegistrarEventos: boolean // Admin, gestor, técnico de manutenção, operador, sinaleiro ou SST
-  canRegistrarChecklistPreOp: boolean // Operador, sinaleiro, técnico manutenção, gestor, admin
-  canRegistrarOcorrencia: boolean // Operador, sinaleiro, SST, técnico manutenção, gestor, admin
-  canRegistrarDesvioPlanoAcao: boolean // SST, técnico manutenção, gestor, admin
-  canInterromperOperacao: boolean // SST, operador, sinaleiro, técnico manutenção, gestor, admin
-  canAcessarMatrizPop: boolean // Admin, gestor, técnico de diagnóstico e SST
-  canAcessarPainelSolicitacoes: boolean // hasProfile && !isOperadorOuSinaleiro
-  isAcessoApenasChecklist: boolean // isOperadorOuSinaleiro
+  canManageFleet: boolean
+  canRegistrarEventos: boolean
+  canRegistrarOcorrencia: boolean
+  canRegistrarDesvioPlanoAcao: boolean
+  canInterromperOperacao: boolean
+  canAcessarMatrizPop: boolean
+  canAcessarPainelSolicitacoes: boolean
+  isAcessoApenasChecklist: boolean
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -84,6 +111,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<PerfilUsuario | null>(null)
   const [loading, setLoading] = useState(true)
   const [hasAnyUser, setHasAnyUser] = useState<boolean | null>(null)
+
+  // V2: Seletor de Perfil no topo (simulação em tempo real sobre usuário autenticado)
+  const [perfilSimulado, setPerfilSimuladoState] = useState<PerfilId | null>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(STORAGE_KEY_PERFIL_SIMULADO)
+      if (stored) return stored as PerfilId
+    }
+    return null
+  })
+
+  const setPerfilSimulado = useCallback((novo: PerfilId | null) => {
+    if (novo) {
+      localStorage.setItem(STORAGE_KEY_PERFIL_SIMULADO, novo)
+      setPerfilSimuladoState(novo)
+    } else {
+      localStorage.removeItem(STORAGE_KEY_PERFIL_SIMULADO)
+      setPerfilSimuladoState(null)
+    }
+  }, [])
+
   // Estado de aceite dos termos
   const [termosAceitos, setTermosAceitos] = useState<boolean | null>(null)
   const [termosAceitosEm, setTermosAceitosEm] = useState<string | null>(null)
@@ -135,6 +182,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           email: data.email || userEmail || '',
           nome: data.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário'),
           papel: (data.papel as PapelUsuario) || null,
+          clienteId: data.cliente_id || data.construtora_id || undefined,
+          clienteNome: construtoraNome,
+          vinculoTipo: data.vinculo_tipo || (data.construtora_id ? 'cliente' : 'altgruas'),
+          obraDesignadaId: data.obra_designada_id || undefined,
+          cargoFuncao: data.cargo_funcao || '',
           construtoraId: data.construtora_id || undefined,
           construtoraNome,
           createdAt: data.created_at,
@@ -364,53 +416,68 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error }
   }
 
-  // Helpers de permissão derivados
-  // PADRÃO SEGURO: se profile for null ou não tiver papel, NENHUMA permissão é concedida (acesso a NADA).
+  // Determinação do perfil efetivo v2: seletor no topo prevalece quando ativo, com fallback para perfil real
   const hasProfile = Boolean(profile && profile.papel)
-  const role = profile?.papel || null
+  const perfilReal = normalizarPerfil(profile?.papel)
+  const perfilEfetivoId: PerfilId = perfilSimulado || perfilReal
+  const perfilSimuladoAtivo = Boolean(perfilSimulado && perfilSimulado !== perfilReal)
 
-  const isAdmin = hasProfile && role === 'admin'
-  const isGestor = hasProfile && role === 'gestor'
-  const isTecnicoManutencao = hasProfile && (role === 'tecnico_manutencao' || role === 'tecnico')
-  const isTecnicoDiagnostico = hasProfile && role === 'tecnico_diagnostico'
+  // 9 Perfis V2
+  const isAdmin = perfilEfetivoId === 'admin'
+  const isTecnicoManutencao = perfilEfetivoId === 'tecnico_manutencao'
+  const isTecnicoDiagnostico = perfilEfetivoId === 'tecnico_diagnostico'
+  const isRepresentanteLegal = perfilEfetivoId === 'representante_legal'
+  const isEngenheiro = perfilEfetivoId === 'engenheiro'
+  const isTecnicoSeguranca = perfilEfetivoId === 'tecnico_seguranca'
+  const isMestreObra = perfilEfetivoId === 'mestre_obra'
+  const isOperador = perfilEfetivoId === 'operador'
+  const isSinaleiro = perfilEfetivoId === 'sinaleiro'
+
+  // Compatibilidade legada
+  const isGestor = isRepresentanteLegal
   const isTecnico = isTecnicoManutencao || isTecnicoDiagnostico
-  const isConstrutora = hasProfile && role === 'construtora'
-  const isOperador = hasProfile && role === 'operador'
-  const isSinaleiro = hasProfile && role === 'sinaleiro'
+  const isConstrutora = isRepresentanteLegal
   const isOperadorOuSinaleiro = isOperador || isSinaleiro
-  const isSST = hasProfile && role === 'sst'
-  const canManageUsers = isAdmin
-  const canManageFleet = isAdmin || isGestor
+  const isSST = isTecnicoSeguranca
 
-  // Permissões específicas de painel e checklist (regra do usuário):
-  // "Sinaleiro e operador acessam ao canteiro de obras ao equipamento, não acessa matriz POP nem POP,
-  // apenas checklist diário, não acessa painel de solicitação, mas pode fazer solicitação."
-  const canAcessarPainelSolicitacoes = hasProfile && !isOperadorOuSinaleiro
-  const isAcessoApenasChecklist = isOperadorOuSinaleiro
+  // Matriz de módulos visíveis no menu conforme Item 4 do prompt
+  const definicaoPerfilAtual =
+    PERFIS_SISTEMA.find((p) => p.id === perfilEfetivoId) || PERFIS_SISTEMA[0]
+  const modulosPermitidos = definicaoPerfilAtual.modulosPermitidos
 
-  // Permissões granulares NeRo:
-  // - Checklist pré-operação: admin, gestor, tecnico_manutencao, operador, sinaleiro
+  const canAcessarModulo = useCallback(
+    (moduloNome: string): boolean => {
+      return modulosPermitidos.includes(moduloNome)
+    },
+    [modulosPermitidos],
+  )
+
+  // Funções Ocultas do Item 5 do prompt
+  const canRegistrarServicoEvento = isAdmin || isTecnicoManutencao || isTecnicoDiagnostico
+  const canSolicitarCotacao = isAdmin || isRepresentanteLegal
+  const canSolicitarAtendimento =
+    isAdmin || isRepresentanteLegal || isEngenheiro || isTecnicoSeguranca || isMestreObra
+  const canSolicitarServico = isAdmin || isRepresentanteLegal || isEngenheiro
+  const canCheckinCheckoutRelatorio = isAdmin || isTecnicoManutencao
+  const canCriarGerenciarAlertas = isAdmin || isTecnicoDiagnostico
   const canRegistrarChecklistPreOp =
-    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro)
+    isAdmin || isOperador || isSinaleiro || isTecnicoManutencao || isMestreObra
+  const canRegistrarDesviosOrientar = isAdmin || isTecnicoSeguranca
+  const canValidarAssinarRelatoriosEngenheiro = isAdmin || isEngenheiro
+  const canAssinarRecebimentoMestre = isAdmin || isMestreObra
+  const canAprovarSolicitacoesUsuariosEmpresa = isAdmin || isRepresentanteLegal
+  const canVerTodasSolicitacoesGlobais = isAdmin
 
-  // - Ocorrência/anomalia: admin, gestor, tecnico_manutencao, operador, sinaleiro, sst
-  const canRegistrarOcorrencia =
-    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST)
-
-  // - Desvio/plano de ação: admin, gestor, tecnico_manutencao, sst
-  const canRegistrarDesvioPlanoAcao =
-    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isSST)
-
-  // - Interromper operação (durante ocorrência ou desvio): admin, gestor, tecnico_manutencao, operador, sinaleiro, sst
+  const canManageUsers = isAdmin || isRepresentanteLegal
+  const canManageFleet = isAdmin || isTecnicoManutencao || isTecnicoDiagnostico
+  const canRegistrarEventos = canRegistrarServicoEvento || canRegistrarChecklistPreOp
+  const canRegistrarOcorrencia = true
+  const canRegistrarDesvioPlanoAcao = canRegistrarDesviosOrientar || isAdmin || isEngenheiro
   const canInterromperOperacao =
-    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST)
-
-  // Pode registrar pelo menos um tipo de evento no sistema
-  const canRegistrarEventos =
-    hasProfile && (isAdmin || isGestor || isTecnicoManutencao || isOperador || isSinaleiro || isSST)
-
-  // Matriz 56 POPs NeRo: admin, gestor, tecnico_diagnostico e SST (SST audita e acompanha os riscos)
-  const canAcessarMatrizPop = hasProfile && (isAdmin || isGestor || isTecnicoDiagnostico || isSST)
+    isTecnicoSeguranca || isEngenheiro || isOperador || isSinaleiro || isAdmin
+  const canAcessarMatrizPop = modulosPermitidos.includes('Matriz POP NeRo')
+  const canAcessarPainelSolicitacoes = modulosPermitidos.includes('Solicitações')
+  const isAcessoApenasChecklist = isOperadorOuSinaleiro
 
   const value = useMemo(
     () => ({
@@ -434,20 +501,40 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       versaoTermosVigente: VERSAO_TERMOS_ATUAL,
       aceitarTermos,
       reverificarTermos,
+      perfilEfetivoId,
+      perfilSimuladoAtivo,
+      setPerfilSimulado,
       isAdmin,
-      isGestor,
-      isTecnico,
       isTecnicoManutencao,
       isTecnicoDiagnostico,
-      isConstrutora,
+      isRepresentanteLegal,
+      isEngenheiro,
+      isTecnicoSeguranca,
+      isMestreObra,
       isOperador,
       isSinaleiro,
+      isGestor,
+      isTecnico,
+      isConstrutora,
       isOperadorOuSinaleiro,
       isSST,
+      modulosPermitidos,
+      canAcessarModulo,
+      canRegistrarServicoEvento,
+      canSolicitarCotacao,
+      canSolicitarAtendimento,
+      canSolicitarServico,
+      canCheckinCheckoutRelatorio,
+      canCriarGerenciarAlertas,
+      canRegistrarChecklistPreOp,
+      canRegistrarDesviosOrientar,
+      canValidarAssinarRelatoriosEngenheiro,
+      canAssinarRecebimentoMestre,
+      canAprovarSolicitacoesUsuariosEmpresa,
+      canVerTodasSolicitacoesGlobais,
       canManageUsers,
       canManageFleet,
       canRegistrarEventos,
-      canRegistrarChecklistPreOp,
       canRegistrarOcorrencia,
       canRegistrarDesvioPlanoAcao,
       canInterromperOperacao,
@@ -464,6 +551,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       hasAnyUser,
       checkHasAnyUser,
       refreshProfile,
+      perfilEfetivoId,
+      perfilSimuladoAtivo,
+      setPerfilSimulado,
       termosAceitos,
       termosAceitosEm,
       verificandoTermos,
@@ -473,19 +563,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       resetPasswordForEmail,
       resendConfirmationEmail,
       isAdmin,
-      isGestor,
-      isTecnico,
       isTecnicoManutencao,
       isTecnicoDiagnostico,
-      isConstrutora,
+      isRepresentanteLegal,
+      isEngenheiro,
+      isTecnicoSeguranca,
+      isMestreObra,
       isOperador,
       isSinaleiro,
+      isGestor,
+      isTecnico,
+      isConstrutora,
       isOperadorOuSinaleiro,
       isSST,
+      modulosPermitidos,
+      canAcessarModulo,
+      canRegistrarServicoEvento,
+      canSolicitarCotacao,
+      canSolicitarAtendimento,
+      canSolicitarServico,
+      canCheckinCheckoutRelatorio,
+      canCriarGerenciarAlertas,
+      canRegistrarChecklistPreOp,
+      canRegistrarDesviosOrientar,
+      canValidarAssinarRelatoriosEngenheiro,
+      canAssinarRecebimentoMestre,
+      canAprovarSolicitacoesUsuariosEmpresa,
+      canVerTodasSolicitacoesGlobais,
       canManageUsers,
       canManageFleet,
       canRegistrarEventos,
-      canRegistrarChecklistPreOp,
       canRegistrarOcorrencia,
       canRegistrarDesvioPlanoAcao,
       canInterromperOperacao,

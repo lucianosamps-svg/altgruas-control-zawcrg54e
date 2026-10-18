@@ -273,10 +273,13 @@ export async function carregarObras(): Promise<Obra[]> {
     id: o.id,
     nome: o.nome,
     cliente: o.cliente || '',
-    construtoraId: o.construtora_id || undefined,
+    clienteId: o.cliente_id || o.construtora_id || undefined,
+    construtoraId: o.construtora_id || o.cliente_id || undefined,
     endereco: o.endereco || '',
     contato: o.contato || '',
     responsavelTecnico: o.responsavel_tecnico || '',
+    responsavel: o.responsavel || o.responsavel_tecnico || '',
+    status: o.status || 'em_andamento',
     dataInicio: o.data_inicio || undefined,
   }))
 }
@@ -287,10 +290,13 @@ export async function salvarObra(obra: Obra): Promise<Obra> {
     id: obra.id,
     nome: obra.nome,
     cliente: obra.cliente,
-    construtora_id: obra.construtoraId || null,
+    cliente_id: obra.clienteId || obra.construtoraId || null,
+    construtora_id: obra.construtoraId || obra.clienteId || null,
     endereco: obra.endereco,
     contato: obra.contato,
     responsavel_tecnico: obra.responsavelTecnico,
+    responsavel: obra.responsavel || obra.responsavelTecnico || '',
+    status: obra.status || 'em_andamento',
     data_inicio: obra.dataInicio || null,
     updated_at: new Date().toISOString(),
   }
@@ -398,6 +404,11 @@ export async function carregarEquipamentos(): Promise<Equipamento[]> {
     responsavelTecnico: e.responsavel_tecnico || '',
     horasUso: Number(e.horas_uso) || 0,
     dataAquisicao: e.data_aquisicao || undefined,
+    proprietarioTipo: e.proprietario_tipo || 'altgruas',
+    proprietarioClienteId: e.proprietario_cliente_id || undefined,
+    proprietarioNome: e.proprietario_nome || 'AltGruas',
+    localizacaoTipo: e.localizacao_tipo || 'obra',
+    localizacaoDetalhe: e.localizacao_detalhe || '',
   }))
 }
 
@@ -417,6 +428,11 @@ export async function salvarEquipamento(eq: Equipamento): Promise<Equipamento> {
     responsavel_tecnico: eq.responsavelTecnico,
     horas_uso: eq.horasUso,
     data_aquisicao: eq.dataAquisicao || null,
+    proprietario_tipo: eq.proprietarioTipo || 'altgruas',
+    proprietario_cliente_id: eq.proprietarioClienteId || null,
+    proprietario_nome: eq.proprietarioNome || 'AltGruas',
+    localizacao_tipo: eq.localizacaoTipo || 'obra',
+    localizacao_detalhe: eq.localizacaoDetalhe || '',
     updated_at: new Date().toISOString(),
   }
 

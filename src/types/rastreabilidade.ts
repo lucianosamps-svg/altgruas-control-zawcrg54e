@@ -49,6 +49,12 @@ export interface AgendamentoServico {
   updatedAt?: string
 }
 
+export type StatusCadeiaAssinatura =
+  | 'aguardando_engenheiro'
+  | 'aguardando_mestre'
+  | 'concluido'
+  | 'com_ressalvas'
+
 export interface RelatorioAtendimento {
   id: string // ex: REL-2026-0001
   agendamentoId?: string
@@ -72,6 +78,19 @@ export interface RelatorioAtendimento {
   criadoOffline: boolean
   createdAt?: string
   updatedAt?: string
+  // Cadeia de Assinatura NR-18/35 (Item 7)
+  assinaturaTecnicoNome?: string
+  assinaturaTecnicoEm?: string
+  engenheiroAprovadorId?: string
+  engenheiroAprovadorNome?: string
+  engenheiroCrea?: string
+  engenheiroAssinadoEm?: string
+  sstAcompanhanteNome?: string
+  sstRegistro?: string
+  sstAcompanhadoEm?: string
+  mestreObraNome?: string
+  mestreObraAssinadoEm?: string
+  statusCadeiaAssinatura?: StatusCadeiaAssinatura
 }
 
 export const ITENS_CHECKLIST_PADRAO = [

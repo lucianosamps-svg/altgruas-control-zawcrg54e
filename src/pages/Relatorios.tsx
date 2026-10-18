@@ -601,54 +601,84 @@ export default function Relatorios() {
             </div>
           )}
 
-          {/* CAMPO DE GOVERNANÇA DOCUMENTAL E ASSINATURAS TÉCNICAS (NERO) */}
+          {/* CADEIA DE ASSINATURA — RELATÓRIOS NR 18/35 (Item 7 do Prompt v2) */}
           <div className="pt-8 border-t-2 border-slate-300 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 text-center">
-              Governança Documental NeRo · Responsabilidades & Assinaturas
-            </h4>
+            <div className="text-center space-y-1">
+              <span className="text-[10px] font-black tracking-widest text-[#F48024] uppercase">
+                FLUXO DE ASSINATURA CONFORME ITEM 7
+              </span>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                Cadeia de Assinatura e Validação NR-18 / NR-35
+              </h4>
+              <p className="text-[11px] text-slate-500 max-w-xl mx-auto">
+                1. Criado em campo pelo Técnico AltGruas → 2. Validado/assinado pelo Engenheiro RT →
+                3. Acompanhado pelo Técnico SST → 4. Recebido e assinado pelo Mestre de Obra.
+              </p>
+            </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center text-xs pt-4">
-              <div className="space-y-1.5">
-                <div className="w-full border-b border-slate-400 h-8" />
-                <p className="font-bold text-slate-900 text-[11px]">
-                  {eventosPeriodo[0]?.elaboradoPor || 'Técnico Especialista em Manutenção'}
+              {/* Etapa 1: Técnico AltGruas */}
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                <Badge className="bg-[#004A99] text-white border-none text-[9px] uppercase px-1.5 py-0">
+                  1. Execução em Campo
+                </Badge>
+                <div className="w-full border-b border-slate-300 h-6" />
+                <p className="font-black text-slate-900 text-[11px] line-clamp-1">
+                  {eventosPeriodo[0]?.tecnico || 'Técnico Especialista AltGruas'}
                 </p>
-                <p className="text-slate-500 text-[10px] uppercase font-semibold">
-                  1. Elaborado por
+                <p className="text-slate-500 text-[10px] uppercase font-bold">
+                  Técnico AltGruas (Check-out)
                 </p>
+                <span className="text-[10px] font-semibold text-emerald-700 block">
+                  ✓ Registrado em campo
+                </span>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="w-full border-b border-slate-400 h-8" />
-                <p className="font-bold text-slate-900 text-[11px]">
-                  {eventosPeriodo[0]?.revisadoPor || 'Encarregado Técnico'}
+              {/* Etapa 2: Engenheiro */}
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                <Badge className="bg-blue-600 text-white border-none text-[9px] uppercase px-1.5 py-0">
+                  2. RT / Engenharia
+                </Badge>
+                <div className="w-full border-b border-slate-300 h-6" />
+                <p className="font-black text-slate-900 text-[11px] line-clamp-1">
+                  {obraSelecionada?.responsavelTecnico || 'Engenheiro Responsável Técnico'}
                 </p>
-                <p className="text-slate-500 text-[10px] uppercase font-semibold">
-                  2. Revisado por
-                </p>
+                <p className="text-slate-500 text-[10px] uppercase font-bold">Engenheiro (CREA)</p>
+                <span className="text-[10px] font-semibold text-blue-700 block">
+                  Aguardando validação RT
+                </span>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="w-full border-b border-slate-400 h-8" />
-                <p className="font-bold text-slate-900 text-[11px]">
-                  {eventosPeriodo[0]?.validadoPor ||
-                    obraSelecionada?.responsavelTecnico ||
-                    'Coordenação de Obra'}
+              {/* Etapa 3: Técnico de Segurança do Trabalho */}
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                <Badge className="bg-amber-600 text-white border-none text-[9px] uppercase px-1.5 py-0">
+                  3. Acompanhamento SST
+                </Badge>
+                <div className="w-full border-b border-slate-300 h-6" />
+                <p className="font-black text-slate-900 text-[11px] line-clamp-1">
+                  Técnico de Seg. do Trabalho
                 </p>
-                <p className="text-slate-500 text-[10px] uppercase font-semibold">
-                  3. Validado por
+                <p className="text-slate-500 text-[10px] uppercase font-bold">
+                  Técnico SST (Registro MTE)
                 </p>
+                <span className="text-[10px] font-semibold text-amber-700 block">
+                  Acompanhamento NR-18/35
+                </span>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="w-full border-b border-slate-400 h-8" />
-                <p className="font-bold text-slate-900 text-[11px]">
-                  {eventosPeriodo[0]?.aprovadoPor ||
-                    equipamentoSelecionado?.responsavelTecnico ||
-                    'Engenharia AltGruas'}
+              {/* Etapa 4: Mestre de Obra */}
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                <Badge className="bg-slate-700 text-white border-none text-[9px] uppercase px-1.5 py-0">
+                  4. Recebimento na Obra
+                </Badge>
+                <div className="w-full border-b border-slate-300 h-6" />
+                <p className="font-black text-slate-900 text-[11px] line-clamp-1">
+                  Mestre de Obra Designado
                 </p>
-                <p className="text-slate-500 text-[10px] uppercase font-semibold">
-                  4. Aprovado por
-                </p>
+                <p className="text-slate-500 text-[10px] uppercase font-bold">Mestre de Obra</p>
+                <span className="text-[10px] font-semibold text-slate-600 block">
+                  Aguardando assinatura
+                </span>
               </div>
             </div>
           </div>

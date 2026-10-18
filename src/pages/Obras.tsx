@@ -202,18 +202,22 @@ export default function Obras() {
       {/* CABEÇALHO */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#0F4C5C] tracking-tight">
-            Obras & Clientes
-          </h2>
+          <div className="flex items-center gap-2">
+            <Building2 className="w-6 h-6 text-[#004A99]" />
+            <h2 className="text-xl md:text-2xl font-black uppercase text-[#1A1A1A] tracking-tight">
+              OBRAS
+            </h2>
+          </div>
           <p className="text-xs md:text-sm text-slate-500">
-            Canteiros ativos com gruas e elevadores de cremalheira mobilizados
+            Canteiros de obras vinculados a clientes do tipo construtora com equipamentos
+            mobilizados
           </p>
         </div>
 
         {canManageFleet ? (
           <Button
             onClick={abrirModalNovaObra}
-            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md self-start sm:self-auto"
+            className="bg-[#004A99] hover:bg-[#003875] text-white font-bold shadow-md self-start sm:self-auto"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             Nova Obra
@@ -257,13 +261,13 @@ export default function Obras() {
                 {/* TOPO: CONSTRUTORA / CLIENTE AGRUPADOR */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-2xl bg-[#004A99]/10 text-[#004A99] flex items-center justify-center shrink-0">
                       <Building2 className="w-6 h-6" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#FF8C42]/10 text-[#FF8C42]">
-                          Construtora / Cliente
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#004A99]/10 text-[#004A99]">
+                          Cliente (Construtora)
                         </span>
                         {grupo.cnpj && (
                           <span className="text-[11px] font-mono text-slate-500">
@@ -271,7 +275,7 @@ export default function Obras() {
                           </span>
                         )}
                       </div>
-                      <h3 className="text-lg md:text-xl font-extrabold text-[#0F4C5C] mt-0.5">
+                      <h3 className="text-lg md:text-xl font-extrabold text-[#1A1A1A] mt-0.5">
                         {grupo.nome}
                       </h3>
                     </div>
@@ -284,7 +288,7 @@ export default function Obras() {
                     >
                       {grupo.obras.length} {grupo.obras.length === 1 ? 'obra' : 'obras'}
                     </Badge>
-                    <Badge className="bg-[#0F4C5C] text-white">
+                    <Badge className="bg-[#004A99] text-white">
                       {eqsGrupo.length} {eqsGrupo.length === 1 ? 'equipamento' : 'equipamentos'}
                     </Badge>
                   </div>

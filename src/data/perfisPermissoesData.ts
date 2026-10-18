@@ -1,0 +1,187 @@
+export type PerfilId =
+  | 'admin'
+  | 'tecnico_manutencao'
+  | 'tecnico_diagnostico'
+  | 'representante_legal'
+  | 'engenheiro'
+  | 'tecnico_seguranca'
+  | 'mestre_obra'
+  | 'operador'
+  | 'sinaleiro'
+
+export interface DefinicaoPerfil {
+  id: PerfilId
+  numero: number
+  nome: string
+  lado: 'altgruas' | 'cliente'
+  descricao: string
+  modulosPermitidos: string[]
+}
+
+export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
+  {
+    id: 'admin',
+    numero: 1,
+    nome: 'Administrador',
+    lado: 'altgruas',
+    descricao:
+      'Acesso global a tudo, incluindo todas as funções ocultas e solicitações de todos os clientes.',
+    modulosPermitidos: [
+      'Dashboard',
+      'Solicitações',
+      'Equipamentos',
+      'Obras',
+      'Clientes',
+      'Alertas',
+      'Rastreabilidade QR',
+      'Relatórios NR 18/35',
+      'POPs NeRo',
+      'Matriz POP NeRo',
+      'Usuários',
+    ],
+  },
+  {
+    id: 'tecnico_manutencao',
+    numero: 2,
+    nome: 'Técnico especialista de manutenção',
+    lado: 'altgruas',
+    descricao: 'Executa serviços em campo, check-in, check-out e gera relatórios de atendimento.',
+    modulosPermitidos: [
+      'Dashboard',
+      'Solicitações',
+      'Equipamentos',
+      'Obras',
+      'Alertas',
+      'Rastreabilidade QR',
+      'Relatórios NR 18/35',
+      'POPs NeRo',
+    ],
+  },
+  {
+    id: 'tecnico_diagnostico',
+    numero: 3,
+    nome: 'Técnico de diagnóstico e avaliação de risco',
+    lado: 'altgruas',
+    descricao: 'Avalia risco, cria e gerencia alertas, mantém a Matriz POP NeRo.',
+    modulosPermitidos: [
+      'Dashboard',
+      'Solicitações',
+      'Equipamentos',
+      'Obras',
+      'Alertas',
+      'Rastreabilidade QR',
+      'Relatórios NR 18/35',
+      'POPs NeRo',
+      'Matriz POP NeRo',
+    ],
+  },
+  {
+    id: 'representante_legal',
+    numero: 4,
+    nome: 'Representante legal',
+    lado: 'cliente',
+    descricao:
+      'Dono da conta da empresa no app. Aprova solicitações e usuários da própria empresa.',
+    modulosPermitidos: [
+      'Dashboard',
+      'Solicitações',
+      'Equipamentos',
+      'Obras',
+      'Alertas',
+      'Rastreabilidade QR',
+      'Relatórios NR 18/35',
+      'POPs NeRo',
+      'Usuários',
+    ],
+  },
+  {
+    id: 'engenheiro',
+    numero: 5,
+    nome: 'Engenheiro',
+    lado: 'cliente',
+    descricao: 'Responsável técnico, valida e assina documentos, relatórios e POPs.',
+    modulosPermitidos: [
+      'Dashboard',
+      'Solicitações',
+      'Equipamentos',
+      'Obras',
+      'Alertas',
+      'Rastreabilidade QR',
+      'Relatórios NR 18/35',
+      'POPs NeRo',
+      'Matriz POP NeRo',
+    ],
+  },
+  {
+    id: 'tecnico_seguranca',
+    numero: 6,
+    nome: 'Técnico de segurança do trabalho',
+    lado: 'cliente',
+    descricao: 'Acompanha SST, audita conformidade e registra desvios com plano de ação.',
+    modulosPermitidos: [
+      'Dashboard',
+      'Solicitações',
+      'Equipamentos',
+      'Obras',
+      'Alertas',
+      'Rastreabilidade QR',
+      'Relatórios NR 18/35',
+      'POPs NeRo',
+      'Matriz POP NeRo',
+    ],
+  },
+  {
+    id: 'mestre_obra',
+    numero: 7,
+    nome: 'Mestre de obra',
+    lado: 'cliente',
+    descricao: 'Recebe o técnico na obra e assina recebimento de relatórios.',
+    modulosPermitidos: [
+      'Dashboard',
+      'Solicitações',
+      'Equipamentos',
+      'Obras',
+      'Alertas',
+      'Rastreabilidade QR',
+      'Relatórios NR 18/35',
+      'POPs NeRo',
+    ],
+  },
+  {
+    id: 'operador',
+    numero: 8,
+    nome: 'Operador de equipamento',
+    lado: 'cliente',
+    descricao: 'Opera equipamento designado e registra checklist diário pré-operação.',
+    modulosPermitidos: ['Dashboard', 'Equipamentos', 'Alertas', 'Rastreabilidade QR', 'POPs NeRo'],
+  },
+  {
+    id: 'sinaleiro',
+    numero: 9,
+    nome: 'Sinaleiro',
+    lado: 'cliente',
+    descricao: 'Sinalização e comunicação na operação; checklist pré-operação em conjunto.',
+    modulosPermitidos: ['Dashboard', 'Equipamentos', 'Alertas', 'Rastreabilidade QR', 'POPs NeRo'],
+  },
+]
+
+// Mapeia perfis legados para a nova taxonomia v2
+export const normalizarPerfil = (papel?: string | null): PerfilId => {
+  if (!papel) return 'operador'
+  const p = papel.toLowerCase().trim()
+  if (p === 'admin') return 'admin'
+  if (p === 'tecnico_manutencao' || p === 'tecnico') return 'tecnico_manutencao'
+  if (p === 'tecnico_diagnostico') return 'tecnico_diagnostico'
+  if (p === 'representante_legal' || p === 'gestor' || p === 'construtora')
+    return 'representante_legal'
+  if (p === 'engenheiro') return 'engenheiro'
+  if (p === 'tecnico_seguranca' || p === 'sst') return 'tecnico_seguranca'
+  if (p === 'mestre_obra') return 'mestre_obra'
+  if (p === 'operador') return 'operador'
+  if (p === 'sinaleiro') return 'sinaleiro'
+  return 'operador'
+}
+
+export const obterDefinicaoPerfil = (perfilId: PerfilId): DefinicaoPerfil => {
+  return PERFIS_SISTEMA.find((p) => p.id === perfilId) || PERFIS_SISTEMA[0]
+}

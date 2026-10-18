@@ -16,57 +16,64 @@
       'Segoe UI',
       Roboto,
       sans-serif;
-    background-color: #f5f7fa;
-    color: #1d2a32;
+    background-color: #f0f0f0;
+    color: #1a1a1a;
     -webkit-font-smoothing: antialiased;
   }
 
   :root {
-    --background: 216 20% 97%; /* #F5F7FA */
-    --foreground: 203 27% 16%; /* #1D2A32 */
+    /* V2 Identidade Visual Oficial:
+       Azul #004A99 -> HSL(211, 100%, 30%)
+       Grafite #1A1A1A -> HSL(0, 0%, 10%)
+       Laranja #F48024 -> HSL(26, 91%, 55%)
+       Branco #FFFFFF
+       Cinza fundo #F0F0F0 -> HSL(0, 0%, 94%)
+    */
+    --background: 0 0% 94%; /* #F0F0F0 */
+    --foreground: 0 0% 10%; /* #1A1A1A */
 
-    --card: 0 0% 100%;
-    --card-foreground: 203 27% 16%;
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 0 0% 10%; /* #1A1A1A */
 
     --popover: 0 0% 100%;
-    --popover-foreground: 203 27% 16%;
+    --popover-foreground: 0 0% 10%;
 
-    /* Azul-marinho profundo oficial AltGruas Control #002B49 -> HSL(205, 100%, 14%) */
-    --primary: 205 100% 14%;
+    /* Azul primário #004A99 */
+    --primary: 211 100% 30%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 204 14% 93%;
-    --secondary-foreground: 205 80% 12%;
+    --secondary: 0 0% 90%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 210 20% 96%;
-    --muted-foreground: 205 16% 40%; /* #556B7D */
+    --muted: 0 0% 92%;
+    --muted-foreground: 0 0% 40%;
 
-    /* Laranja oficial do gancho da logo AltGruas Control #F97316 / #EA6A1E -> HSL(24, 94%, 53%) */
-    --accent: 24 94% 53%;
+    /* Laranja destaques e alertas #F48024 */
+    --accent: 26 91% 55%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 11 75% 61%; /* #E76F51 */
+    --destructive: 11 75% 61%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
-    --ring: 205 100% 14%;
+    --border: 0 0% 86%;
+    --input: 0 0% 86%;
+    --ring: 211 100% 30%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 205 100% 14%; /* #002B49 */
+    --sidebar-background: 211 100% 30%; /* #004A99 */
     --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 24 94% 53%;
+    --sidebar-primary: 26 91% 55%; /* #F48024 */
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 202 76% 11%; /* #072433 */
-    --sidebar-border: 205 70% 22%;
-    --sidebar-ring: 24 94% 53%;
+    --sidebar-accent: 211 90% 24%;
+    --sidebar-border: 211 70% 38%;
+    --sidebar-ring: 26 91% 55%;
 
-    --chart-1: 205 100% 14%; /* Azul-marinho profundo #002B49 */
-    --chart-2: 24 94% 53%; /* Laranja gancho #F97316 */
-    --chart-3: 201 100% 30%; /* Azul intermediário #005A94 */
-    --chart-4: 173 58% 39%; /* Verde sutil #2A9D8F */
-    --chart-5: 28 87% 67%; /* Âmbar suave #F4A261 */
+    --chart-1: 211 100% 30%; /* #004A99 */
+    --chart-2: 26 91% 55%; /* #F48024 */
+    --chart-3: 0 0% 10%; /* #1A1A1A */
+    --chart-4: 173 58% 39%;
+    --chart-5: 28 87% 67%;
   }
 
   .dark {

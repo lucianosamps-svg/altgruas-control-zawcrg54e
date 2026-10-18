@@ -9,6 +9,93 @@ export type Database = {
   }
   public: {
     Tables: {
+      agendamentos: {
+        Row: {
+          checkin: Json | null
+          checklist: Json | null
+          checkout: Json | null
+          codigo: string
+          created_at: string
+          criado_offline: boolean
+          data: string
+          equipamento_codigo: string
+          equipamento_id: string | null
+          fotos: Json | null
+          horario: string
+          id: string
+          obra_id: string | null
+          obra_nome: string
+          observacoes_iniciais: string | null
+          relatorio_id: string | null
+          status: string
+          tecnico: string
+          tecnico_id: string | null
+          tipo_servico: string
+          updated_at: string
+        }
+        Insert: {
+          checkin?: Json | null
+          checklist?: Json | null
+          checkout?: Json | null
+          codigo?: string
+          created_at?: string
+          criado_offline?: boolean
+          data?: string
+          equipamento_codigo?: string
+          equipamento_id?: string | null
+          fotos?: Json | null
+          horario?: string
+          id?: string
+          obra_id?: string | null
+          obra_nome?: string
+          observacoes_iniciais?: string | null
+          relatorio_id?: string | null
+          status?: string
+          tecnico?: string
+          tecnico_id?: string | null
+          tipo_servico: string
+          updated_at?: string
+        }
+        Update: {
+          checkin?: Json | null
+          checklist?: Json | null
+          checkout?: Json | null
+          codigo?: string
+          created_at?: string
+          criado_offline?: boolean
+          data?: string
+          equipamento_codigo?: string
+          equipamento_id?: string | null
+          fotos?: Json | null
+          horario?: string
+          id?: string
+          obra_id?: string | null
+          obra_nome?: string
+          observacoes_iniciais?: string | null
+          relatorio_id?: string | null
+          status?: string
+          tecnico?: string
+          tecnico_id?: string | null
+          tipo_servico?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'agendamentos_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamentos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'agendamentos_obra_id_fkey'
+            columns: ['obra_id']
+            isOneToOne: false
+            referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       alerta_configs: {
         Row: {
           alertas_resolvidos: Json
@@ -518,6 +605,103 @@ export type Database = {
             columns: ['construtora_id']
             isOneToOne: false
             referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      relatorios_atendimento: {
+        Row: {
+          agendamento_id: string | null
+          checkin_hora: string
+          checklist: Json | null
+          checkout_hora: string
+          created_at: string
+          criado_offline: boolean
+          data: string
+          duracao: string
+          equipamento_codigo: string
+          equipamento_id: string | null
+          fotos: Json | null
+          id: string
+          localizacao: string
+          obra_id: string | null
+          obra_nome: string
+          observacoes: string
+          qtd_fotos: number
+          responsavel_obra: string
+          tecnico: string
+          tecnico_id: string | null
+          tipo_servico: string
+          updated_at: string
+        }
+        Insert: {
+          agendamento_id?: string | null
+          checkin_hora?: string
+          checklist?: Json | null
+          checkout_hora?: string
+          created_at?: string
+          criado_offline?: boolean
+          data?: string
+          duracao?: string
+          equipamento_codigo?: string
+          equipamento_id?: string | null
+          fotos?: Json | null
+          id: string
+          localizacao?: string
+          obra_id?: string | null
+          obra_nome?: string
+          observacoes?: string
+          qtd_fotos?: number
+          responsavel_obra?: string
+          tecnico?: string
+          tecnico_id?: string | null
+          tipo_servico: string
+          updated_at?: string
+        }
+        Update: {
+          agendamento_id?: string | null
+          checkin_hora?: string
+          checklist?: Json | null
+          checkout_hora?: string
+          created_at?: string
+          criado_offline?: boolean
+          data?: string
+          duracao?: string
+          equipamento_codigo?: string
+          equipamento_id?: string | null
+          fotos?: Json | null
+          id?: string
+          localizacao?: string
+          obra_id?: string | null
+          obra_nome?: string
+          observacoes?: string
+          qtd_fotos?: number
+          responsavel_obra?: string
+          tecnico?: string
+          tecnico_id?: string | null
+          tipo_servico?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'relatorios_atendimento_agendamento_id_fkey'
+            columns: ['agendamento_id']
+            isOneToOne: false
+            referencedRelation: 'agendamentos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'relatorios_atendimento_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamentos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'relatorios_atendimento_obra_id_fkey'
+            columns: ['obra_id']
+            isOneToOne: false
+            referencedRelation: 'obras'
             referencedColumns: ['id']
           },
         ]

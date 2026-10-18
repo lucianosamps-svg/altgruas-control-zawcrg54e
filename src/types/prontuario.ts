@@ -2,6 +2,9 @@ export type TipoEquipamento = 'grua_torre_fixa' | 'grua_ascensional' | 'elevador
 
 export type StatusEquipamento = 'em_obra' | 'em_manutencao' | 'parado' | 'desmobilizado'
 
+export type TipoProprietarioEquipamento = 'altgruas' | 'construtora' | 'locadora' | 'prestadora'
+export type TipoLocalizacaoEquipamento = 'obra' | 'sede'
+
 export interface Equipamento {
   id: string
   numeroSerie: string
@@ -16,6 +19,34 @@ export interface Equipamento {
   responsavelTecnico: string
   horasUso: number // Horímetro atual
   dataAquisicao?: string
+  // V2: Proprietário e Localização separados
+  proprietarioTipo?: TipoProprietarioEquipamento
+  proprietarioClienteId?: string
+  proprietarioNome?: string
+  localizacaoTipo?: TipoLocalizacaoEquipamento
+  localizacaoDetalhe?: string
+}
+
+// ----------------------------------------------------
+// CLIENTE (V2: Módulo próprio - Construtora, Prestadora, Locadora)
+// ----------------------------------------------------
+export type TipoCliente = 'construtora' | 'prestadora_servico' | 'locadora'
+
+export interface Cliente {
+  id: string
+  razaoSocial: string
+  nomeFantasia?: string
+  cnpj?: string
+  tipo: TipoCliente
+  representanteLegal: string
+  email?: string
+  telefone?: string
+  endereco?: string
+  clienteBase?: boolean
+  clienteNero?: boolean
+  statusComercial?: StatusComercial
+  createdAt?: string
+  updatedAt?: string
 }
 
 export type PerfilAcessoConstrutora = 'base' | 'nero' | 'base_nero' | 'demonstracao' | 'suspenso'
@@ -50,11 +81,14 @@ export interface Fabricante {
 export interface Obra {
   id: string
   nome: string
-  cliente: string
-  construtoraId?: string
+  cliente: string // Razão social do cliente construtora
+  clienteId?: string // FK para clientes
+  construtoraId?: string // Legado compatível
   endereco: string
   contato: string
   responsavelTecnico: string
+  responsavel?: string
+  status?: string // 'em_andamento' | 'concluida' | 'planejamento'
   dataInicio?: string
 }
 
@@ -194,24 +228,39 @@ export interface Documento {
   numeroRegistro?: string
 }
 
-export type PapelUsuario =
-  | 'tecnico_manutencao'
-  | 'tecnico_diagnostico'
-  | 'tecnico' // Compatibilidade retroativa
+// ----------------------------------------------------
+// PERFIS V2 (9 perfis: 3 AltGruas + 6 Lado Cliente)
+// ----------------------------------------------------
+export type PerfilUsuarioId =
+  | 'admin' // 1. Administrador (AltGruas)
+  | 'tecnico_manutencao' // 2. Técnico especialista de manutenção (AltGruas)
+  | 'tecnico_diagnostico' // 3. Técnico de diagnóstico e avaliação de risco (AltGruas)
+  | 'representante_legal' // 4. Representante legal (Cliente)
+  | 'engenheiro' // 5. Engenheiro (Cliente)
+  | 'tecnico_seguranca' // 6. Técnico de segurança do trabalho (Cliente)
+  | 'mestre_obra' // 7. Mestre de obra (Cliente)
+  | 'operador' // 8. Operador de equipamento (Cliente)
+  | 'sinaleiro' // 9. Sinaleiro (Cliente)
+  // Legados para retrocompatibilidade
   | 'gestor'
-  | 'admin'
   | 'construtora'
-  | 'operador'
-  | 'sinaleiro'
   | 'sst'
+  | 'tecnico'
+
+export type PapelUsuario = PerfilUsuarioId
 
 export interface PerfilUsuario {
   id: string
   email: string
   nome: string
-  papel?: PapelUsuario | null
-  construtoraId?: string
-  construtoraNome?: string
+  papel?: PerfilUsuarioId | null
+  clienteId?: string
+  clienteNome?: string
+  vinculoTipo?: 'altgruas' | 'cliente'
+  obraDesignadaId?: string
+  cargoFuncao?: string
+  construtoraId?: string // retrocompatível
+  construtoraNome?: string // retrocompatível
   createdAt?: string
   updatedAt?: string
   isConfirmed?: boolean
@@ -269,7 +318,18 @@ export type TipoSolicitacaoServico =
 
 export type UrgenciaSolicitacao = 'baixa' | 'normal' | 'urgente'
 
-export type StatusSolicitacao = 'recebida' | 'agendada' | 'em_execucao' | 'concluida'
+export type CategoriaSolicitacao = 'cotacao' | 'atendimento' | 'servico'
+
+export type StatusSolicitacao =
+  | 'criada'
+  | 'em_analise'
+  | 'aprovada'
+  | 'rejeitada'
+  // retrocompatível
+  | 'recebida'
+  | 'agendada'
+  | 'em_execucao'
+  | 'concluida'
 
 export type TipoFluxoSolicitacao = 'ordem_servico' | 'orcamento' | 'cotacao_comercial'
 
@@ -296,11 +356,15 @@ export interface SolicitacaoAcesso {
 
 export interface SolicitacaoServico {
   id: string
-  construtoraId?: string
-  construtoraNome?: string
+  clienteId?: string
+  clienteNome?: string
+  construtoraId?: string // legado
+  construtoraNome?: string // legado
+  categoria?: CategoriaSolicitacao
   equipamentoId?: string
   equipamentoModelo?: string
   equipamentoSerie?: string
+  obraId?: string
   obraNome?: string
   tipo: TipoSolicitacaoServico
   descricao: string
@@ -313,6 +377,9 @@ export interface SolicitacaoServico {
   interesseComercial?: string
   respostaOrcamento?: string
   valorOrcamento?: number
+  justificativaDecisao?: string
+  aprovadoPorId?: string
+  aprovadoPorNome?: string
   eventoId?: string
   recebidaEm: string
   agendadaEm?: string

@@ -16,6 +16,7 @@ import Equipamentos from '@/pages/Equipamentos'
 import EquipamentoDetalhe from '@/pages/EquipamentoDetalhe'
 import Obras from '@/pages/Obras'
 import ObraDetalhe from '@/pages/ObraDetalhe'
+import Clientes from '@/pages/Clientes'
 import Alertas from '@/pages/Alertas'
 import Relatorios from '@/pages/Relatorios'
 import Usuarios from '@/pages/Usuarios'
@@ -319,6 +320,14 @@ const App = () => (
               element={
                 <InternoRoute>
                   <ObraDetalhe />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/clientes"
+              element={
+                <InternoRoute>
+                  <Clientes />
                 </InternoRoute>
               }
             />

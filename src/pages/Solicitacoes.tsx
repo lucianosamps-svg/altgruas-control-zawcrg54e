@@ -256,16 +256,15 @@ export default function Solicitacoes() {
       {/* CABEÇALHO */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] text-xs font-bold tracking-wide uppercase mb-1">
-            <ClipboardList className="w-3.5 h-3.5 text-[#FF8C42]" />
-            Módulo Operacional AltGruas
+          <div className="flex items-center gap-2">
+            <ClipboardList className="w-6 h-6 text-[#004A99]" />
+            <h2 className="text-xl md:text-2xl font-black uppercase text-[#1A1A1A] tracking-tight">
+              SOLICITAÇÕES
+            </h2>
           </div>
-          <h2 className="text-2xl md:text-3xl font-black text-[#0F4C5C] tracking-tight">
-            Gestão de Solicitações
-          </h2>
           <p className="text-xs md:text-sm text-slate-500">
-            Atendimento a demandas técnicas de obras, orçamentos e fila de autorização de novos
-            acessos ao app.
+            Fluxo v2: criada → em análise → aprovada / rejeitada. Gestão centralizada de cotações,
+            chamados e ordens de serviço.
           </p>
         </div>
 

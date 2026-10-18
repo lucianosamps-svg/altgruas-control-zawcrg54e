@@ -60,8 +60,13 @@ export async function carregarSolicitacoesServico(): Promise<SolicitacaoServico[
 
       return {
         id: row.id,
+        clienteId: row.cliente_id || row.construtora_id || undefined,
+        clienteNome: construtoraNome,
         construtoraId: row.construtora_id || undefined,
         construtoraNome,
+        categoria:
+          (row.categoria_solicitacao as any) ||
+          (row.tipo === 'cotacao_comercial' ? 'cotacao' : 'atendimento'),
         equipamentoId: row.equipamento_id || undefined,
         equipamentoModelo,
         equipamentoSerie,
@@ -80,6 +85,9 @@ export async function carregarSolicitacoesServico(): Promise<SolicitacaoServico[
           row.valor_orcamento !== null && row.valor_orcamento !== undefined
             ? Number(row.valor_orcamento)
             : undefined,
+        justificativaDecisao: row.justificativa_decisao || undefined,
+        aprovadoPorId: row.aprovado_por_id || undefined,
+        aprovadoPorNome: row.aprovado_por_nome || undefined,
         eventoId: row.evento_id || undefined,
         recebidaEm: row.recebida_em || row.created_at,
         agendadaEm: row.agendada_em || undefined,
@@ -108,14 +116,18 @@ export async function criarSolicitacaoServico(
     const { data: authData } = await supabase.auth.getUser()
     const currentUser = authData?.user
 
+    const categoriaSolicitacao = params.tipo === 'cotacao_comercial' ? 'cotacao' : 'atendimento'
+
     const payload: any = {
       construtora_id: params.construtoraId || null,
+      cliente_id: params.construtoraId || null,
+      categoria_solicitacao: categoriaSolicitacao,
       equipamento_id: params.equipamentoId || null,
       tipo: params.tipo,
       descricao: params.descricao.trim(),
       foto_url: params.fotoUrl || null,
       urgencia: params.urgencia,
-      status: 'recebida',
+      status: 'criada', // v2: fluxo inicia como 'criada'
       tipo_fluxo: params.tipoFluxo || 'ordem_servico',
       origem: params.origem || 'portal_servicos',
       contato_telefone: params.contatoTelefone || null,
@@ -123,7 +135,7 @@ export async function criarSolicitacaoServico(
       recebida_em: new Date().toISOString(),
       solicitante_id: currentUser?.id || null,
       solicitante_nome:
-        params.solicitanteNome || currentUser?.email?.split('@')[0] || 'Construtora',
+        params.solicitanteNome || currentUser?.email?.split('@')[0] || 'Solicitante',
       solicitante_email: params.solicitanteEmail || currentUser?.email || null,
       updated_at: new Date().toISOString(),
     }

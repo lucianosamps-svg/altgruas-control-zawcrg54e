@@ -26,6 +26,7 @@ import {
 import { carregarSolicitacoesAcesso } from '@/services/solicitacoesAcessoService'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
+import { SeletorPerfilHeader } from '@/components/SeletorPerfilHeader'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { triggerPwaInstall, useInstallPromptState } from '@/components/InstallPrompt'
@@ -93,25 +94,8 @@ export default function Layout({ children }: LayoutProps) {
   }, [isAdmin, isGestor, location.pathname])
 
   // Nome e papel do usuário logado
+  const { perfilEfetivoId, canAcessarModulo } = useAuth()
   const nomeExibicao = profile?.nome || 'Usuário AltGruas'
-  const papelExibicao =
-    profile?.papel === 'admin'
-      ? 'Administrador Geral'
-      : profile?.papel === 'gestor'
-        ? 'Gestor de Frota'
-        : profile?.papel === 'tecnico_diagnostico'
-          ? 'Técnico de Diagnóstico e Avaliação de Risco'
-          : profile?.papel === 'tecnico_manutencao' || profile?.papel === 'tecnico'
-            ? 'Técnico Especialista em Manutenção'
-            : profile?.papel === 'operador'
-              ? 'Operador de Equipamento'
-              : profile?.papel === 'sinaleiro'
-                ? 'Sinaleiro'
-                : profile?.papel === 'sst'
-                  ? 'Profissional de SST'
-                  : profile?.construtoraNome
-                    ? `Construtora (${profile.construtoraNome})`
-                    : 'Portal Construtora'
   const iniciais =
     nomeExibicao
       .split(' ')
@@ -120,76 +104,47 @@ export default function Layout({ children }: LayoutProps) {
       .map((p) => p[0].toUpperCase())
       .join('') || 'AG'
 
-  const navItems = isConstrutora
-    ? [
-        { label: 'Meu Canteiro', path: '/portal', icon: LayoutDashboard },
-        ...(canAcessarPainelSolicitacoes
-          ? [
-              {
-                label: 'Solicitações de Serviço',
-                path: '/portal/solicitacoes',
-                icon: ClipboardList,
-                badge:
-                  solicitacoes.filter((s) => s.status !== 'concluida').length > 0
-                    ? solicitacoes.filter((s) => s.status !== 'concluida').length
-                    : undefined,
-              },
-            ]
-          : []),
-        { label: 'Nossas Obras', path: '/portal#obras', icon: Building2 },
-        { label: 'Equipamentos', path: '/portal/equipamentos', icon: Wrench },
-        { label: 'Alertas & Validades', path: '/portal/alertas', icon: Bell },
-        { label: 'Laudos NR-18/35', path: '/portal/relatorios', icon: FileText },
-      ]
-    : [
-        { label: 'Dashboard', path: '/', icon: LayoutDashboard },
-        ...(!isOperadorOuSinaleiro && canAcessarPainelSolicitacoes
-          ? [
-              {
-                label: 'Solicitações & Acessos',
-                path: '/solicitacoes',
-                icon: ClipboardList,
-                badge:
-                  totalSolicitacoesNovas + totalAcessosPendentesBadge > 0
-                    ? totalSolicitacoesNovas + totalAcessosPendentesBadge
-                    : undefined,
-              },
-            ]
-          : []),
-        { label: 'Equipamentos', path: '/equipamentos', icon: Wrench },
-        { label: 'Obras & Clientes', path: '/obras', icon: Building2 },
-        {
-          label: 'Alertas',
-          path: '/alertas',
-          icon: Bell,
-          badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
-        },
-        { label: 'Rastreabilidade QR', path: '/rastreabilidade', icon: QrCode },
-        { label: 'Relatórios NR-18/35', path: '/relatorios', icon: FileText },
-        ...(!isOperadorOuSinaleiro && canAcessarMatrizPop
-          ? [
-              {
-                label: 'POPs NeRo',
-                path: '/pops-nero',
-                icon: FileText,
-              },
-              {
-                label: 'Matriz POP NeRo',
-                path: '/matriz-pop',
-                icon: Layers,
-              },
-            ]
-          : []),
-        ...(isAdmin || isGestor
-          ? [
-              {
-                label: 'Usuários & Construtoras',
-                path: '/usuarios',
-                icon: Users,
-              },
-            ]
-          : []),
-      ]
+  // ITENS DO MENU FILTRADOS CONFORME MATRIZ DE PERMISSÕES DO PROMPT (Item 4)
+  const todosItensMenu = [
+    { label: 'Dashboard', nomeMatriz: 'Dashboard', path: '/', icon: LayoutDashboard },
+    {
+      label: 'Solicitações',
+      nomeMatriz: 'Solicitações',
+      path: '/solicitacoes',
+      icon: ClipboardList,
+      badge:
+        totalSolicitacoesNovas + totalAcessosPendentesBadge > 0
+          ? totalSolicitacoesNovas + totalAcessosPendentesBadge
+          : undefined,
+    },
+    { label: 'Equipamentos', nomeMatriz: 'Equipamentos', path: '/equipamentos', icon: Wrench },
+    { label: 'Obras', nomeMatriz: 'Obras', path: '/obras', icon: Building2 },
+    { label: 'Clientes', nomeMatriz: 'Clientes', path: '/clientes', icon: Building2 },
+    {
+      label: 'Alertas',
+      nomeMatriz: 'Alertas',
+      path: '/alertas',
+      icon: Bell,
+      badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
+    },
+    {
+      label: 'Rastreabilidade QR',
+      nomeMatriz: 'Rastreabilidade QR',
+      path: '/rastreabilidade',
+      icon: QrCode,
+    },
+    {
+      label: 'Relatórios NR 18/35',
+      nomeMatriz: 'Relatórios NR 18/35',
+      path: '/relatorios',
+      icon: FileText,
+    },
+    { label: 'POPs NeRo', nomeMatriz: 'POPs NeRo', path: '/pops-nero', icon: FileText },
+    { label: 'Matriz POP NeRo', nomeMatriz: 'Matriz POP NeRo', path: '/matriz-pop', icon: Layers },
+    { label: 'Usuários', nomeMatriz: 'Usuários', path: '/usuarios', icon: Users },
+  ]
+
+  const navItems = todosItensMenu.filter((item) => canAcessarModulo(item.nomeMatriz))
 
   // Resultados de busca rápida global
   const searchResults = searchQuery.trim()
@@ -222,37 +177,33 @@ export default function Layout({ children }: LayoutProps) {
   const getPageTitle = () => {
     const path = location.pathname
     if (path === '/portal') return `Portal do Cliente — ${profile?.construtoraNome || 'Painel'}`
-    if (path === '/portal/solicitacoes') return 'Solicitações de Serviço & Atendimento'
-    if (path === '/solicitacoes') return 'Gestão de Solicitações & Acessos ao App'
-    if (path.startsWith('/portal/obras/')) return 'Ficha da Obra (Somente Leitura)'
-    if (path === '/portal/equipamentos') return 'Equipamentos no Canteiro (Somente Leitura)'
-    if (path.startsWith('/portal/equipamentos/')) return 'Ficha do Equipamento (Somente Leitura)'
-    if (path === '/portal/alertas') return 'Alertas & Prazos da Sua Construtora'
-    if (path === '/portal/relatorios') return 'Relatórios Técnicos & Conformidade NR-18'
+    if (path === '/portal/solicitacoes') return 'Solicitações de Atendimento'
+    if (path === '/solicitacoes') return 'Solicitações'
+    if (path === '/clientes') return 'Clientes & Empresas'
     if (path === '/') return 'Dashboard Geral'
-    if (path === '/equipamentos') return 'Frota de Equipamentos'
-    if (path.startsWith('/equipamentos/')) return 'Ficha do Equipamento'
-    if (path === '/obras') return 'Gestão de Obras & Clientes'
+    if (path === '/equipamentos') return 'Equipamentos'
+    if (path.startsWith('/equipamentos/')) return 'Ficha Técnica do Equipamento'
+    if (path === '/obras') return 'Obras'
     if (path.startsWith('/obras/')) return 'Ficha da Obra'
-    if (path === '/alertas') return 'Central de Alertas & Conformidade'
-    if (path === '/relatorios') return 'Gerador de Relatórios e Laudos'
-    if (path === '/rastreabilidade') return 'Rastreabilidade por QR Code'
-    if (path === '/usuarios') return 'Gestão de Usuários & Construtoras'
-    if (path === '/matriz-pop') return 'Matriz POP NeRo × Registro'
-    if (path === '/pops-nero') return 'POPs NeRo — Procedimentos Operacionais'
+    if (path === '/alertas') return 'Central de Alertas'
+    if (path === '/relatorios') return 'Relatórios NR 18/35'
+    if (path === '/rastreabilidade') return 'Rastreabilidade QR'
+    if (path === '/usuarios') return 'Usuários & Perfis'
+    if (path === '/matriz-pop') return 'Matriz POP NeRo'
+    if (path === '/pops-nero') return 'POPs NeRo'
     if (path.startsWith('/pops-nero/')) return 'Procedimento Operacional Padrão'
     if (path === '/modelos-registro') return 'Modelos de Registro NeRo'
     return 'AltGruas Control'
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex flex-col md:flex-row text-[#1D2A32] font-sans antialiased">
-      {/* SIDEBAR DESKTOP (Fixa, 260px, azul-marinho profundo #002B49 oficial AltGruas Control) */}
-      <aside className="hidden md:flex flex-col w-[260px] bg-[#002B49] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-2xl justify-between border-r border-[#001E33]">
+    <div className="min-h-screen bg-[#F0F0F0] flex flex-col md:flex-row text-[#1A1A1A] font-sans antialiased">
+      {/* SIDEBAR DESKTOP (Fixa, 260px, Azul #004A99 v2) */}
+      <aside className="hidden md:flex flex-col w-[260px] bg-[#004A99] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-2xl justify-between border-r border-[#003875]">
         {/* Topo / Logo */}
         <div>
-          <div className="h-16 flex items-center px-4 border-b border-white/10 gap-3 bg-[#002642]">
-            <div className="w-11 h-11 rounded-xl bg-[#001E33] p-1 border border-white/15 flex items-center justify-center shrink-0 shadow-md">
+          <div className="h-16 flex items-center px-4 border-b border-white/10 gap-3 bg-[#003D7A]">
+            <div className="w-11 h-11 rounded-xl bg-[#002D5A] p-1 border border-white/15 flex items-center justify-center shrink-0 shadow-md">
               <img
                 src={logoAltGruasControl}
                 alt="AltGruas Control"
@@ -261,10 +212,10 @@ export default function Layout({ children }: LayoutProps) {
             </div>
             <div className="min-w-0">
               <h1 className="text-lg font-black text-white tracking-tight leading-none truncate">
-                AltGruas
+                ALTGRUAS
               </h1>
-              <span className="text-[10px] font-bold text-[#EA6A1E] uppercase tracking-wider block mt-0.5">
-                {isConstrutora ? 'Portal do Cliente' : 'Control'}
+              <span className="text-[10px] font-bold text-[#F48024] uppercase tracking-wider block mt-0.5">
+                CONTROL v2
               </span>
             </div>
           </div>
@@ -288,21 +239,21 @@ export default function Layout({ children }: LayoutProps) {
                   to={item.path}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group ${
                     isActive
-                      ? 'bg-white/15 text-white shadow-sm border-l-4 border-[#EA6A1E]'
+                      ? 'bg-white/15 text-white shadow-sm border-l-4 border-[#F48024]'
                       : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <Icon
                       className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                        isActive ? 'text-[#EA6A1E]' : 'text-white/70'
+                        isActive ? 'text-[#F48024]' : 'text-white/70'
                       }`}
                     />
                     <span>{item.label}</span>
                   </div>
 
                   {item.badge !== undefined && (
-                    <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#EA6A1E] text-white shadow-sm animate-pulse">
+                    <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#F48024] text-white shadow-sm animate-pulse">
                       {item.badge}
                     </span>
                   )}
@@ -326,7 +277,9 @@ export default function Layout({ children }: LayoutProps) {
                 >
                   {nomeExibicao}
                 </p>
-                <p className="text-[11px] text-[#EA6A1E] font-medium truncate">{papelExibicao}</p>
+                <p className="text-[11px] text-[#F48024] font-bold uppercase tracking-wider truncate">
+                  {perfilEfetivoId.replace('_', ' ')}
+                </p>
               </div>
             </div>
 
@@ -452,7 +405,9 @@ export default function Layout({ children }: LayoutProps) {
                   </div>
                   <div className="truncate">
                     <p className="font-bold text-white truncate leading-tight">{nomeExibicao}</p>
-                    <p className="text-[10px] text-[#EA6A1E]">{papelExibicao}</p>
+                    <p className="text-[10px] text-[#F48024] font-bold uppercase tracking-wider truncate">
+                      {perfilEfetivoId.replace('_', ' ')}
+                    </p>
                   </div>
                 </div>
                 <button
@@ -481,9 +436,14 @@ export default function Layout({ children }: LayoutProps) {
               <Menu className="w-6 h-6" />
             </button>
 
-            <h1 className="text-lg md:text-xl font-bold text-[#002B49] truncate">
+            <h1 className="text-lg md:text-xl font-bold text-[#004A99] truncate">
               {getPageTitle()}
             </h1>
+          </div>
+
+          {/* SELETOR DE PERFIL NO TOPO (SIMULAÇÃO DE LOGIN V2) */}
+          <div className="flex items-center gap-2 shrink-0">
+            <SeletorPerfilHeader />
           </div>
 
           {/* INDICADOR DE STATUS ONLINE / OFFLINE & PENDÊNCIAS (Badge Persistente NeRo) */}
@@ -776,7 +736,7 @@ export default function Layout({ children }: LayoutProps) {
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
               <span className="text-slate-500 font-bold">&bull;</span>
-              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.62</span>
+              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.66 (v2)</span>
             </div>
           </div>
           {/* Seção 11 da Política de Uso (VERBATIM) */}
