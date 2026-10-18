@@ -172,6 +172,11 @@ export function ModalNovoUsuario({
       'sst',
     ].includes(papel)
 
+    if (isLadoCliente && !isAdmin && !construtoraAlvoId) {
+      setErroModal('Para criar usuários da empresa, a construtora vinculada é obrigatória.')
+      return
+    }
+
     if (isLadoCliente && construtoraPredefinida && !construtoraAlvoId) {
       setErroModal('Para perfis do cliente, selecione a empresa/construtora vinculada.')
       return

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import {
   Users,
   UserPlus,
@@ -90,7 +90,15 @@ export default function Usuarios() {
   const [filtroPapel, setFiltroPapel] = useState<string>('todos')
 
   // Abas de visualização (Usuários / Gestão de Construtoras)
+  // Para quem não for administrador (ex: representante legal), a visualização fica fixada em 'usuarios'
   const [abaAtiva, setAbaAtiva] = useState<'usuarios' | 'construtoras'>('usuarios')
+
+  // Se não for admin, força a aba ativa a ser 'usuarios'
+  useEffect(() => {
+    if (!isAdmin && abaAtiva !== 'usuarios') {
+      setAbaAtiva('usuarios')
+    }
+  }, [isAdmin, abaAtiva])
 
   // Modal Gerenciador de Obras da Construtora
   const [modalObrasConstrutoraOpen, setModalObrasConstrutoraOpen] = useState(false)
@@ -290,8 +298,24 @@ export default function Usuarios() {
   }
 
   // Abrir modal de criação geral de usuário (tela /usuarios)
+  // Para representante legal, pré-vincula e trava a construtora na sua própria empresa
   const handleAbrirModalNovoGeral = () => {
-    setConstrutoraAlvoUsuario(null)
+    if (!isAdmin) {
+      const cIdLogado = profile?.construtoraId || profile?.clienteId
+      const cObj = cIdLogado ? construtoras.find((c) => c.id === cIdLogado) : null
+      if (cObj) {
+        setConstrutoraAlvoUsuario(cObj)
+      } else if (cIdLogado) {
+        setConstrutoraAlvoUsuario({
+          id: cIdLogado,
+          nome: profile?.construtoraNome || profile?.clienteNome || 'Minha Empresa',
+        } as Construtora)
+      } else {
+        setConstrutoraAlvoUsuario(null)
+      }
+    } else {
+      setConstrutoraAlvoUsuario(null)
+    }
     setModalNovoOpen(true)
   }
 
@@ -318,8 +342,8 @@ export default function Usuarios() {
     const alvo = construtoras.find((c) => c.id === construtoraId)
     if (alvo) {
       handleAbrirDetalhesConstrutora(alvo)
-    } else {
-      // Se não encontrou no cache, chaveia para a aba Construtoras
+    } else if (isAdmin) {
+      // Se não encontrou no cache, chaveia para a aba Construtoras (somente se admin)
       setAbaAtiva('construtoras')
     }
   }
@@ -704,18 +728,35 @@ export default function Usuarios() {
     }
   }
 
-  // Filtragem
-  const usuariosFiltrados = usuarios.filter((u) => {
-    const matchBusca =
-      !busca.trim() ||
-      (u.nome || '').toLowerCase().includes(busca.toLowerCase()) ||
-      (u.email || '').toLowerCase().includes(busca.toLowerCase())
-    const matchPapel =
-      filtroPapel === 'todos' ||
-      filtroPapel === 'all' ||
-      (filtroPapel === 'sem_perfil' ? !u.papel : u.papel === filtroPapel)
-    return matchBusca && matchPapel
-  })
+  // Escopo de visualização de usuários:
+  // Administrador mantém visão global de todas as empresas e equipe interna.
+  // Demais perfis (representante legal): filtram para exibir apenas usuários da mesma empresa/construtora.
+  const usuariosPorEscopo = useMemo(() => {
+    if (isAdmin) {
+      return usuarios
+    }
+    const cIdLogado = profile?.construtoraId || profile?.clienteId
+    if (!cIdLogado) {
+      // Se não possui construtora vinculada, exibe apenas a si mesmo por segurança
+      return usuarios.filter((u) => u.id === profile?.id)
+    }
+    return usuarios.filter((u) => u.construtoraId === cIdLogado)
+  }, [usuarios, isAdmin, profile])
+
+  // Filtragem: opera sobre a lista já restrita por escopo
+  const usuariosFiltrados = useMemo(() => {
+    return usuariosPorEscopo.filter((u) => {
+      const matchBusca =
+        !busca.trim() ||
+        (u.nome || '').toLowerCase().includes(busca.toLowerCase()) ||
+        (u.email || '').toLowerCase().includes(busca.toLowerCase())
+      const matchPapel =
+        filtroPapel === 'todos' ||
+        filtroPapel === 'all' ||
+        (filtroPapel === 'sem_perfil' ? !u.papel : u.papel === filtroPapel)
+      return matchBusca && matchPapel
+    })
+  }, [usuariosPorEscopo, busca, filtroPapel])
 
   // Helpers visuais dos 9 perfis v2
   const getPapelBadge = (papel?: PapelUsuario | null, construtoraNome?: string) => {
@@ -899,32 +940,41 @@ export default function Usuarios() {
         </div>
       </div>
 
-      {/* ABAS: USUÁRIOS & PERFIS vs CADASTRO DE CONSTRUTORAS */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-        <button
-          onClick={() => setAbaAtiva('usuarios')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            abaAtiva === 'usuarios'
-              ? 'bg-[#0F4C5C] text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Usuários do Sistema ({usuarios.length})</span>
-        </button>
+      {/* ABAS: USUÁRIOS & PERFIS vs CADASTRO DE CONSTRUTORAS (Aba de construtoras visível apenas para administrador) */}
+      {isAdmin ? (
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+          <button
+            onClick={() => setAbaAtiva('usuarios')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              abaAtiva === 'usuarios'
+                ? 'bg-[#0F4C5C] text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Usuários do Sistema ({usuariosPorEscopo.length})</span>
+          </button>
 
-        <button
-          onClick={() => setAbaAtiva('construtoras')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            abaAtiva === 'construtoras'
-              ? 'bg-[#0F4C5C] text-white shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <Building className="w-4 h-4" />
-          <span>Construtoras Cadastradas ({construtoras.length})</span>
-        </button>
-      </div>
+          <button
+            onClick={() => setAbaAtiva('construtoras')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              abaAtiva === 'construtoras'
+                ? 'bg-[#0F4C5C] text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Building className="w-4 h-4" />
+            <span>Construtoras Cadastradas ({construtoras.length})</span>
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#0F4C5C] text-white shadow-sm">
+            <Users className="w-4 h-4" />
+            <span>Usuários da Empresa ({usuariosPorEscopo.length})</span>
+          </div>
+        </div>
+      )}
 
       {/* AVISO DE PERMISSÃO / PERFIL ATUAL */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
@@ -945,12 +995,12 @@ export default function Usuarios() {
 
         {/* Resumo e alerta de contas sem perfil */}
         <div className="flex flex-wrap items-center gap-2">
-          {usuarios.filter((u) => !u.papel).length > 0 && (
+          {usuariosPorEscopo.filter((u) => !u.papel).length > 0 && (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
               <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
               <span>
-                {usuarios.filter((u) => !u.papel).length}{' '}
-                {usuarios.filter((u) => !u.papel).length === 1
+                {usuariosPorEscopo.filter((u) => !u.papel).length}{' '}
+                {usuariosPorEscopo.filter((u) => !u.papel).length === 1
                   ? 'conta sem perfil'
                   : 'contas sem perfil'}
               </span>

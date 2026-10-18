@@ -95,6 +95,27 @@ function AdminRoute({ children }: { children: React.ReactElement }) {
   return children
 }
 
+// Guard específico para gerenciamento de usuários (/usuarios)
+// Permite Administrador e Representante Legal (canManageUsers)
+// Se loading -> null; se !hasProfile -> TelaSemPerfil;
+// Se !canManageUsers -> Navigate para '/portal' se isConstrutora, senão '/';
+// Senão renderiza children.
+function ManageUsersRoute({ children }: { children: React.ReactElement }) {
+  const { canManageUsers, isConstrutora, hasProfile, loading } = useAuth()
+
+  if (loading) return null
+
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
+
+  if (!canManageUsers) {
+    return isConstrutora ? <Navigate to="/portal" replace /> : <Navigate to="/" replace />
+  }
+
+  return children
+}
+
 // Guard estrito para Apresentação Comercial: ACESSO RESTRITO exclusivo ao Administrador
 // Esconder em vez de falhar: quem não for admin é redirecionado para "/" (ou tela sem perfil se não autenticado)
 function AdminOnlyRoute({ children }: { children: React.ReactElement }) {
@@ -395,9 +416,9 @@ const App = () => (
             <Route
               path="/usuarios"
               element={
-                <AdminRoute>
+                <ManageUsersRoute>
                   <Usuarios />
-                </AdminRoute>
+                </ManageUsersRoute>
               }
             />
             <Route

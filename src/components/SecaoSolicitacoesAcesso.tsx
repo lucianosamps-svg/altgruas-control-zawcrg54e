@@ -120,10 +120,28 @@ export function SecaoSolicitacoesAcesso() {
     fetchSolicitacoes()
   }, [fetchSolicitacoes])
 
+  // Escopo de construtora: se o usuário logado não for admin, filtra pela própria empresa
+  const solicitacoesPorEscopo = useMemo(() => {
+    if (isAdmin) return solicitacoes
+
+    // Representante legal ou outro perfil vinculado à construtora
+    const cId = profile?.construtoraId || profile?.clienteId
+    const cObj = cId ? construtoras.find((c) => c.id === cId) : null
+    const cNome = (profile?.construtoraNome || profile?.clienteNome || cObj?.nome || '')
+      .trim()
+      .toLowerCase()
+
+    return solicitacoes.filter((sol) => {
+      if (!cNome) return false
+      const solEmpresa = (sol.empresa || '').trim().toLowerCase()
+      return solEmpresa === cNome || solEmpresa.includes(cNome) || cNome.includes(solEmpresa)
+    })
+  }, [solicitacoes, isAdmin, profile, construtoras])
+
   // Filtragem
   const solicitacoesFiltradas = useMemo(() => {
     const termo = busca.toLowerCase().trim()
-    return solicitacoes.filter((sol) => {
+    return solicitacoesPorEscopo.filter((sol) => {
       if (filtroStatus !== 'todos' && sol.status !== filtroStatus) return false
 
       if (termo) {
@@ -141,16 +159,16 @@ export function SecaoSolicitacoesAcesso() {
       }
       return true
     })
-  }, [solicitacoes, busca, filtroStatus])
+  }, [solicitacoesPorEscopo, busca, filtroStatus])
 
-  // Contadores
+  // Contadores operam sobre o escopo permitido
   const contadores = useMemo(() => {
-    const pendentes = solicitacoes.filter((s) => s.status === 'pendente').length
-    const aprovadas = solicitacoes.filter((s) => s.status === 'aprovada').length
-    const convertidas = solicitacoes.filter((s) => s.status === 'convertida').length
-    const recusadas = solicitacoes.filter((s) => s.status === 'recusada').length
-    return { pendentes, aprovadas, convertidas, recusadas, total: solicitacoes.length }
-  }, [solicitacoes])
+    const pendentes = solicitacoesPorEscopo.filter((s) => s.status === 'pendente').length
+    const aprovadas = solicitacoesPorEscopo.filter((s) => s.status === 'aprovada').length
+    const convertidas = solicitacoesPorEscopo.filter((s) => s.status === 'convertida').length
+    const recusadas = solicitacoesPorEscopo.filter((s) => s.status === 'recusada').length
+    return { pendentes, aprovadas, convertidas, recusadas, total: solicitacoesPorEscopo.length }
+  }, [solicitacoesPorEscopo])
 
   // Ação 1: Aprovar e Criar Usuário (Abre ModalNovoUsuario pré-preenchido)
   const handleAprovarECriar = (sol: SolicitacaoAcesso) => {
@@ -438,7 +456,7 @@ export function SecaoSolicitacoesAcesso() {
             <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
               <span>
                 Mostrando <strong>{solicitacoesFiltradas.length}</strong> de{' '}
-                <strong>{solicitacoes.length}</strong> solicitações de acesso
+                <strong>{solicitacoesPorEscopo.length}</strong> solicitações de acesso
               </span>
               <Button
                 variant="ghost"
