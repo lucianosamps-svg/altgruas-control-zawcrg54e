@@ -849,16 +849,31 @@ export default function Usuarios() {
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
           {isAdmin && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setModalTemplatesOpen(true)}
-              className="text-xs border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold"
-              title="Visualizar e copiar modelos de e-mail personalizados"
-            >
-              <Mail className="w-3.5 h-3.5 mr-1.5 text-[#FF8C42]" />
-              Modelos de E-mail
-            </Button>
+            <>
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="text-xs border-[#004A99]/30 text-[#004A99] hover:bg-[#004A99]/10 font-bold"
+                title="Acessar página de Apresentação Comercial do AltGruas Control para reuniões e exportação em PDF"
+              >
+                <a href="/apresentacao-comercial" target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="w-3.5 h-3.5 mr-1.5 text-[#F48024]" />
+                  Apresentação Comercial
+                </a>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setModalTemplatesOpen(true)}
+                className="text-xs border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold"
+                title="Visualizar e copiar modelos de e-mail personalizados"
+              >
+                <Mail className="w-3.5 h-3.5 mr-1.5 text-[#FF8C42]" />
+                Modelos de E-mail
+              </Button>
+            </>
           )}
 
           <Button

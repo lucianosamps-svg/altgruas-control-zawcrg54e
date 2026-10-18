@@ -8,7 +8,17 @@ import {
 } from '@/components/ui/accordion'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { HelpCircle, BookOpen, Shield, ChevronRight, Sparkles, MessageCircle } from 'lucide-react'
+import {
+  HelpCircle,
+  BookOpen,
+  Shield,
+  ChevronRight,
+  Sparkles,
+  MessageCircle,
+  FileSpreadsheet,
+  ExternalLink,
+} from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { useAuth } from '@/hooks/use-auth'
 import { PERFIS_SISTEMA } from '@/data/perfisPermissoesData'
@@ -39,6 +49,18 @@ export default function AjudaFaq() {
           </div>
 
           <div className="shrink-0 flex flex-col sm:flex-row gap-2.5">
+            {isAdmin && (
+              <Button
+                asChild
+                className="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-xs h-11 px-4 rounded-xl shadow-md flex items-center gap-2 transition-colors"
+              >
+                <Link to="/apresentacao-comercial">
+                  <FileSpreadsheet className="w-4 h-4 text-[#F48024]" />
+                  <span>Apresentação Comercial (PDF)</span>
+                </Link>
+              </Button>
+            )}
+
             <Button
               type="button"
               onClick={() => abrirTutorial()}

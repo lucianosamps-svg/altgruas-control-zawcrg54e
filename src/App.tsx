@@ -36,6 +36,7 @@ import Solicitacoes from '@/pages/Solicitacoes'
 import RastreabilidadeQR from '@/pages/RastreabilidadeQR'
 import EquipamentoTagPublica from '@/pages/EquipamentoTagPublica'
 import AjudaFaq from '@/pages/AjudaFaq'
+import ApresentacaoComercial from '@/pages/ApresentacaoComercial'
 import { OnboardingProvider } from '@/context/OnboardingContext'
 import { ShieldCheck, Loader2 } from 'lucide-react'
 
@@ -88,6 +89,28 @@ function AdminRoute({ children }: { children: React.ReactElement }) {
   }
 
   if (!isAdmin && !isGestor) {
+    return <Navigate to="/" replace />
+  }
+
+  return children
+}
+
+// Guard estrito para Apresentação Comercial: ACESSO RESTRITO exclusivo ao Administrador
+// Esconder em vez de falhar: quem não for admin é redirecionado para "/" (ou tela sem perfil se não autenticado)
+function AdminOnlyRoute({ children }: { children: React.ReactElement }) {
+  const { isAdmin, isConstrutora, hasProfile, loading } = useAuth()
+
+  if (loading) return null
+
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
+
+  if (isConstrutora) {
+    return <Navigate to="/portal" replace />
+  }
+
+  if (!isAdmin) {
     return <Navigate to="/" replace />
   }
 
@@ -278,6 +301,16 @@ const App = () => (
 
           {/* Rota pública de leitura de tag QR afixada na máquina: https://app.altgruas.com.br/e/:codigo */}
           <Route path="/e/:codigo" element={<EquipamentoTagPublica />} />
+
+          {/* Rota da Apresentação Comercial: fora da sidebar/menu do app, acesso direto por link, restrito ao Admin */}
+          <Route
+            path="/apresentacao-comercial"
+            element={
+              <AdminOnlyRoute>
+                <ApresentacaoComercial />
+              </AdminOnlyRoute>
+            }
+          />
 
           {/* Rotas protegidas dentro do Layout */}
           <Route element={<ProtectedLayout />}>
