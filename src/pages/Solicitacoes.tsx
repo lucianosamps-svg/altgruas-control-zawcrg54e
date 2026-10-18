@@ -83,7 +83,9 @@ export default function Solicitacoes() {
     isGestor,
     canManageUsers,
     canAprovarSolicitacoesUsuariosEmpresa,
+    canSolicitarServico,
   } = useAuth()
+  const podeGerenciarStatusSolicitacoes = isAdmin || isGestor || canSolicitarServico
   const podeAprovarAcessos =
     canAprovarSolicitacoesUsuariosEmpresa || canManageUsers || isAdmin || isGestor
   const [searchParams, setSearchParams] = useSearchParams()
@@ -653,7 +655,7 @@ export default function Solicitacoes() {
                             <span>
                               Recebida em {new Date(sol.recebidaEm).toLocaleString('pt-BR')}
                             </span>
-                            {(isAdmin || isGestor || canManageUsers) && (
+                            {(isAdmin || isGestor) && (
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -801,13 +803,15 @@ export default function Solicitacoes() {
                             </span>
                           </div>
 
-                          <Button
-                            onClick={() => handleAbrirGestao(sol)}
-                            className="bg-[#0F4C5C] hover:bg-[#124955] text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm flex items-center gap-2 self-start sm:self-auto min-h-[44px]"
-                          >
-                            <span>Gerenciar Atendimento</span>
-                            <ChevronRight className="w-4 h-4 text-[#FF8C42]" />
-                          </Button>
+                          {podeGerenciarStatusSolicitacoes && (
+                            <Button
+                              onClick={() => handleAbrirGestao(sol)}
+                              className="bg-[#0F4C5C] hover:bg-[#124955] text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm flex items-center gap-2 self-start sm:self-auto min-h-[44px]"
+                            >
+                              <span>Gerenciar Atendimento</span>
+                              <ChevronRight className="w-4 h-4 text-[#FF8C42]" />
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </Card>

@@ -218,7 +218,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/pops-nero') return 'POPs NeRo'
     if (path.startsWith('/pops-nero/')) return 'Procedimento Operacional Padrão'
     if (path === '/modelos-registro') return 'Modelos de Registro NeRo'
-    if (path === '/ajuda-faq') return 'Ajuda & FAQ do Administrador'
+    if (path === '/ajuda-faq') return isAdmin ? 'Ajuda & FAQ do Administrador' : 'Ajuda & FAQ'
     return 'AltGruas Control'
   }
 

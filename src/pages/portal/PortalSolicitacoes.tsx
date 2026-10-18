@@ -53,8 +53,15 @@ import { toast } from 'sonner'
 
 export default function PortalSolicitacoes() {
   const { equipamentos, obras, construtoras, solicitacoes, adicionarSolicitacao } = useApp()
-  const { profile, user, canSolicitarAtendimento, canSolicitarServico } = useAuth()
-  const podeCriarSolicitacao = canSolicitarAtendimento || canSolicitarServico
+  const {
+    profile,
+    user,
+    canSolicitarAtendimento,
+    canSolicitarServico,
+    canSolicitarCotacao,
+    isAdmin,
+  } = useAuth()
+  const podeCriarSolicitacao = canSolicitarAtendimento || canSolicitarServico || canSolicitarCotacao
 
   // Construtora vinculada
   const construtoraVinculada = useMemo(() => {
@@ -266,56 +273,62 @@ export default function PortalSolicitacoes() {
                   Classificação da Solicitação (Contrato ou Orçamento)
                 </Label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label
-                    className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
-                      tipoFluxo === 'ordem_servico'
-                        ? 'border-[#0F4C5C] bg-[#0F4C5C]/5 text-[#0F4C5C] ring-2 ring-[#0F4C5C]/20'
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="tipoFluxo"
-                      value="ordem_servico"
-                      checked={tipoFluxo === 'ordem_servico'}
-                      onChange={() => setTipoFluxo('ordem_servico')}
-                      className="mt-1 text-[#0F4C5C] focus:ring-[#0F4C5C]"
-                    />
-                    <div>
-                      <p className="text-xs font-bold">Ordem de Serviço (Equipamento Contratado)</p>
-                      <p className="text-[11px] text-slate-500">
-                        Para manutenções e intervenções já amparadas pelo contrato de
-                        locação/manutenção AltGruas.
-                      </p>
-                    </div>
-                  </label>
+                  {(canSolicitarServico || canSolicitarAtendimento) && (
+                    <label
+                      className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                        tipoFluxo === 'ordem_servico'
+                          ? 'border-[#0F4C5C] bg-[#0F4C5C]/5 text-[#0F4C5C] ring-2 ring-[#0F4C5C]/20'
+                          : 'border-slate-200 bg-white hover:bg-slate-50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="tipoFluxo"
+                        value="ordem_servico"
+                        checked={tipoFluxo === 'ordem_servico'}
+                        onChange={() => setTipoFluxo('ordem_servico')}
+                        className="mt-1 text-[#0F4C5C] focus:ring-[#0F4C5C]"
+                      />
+                      <div>
+                        <p className="text-xs font-bold">
+                          Ordem de Serviço (Equipamento Contratado)
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Para manutenções e intervenções já amparadas pelo contrato de
+                          locação/manutenção AltGruas.
+                        </p>
+                      </div>
+                    </label>
+                  )}
 
-                  <label
-                    className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
-                      tipoFluxo === 'orcamento'
-                        ? 'border-[#FF8C42] bg-orange-50 text-orange-950 ring-2 ring-[#FF8C42]/20'
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="tipoFluxo"
-                      value="orcamento"
-                      checked={tipoFluxo === 'orcamento'}
-                      onChange={() => setTipoFluxo('orcamento')}
-                      className="mt-1 text-[#FF8C42] focus:ring-[#FF8C42]"
-                    />
-                    <div>
-                      <p className="text-xs font-bold flex items-center gap-1.5 text-amber-900">
-                        <DollarSign className="w-3.5 h-3.5 text-[#FF8C42]" />
-                        Abertura de Orçamento (Cliente sem Contrato)
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        Para serviços avulsos, novas demandas ou construtoras sem contrato prévio de
-                        manutenção.
-                      </p>
-                    </div>
-                  </label>
+                  {(canSolicitarCotacao || isAdmin) && (
+                    <label
+                      className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                        tipoFluxo === 'orcamento'
+                          ? 'border-[#FF8C42] bg-orange-50 text-orange-950 ring-2 ring-[#FF8C42]/20'
+                          : 'border-slate-200 bg-white hover:bg-slate-50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="tipoFluxo"
+                        value="orcamento"
+                        checked={tipoFluxo === 'orcamento'}
+                        onChange={() => setTipoFluxo('orcamento')}
+                        className="mt-1 text-[#FF8C42] focus:ring-[#FF8C42]"
+                      />
+                      <div>
+                        <p className="text-xs font-bold flex items-center gap-1.5 text-amber-900">
+                          <DollarSign className="w-3.5 h-3.5 text-[#FF8C42]" />
+                          Abertura de Orçamento / Cotação
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Para serviços avulsos, novas demandas ou construtoras sem contrato prévio
+                          de manutenção.
+                        </p>
+                      </div>
+                    </label>
+                  )}
                 </div>
               </div>
 

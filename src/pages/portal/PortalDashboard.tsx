@@ -36,7 +36,13 @@ export default function PortalDashboard() {
   const navigate = useNavigate()
   const location = useLocation()
   const { equipamentos, obras, alertasAtivos, construtoras } = useApp()
-  const { profile, canSolicitarAtendimento, canSolicitarCotacao, canAcessarModulo } = useAuth()
+  const {
+    profile,
+    canSolicitarAtendimento,
+    canSolicitarCotacao,
+    canSolicitarServico,
+    canAcessarModulo,
+  } = useAuth()
 
   // O banner comercial aparece APENAS para o perfil de gestor com canSolicitarCotacao (nunca para técnicos ou perfis sem permissão)
   const isGestorComercial = Boolean(canSolicitarCotacao)
@@ -129,14 +135,14 @@ export default function PortalDashboard() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
-            {canSolicitarAtendimento && (
+            {(canSolicitarAtendimento || canSolicitarServico) && (
               <Button
                 asChild
                 className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-10 shadow-md"
               >
                 <Link to="/portal/solicitacoes">
                   <Wrench className="w-4 h-4 mr-1.5" />
-                  Solicitar Atendimento Técnico
+                  Nova Solicitação / Atendimento
                 </Link>
               </Button>
             )}

@@ -432,14 +432,7 @@ const App = () => (
                 </MatrizPopRoute>
               }
             />
-            <Route
-              path="/ajuda-faq"
-              element={
-                <InternoRoute>
-                  <AjudaFaq />
-                </InternoRoute>
-              }
-            />
+            <Route path="/ajuda-faq" element={<AjudaFaq />} />
 
             {/* Rotas do Portal da Construtora (Fase 3 - Somente Leitura + Solicitações) */}
             <Route

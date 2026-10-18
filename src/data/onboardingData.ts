@@ -397,3 +397,204 @@ export const FAQ_ADMINISTRADOR: ItemFaqAdmin[] = [
       'O técnico gera, o engenheiro do cliente valida e o mestre de obra assina o recebimento.',
   },
 ]
+
+// FAQ Contextual para os 8 perfis não-admin
+export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> = {
+  representante_legal: [
+    {
+      numero: 1,
+      pergunta: 'Como solicitar cotação, atendimento ou serviço?',
+      resposta:
+        'Acesse Solicitações (ou Portal do Cliente) → Nova Solicitação. Escolha o tipo desejado (Cotação comercial, Atendimento técnico ou Serviço com contrato), selecione o equipamento ou obra, descreva a necessidade e envie. A AltGruas recebe e responde pelo próprio app.',
+    },
+    {
+      numero: 2,
+      pergunta: 'Como aprovar solicitações da própria empresa?',
+      resposta:
+        'No painel de Solicitações do Portal, você visualiza todas as solicitações abertas pelos colaboradores da sua construtora. Como representante legal, você tem permissão para aprovar, autorizar o direcionamento à AltGruas ou solicitar ajustes internos.',
+    },
+    {
+      numero: 3,
+      pergunta: 'Como cadastrar e aprovar usuários da própria empresa?',
+      resposta:
+        'Acesse o menu Usuários. Lá você pode convidar novos membros da sua equipe por e-mail ou WhatsApp, definir o perfil de cada um (engenheiro, técnico de segurança, mestre de obra, operador ou sinaleiro) e aprovar solicitações de acesso pendentes da sua empresa.',
+    },
+    {
+      numero: 4,
+      pergunta: 'Onde ver os relatórios NR 18/35?',
+      resposta:
+        'Acesse o menu Relatórios NR 18/35 (ou pela Ficha do Equipamento). Todos os atendimentos concluídos pela AltGruas geram relatórios detalhados com checklist, fotos comprobatórias, data, horário e assinaturas digitais.',
+    },
+    {
+      numero: 5,
+      pergunta: 'Como funciona o fim da demonstração?',
+      resposta:
+        'Conforme a política oficial (Opção C), após os 30 dias de demonstração o acesso vira consulta permanente com visualização e exportação preservadas. Retomar novas solicitações e registros exige virar cliente (contrato/NeRo) ou assinar uma licença, sem nenhuma suspensão automática.',
+    },
+    {
+      numero: 6,
+      pergunta: 'Quem assina o relatório de atendimento?',
+      resposta:
+        'A cadeia de assinatura funciona em 3 etapas: o técnico especialista da AltGruas gera o relatório em campo com fotos e checklist; o engenheiro da sua construtora valida e assina tecnicamente; e o mestre de obra assina o recebimento presencial do serviço.',
+    },
+  ],
+
+  engenheiro: [
+    {
+      numero: 1,
+      pergunta: 'Como validar e assinar relatórios como responsável técnico?',
+      resposta:
+        'Acesse Relatórios NR 18/35, selecione o relatório emitido pelo técnico da AltGruas, revise o checklist de campo, fotos anexadas e observações. Clique no botão "Validar Relatório (Engenheiro)", insira seu CREA e confirme a assinatura digital técnica.',
+    },
+    {
+      numero: 2,
+      pergunta: 'Onde consultar a Matriz POP NeRo?',
+      resposta:
+        'Acesse o menu Matriz POP NeRo. Nela você encontra os procedimentos operacionais padrão de montagem, manutenção, desmontagem, ascensão e operação, com critérios de interrupção e registros sugeridos para adaptar à sua obra.',
+    },
+    {
+      numero: 3,
+      pergunta: 'Como registrar desvios?',
+      resposta:
+        'Ao inspecionar a obra ou equipamento, acesse Alertas ou a Ficha do Equipamento e clique em "Registrar Desvio". Descreva a não conformidade identificada, o plano de ação corretivo e os prazos, notificando a equipe de segurança e a gestão.',
+    },
+    {
+      numero: 4,
+      pergunta: 'Quem assina o relatório de serviço?',
+      resposta:
+        'O técnico da AltGruas gera o relatório com dados de campo; você (engenheiro responsável) valida e assina tecnicamente o cumprimento dos requisitos; e o mestre de obra assina o recebimento presencial na obra.',
+    },
+  ],
+
+  tecnico_seguranca: [
+    {
+      numero: 1,
+      pergunta: 'Como acompanhar relatórios NR 18/35?',
+      resposta:
+        'No menu Relatórios NR 18/35, você tem acesso integral a todos os relatórios emitidos para as gruas e elevadores da sua empresa. Você pode filtrar por obra, equipamento e período, e exportar em PDF para auditorias do trabalho.',
+    },
+    {
+      numero: 2,
+      pergunta: 'Como registrar desvios e orientar equipes?',
+      resposta:
+        'Identificou condição insegura, falta de EPI/EPC ou descumprimento de procedimento? Registre o desvio no módulo de Alertas com fotos e descrição. Isso gera uma ação corretiva com acompanhamento e orientações diretas à equipe de frente.',
+    },
+    {
+      numero: 3,
+      pergunta: 'Onde consultar a Matriz POP NeRo?',
+      resposta:
+        'Acesse Matriz POP NeRo e POPs NeRo na barra lateral. Lá estão disponíveis os procedimentos técnicos de segurança em trabalho em altura (NR 35) e maquinário de elevação (NR 18), com diretrizes claras de paralisação em risco iminente.',
+    },
+  ],
+
+  mestre_obra: [
+    {
+      numero: 1,
+      pergunta: 'Como solicitar atendimento para a própria obra?',
+      resposta:
+        'Acesse Solicitações → Nova Solicitação (ou no Portal da Construtora). Indique o equipamento da sua obra que necessita de intervenção (preventiva, corretiva, ascensão ou montagem), informe a urgência e confirme o pedido.',
+    },
+    {
+      numero: 2,
+      pergunta: 'Como assinar o recebimento do serviço?',
+      resposta:
+        'Quando o técnico da AltGruas concluir o trabalho na sua obra e fizer o check-out, acesse Relatórios NR 18/35, abra o relatório correspondente e clique em "Assinar Recebimento (Mestre de Obra)". Isso comprova formalmente que o serviço foi entregue no canteiro.',
+    },
+    {
+      numero: 3,
+      pergunta: 'Por que só vejo as obras designadas a mim?',
+      resposta:
+        'Para manter o foco operacional e segurança da informação, o perfil de Mestre de Obra é configurado com visualização restrita aos canteiros e equipamentos sob sua responsabilidade direta.',
+    },
+  ],
+
+  operador: [
+    {
+      numero: 1,
+      pergunta: 'Como fazer o checklist pré-operação?',
+      resposta:
+        'Antes de iniciar a operação diária da grua ou elevador, escaneie a etiqueta QR no equipamento ou acesse seu painel e clique em "Checklist Pré-Operação". Responda aos itens de inspeção visual, elétrica e mecânica.',
+    },
+    {
+      numero: 2,
+      pergunta: 'O que fazer se um item estiver fora do padrão?',
+      resposta:
+        'Regra fundamental de segurança: NÃO OPERE! Marque o item como não conforme no checklist, registre a anomalia no app e comunique imediatamente o mestre de obra, sinaleiro e a equipe técnica da AltGruas.',
+    },
+    {
+      numero: 3,
+      pergunta: 'Onde ver os alertas do próprio equipamento?',
+      resposta:
+        'No menu Alertas ou diretamente na tela inicial do seu equipamento designado, visualize os alertas ativos de manutenção, condições climáticas (vento) ou pendências de inspeção periódica.',
+    },
+  ],
+
+  sinaleiro: [
+    {
+      numero: 1,
+      pergunta: 'Onde consultar os POPs de comunicação e sinalização?',
+      resposta:
+        'Acesse o menu POPs NeRo. Consulte os procedimentos padronizados de comunicação por rádio, sinalização por gestos manuais e delimitação do raio de giro e trajetória de cargas.',
+    },
+    {
+      numero: 2,
+      pergunta: 'Como apoiar o checklist pré-operação?',
+      resposta:
+        'No início do turno, acompanhe o operador na checagem dos itens de amarração, estropo, gancho, trava de segurança, rádio comunicador e isolamento de solo antes do início do içamento.',
+    },
+    {
+      numero: 3,
+      pergunta: 'O que fazer em condição insegura?',
+      resposta:
+        'Interrompa a movimentação de carga imediatamente! Qualquer risco na área de içamento ou interferência autoriza você a paralisar o trabalho, sinalizar o operador e comunicar a segurança.',
+    },
+  ],
+
+  tecnico_manutencao: [
+    {
+      numero: 1,
+      pergunta: 'Como funciona o check-in e check-out?',
+      resposta:
+        'Ao chegar ao canteiro de obras, clique em "Check-in": o app captura o horário exato, coordenadas GPS e inicia o cronômetro do serviço. Ao finalizar o checklist de atendimento e os reparos, clique em "Check-out" para registrar o encerramento do atendimento.',
+    },
+    {
+      numero: 2,
+      pergunta: 'Como anexar fotos durante o serviço?',
+      resposta:
+        'Durante o preenchimento do checklist no app, utilize o campo "Adicionar Foto" para anexar evidências visuais de peças substituídas, testes realizados e condição final da máquina. As fotos são integradas automaticamente ao relatório.',
+    },
+    {
+      numero: 3,
+      pergunta: 'Como o relatório é gerado automaticamente?',
+      resposta:
+        'Ao confirmar o check-out e enviar o atendimento, o sistema compila os horários, checklist, peças, fotos e assinaturas em um relatório em conformidade com as normas NR 18 e NR 35, salvando diretamente na ficha do equipamento.',
+    },
+    {
+      numero: 4,
+      pergunta: 'Como funciona o modo offline no canteiro?',
+      resposta:
+        'Se a obra estiver sem conexão com a internet, continue operando normalmente. O check-in, checklists e fotos ficam na fila local "Pendente de sincronização" e serão enviados para o banco de dados assim que o dispositivo recuperar o sinal.',
+    },
+  ],
+
+  tecnico_diagnostico: [
+    {
+      numero: 1,
+      pergunta: 'Como criar e gerenciar alertas da frota?',
+      resposta:
+        'Acesse o menu Alertas e clique em "Novo Alerta". Defina o equipamento, o nível de gravidade (informativo, atenção ou crítico), a data de vencimento e a recomendação preventiva. Você pode editar o status conforme a intervenção for executada.',
+    },
+    {
+      numero: 2,
+      pergunta: 'Como manter e revisar a Matriz POP NeRo?',
+      resposta:
+        'Acesse Matriz POP NeRo e selecione o procedimento desejado. Você pode atualizar a versão de revisão técnica, critérios de inspeção de risco e anexar notas operacionais que orientem as equipes em campo.',
+    },
+    {
+      numero: 3,
+      pergunta: 'Como o alerta alimenta a agenda e avisa o cliente?',
+      resposta:
+        'Alertas criados com data futura geram automaticamente itens pendentes na agenda preventiva da AltGruas e exibem notificações no portal do cliente, permitindo antecipar paradas planejadas e cotações de peças.',
+    },
+  ],
+}

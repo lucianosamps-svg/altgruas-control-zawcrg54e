@@ -30,11 +30,15 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
+import { useAuth } from '@/hooks/use-auth'
 
 type TipoRelatorio = 'inspecao_servico' | 'conformidade_nr' | 'historico_completo'
 
 export default function Relatorios() {
   const { equipamentos, obras, eventos, documentos, getObraById } = useApp()
+  const { canValidarAssinarRelatoriosEngenheiro, canAssinarRecebimentoMestre, profile } = useAuth()
+  const [validadoEngenheiro, setValidadoEngenheiro] = useState(false)
+  const [assinadoMestre, setAssinadoMestre] = useState(false)
 
   // Seleção de filtros do relatório
   const [equipamentoId, setEquipamentoId] = useState<string>(equipamentos[0]?.id || '')
@@ -643,12 +647,34 @@ export default function Relatorios() {
                 </Badge>
                 <div className="w-full border-b border-slate-300 h-6" />
                 <p className="font-black text-slate-900 text-[11px] line-clamp-1">
-                  {obraSelecionada?.responsavelTecnico || 'Engenheiro Responsável Técnico'}
+                  {validadoEngenheiro
+                    ? profile?.nome || 'Engenheiro Responsável'
+                    : obraSelecionada?.responsavelTecnico || 'Engenheiro Responsável Técnico'}
                 </p>
                 <p className="text-slate-500 text-[10px] uppercase font-bold">Engenheiro (CREA)</p>
-                <span className="text-[10px] font-semibold text-blue-700 block">
-                  Aguardando validação RT
-                </span>
+                {validadoEngenheiro ? (
+                  <span className="text-[10px] font-semibold text-emerald-700 block">
+                    ✓ Validado pelo Engenheiro
+                  </span>
+                ) : (
+                  <>
+                    <span className="text-[10px] font-semibold text-blue-700 block">
+                      Aguardando validação RT
+                    </span>
+                    {canValidarAssinarRelatoriosEngenheiro && (
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setValidadoEngenheiro(true)
+                          toast.success('Relatório validado como Responsável Técnico com sucesso!')
+                        }}
+                        className="print:hidden mt-1 h-7 text-[10px] bg-blue-600 hover:bg-blue-700 text-white font-bold w-full"
+                      >
+                        Validar Relatório (Engenheiro)
+                      </Button>
+                    )}
+                  </>
+                )}
               </div>
 
               {/* Etapa 3: Técnico de Segurança do Trabalho */}
@@ -675,12 +701,32 @@ export default function Relatorios() {
                 </Badge>
                 <div className="w-full border-b border-slate-300 h-6" />
                 <p className="font-black text-slate-900 text-[11px] line-clamp-1">
-                  Mestre de Obra Designado
+                  {assinadoMestre ? profile?.nome || 'Mestre de Obra' : 'Mestre de Obra Designado'}
                 </p>
                 <p className="text-slate-500 text-[10px] uppercase font-bold">Mestre de Obra</p>
-                <span className="text-[10px] font-semibold text-slate-600 block">
-                  Aguardando assinatura
-                </span>
+                {assinadoMestre ? (
+                  <span className="text-[10px] font-semibold text-emerald-700 block">
+                    ✓ Recebimento assinado
+                  </span>
+                ) : (
+                  <>
+                    <span className="text-[10px] font-semibold text-slate-600 block">
+                      Aguardando assinatura
+                    </span>
+                    {canAssinarRecebimentoMestre && (
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setAssinadoMestre(true)
+                          toast.success('Recebimento do serviço assinado com sucesso!')
+                        }}
+                        className="print:hidden mt-1 h-7 text-[10px] bg-slate-700 hover:bg-slate-800 text-white font-bold w-full"
+                      >
+                        Assinar Recebimento (Mestre)
+                      </Button>
+                    )}
+                  </>
+                )}
               </div>
             </div>
           </div>

@@ -29,9 +29,13 @@ import { Card } from '@/components/ui/card'
 
 type TipoRelatorio = 'conformidade_nr' | 'inspecao_servico' | 'historico_completo'
 
+import { toast } from 'sonner'
+
 export default function PortalRelatorios() {
   const { equipamentos, obras, eventos, documentos, getObraById } = useApp()
-  const { profile } = useAuth()
+  const { profile, canValidarAssinarRelatoriosEngenheiro, canAssinarRecebimentoMestre } = useAuth()
+  const [validadoEngenheiro, setValidadoEngenheiro] = useState(false)
+  const [assinadoMestre, setAssinadoMestre] = useState(false)
 
   // Obras da construtora logada
   const minhasObras = useMemo(() => {
@@ -608,23 +612,63 @@ export default function PortalRelatorios() {
               <div className="space-y-1.5">
                 <div className="w-full border-b border-slate-400 h-8" />
                 <p className="font-bold text-slate-900 text-[11px]">
-                  {eventosPeriodo[0]?.validadoPor || profile?.nome || 'Coordenação / Construtora'}
+                  {assinadoMestre
+                    ? profile?.nome || 'Mestre de Obra'
+                    : eventosPeriodo[0]?.validadoPor || profile?.nome || 'Mestre / Coordenação'}
                 </p>
                 <p className="text-slate-500 text-[10px] uppercase font-semibold">
-                  3. Validado por
+                  3. Recebido por (Mestre)
                 </p>
+                {assinadoMestre ? (
+                  <span className="text-[10px] font-semibold text-emerald-700 block">
+                    ✓ Recebimento assinado
+                  </span>
+                ) : (
+                  canAssinarRecebimentoMestre && (
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setAssinadoMestre(true)
+                        toast.success('Recebimento do serviço assinado com sucesso!')
+                      }}
+                      className="print:hidden mt-1 h-7 text-[10px] bg-slate-700 hover:bg-slate-800 text-white font-bold w-full"
+                    >
+                      Assinar Recebimento
+                    </Button>
+                  )
+                )}
               </div>
 
               <div className="space-y-1.5">
                 <div className="w-full border-b border-slate-400 h-8" />
                 <p className="font-bold text-slate-900 text-[11px]">
-                  {eventosPeriodo[0]?.aprovadoPor ||
-                    equipamentoSelecionado?.responsavelTecnico ||
-                    'Engenharia AltGruas'}
+                  {validadoEngenheiro
+                    ? profile?.nome || 'Engenheiro Responsável'
+                    : eventosPeriodo[0]?.aprovadoPor ||
+                      equipamentoSelecionado?.responsavelTecnico ||
+                      'Engenheiro RT'}
                 </p>
                 <p className="text-slate-500 text-[10px] uppercase font-semibold">
-                  4. Aprovado por
+                  4. Validado por (Engenheiro)
                 </p>
+                {validadoEngenheiro ? (
+                  <span className="text-[10px] font-semibold text-emerald-700 block">
+                    ✓ Validado pelo Engenheiro
+                  </span>
+                ) : (
+                  canValidarAssinarRelatoriosEngenheiro && (
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setValidadoEngenheiro(true)
+                        toast.success('Relatório validado como Responsável Técnico com sucesso!')
+                      }}
+                      className="print:hidden mt-1 h-7 text-[10px] bg-blue-600 hover:bg-blue-700 text-white font-bold w-full"
+                    >
+                      Validar Relatório (Eng.)
+                    </Button>
+                  )
+                )}
               </div>
             </div>
           </div>
