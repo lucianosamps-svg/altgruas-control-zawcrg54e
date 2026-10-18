@@ -75,6 +75,8 @@ export default function Layout({ children }: LayoutProps) {
     canRegistrarEventos,
     canAcessarMatrizPop,
     canAcessarPainelSolicitacoes,
+    perfilEfetivoId,
+    canAcessarModulo,
   } = useAuth()
   const { isStandalone } = useInstallPromptState()
 
@@ -94,7 +96,6 @@ export default function Layout({ children }: LayoutProps) {
   }, [isAdmin, isGestor, location.pathname])
 
   // Nome e papel do usuário logado
-  const { perfilEfetivoId, canAcessarModulo } = useAuth()
   const nomeExibicao = profile?.nome || 'Usuário AltGruas'
   const iniciais =
     nomeExibicao
