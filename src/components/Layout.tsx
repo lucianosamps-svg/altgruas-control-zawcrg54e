@@ -22,7 +22,12 @@ import {
   WifiOff,
   ClipboardList,
   QrCode,
+  HelpCircle,
+  GraduationCap,
 } from 'lucide-react'
+import { useOnboarding } from '@/context/OnboardingContext'
+import { ModalTutorialOnboarding } from '@/components/ModalTutorialOnboarding'
+import { BalaoDicaContextualGlobal } from '@/components/BalaoDicaContextual'
 import { carregarSolicitacoesAcesso } from '@/services/solicitacoesAcessoService'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -79,6 +84,7 @@ export default function Layout({ children }: LayoutProps) {
     canAcessarModulo,
   } = useAuth()
   const { isStandalone } = useInstallPromptState()
+  const { abrirTutorial } = useOnboarding()
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -143,9 +149,26 @@ export default function Layout({ children }: LayoutProps) {
     { label: 'POPs NeRo', nomeMatriz: 'POPs NeRo', path: '/pops-nero', icon: FileText },
     { label: 'Matriz POP NeRo', nomeMatriz: 'Matriz POP NeRo', path: '/matriz-pop', icon: Layers },
     { label: 'Usuários', nomeMatriz: 'Usuários', path: '/usuarios', icon: Users },
+    // Módulo de Onboarding / Suporte (sempre acessíveis ou ao administrador)
+    {
+      label: 'Tutorial',
+      nomeMatriz: 'Tutorial',
+      path: '#tutorial',
+      icon: GraduationCap,
+      acaoCustom: () => abrirTutorial(),
+    },
+    {
+      label: 'Ajuda / FAQ',
+      nomeMatriz: 'Ajuda/FAQ',
+      path: '/ajuda-faq',
+      icon: HelpCircle,
+    },
   ]
 
-  const navItems = todosItensMenu.filter((item) => canAcessarModulo(item.nomeMatriz))
+  const navItems = todosItensMenu.filter(
+    (item) =>
+      item.path === '#tutorial' || item.path === '/ajuda-faq' || canAcessarModulo(item.nomeMatriz),
+  )
 
   // Resultados de busca rápida global
   const searchResults = searchQuery.trim()
@@ -194,6 +217,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/pops-nero') return 'POPs NeRo'
     if (path.startsWith('/pops-nero/')) return 'Procedimento Operacional Padrão'
     if (path === '/modelos-registro') return 'Modelos de Registro NeRo'
+    if (path === '/ajuda-faq') return 'Ajuda & FAQ do Administrador'
     return 'AltGruas Control'
   }
 
@@ -233,6 +257,22 @@ export default function Layout({ children }: LayoutProps) {
                     : item.path === '/portal'
                       ? location.pathname === '/portal' && !location.hash
                       : location.pathname.startsWith(item.path)
+
+              if (item.acaoCustom) {
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={item.acaoCustom}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group text-white/80 hover:bg-white/10 hover:text-white text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className="w-4 h-4 text-[#F48024] transition-transform group-hover:scale-110" />
+                      <span>{item.label}</span>
+                    </div>
+                  </button>
+                )
+              }
 
               return (
                 <Link
@@ -358,6 +398,25 @@ export default function Layout({ children }: LayoutProps) {
                           ? location.pathname === '/portal' && !location.hash
                           : location.pathname.startsWith(item.path)
 
+                  if (item.acaoCustom) {
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false)
+                          item.acaoCustom?.()
+                        }}
+                        className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors text-white/80 hover:bg-white/10 text-left"
+                      >
+                        <div className="flex items-center gap-3">
+                          <Icon className="w-4 h-4 text-[#F48024]" />
+                          <span>{item.label}</span>
+                        </div>
+                      </button>
+                    )
+                  }
+
                   return (
                     <Link
                       key={item.path}
@@ -442,9 +501,20 @@ export default function Layout({ children }: LayoutProps) {
             </h1>
           </div>
 
-          {/* SELETOR DE PERFIL NO TOPO (SIMULAÇÃO DE LOGIN V2) */}
+          {/* SELETOR DE PERFIL NO TOPO (SIMULAÇÃO DE LOGIN V2) + BOTÃO '?' DE TUTORIAL */}
           <div className="flex items-center gap-2 shrink-0">
             <SeletorPerfilHeader />
+
+            {/* Ícone '?' no header para reabrir tutorial a qualquer momento */}
+            <button
+              type="button"
+              onClick={() => abrirTutorial()}
+              title="Abrir Tutorial do Perfil Ativo"
+              aria-label="Abrir Tutorial"
+              className="w-9 h-9 rounded-lg bg-white border border-slate-200 text-[#004A99] hover:bg-[#004A99]/10 hover:border-[#004A99]/30 flex items-center justify-center font-black text-sm shadow-sm transition-all active:scale-95"
+            >
+              <HelpCircle className="w-4 h-4 text-[#004A99]" />
+            </button>
           </div>
 
           {/* INDICADOR DE STATUS ONLINE / OFFLINE & PENDÊNCIAS (Badge Persistente NeRo) */}
@@ -737,7 +807,7 @@ export default function Layout({ children }: LayoutProps) {
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
               <span className="text-slate-500 font-bold">&bull;</span>
-              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.66 (v2)</span>
+              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.70 (v2)</span>
             </div>
           </div>
           {/* Seção 11 da Política de Uso (VERBATIM) */}
@@ -770,6 +840,12 @@ export default function Layout({ children }: LayoutProps) {
           </button>
         </div>
       )}
+
+      {/* MODAL DO ONBOARDING / TUTORIAL POR PERFIL */}
+      <ModalTutorialOnboarding />
+
+      {/* BALÃO DE DICA CONTEXTUAL GLOBAL (#F48024) */}
+      <BalaoDicaContextualGlobal />
 
       {/* MODAL GLOBAL DE REGISTRO DE EVENTO */}
       <ModalRegistroEvento

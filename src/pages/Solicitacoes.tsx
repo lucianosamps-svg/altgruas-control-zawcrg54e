@@ -546,11 +546,19 @@ export default function Solicitacoes() {
                   <ClipboardList className="w-6 h-6 text-[#FF8C42]" />
                 </div>
                 <h4 className="text-base font-bold text-slate-800">
-                  Nenhuma solicitação encontrada
+                  Nenhuma solicitação. Use 'Nova solicitação' para pedir cotação ou atendimento.
                 </h4>
                 <p className="text-xs text-slate-500 max-w-md mx-auto">
                   Nenhuma solicitação de serviço recebida com os filtros selecionados.
                 </p>
+                <div className="pt-2">
+                  <Button
+                    onClick={() => setModalNovaOpen(true)}
+                    className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs"
+                  >
+                    Nova solicitação
+                  </Button>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4">

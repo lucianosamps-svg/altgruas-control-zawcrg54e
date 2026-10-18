@@ -30,6 +30,7 @@ import {
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
+import { useOnboarding } from '@/context/OnboardingContext'
 import { QRCodeSVG } from '@/components/QRCodeSVG'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -64,7 +65,8 @@ export function RastreabilidadeQR() {
   const navigate = useNavigate()
   const { equipamentos, obras, eventos, adicionarEquipamento, adicionarEvento, carregando } =
     useApp()
-  const { profile, isAdmin, isGestor, canRegistrarEventos } = useAuth()
+  const { profile, isAdmin, isGestor, canRegistrarEventos, isMestreObra, isEngenheiro } = useAuth()
+  const { dispararDicaContextual } = useOnboarding()
 
   // Aba ativa: 'equipamentos' | 'agenda' | 'relatorios'
   const tabAtiva = searchParams.get('tab') || 'equipamentos'
@@ -493,6 +495,9 @@ export function RastreabilidadeQR() {
     setAgendamentos((prev) => prev.map((a) => (a.id === apt.id ? salvo : a)))
     toast.success(`Check-in confirmado às ${hh}:${mm}!`)
 
+    // DICA CONTEXTUAL: Primeiro check-in (técnicos AltGruas)
+    dispararDicaContextual('checkin_tecnico')
+
     // Abrir modal de execução
     abrirModalExecucao(salvo)
   }
@@ -540,6 +545,8 @@ export function RastreabilidadeQR() {
         const dataUrl = uploadEvent.target?.result as string
         if (dataUrl) {
           setExecFotos((prev) => [...prev, dataUrl])
+          // DICA CONTEXTUAL: Primeira foto anexada (técnicos AltGruas)
+          dispararDicaContextual('foto_anexada_tecnico')
         }
       }
       reader.readAsDataURL(file)
@@ -1214,7 +1221,9 @@ export function RastreabilidadeQR() {
           {agendaAgrupada.every((g) => g.itens.length === 0) ? (
             <div className="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-12 text-center">
               <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="font-bold text-slate-800 text-base">Nenhum agendamento encontrado</h3>
+              <h3 className="font-bold text-slate-800 text-base">
+                Nenhum serviço agendado. Crie um agendamento para começar.
+              </h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-4">
                 Agende manutenções preventivas, corretivas, montagens ou laudos para organizar o
                 fluxo da equipe técnica.
@@ -1222,11 +1231,11 @@ export function RastreabilidadeQR() {
               {canRegistrarEventos && (
                 <Button
                   onClick={() => setModalNovoAgendamentoAberto(true)}
-                  className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs"
+                  className="bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold"
                 >
-                  <Plus className="w-4 h-4 mr-1.5" /> Criar Primeiro Agendamento
+                  <Plus className="w-4 h-4 mr-1.5" /> Novo agendamento
                 </Button>
-              )}
+              )}{' '}
             </div>
           ) : (
             <div className="space-y-6">
@@ -1380,7 +1389,9 @@ export function RastreabilidadeQR() {
           {relatoriosFiltrados.length === 0 ? (
             <div className="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-12 text-center">
               <FileCheck className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="font-bold text-slate-800 text-base">Nenhum relatório emitido</h3>
+              <h3 className="font-bold text-slate-800 text-base">
+                Nenhum relatório ainda. Ele aparece aqui após o primeiro check-out.
+              </h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
                 Execute atendimentos e checklists na aba Agenda para gerar automaticamente
                 relatórios técnicos rastreáveis.
@@ -2405,7 +2416,77 @@ export function RastreabilidadeQR() {
                       {modalRelatorioDetalhe.responsavelObra}
                     </p>
                     <p className="text-[10px] text-slate-500">Responsável da Obra</p>
+                    {modalRelatorioDetalhe.mestreObraAssinadoEm ? (
+                      <span className="inline-block mt-1 text-[9px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                        Recebimento assinado em{' '}
+                        {new Date(modalRelatorioDetalhe.mestreObraAssinadoEm).toLocaleDateString(
+                          'pt-BR',
+                        )}
+                      </span>
+                    ) : (
+                      (isMestreObra || isAdmin) && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            dispararDicaContextual('assinatura_mestre')
+                            const agoraIso = new Date().toISOString()
+                            const relAtualizado: RelatorioAtendimento = {
+                              ...modalRelatorioDetalhe,
+                              mestreObraNome: profile?.nome || 'Mestre de Obra',
+                              mestreObraAssinadoEm: agoraIso,
+                            }
+                            await salvarRelatorioAtendimento(relAtualizado, modoOfflineSimulado)
+                            setRelatorios((prev) =>
+                              prev.map((r) => (r.id === relAtualizado.id ? relAtualizado : r)),
+                            )
+                            setModalRelatorioDetalhe(relAtualizado)
+                            toast.success('Recebimento do serviço assinado com sucesso!')
+                          }}
+                          className="mt-1.5 px-2.5 py-1 rounded-lg bg-[#004A99] hover:bg-[#003875] text-white font-bold text-[10px] transition-colors shadow-sm"
+                        >
+                          Assinar Recebimento
+                        </button>
+                      )
+                    )}
                   </div>
+                </div>
+
+                {/* BLOCO DE VALIDAÇÃO TÉCNICA (ENGENHEIRO) */}
+                <div className="border border-slate-200 rounded-xl p-3 bg-slate-50 text-xs flex flex-col sm:flex-row items-center justify-between gap-2">
+                  <div>
+                    <span className="font-bold text-slate-800 uppercase block text-[10px]">
+                      Validação Técnica (Engenheiro Responsável)
+                    </span>
+                    <p className="text-slate-600 text-[11px]">
+                      {modalRelatorioDetalhe.engenheiroAssinadoEm
+                        ? `Validado por ${modalRelatorioDetalhe.engenheiroAprovadorNome || 'Engenheiro Responsável'} em ${new Date(modalRelatorioDetalhe.engenheiroAssinadoEm).toLocaleDateString('pt-BR')}`
+                        : 'Aguardando conferência e validação técnica do engenheiro.'}
+                    </p>
+                  </div>
+                  {!modalRelatorioDetalhe.engenheiroAssinadoEm && (isEngenheiro || isAdmin) && (
+                    <Button
+                      size="sm"
+                      onClick={async () => {
+                        dispararDicaContextual('validacao_engenheiro')
+                        const agoraIso = new Date().toISOString()
+                        const relAtualizado: RelatorioAtendimento = {
+                          ...modalRelatorioDetalhe,
+                          engenheiroAprovadorNome: profile?.nome || 'Eng. Responsável',
+                          engenheiroAssinadoEm: agoraIso,
+                          statusCadeiaAssinatura: 'validado_engenheiro',
+                        }
+                        await salvarRelatorioAtendimento(relAtualizado, modoOfflineSimulado)
+                        setRelatorios((prev) =>
+                          prev.map((r) => (r.id === relAtualizado.id ? relAtualizado : r)),
+                        )
+                        setModalRelatorioDetalhe(relAtualizado)
+                        toast.success('Validação técnica registrada com sucesso!')
+                      }}
+                      className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs shrink-0"
+                    >
+                      Validar Relatório
+                    </Button>
+                  )}
                 </div>
 
                 {/* Disclaimer NeRo */}

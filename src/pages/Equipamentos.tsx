@@ -577,17 +577,17 @@ export default function Equipamentos() {
                           <Wrench className="w-6 h-6" />
                         </div>
                         <h4 className="text-base font-bold text-slate-800">
-                          Nenhum equipamento cadastrado
+                          Nenhum equipamento ainda. Cadastre o primeiro para gerar o QR Code.
                         </h4>
                         <p className="text-xs text-slate-500 leading-relaxed">
-                          Sua frota está atualmente vazia. Comece cadastrando sua primeira grua ou
-                          elevador de cremalheira.
+                          Sua frota está atualmente vazia. Comece cadastrando seu primeiro
+                          equipamento.
                         </p>
                         <Button
                           onClick={() => setModalNovoOpen(true)}
-                          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
+                          className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs"
                         >
-                          <Plus className="w-4 h-4 mr-1.5" /> Cadastrar Primeiro Equipamento
+                          <Plus className="w-4 h-4 mr-1.5" /> Cadastro de equipamento
                         </Button>
                       </div>
                     </td>
@@ -797,19 +797,22 @@ export default function Equipamentos() {
       <div className="sm:hidden space-y-3">
         {equipamentos.length === 0 ? (
           <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-3 shadow-sm">
-            <div className="w-10 h-10 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
+            <div className="w-10 h-10 rounded-full bg-[#004A99]/10 text-[#004A99] flex items-center justify-center mx-auto">
               <Wrench className="w-5 h-5" />
             </div>
-            <h4 className="text-sm font-bold text-slate-800">Nenhum equipamento cadastrado</h4>
+            <h4 className="text-sm font-bold text-slate-800">
+              Nenhum equipamento ainda. Cadastre o primeiro para gerar o QR Code.
+            </h4>
             <p className="text-xs text-slate-500">
-              Sua frota está atualmente vazia. Cadastre sua primeira grua para iniciar.
+              Sua frota está atualmente vazia. Cadastre seu primeiro equipamento para gerar a
+              etiqueta.
             </p>
             <Button
               onClick={() => setModalNovoOpen(true)}
               size="sm"
-              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs w-full"
+              className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs w-full"
             >
-              <Plus className="w-4 h-4 mr-1.5" /> Cadastrar Equipamento
+              <Plus className="w-4 h-4 mr-1.5" /> Cadastro de equipamento
             </Button>
           </div>
         ) : equipamentosFiltrados.length === 0 ? (

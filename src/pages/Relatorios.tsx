@@ -298,13 +298,15 @@ export default function Relatorios() {
       {/* SE FROTA VAZIA */}
       {equipamentos.length === 0 ? (
         <div className="bg-white p-12 text-center rounded-2xl border border-slate-200 shadow-sm space-y-3 max-w-xl mx-auto">
-          <div className="w-12 h-12 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-full bg-[#004A99]/10 text-[#004A99] flex items-center justify-center mx-auto">
             <FileText className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-slate-800">Nenhum equipamento cadastrado</h3>
+          <h3 className="text-base font-bold text-slate-800">
+            Nenhum relatório ainda. Ele aparece aqui após o primeiro check-out.
+          </h3>
           <p className="text-xs text-slate-500">
-            Para gerar relatórios de controles NR-18 e histórico de inspeção, cadastre ao menos um
-            equipamento na frota.
+            Os relatórios técnicos NR-18/NR-35 são emitidos após o check-out dos atendimentos em
+            campo.
           </p>
         </div>
       ) : (

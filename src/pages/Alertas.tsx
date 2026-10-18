@@ -295,7 +295,7 @@ export default function Alertas() {
             <div className="bg-white p-12 text-center rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
               <h4 className="font-bold text-slate-800 text-base">
-                Nenhum alerta pendente com os filtros atuais!
+                Nenhum alerta ativo. Tudo em dia.
               </h4>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
                 Todos os documentos, relatórios técnicos, ARTs e revisões de horímetro estão com

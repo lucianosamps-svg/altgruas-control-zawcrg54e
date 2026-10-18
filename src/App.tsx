@@ -35,6 +35,8 @@ import PortalSolicitacoes from '@/pages/portal/PortalSolicitacoes'
 import Solicitacoes from '@/pages/Solicitacoes'
 import RastreabilidadeQR from '@/pages/RastreabilidadeQR'
 import EquipamentoTagPublica from '@/pages/EquipamentoTagPublica'
+import AjudaFaq from '@/pages/AjudaFaq'
+import { OnboardingProvider } from '@/context/OnboardingContext'
 import { ShieldCheck, Loader2 } from 'lucide-react'
 
 // Guard para rota interna da AltGruas (admin, gestor, tecnico, etc.)
@@ -212,9 +214,11 @@ function ProtectedLayout() {
 
   return (
     <AppProvider>
-      <Layout>
-        <Outlet />
-      </Layout>
+      <OnboardingProvider>
+        <Layout>
+          <Outlet />
+        </Layout>
+      </OnboardingProvider>
     </AppProvider>
   )
 }
@@ -393,6 +397,14 @@ const App = () => (
                 <MatrizPopRoute>
                   <ConsultaModelosRegistro />
                 </MatrizPopRoute>
+              }
+            />
+            <Route
+              path="/ajuda-faq"
+              element={
+                <InternoRoute>
+                  <AjudaFaq />
+                </InternoRoute>
               }
             />
 

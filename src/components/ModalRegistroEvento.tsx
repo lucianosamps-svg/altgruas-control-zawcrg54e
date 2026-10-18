@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
+import { useOnboarding } from '@/context/OnboardingContext'
 import {
   TipoEvento,
   PecaSubstituida,
@@ -101,7 +102,9 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     canRegistrarOcorrencia,
     canRegistrarDesvioPlanoAcao,
     canInterromperOperacao,
+    isEngenheiro,
   } = useAuth()
+  const { dispararDicaContextual } = useOnboarding()
 
   // Nome do usuário logado como responsável padrão
   const usuarioLogadoNome = profile?.nome || 'Técnico AltGruas'
@@ -380,6 +383,20 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
           setChecklistIniciado(true)
         }
       }
+
+      // DICA CONTEXTUAL: Primeiro checklist pré-operação (operador)
+      if (isOperadorOuSinaleiro) {
+        dispararDicaContextual('checklist_preop_operador')
+      }
+      // DICA CONTEXTUAL: Primeiro registro de desvio (TST e engenheiro)
+      if (isSST || isEngenheiro) {
+        if (
+          tipoRegistroNeRoInicial?.includes('Desvio') ||
+          tipoRegistroNeRoInicial?.includes('Ocorrência')
+        ) {
+          dispararDicaContextual('desvio_tst_engenheiro')
+        }
+      }
       if (usuarioLogadoNome) {
         setTecnico(usuarioLogadoNome)
         setElaboradoPor(usuarioLogadoNome)
@@ -583,6 +600,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
               local: localTexto,
             },
           ])
+          // DICA CONTEXTUAL: Primeira foto anexada
+          dispararDicaContextual('foto_anexada_tecnico')
         } else {
           // Modo Online: tenta upload direto para o Supabase Storage
           const { url, error } = await uploadArquivoSupabase(file, 'fotos')
@@ -597,6 +616,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
             longitude: Number(lng.toFixed(6)),
             local: localTexto,
           }
+          // DICA CONTEXTUAL: Primeira foto anexada
+          dispararDicaContextual('foto_anexada_tecnico')
           setFotos((prev) => [...prev, novaFoto])
 
           // Se deu erro de storage, guarda também no buffer local para resincronizar
@@ -843,6 +864,16 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
         toast.success('Serviço registrado com sucesso!', {
           description: `${tituloFinal} cadastrado na ficha do equipamento.`,
         })
+      }
+
+      // DICA CONTEXTUAL: Primeiro registro de desvio concluído (TST e engenheiro)
+      if (
+        (isSST || isEngenheiro) &&
+        (tipo === 'avaria' ||
+          tipoRegistroNeRo?.includes('Desvio') ||
+          tipoRegistroNeRo?.includes('Ocorrência'))
+      ) {
+        dispararDicaContextual('desvio_tst_engenheiro')
       }
 
       // Limpa rascunho após salvar com sucesso
