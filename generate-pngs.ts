@@ -205,18 +205,18 @@ export function resizeRgba(
   return dst
 }
 
-// Generate maskable version by padding the icon into safe area (~80% scale centered)
-// with the background color matching the icon's background (#0d3b45)
-export function createMaskableRgba(
+// Letterbox/Pillarbox composite maintaining aspect ratio onto a square canvas
+export function fitRgbaToSquare(
   srcRgba: Uint8Array,
   srcW: number,
   srcH: number,
   dstSize: number,
-  bgColor: [number, number, number] = [13, 59, 69], // #0d3b45
+  contentScale: number = 0.9,
+  bgColor: [number, number, number] = [0, 43, 73], // #002B49
 ): Uint8Array {
   const dst = new Uint8Array(dstSize * dstSize * 4)
 
-  // Fill entire target with background color
+  // Preenche todo o fundo com a cor base oficial AltGruas (#002B49)
   for (let i = 0; i < dstSize * dstSize; i++) {
     const idx = i * 4
     dst[idx] = bgColor[0]
@@ -225,41 +225,45 @@ export function createMaskableRgba(
     dst[idx + 3] = 255
   }
 
-  // Safe inner content is ~80% of size (e.g. 410px for 512px)
-  const innerSize = Math.round(dstSize * 0.8)
-  const innerRgba = resizeRgba(srcRgba, srcW, srcH, innerSize, innerSize)
-  const offset = Math.round((dstSize - innerSize) / 2)
+  // Calcula escala mantendo proporção original do asset
+  const maxContentDim = Math.round(dstSize * contentScale)
+  const scale = Math.min(maxContentDim / srcW, maxContentDim / srcH)
+  const renderW = Math.max(1, Math.round(srcW * scale))
+  const renderH = Math.max(1, Math.round(srcH * scale))
 
-  // Composite inner icon onto background
-  for (let y = 0; y < innerSize; y++) {
-    const dy = offset + y
+  const scaled = resizeRgba(srcRgba, srcW, srcH, renderW, renderH)
+
+  const offsetX = Math.round((dstSize - renderW) / 2)
+  const offsetY = Math.round((dstSize - renderH) / 2)
+
+  // Composite na tela quadrada
+  for (let y = 0; y < renderH; y++) {
+    const dy = offsetY + y
     if (dy < 0 || dy >= dstSize) continue
-    for (let x = 0; x < innerSize; x++) {
-      const dx = offset + x
+    for (let x = 0; x < renderW; x++) {
+      const dx = offsetX + x
       if (dx < 0 || dx >= dstSize) continue
 
-      const srcIdx = (y * innerSize + x) * 4
-      const dstIdx = (dy * dstSize + dx) * 4
-      const alpha = innerRgba[srcIdx + 3] / 255
+      const sIdx = (y * renderW + x) * 4
+      const dIdx = (dy * dstSize + dx) * 4
+      const alpha = scaled[sIdx + 3] / 255
 
       if (alpha === 1) {
-        dst[dstIdx] = innerRgba[srcIdx]
-        dst[dstIdx + 1] = innerRgba[srcIdx + 1]
-        dst[dstIdx + 2] = innerRgba[srcIdx + 2]
-        dst[dstIdx + 3] = 255
+        dst[dIdx] = scaled[sIdx]
+        dst[dIdx + 1] = scaled[sIdx + 1]
+        dst[dIdx + 2] = scaled[sIdx + 2]
+        dst[dIdx + 3] = 255
       } else if (alpha > 0) {
-        const bgA = dst[dstIdx + 3] / 255
+        const bgA = dst[dIdx + 3] / 255
         const outA = alpha + bgA * (1 - alpha)
-        dst[dstIdx] = Math.round(
-          (innerRgba[srcIdx] * alpha + dst[dstIdx] * bgA * (1 - alpha)) / outA,
+        dst[dIdx] = Math.round((scaled[sIdx] * alpha + dst[dIdx] * bgA * (1 - alpha)) / outA)
+        dst[dIdx + 1] = Math.round(
+          (scaled[sIdx + 1] * alpha + dst[dIdx + 1] * bgA * (1 - alpha)) / outA,
         )
-        dst[dstIdx + 1] = Math.round(
-          (innerRgba[srcIdx + 1] * alpha + dst[dstIdx + 1] * bgA * (1 - alpha)) / outA,
+        dst[dIdx + 2] = Math.round(
+          (scaled[sIdx + 2] * alpha + dst[dIdx + 2] * bgA * (1 - alpha)) / outA,
         )
-        dst[dstIdx + 2] = Math.round(
-          (innerRgba[srcIdx + 2] * alpha + dst[dstIdx + 2] * bgA * (1 - alpha)) / outA,
-        )
-        dst[dstIdx + 3] = Math.round(outA * 255)
+        dst[dIdx + 3] = Math.round(outA * 255)
       }
     }
   }
@@ -364,7 +368,7 @@ export function createIcoFromPngs(pngBuffers: Array<{ size: number; png: Buffer 
 }
 
 export function generateAllIcons() {
-  const sourceAssetPath = path.resolve(__dirname, 'src/assets/imagemgerada1792171310729-ef8e8.png')
+  const sourceAssetPath = path.resolve(__dirname, 'src/assets/imagemgerada1792255941688-6ee2c.png')
   if (!fs.existsSync(sourceAssetPath)) {
     throw new Error(`Asset not found: ${sourceAssetPath}`)
   }
@@ -395,59 +399,109 @@ export function generateAllIcons() {
     fs.mkdirSync(publicDir, { recursive: true })
   }
 
-  // 1. icon-512.png (512x512)
+  // Cores institucionais AltGruas:
+  // Se a imagem tiver fundo próprio no canto/borda, podemos usar a amostragem ou o azul #002B49
+  const brandDarkBlue: [number, number, number] = [0, 43, 73] // #002B49
+  const effectiveBgColor: [number, number, number] =
+    bgR > 0 || bgG > 0 || bgB > 0 ? [bgR, bgG, bgB] : brandDarkBlue
+
+  // 1. icon-512.png (512x512) - purpose: any (logo centralizada mantendo proporção com folga visual elegante)
   console.log('Generating icon-512.png...')
-  const rgba512 = resizeRgba(decoded.rgba, decoded.width, decoded.height, 512, 512)
+  const rgba512 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    512,
+    0.9,
+    effectiveBgColor,
+  )
   const png512 = encodeRgbaToPng(512, 512, rgba512)
   fs.writeFileSync(path.join(publicDir, 'icon-512.png'), png512)
 
-  // 2. icon-192.png (192x192)
+  // 2. icon-192.png (192x192) - purpose: any
   console.log('Generating icon-192.png...')
-  const rgba192 = resizeRgba(decoded.rgba, decoded.width, decoded.height, 192, 192)
+  const rgba192 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    192,
+    0.9,
+    effectiveBgColor,
+  )
   const png192 = encodeRgbaToPng(192, 192, rgba192)
   fs.writeFileSync(path.join(publicDir, 'icon-192.png'), png192)
 
   // 3. apple-touch-icon.png (180x180)
   console.log('Generating apple-touch-icon.png (180x180)...')
-  const rgba180 = resizeRgba(decoded.rgba, decoded.width, decoded.height, 180, 180)
+  const rgba180 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    180,
+    0.9,
+    effectiveBgColor,
+  )
   const png180 = encodeRgbaToPng(180, 180, rgba180)
   fs.writeFileSync(path.join(publicDir, 'apple-touch-icon.png'), png180)
 
-  // 4. icon-maskable-512.png (512x512 with safe padding)
+  // 4. icon-maskable-512.png (512x512 with safe zone ~75% do diâmetro para não cortar em máscaras redondas/squircle do Android)
   console.log('Generating icon-maskable-512.png...')
-  const rgbaMaskable512 = createMaskableRgba(
+  const rgbaMaskable512 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     512,
-    bgColor,
+    0.72,
+    effectiveBgColor,
   )
   const pngMaskable512 = encodeRgbaToPng(512, 512, rgbaMaskable512)
   fs.writeFileSync(path.join(publicDir, 'icon-maskable-512.png'), pngMaskable512)
 
-  // 5. icon-maskable-192.png (192x192 with safe padding)
+  // 5. icon-maskable-192.png (192x192 with safe zone ~75%)
   console.log('Generating icon-maskable-192.png...')
-  const rgbaMaskable192 = createMaskableRgba(
+  const rgbaMaskable192 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     192,
-    bgColor,
+    0.72,
+    effectiveBgColor,
   )
   const pngMaskable192 = encodeRgbaToPng(192, 192, rgbaMaskable192)
   fs.writeFileSync(path.join(publicDir, 'icon-maskable-192.png'), pngMaskable192)
 
   // 6. favicon-32x32.png and favicon-16x16.png
   console.log('Generating favicon-32x32 and 16x16...')
-  const rgba32 = resizeRgba(decoded.rgba, decoded.width, decoded.height, 32, 32)
+  const rgba32 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    32,
+    0.92,
+    effectiveBgColor,
+  )
   const png32 = encodeRgbaToPng(32, 32, rgba32)
   fs.writeFileSync(path.join(publicDir, 'favicon-32x32.png'), png32)
 
-  const rgba16 = resizeRgba(decoded.rgba, decoded.width, decoded.height, 16, 16)
+  const rgba16 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    16,
+    0.92,
+    effectiveBgColor,
+  )
   const png16 = encodeRgbaToPng(16, 16, rgba16)
   fs.writeFileSync(path.join(publicDir, 'favicon-16x16.png'), png16)
 
-  const rgba48 = resizeRgba(decoded.rgba, decoded.width, decoded.height, 48, 48)
+  const rgba48 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    48,
+    0.92,
+    effectiveBgColor,
+  )
   const png48 = encodeRgbaToPng(48, 48, rgba48)
 
   // 7. favicon.ico (multi-resolution container: 16, 32, 48)
@@ -458,6 +512,19 @@ export function generateAllIcons() {
     { size: 48, png: png48 },
   ])
   fs.writeFileSync(path.join(publicDir, 'favicon.ico'), icoBuffer)
+
+  // 8. og-image.png (se desejado manter harmônico)
+  console.log('Updating og-image.png...')
+  const rgbaOg = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    512,
+    0.85,
+    effectiveBgColor,
+  )
+  const pngOg = encodeRgbaToPng(512, 512, rgbaOg)
+  fs.writeFileSync(path.join(publicDir, 'og-image.png'), pngOg)
 
   console.log('✓ Todos os ícones foram gerados com sucesso a partir da arte enviada!')
 }

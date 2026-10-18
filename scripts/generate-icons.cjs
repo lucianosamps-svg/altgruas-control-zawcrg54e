@@ -2,6 +2,255 @@ const fs = require('fs')
 const path = require('path')
 const zlib = require('zlib')
 
+interfaceDecodedPng = {}
+
+function decodePng(buf) {
+  if (
+    buf[0] !== 0x89 ||
+    buf[1] !== 0x50 ||
+    buf[2] !== 0x4e ||
+    buf[3] !== 0x47 ||
+    buf[4] !== 0x0d ||
+    buf[5] !== 0x0a ||
+    buf[6] !== 0x1a ||
+    buf[7] !== 0x0a
+  ) {
+    throw new Error('Not a valid PNG file')
+  }
+
+  let offset = 8
+  let width = 0
+  let height = 0
+  let bitDepth = 0
+  let colorType = 0
+  const idatChunks = []
+
+  while (offset < buf.length) {
+    const chunkLen = buf.readUInt32BE(offset)
+    const chunkType = buf.toString('ascii', offset + 4, offset + 8)
+    const chunkData = buf.subarray(offset + 8, offset + 8 + chunkLen)
+    offset += 8 + chunkLen + 4 // +4 for CRC
+
+    if (chunkType === 'IHDR') {
+      width = chunkData.readUInt32BE(0)
+      height = chunkData.readUInt32BE(4)
+      bitDepth = chunkData[8]
+      colorType = chunkData[9]
+    } else if (chunkType === 'IDAT') {
+      idatChunks.push(chunkData)
+    } else if (chunkType === 'IEND') {
+      break
+    }
+  }
+
+  if (bitDepth !== 8) {
+    throw new Error(`Unsupported bit depth: ${bitDepth}`)
+  }
+  if (colorType !== 6 && colorType !== 2) {
+    throw new Error(`Unsupported color type: ${colorType}`)
+  }
+
+  const compressedData = Buffer.concat(idatChunks)
+  const decompressed = zlib.inflateSync(compressedData)
+
+  const bytesPerPixel = colorType === 6 ? 4 : 3
+  const rowStride = width * bytesPerPixel
+  const rgba = new Uint8Array(width * height * 4)
+
+  function paethPredictor(a, b, c) {
+    const p = a + b - c
+    const pa = Math.abs(p - a)
+    const pb = Math.abs(p - b)
+    const pc = Math.abs(p - c)
+    if (pa <= pb && pa <= pc) return a
+    if (pb <= pc) return b
+    return c
+  }
+
+  const rawRow = new Uint8Array(rowStride)
+  const prevRow = new Uint8Array(rowStride)
+
+  let inOffset = 0
+  for (let y = 0; y < height; y++) {
+    const filterType = decompressed[inOffset++]
+    for (let x = 0; x < rowStride; x++) {
+      const cur = decompressed[inOffset++]
+      const left = x >= bytesPerPixel ? rawRow[x - bytesPerPixel] : 0
+      const above = prevRow[x]
+      const aboveLeft = x >= bytesPerPixel ? prevRow[x - bytesPerPixel] : 0
+
+      let val = 0
+      if (filterType === 0) {
+        val = cur
+      } else if (filterType === 1) {
+        val = (cur + left) & 0xff
+      } else if (filterType === 2) {
+        val = (cur + above) & 0xff
+      } else if (filterType === 3) {
+        val = (cur + Math.floor((left + above) / 2)) & 0xff
+      } else if (filterType === 4) {
+        val = (cur + paethPredictor(left, above, aboveLeft)) & 0xff
+      } else {
+        throw new Error(`Unknown PNG filter type: ${filterType}`)
+      }
+      rawRow[x] = val
+    }
+
+    // Copy to RGBA
+    const outRowOffset = y * width * 4
+    if (colorType === 6) {
+      for (let i = 0; i < width; i++) {
+        const inI = i * 4
+        const outI = outRowOffset + i * 4
+        rgba[outI] = rawRow[inI]
+        rgba[outI + 1] = rawRow[inI + 1]
+        rgba[outI + 2] = rawRow[inI + 2]
+        rgba[outI + 3] = rawRow[inI + 3]
+      }
+    } else {
+      // RGB
+      for (let i = 0; i < width; i++) {
+        const inI = i * 3
+        const outI = outRowOffset + i * 4
+        rgba[outI] = rawRow[inI]
+        rgba[outI + 1] = rawRow[inI + 1]
+        rgba[outI + 2] = rawRow[inI + 2]
+        rgba[outI + 3] = 255
+      }
+    }
+
+    prevRow.set(rawRow)
+  }
+
+  return { width, height, rgba }
+}
+
+function resizeRgba(srcRgba, srcW, srcH, dstW, dstH) {
+  const dst = new Uint8Array(dstW * dstH * 4)
+  const xRatio = srcW / dstW
+  const yRatio = srcH / dstH
+
+  for (let dy = 0; dy < dstH; dy++) {
+    const srcY0 = dy * yRatio
+    const srcY1 = (dy + 1) * yRatio
+
+    for (let dx = 0; dx < dstW; dx++) {
+      const srcX0 = dx * xRatio
+      const srcX1 = (dx + 1) * xRatio
+
+      let rSum = 0
+      let gSum = 0
+      let bSum = 0
+      let aSum = 0
+      let weightSum = 0
+
+      const yStart = Math.max(0, Math.floor(srcY0))
+      const yEnd = Math.min(srcH - 1, Math.floor(srcY1))
+      const xStart = Math.max(0, Math.floor(srcX0))
+      const xEnd = Math.min(srcW - 1, Math.floor(srcX1))
+
+      for (let sy = yStart; sy <= yEnd; sy++) {
+        const yWeight = Math.min(sy + 1, srcY1) - Math.max(sy, srcY0)
+        if (yWeight <= 0) continue
+
+        for (let sx = xStart; sx <= xEnd; sx++) {
+          const xWeight = Math.min(sx + 1, srcX1) - Math.max(sx, srcX0)
+          if (xWeight <= 0) continue
+
+          const weight = xWeight * yWeight
+          const idx = (sy * srcW + sx) * 4
+          const a = srcRgba[idx + 3] / 255
+
+          rSum += srcRgba[idx] * a * weight
+          gSum += srcRgba[idx + 1] * a * weight
+          bSum += srcRgba[idx + 2] * a * weight
+          aSum += srcRgba[idx + 3] * weight
+          weightSum += weight
+        }
+      }
+
+      const dstIdx = (dy * dstW + dx) * 4
+      if (weightSum > 0 && aSum > 0) {
+        const totalA = aSum / weightSum
+        const alphaNorm = totalA / 255
+        dst[dstIdx] = Math.round(rSum / (weightSum * alphaNorm))
+        dst[dstIdx + 1] = Math.round(gSum / (weightSum * alphaNorm))
+        dst[dstIdx + 2] = Math.round(bSum / (weightSum * alphaNorm))
+        dst[dstIdx + 3] = Math.round(totalA)
+      } else {
+        dst[dstIdx] = 0
+        dst[dstIdx + 1] = 0
+        dst[dstIdx + 2] = 0
+        dst[dstIdx + 3] = 0
+      }
+    }
+  }
+
+  return dst
+}
+
+function fitRgbaToSquare(
+  srcRgba,
+  srcW,
+  srcH,
+  dstSize,
+  contentScale = 0.9,
+  bgColor = [0, 43, 73], // #002B49
+) {
+  const dst = new Uint8Array(dstSize * dstSize * 4)
+
+  for (let i = 0; i < dstSize * dstSize; i++) {
+    const idx = i * 4
+    dst[idx] = bgColor[0]
+    dst[idx + 1] = bgColor[1]
+    dst[idx + 2] = bgColor[2]
+    dst[idx + 3] = 255
+  }
+
+  const maxContentDim = Math.round(dstSize * contentScale)
+  const scale = Math.min(maxContentDim / srcW, maxContentDim / srcH)
+  const renderW = Math.max(1, Math.round(srcW * scale))
+  const renderH = Math.max(1, Math.round(srcH * scale))
+
+  const scaled = resizeRgba(srcRgba, srcW, srcH, renderW, renderH)
+
+  const offsetX = Math.round((dstSize - renderW) / 2)
+  const offsetY = Math.round((dstSize - renderH) / 2)
+
+  for (let y = 0; y < renderH; y++) {
+    const dy = offsetY + y
+    if (dy < 0 || dy >= dstSize) continue
+    for (let x = 0; x < renderW; x++) {
+      const dx = offsetX + x
+      if (dx < 0 || dx >= dstSize) continue
+
+      const sIdx = (y * renderW + x) * 4
+      const dIdx = (dy * dstSize + dx) * 4
+      const alpha = scaled[sIdx + 3] / 255
+
+      if (alpha === 1) {
+        dst[dIdx] = scaled[sIdx]
+        dst[dIdx + 1] = scaled[sIdx + 1]
+        dst[dIdx + 2] = scaled[sIdx + 2]
+        dst[dIdx + 3] = 255
+      } else if (alpha > 0) {
+        const bgA = dst[dIdx + 3] / 255
+        const outA = alpha + bgA * (1 - alpha)
+        dst[dIdx] = Math.round((scaled[sIdx] * alpha + dst[dIdx] * bgA * (1 - alpha)) / outA)
+        dst[dIdx + 1] = Math.round(
+          (scaled[sIdx + 1] * alpha + dst[dIdx + 1] * bgA * (1 - alpha)) / outA,
+        )
+        dst[dIdx + 2] = Math.round(
+          (scaled[sIdx + 2] * alpha + dst[dIdx + 2] * bgA * (1 - alpha)) / outA,
+        )
+        dst[dIdx + 3] = Math.round(outA * 255)
+      }
+    }
+  }
+
+  return dst
+}
+
 const crcTable = new Uint32Array(256)
 for (let n = 0; n < 256; n++) {
   let c = n
@@ -63,317 +312,200 @@ function encodeRgbaToPng(width, height, rgba) {
   return Buffer.concat([signature, ihdr, idat, iend])
 }
 
-class Surface {
-  constructor(width, height) {
-    this.width = width
-    this.height = height
-    this.buffer = new Uint8Array(width * height * 4)
+function createIcoFromPngs(pngBuffers) {
+  const count = pngBuffers.length
+  const headerSize = 6
+  const dirEntrySize = 16
+  let offset = headerSize + count * dirEntrySize
+
+  const header = Buffer.alloc(headerSize)
+  header.writeUInt16LE(0, 0)
+  header.writeUInt16LE(1, 2)
+  header.writeUInt16LE(count, 4)
+
+  const entries = []
+  const dataList = []
+
+  for (const item of pngBuffers) {
+    const entry = Buffer.alloc(dirEntrySize)
+    entry.writeUInt8(item.size >= 256 ? 0 : item.size, 0)
+    entry.writeUInt8(item.size >= 256 ? 0 : item.size, 1)
+    entry.writeUInt8(0, 2)
+    entry.writeUInt8(0, 3)
+    entry.writeUInt16LE(1, 4)
+    entry.writeUInt16LE(32, 6)
+    entry.writeUInt32LE(item.png.length, 8)
+    entry.writeUInt32LE(offset, 12)
+
+    entries.push(entry)
+    dataList.push(item.png)
+    offset += item.png.length
   }
 
-  setPixel(x, y, r, g, b, a = 255) {
-    x = Math.round(x)
-    y = Math.round(y)
-    if (x < 0 || x >= this.width || y < 0 || y >= this.height) return
-    const idx = (y * this.width + x) * 4
-    if (a === 255) {
-      this.buffer[idx] = r
-      this.buffer[idx + 1] = g
-      this.buffer[idx + 2] = b
-      this.buffer[idx + 3] = 255
-    } else {
-      const alpha = a / 255
-      const bgAlpha = this.buffer[idx + 3] / 255
-      const outAlpha = alpha + bgAlpha * (1 - alpha)
-      if (outAlpha > 0) {
-        this.buffer[idx] = Math.round(
-          (r * alpha + this.buffer[idx] * bgAlpha * (1 - alpha)) / outAlpha,
-        )
-        this.buffer[idx + 1] = Math.round(
-          (g * alpha + this.buffer[idx + 1] * bgAlpha * (1 - alpha)) / outAlpha,
-        )
-        this.buffer[idx + 2] = Math.round(
-          (b * alpha + this.buffer[idx + 2] * bgAlpha * (1 - alpha)) / outAlpha,
-        )
-        this.buffer[idx + 3] = Math.round(outAlpha * 255)
-      }
-    }
-  }
-
-  fillRoundRect(rx, ry, rw, rh, radius, r, g, b, a = 255) {
-    const x0 = Math.max(0, Math.floor(rx))
-    const y0 = Math.max(0, Math.floor(ry))
-    const x1 = Math.min(this.width, Math.ceil(rx + rw))
-    const y1 = Math.min(this.height, Math.ceil(ry + rh))
-    for (let y = y0; y < y1; y++) {
-      for (let x = x0; x < x1; x++) {
-        let inside = true
-        if (x < rx + radius && y < ry + radius) {
-          const dx = x - (rx + radius)
-          const dy = y - (ry + radius)
-          if (dx * dx + dy * dy > radius * radius) inside = false
-        } else if (x >= rx + rw - radius && y < ry + radius) {
-          const dx = x - (rx + rw - radius)
-          const dy = y - (ry + radius)
-          if (dx * dx + dy * dy > radius * radius) inside = false
-        } else if (x < rx + radius && y >= ry + rh - radius) {
-          const dx = x - (rx + radius)
-          const dy = y - (ry + rh - radius)
-          if (dx * dx + dy * dy > radius * radius) inside = false
-        } else if (x >= rx + rw - radius && y >= ry + rh - radius) {
-          const dx = x - (rx + rw - radius)
-          const dy = y - (ry + rh - radius)
-          if (dx * dx + dy * dy > radius * radius) inside = false
-        }
-        if (inside) {
-          this.setPixel(x, y, r, g, b, a)
-        }
-      }
-    }
-  }
-
-  fillCircle(cx, cy, radius, r, g, b, a = 255) {
-    const x0 = Math.max(0, Math.floor(cx - radius))
-    const y0 = Math.max(0, Math.floor(cy - radius))
-    const x1 = Math.min(this.width, Math.ceil(cx + radius))
-    const y1 = Math.min(this.height, Math.ceil(cy + radius))
-    const r2 = radius * radius
-    for (let y = y0; y < y1; y++) {
-      for (let x = x0; x < x1; x++) {
-        const dx = x - cx
-        const dy = y - cy
-        if (dx * dx + dy * dy <= r2) {
-          this.setPixel(x, y, r, g, b, a)
-        }
-      }
-    }
-  }
-
-  fillPolygon(points, r, g, b, a = 255) {
-    if (points.length < 3) return
-    let minX = this.width
-    let maxX = 0
-    let minY = this.height
-    let maxY = 0
-    for (const [px, py] of points) {
-      if (px < minX) minX = px
-      if (px > maxX) maxX = px
-      if (py < minY) minY = py
-      if (py > maxY) maxY = py
-    }
-    const y0 = Math.max(0, Math.floor(minY))
-    const y1 = Math.min(this.height - 1, Math.ceil(maxY))
-
-    for (let y = y0; y <= y1; y++) {
-      const nodeX = []
-      let j = points.length - 1
-      for (let i = 0; i < points.length; i++) {
-        const [xi, yi] = points[i]
-        const [xj, yj] = points[j]
-        if ((yi < y && yj >= y) || (yj < y && yi >= y)) {
-          nodeX.push(xi + ((y - yi) / (yj - yi)) * (xj - xi))
-        }
-        j = i
-      }
-      nodeX.sort((a, b) => a - b)
-      for (let k = 0; k < nodeX.length; k += 2) {
-        if (nodeX[k] >= this.width) break
-        if (nodeX[k + 1] > 0) {
-          const startX = Math.max(0, Math.floor(nodeX[k]))
-          const endX = Math.min(this.width - 1, Math.ceil(nodeX[k + 1]))
-          for (let x = startX; x <= endX; x++) {
-            this.setPixel(x, y, r, g, b, a)
-          }
-        }
-      }
-    }
-  }
-
-  drawLine(x1, y1, x2, y2, strokeWidth, r, g, b, a = 255) {
-    const dx = x2 - x1
-    const dy = y2 - y1
-    const len = Math.hypot(dx, dy)
-    if (len === 0) return
-    const half = strokeWidth / 2
-    const nx = (-dy / len) * half
-    const ny = (dx / len) * half
-
-    const p1 = [x1 + nx, y1 + ny]
-    const p2 = [x2 + nx, y2 + ny]
-    const p3 = [x2 - nx, y2 - ny]
-    const p4 = [x1 - nx, y1 - ny]
-    this.fillPolygon([p1, p2, p3, p4], r, g, b, a)
-  }
+  return Buffer.concat([header, ...entries, ...dataList])
 }
 
-function generateIconPng(size, isMaskable) {
-  const surface = new Surface(size, size)
-
-  // Gradient background #0F4C5C -> #092B34
-  for (let y = 0; y < size; y++) {
-    const t = y / size
-    const bgR = Math.round(15 * (1 - t) + 9 * t)
-    const bgG = Math.round(76 * (1 - t) + 43 * t)
-    const bgB = Math.round(92 * (1 - t) + 52 * t)
-    for (let x = 0; x < size; x++) {
-      if (!isMaskable) {
-        const radius = size * 0.2
-        let inside = true
-        if (x < radius && y < radius) {
-          if ((x - radius) ** 2 + (y - radius) ** 2 > radius ** 2) inside = false
-        } else if (x >= size - radius && y < radius) {
-          if ((x - (size - radius)) ** 2 + (y - radius) ** 2 > radius ** 2) inside = false
-        } else if (x < radius && y >= size - radius) {
-          if ((x - radius) ** 2 + (y - (size - radius)) ** 2 > radius ** 2) inside = false
-        } else if (x >= size - radius && y >= size - radius) {
-          if ((x - (size - radius)) ** 2 + (y - (size - radius)) ** 2 > radius ** 2) inside = false
-        }
-        if (inside) {
-          surface.setPixel(x, y, bgR, bgG, bgB, 255)
-        }
-      } else {
-        surface.setPixel(x, y, bgR, bgG, bgB, 255)
-      }
-    }
+function generateAllIcons() {
+  const sourceAssetPath = path.resolve(
+    __dirname,
+    '../src/assets/imagemgerada1792255941688-6ee2c.png',
+  )
+  if (!fs.existsSync(sourceAssetPath)) {
+    throw new Error(`Asset not found: ${sourceAssetPath}`)
   }
 
-  const scale = isMaskable ? (size / 512) * 0.74 : size / 512
-  const offsetX = isMaskable ? size * 0.13 : 0
-  const offsetY = isMaskable ? size * 0.11 : 0
+  const sourceBuf = fs.readFileSync(sourceAssetPath)
+  console.log('[generate-icons] Decoding official AltGruas login logo...')
+  const decoded = decodePng(sourceBuf)
+  console.log(`[generate-icons] Decoded source: ${decoded.width}x${decoded.height}`)
 
-  const S = (val) => val * scale
-  const X = (val) => offsetX + S(val)
-  const Y = (val) => offsetY + S(val)
+  // Sampling corner/background color
+  const sampleX = Math.round(decoded.width * 0.05)
+  const sampleY = Math.round(decoded.height * 0.05)
+  const bgIdx = (sampleY * decoded.width + sampleX) * 4
+  const bgR = decoded.rgba[bgIdx]
+  const bgG = decoded.rgba[bgIdx + 1]
+  const bgB = decoded.rgba[bgIdx + 2]
+  console.log(`[generate-icons] Detected background color: rgb(${bgR}, ${bgG}, ${bgB})`)
 
-  // Grid
-  for (let g = 128; g <= 384; g += 128) {
-    surface.drawLine(X(64), Y(g), X(448), Y(g), Math.max(1, S(1.5)), 255, 255, 255, 20)
-    surface.drawLine(X(g), Y(64), X(g), Y(448), Math.max(1, S(1.5)), 255, 255, 255, 20)
+  const brandDarkBlue = [0, 43, 73] // #002B49
+  const effectiveBgColor = bgR > 0 || bgG > 0 || bgB > 0 ? [bgR, bgG, bgB] : brandDarkBlue
+
+  const publicDir = path.resolve(__dirname, '../public')
+  if (!fs.existsSync(publicDir)) {
+    fs.mkdirSync(publicDir, { recursive: true })
   }
 
-  // Foundation
-  surface.fillRoundRect(X(180), Y(440), S(152), S(16), S(4), 255, 140, 66)
-  surface.fillPolygon(
-    [
-      [X(196), Y(440)],
-      [X(212), Y(400)],
-      [X(300), Y(400)],
-      [X(316), Y(440)],
-    ],
-    255,
-    140,
-    66,
-    230,
+  // 1. icon-512.png (512x512) - purpose: any
+  console.log('[generate-icons] Generating icon-512.png...')
+  const rgba512 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    512,
+    0.9,
+    effectiveBgColor,
   )
+  const png512 = encodeRgbaToPng(512, 512, rgba512)
+  fs.writeFileSync(path.join(publicDir, 'icon-512.png'), png512)
 
-  // Mast
-  surface.fillRoundRect(X(226), Y(160), S(10), S(240), S(3), 255, 255, 255)
-  surface.fillRoundRect(X(276), Y(160), S(10), S(240), S(3), 255, 255, 255)
-
-  // Truss
-  const trussY = [
-    [170, 210],
-    [210, 250],
-    [250, 290],
-    [290, 330],
-    [330, 370],
-    [370, 400],
-  ]
-  const trussWidth = Math.max(2, S(5))
-  for (const [yStart, yEnd] of trussY) {
-    surface.drawLine(X(236), Y(yStart), X(276), Y(yEnd), trussWidth, 255, 255, 255)
-    surface.drawLine(X(276), Y(yStart), X(236), Y(yEnd), trussWidth, 255, 255, 255)
-  }
-
-  // Cabin
-  surface.fillRoundRect(X(210), Y(166), S(34), S(42), S(6), 255, 159, 90)
-  surface.fillRoundRect(X(214), Y(172), S(16), S(20), S(3), 255, 255, 255)
-
-  // Apex
-  surface.fillPolygon(
-    [
-      [X(256), Y(86)],
-      [X(242), Y(160)],
-      [X(270), Y(160)],
-    ],
-    255,
-    140,
-    66,
+  // 2. icon-192.png (192x192) - purpose: any
+  console.log('[generate-icons] Generating icon-192.png...')
+  const rgba192 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    192,
+    0.9,
+    effectiveBgColor,
   )
+  const png192 = encodeRgbaToPng(192, 192, rgba192)
+  fs.writeFileSync(path.join(publicDir, 'icon-192.png'), png192)
 
-  // Jib
-  surface.fillRoundRect(X(242), Y(152), S(194), S(12), S(3), 255, 140, 66)
-  // Counter-jib
-  surface.fillRoundRect(X(110), Y(152), S(134), S(12), S(3), 255, 140, 66)
-
-  // Counterweights
-  surface.fillRoundRect(X(114), Y(164), S(46), S(28), S(4), 226, 232, 240)
-  surface.fillRoundRect(X(118), Y(167), S(38), S(22), S(2), 148, 163, 184)
-
-  // Cables
-  const cableWidth = Math.max(1.5, S(4))
-  surface.drawLine(X(256), Y(88), X(416), Y(152), cableWidth, 255, 159, 90)
-  surface.drawLine(X(256), Y(88), X(330), Y(152), Math.max(1, S(3)), 255, 159, 90)
-  surface.drawLine(X(256), Y(88), X(136), Y(152), cableWidth, 255, 159, 90)
-
-  // Trolley & hook
-  surface.fillRoundRect(X(348), Y(162), S(28), S(14), S(3), 255, 255, 255)
-  surface.drawLine(X(362), Y(176), X(362), Y(242), Math.max(1.5, S(3)), 255, 255, 255)
-  surface.fillRoundRect(X(356), Y(242), S(12), S(16), S(4), 255, 140, 66)
-
-  // Badge
-  const badgeCX = X(406)
-  const badgeCY = Y(406)
-  const badgeR = S(40)
-  surface.fillCircle(badgeCX, badgeCY, badgeR, 255, 140, 66)
-  surface.fillCircle(badgeCX, badgeCY, badgeR * 0.86, 15, 76, 92)
-  surface.fillPolygon(
-    [
-      [badgeCX, badgeCY - badgeR * 0.45],
-      [badgeCX + badgeR * 0.4, badgeCY - badgeR * 0.3],
-      [badgeCX + badgeR * 0.4, badgeCY + badgeR * 0.1],
-      [badgeCX, badgeCY + badgeR * 0.55],
-      [badgeCX - badgeR * 0.4, badgeCY + badgeR * 0.1],
-      [badgeCX - badgeR * 0.4, badgeCY - badgeR * 0.3],
-    ],
-    255,
-    140,
-    66,
+  // 3. apple-touch-icon.png (180x180)
+  console.log('[generate-icons] Generating apple-touch-icon.png (180x180)...')
+  const rgba180 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    180,
+    0.9,
+    effectiveBgColor,
   )
-  const checkWidth = Math.max(2, S(3.5))
-  surface.drawLine(
-    badgeCX - badgeR * 0.22,
-    badgeCY - badgeR * 0.02,
-    badgeCX - badgeR * 0.05,
-    badgeCY + badgeR * 0.16,
-    checkWidth,
-    255,
-    255,
-    255,
-  )
-  surface.drawLine(
-    badgeCX - badgeR * 0.05,
-    badgeCY + badgeR * 0.16,
-    badgeCX + badgeR * 0.24,
-    badgeCY - badgeR * 0.18,
-    checkWidth,
-    255,
-    255,
-    255,
-  )
+  const png180 = encodeRgbaToPng(180, 180, rgba180)
+  fs.writeFileSync(path.join(publicDir, 'apple-touch-icon.png'), png180)
 
-  return encodeRgbaToPng(size, size, surface.buffer)
-}
+  // 4. icon-maskable-512.png (512x512 with safe zone ~72% for Android circular/squircle mask)
+  console.log('[generate-icons] Generating icon-maskable-512.png...')
+  const rgbaMaskable512 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    512,
+    0.72,
+    effectiveBgColor,
+  )
+  const pngMaskable512 = encodeRgbaToPng(512, 512, rgbaMaskable512)
+  fs.writeFileSync(path.join(publicDir, 'icon-maskable-512.png'), pngMaskable512)
 
-function ensureIcons() {
-  // Os ícones PWA e favicons foram gerados a partir do asset oficial da AltGruas Control
-  // (src/assets/imagemgerada1792171310729-ef8e8.png)
-  // Mantemos o stub para compatibilidade sem sobrescrever os arquivos gerados.
+  // 5. icon-maskable-192.png (192x192 with safe zone ~72%)
+  console.log('[generate-icons] Generating icon-maskable-192.png...')
+  const rgbaMaskable192 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    192,
+    0.72,
+    effectiveBgColor,
+  )
+  const pngMaskable192 = encodeRgbaToPng(192, 192, rgbaMaskable192)
+  fs.writeFileSync(path.join(publicDir, 'icon-maskable-192.png'), pngMaskable192)
+
+  // 6. favicon-32x32.png and favicon-16x16.png
+  console.log('[generate-icons] Generating favicon-32x32 and 16x16...')
+  const rgba32 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    32,
+    0.92,
+    effectiveBgColor,
+  )
+  const png32 = encodeRgbaToPng(32, 32, rgba32)
+  fs.writeFileSync(path.join(publicDir, 'favicon-32x32.png'), png32)
+
+  const rgba16 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    16,
+    0.92,
+    effectiveBgColor,
+  )
+  const png16 = encodeRgbaToPng(16, 16, rgba16)
+  fs.writeFileSync(path.join(publicDir, 'favicon-16x16.png'), png16)
+
+  const rgba48 = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    48,
+    0.92,
+    effectiveBgColor,
+  )
+  const png48 = encodeRgbaToPng(48, 48, rgba48)
+
+  // 7. favicon.ico
+  console.log('[generate-icons] Generating favicon.ico...')
+  const icoBuffer = createIcoFromPngs([
+    { size: 16, png: png16 },
+    { size: 32, png: png32 },
+    { size: 48, png: png48 },
+  ])
+  fs.writeFileSync(path.join(publicDir, 'favicon.ico'), icoBuffer)
+
+  // 8. og-image.png
+  console.log('[generate-icons] Updating og-image.png...')
+  const rgbaOg = fitRgbaToSquare(
+    decoded.rgba,
+    decoded.width,
+    decoded.height,
+    512,
+    0.85,
+    effectiveBgColor,
+  )
+  const pngOg = encodeRgbaToPng(512, 512, rgbaOg)
+  fs.writeFileSync(path.join(publicDir, 'og-image.png'), pngOg)
+
+  console.log(
+    '[generate-icons] ✓ Todos os ícones do PWA e favicons foram atualizados com sucesso a partir da logo da home/login!',
+  )
 }
 
 try {
-  ensureIcons()
+  generateAllIcons()
 } catch (err) {
-  // Silent in case of error
+  console.error('[generate-icons] Erro:', err)
 }
 
-module.exports = { ensureIcons }
+module.exports = { generateAllIcons }
