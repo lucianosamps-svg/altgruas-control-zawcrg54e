@@ -553,10 +553,16 @@ export default function Solicitacoes() {
                 </p>
                 <div className="pt-2">
                   <Button
-                    onClick={() => setModalNovaOpen(true)}
+                    onClick={() => {
+                      setBusca('')
+                      setFiltroStatus('todos')
+                      setFiltroTipo('todos')
+                      setFiltroUrgencia('todos')
+                      setFiltroFluxo('todos')
+                    }}
                     className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs"
                   >
-                    Nova solicitação
+                    Limpar filtros
                   </Button>
                 </div>
               </div>

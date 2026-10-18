@@ -2434,6 +2434,9 @@ export function RastreabilidadeQR() {
                               ...modalRelatorioDetalhe,
                               mestreObraNome: profile?.nome || 'Mestre de Obra',
                               mestreObraAssinadoEm: agoraIso,
+                              statusCadeiaAssinatura: modalRelatorioDetalhe.engenheiroAssinadoEm
+                                ? 'concluido'
+                                : modalRelatorioDetalhe.statusCadeiaAssinatura,
                             }
                             await salvarRelatorioAtendimento(relAtualizado, modoOfflineSimulado)
                             setRelatorios((prev) =>
@@ -2473,7 +2476,9 @@ export function RastreabilidadeQR() {
                           ...modalRelatorioDetalhe,
                           engenheiroAprovadorNome: profile?.nome || 'Eng. Responsável',
                           engenheiroAssinadoEm: agoraIso,
-                          statusCadeiaAssinatura: 'validado_engenheiro',
+                          statusCadeiaAssinatura: modalRelatorioDetalhe.mestreObraAssinadoEm
+                            ? 'concluido'
+                            : 'aguardando_mestre',
                         }
                         await salvarRelatorioAtendimento(relAtualizado, modoOfflineSimulado)
                         setRelatorios((prev) =>
