@@ -313,3 +313,16 @@
     font-weight: 600;
   }
 }
+
+/* Ocultação global de selo/marca d'água externa caso injetada pela plataforma de hospedagem */
+[id*='skip-badge'],
+[class*='skip-badge'],
+[data-skip-badge],
+a[href*='goskip'],
+img[src*='skip.png'],
+img[alt*='Skip' i] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
