@@ -27,6 +27,11 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { TipoDocumento, Documento } from '@/types/prontuario'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
+import {
+  ModalEtiquetaRastreabilidade,
+  downloadEtiquetaPNG,
+} from '@/components/ModalEtiquetaRastreabilidade'
+import { QrCode } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -76,6 +81,7 @@ export default function EquipamentoDetalhe() {
   // Modais e Estados Locais
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
   const [modalDocOpen, setModalDocOpen] = useState(false)
+  const [modalEtiquetaOpen, setModalEtiquetaOpen] = useState(false)
   const [itemExpandidoId, setItemExpandidoId] = useState<string | null>(null)
 
   // Lightbox de foto
@@ -188,22 +194,47 @@ export default function EquipamentoDetalhe() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* BOTÃO VOLTAR E TÍTULO */}
-      <div className="flex items-center justify-between">
+      {/* BOTÃO VOLTAR E AÇÕES DO TOPO */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/equipamentos"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0F4C5C] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" /> Voltar para Frota
         </Link>
-        {podeRegistrarQualquerEvento && (
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* BOTÃO GERAR QR CODE / ETIQUETA — Visível para TODOS os 9 perfis (Rastreabilidade) */}
           <Button
-            onClick={() => setModalEventoOpen(true)}
-            className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 shadow-md"
+            onClick={() => setModalEtiquetaOpen(true)}
+            variant="outline"
+            className="border-[#002B49] text-[#002B49] hover:bg-[#002B49] hover:text-white font-bold text-xs h-9 shadow-sm flex items-center gap-1.5 transition-colors"
+            title="Abrir etiqueta de rastreabilidade com QR Code real, download em PNG 460x560 e impressão"
           >
-            <Plus className="w-4 h-4 mr-1.5" /> Novo Evento Técnico
+            <QrCode className="w-4 h-4 text-[#EA6A1E]" />
+            <span>Gerar QR Code</span>
           </Button>
-        )}
+
+          <Button
+            onClick={() =>
+              downloadEtiquetaPNG(equipamento, obra?.nome || 'Pátio Central de Equipamentos')
+            }
+            className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-9 shadow-sm flex items-center gap-1.5"
+            title="Baixar diretamente a etiqueta oficial PNG 460x560"
+          >
+            <Download className="w-4 h-4" />
+            <span className="hidden sm:inline">Baixar Etiqueta PNG</span>
+            <span className="sm:hidden">Etiqueta PNG</span>
+          </Button>
+
+          {podeRegistrarQualquerEvento && (
+            <Button
+              onClick={() => setModalEventoOpen(true)}
+              className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 shadow-md"
+            >
+              <Plus className="w-4 h-4 mr-1.5" /> Novo Evento Técnico
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* CABEÇALHO DA FICHA DO EQUIPAMENTO */}
@@ -1013,6 +1044,14 @@ export default function EquipamentoDetalhe() {
         open={modalEventoOpen}
         onOpenChange={setModalEventoOpen}
         equipamentoIdInicial={equipamento.id}
+      />
+
+      {/* MODAL ETIQUETA DE RASTREABILIDADE (QR CODE REAL, DOWNLOAD PNG 460x560 E IMPRESSÃO) */}
+      <ModalEtiquetaRastreabilidade
+        open={modalEtiquetaOpen}
+        onOpenChange={setModalEtiquetaOpen}
+        equipamento={equipamento}
+        obraNome={obra?.nome}
       />
     </div>
   )

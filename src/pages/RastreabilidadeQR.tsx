@@ -70,6 +70,7 @@ export function RastreabilidadeQR() {
     isAdmin,
     isGestor,
     canRegistrarEventos,
+    canManageFleet,
     isMestreObra,
     isEngenheiro,
     canCheckinCheckoutRelatorio,
@@ -1042,7 +1043,7 @@ export function RastreabilidadeQR() {
               </select>
             </div>
 
-            {canRegistrarEventos && (
+            {canManageFleet && (
               <Button
                 onClick={() => setModalNovoEquipamentoAberto(true)}
                 className="w-full sm:w-auto bg-[#002B49] hover:bg-[#001E33] text-white font-bold text-xs h-9 px-4 rounded-lg shadow-sm flex items-center gap-1.5"
@@ -1064,7 +1065,7 @@ export function RastreabilidadeQR() {
                 Comece cadastrando o primeiro equipamento da sua frota para gerar a etiqueta com QR
                 Code de rastreabilidade.
               </p>
-              {canRegistrarEventos && (
+              {canManageFleet && (
                 <Button
                   onClick={() => setModalNovoEquipamentoAberto(true)}
                   className="bg-[#002B49] hover:bg-[#001E33] text-white font-bold text-xs"

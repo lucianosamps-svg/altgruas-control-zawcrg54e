@@ -19,7 +19,10 @@ import {
   ExternalLink,
   Layers,
   Sparkles,
+  QrCode,
 } from 'lucide-react'
+import { QRCodeSVG } from '@/components/QRCodeSVG'
+import { DialogDescription } from '@/components/ui/dialog'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { Badge } from '@/components/ui/badge'
@@ -78,6 +81,9 @@ export default function PortalEquipamentoDetalhe() {
     eventoTitulo: string
   } | null>(null)
 
+  // Estado para visualização do QR Code do equipamento
+  const [modalQrOpen, setModalQrOpen] = useState(false)
+
   if (!equipamento || !pertenceAEstaConstrutora) {
     return (
       <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-sm max-w-xl mx-auto space-y-4">
@@ -113,10 +119,22 @@ export default function PortalEquipamentoDetalhe() {
           </Link>
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-bold text-xs gap-1">
             <Eye className="w-3.5 h-3.5" /> Modo Consulta · Construtora
           </Badge>
+
+          {/* Consulta do QR Code do equipamento pelo cliente */}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setModalQrOpen(true)}
+            className="border-[#002B49] text-[#002B49] hover:bg-[#002B49] hover:text-white font-bold text-xs h-8 shadow-sm flex items-center gap-1.5 transition-colors"
+            title="Visualizar QR Code de rastreabilidade deste equipamento"
+          >
+            <QrCode className="w-3.5 h-3.5 text-[#EA6A1E]" />
+            <span>Ver QR Code</span>
+          </Button>
 
           {podeSolicitarServico && (
             <Button
@@ -158,7 +176,7 @@ export default function PortalEquipamentoDetalhe() {
       {/* CABEÇALHO DO EQUIPAMENTO */}
       <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm space-y-6">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
                 SÉRIE: {equipamento.numeroSerie}
@@ -184,15 +202,35 @@ export default function PortalEquipamentoDetalhe() {
             </p>
           </div>
 
-          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1 text-xs">
-            <span className="text-slate-400 block text-[11px] font-semibold uppercase">
-              Horímetro Atual
-            </span>
-            <div className="flex items-baseline gap-1 text-xl font-extrabold text-[#0F4C5C]">
-              <span>{equipamento.horasUso}</span>
-              <span className="text-xs font-medium text-slate-500">horas de operação</span>
+          <div className="flex items-stretch gap-3">
+            {/* Bloco QR em miniatura clicável para consulta da construtora */}
+            <button
+              type="button"
+              onClick={() => setModalQrOpen(true)}
+              className="bg-white hover:bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-1.5 text-center transition-all group flex flex-col items-center justify-center shrink-0"
+              title="Clique para ampliar o QR Code de rastreabilidade"
+            >
+              <QRCodeSVG
+                value={`https://app.altgruas.com.br/e/${encodeURIComponent(equipamento.numeroSerie)}`}
+                size={54}
+                fgColor="#002B49"
+                bgColor="#FFFFFF"
+              />
+              <span className="text-[10px] font-bold text-[#002B49] group-hover:text-[#EA6A1E] flex items-center gap-1">
+                <QrCode className="w-3 h-3" /> Ver QR
+              </span>
+            </button>
+
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1 text-xs">
+              <span className="text-slate-400 block text-[11px] font-semibold uppercase">
+                Horímetro Atual
+              </span>
+              <div className="flex items-baseline gap-1 text-xl font-extrabold text-[#0F4C5C]">
+                <span>{equipamento.horasUso}</span>
+                <span className="text-xs font-medium text-slate-500">horas de operação</span>
+              </div>
+              <p className="text-[10px] text-slate-400">Rastreado a cada serviço técnico</p>
             </div>
-            <p className="text-[10px] text-slate-400">Rastreado a cada serviço técnico</p>
           </div>
         </div>
 
@@ -632,6 +670,63 @@ export default function PortalEquipamentoDetalhe() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL CONSULTA DO QR CODE DA FICHA RASTREÁVEL */}
+      <Dialog open={modalQrOpen} onOpenChange={setModalQrOpen}>
+        <DialogContent className="max-w-sm bg-white p-6 text-center">
+          <DialogHeader>
+            <DialogTitle className="text-base font-black uppercase text-[#002B49] flex items-center justify-center gap-2">
+              <QrCode className="w-5 h-5 text-[#EA6A1E]" />
+              QR Code do Equipamento
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-500">
+              Identificador público de rastreabilidade do equipamento {equipamento.numeroSerie}.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col items-center justify-center space-y-3 my-2">
+            <QRCodeSVG
+              value={`https://app.altgruas.com.br/e/${encodeURIComponent(equipamento.numeroSerie)}`}
+              size={180}
+              fgColor="#002B49"
+              bgColor="#F8FAFC"
+            />
+            <div className="space-y-0.5">
+              <p className="font-mono text-sm font-bold text-slate-900">
+                {equipamento.numeroSerie}
+              </p>
+              <p className="text-[11px] text-slate-500">
+                {equipamento.fabricante} {equipamento.modelo}
+              </p>
+              <p className="font-mono text-[9px] text-slate-400 break-all select-all pt-1">
+                https://app.altgruas.com.br/e/{equipamento.numeroSerie}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-2 pt-2">
+            <Button
+              asChild
+              className="bg-[#002B49] hover:bg-[#001E33] text-white font-bold text-xs h-9 px-4 rounded-lg"
+            >
+              <Link
+                to={`/e/${encodeURIComponent(equipamento.numeroSerie)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Abrir Ficha Rastreável
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setModalQrOpen(false)}
+              className="text-xs font-semibold text-slate-700 h-9"
+            >
+              Fechar
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
