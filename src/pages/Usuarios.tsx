@@ -24,6 +24,7 @@ import {
   ShieldAlert,
   Layers,
   Sparkles,
+  Eye,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
@@ -64,6 +65,7 @@ import { ModalNovoUsuario, UsuarioCriadoSucessoInfo } from '@/components/ModalNo
 import { ModalLinkAtivacao } from '@/components/ModalLinkAtivacao'
 import { ModalDetalheUsuario } from '@/components/ModalDetalheUsuario'
 import { ModalDetalhesConstrutora } from '@/components/ModalDetalhesConstrutora'
+import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import { ModalConviteUsuario, ConviteUsuarioTarget } from '@/components/ModalConviteUsuario'
 
 export default function Usuarios() {
@@ -162,6 +164,7 @@ export default function Usuarios() {
   // Modal de Detalhes da Construtora (visão detalhada a partir do clique na construtora vinculada)
   const [modalDetalheConstrutoraOpen, setModalDetalheConstrutoraOpen] = useState(false)
   const [construtoraEmDetalhe, setConstrutoraEmDetalhe] = useState<Construtora | null>(null)
+  const [modalVerPerfilAtualOpen, setModalVerPerfilAtualOpen] = useState(false)
 
   // Carregar lista de perfis do Supabase com status de confirmação
   const carregarUsuarios = useCallback(async () => {
@@ -979,16 +982,28 @@ export default function Usuarios() {
       {/* AVISO DE PERMISSÃO / PERFIL ATUAL */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-xl bg-[#004A99]/10 text-[#004A99] flex items-center justify-center font-bold">
             {profile?.nome ? profile.nome.substring(0, 2).toUpperCase() : 'AG'}
           </div>
           <div>
             <p className="font-bold text-slate-900">
-              Você está logado como: <span className="text-[#0F4C5C]">{profile?.nome}</span>
+              Você está logado como: <span className="text-[#004A99]">{profile?.nome}</span>
             </p>
-            <p className="text-slate-500 text-[11px]">
-              Perfil atual: <strong>{getPapelLabel(profile?.papel || 'tecnico_manutencao')}</strong>{' '}
-              · E-mail: {profile?.email}
+            <p className="text-slate-500 text-[11px] flex items-center gap-2 flex-wrap">
+              <span>
+                Perfil atual:{' '}
+                <strong>{getPapelLabel(profile?.papel || 'tecnico_manutencao')}</strong> · E-mail:{' '}
+                {profile?.email}
+              </span>
+              <button
+                type="button"
+                onClick={() => setModalVerPerfilAtualOpen(true)}
+                className="text-[11px] font-bold text-[#004A99] hover:text-[#F48024] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                title="Ver perfil atual em modo somente leitura"
+              >
+                <Eye className="w-3 h-3 text-[#F48024]" />
+                Ver perfil atual
+              </button>
             </p>
           </div>
         </div>
@@ -2289,6 +2304,12 @@ export default function Usuarios() {
           recarregarConstrutoras()
           carregarUsuarios()
         }}
+      />
+
+      {/* MODAL SOMENTE LEITURA DO PERFIL ATUAL */}
+      <ModalVerPerfilAtual
+        open={modalVerPerfilAtualOpen}
+        onOpenChange={setModalVerPerfilAtualOpen}
       />
       {/* MODAL DE CONVITE PERSONALIZADO (NOVO FLUXO) */}
       <ModalConviteUsuario

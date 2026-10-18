@@ -35,6 +35,7 @@ import { SeletorPerfilHeader } from '@/components/SeletorPerfilHeader'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { triggerPwaInstall, useInstallPromptState } from '@/components/InstallPrompt'
+import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { toast } from 'sonner'
 import {
@@ -91,6 +92,7 @@ export default function Layout({ children }: LayoutProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchFocused, setSearchFocused] = useState(false)
   const [totalAcessosPendentesBadge, setTotalAcessosPendentesBadge] = useState(0)
+  const [modalVerPerfilGlobalAberto, setModalVerPerfilGlobalAberto] = useState(false)
 
   // Atualiza contador de solicitações de acesso pendentes para admin/gestor interno
   useEffect(() => {
@@ -308,13 +310,18 @@ export default function Layout({ children }: LayoutProps) {
         {/* Rodapé da Sidebar - Usuário & Ações */}
         <div className="p-4 border-t border-white/10 bg-[#001E33]/70 space-y-3">
           <div className="flex items-center justify-between pt-1">
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-xs text-white shrink-0">
+            <button
+              type="button"
+              onClick={() => setModalVerPerfilGlobalAberto(true)}
+              className="flex items-center gap-2.5 overflow-hidden text-left hover:opacity-90 transition-opacity group cursor-pointer focus:outline-none"
+              title="Clique para ver seu perfil atual (somente leitura)"
+            >
+              <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-bold text-xs text-white shrink-0 group-hover:border-[#F48024] transition-colors">
                 {iniciais}
               </div>
               <div className="truncate">
                 <p
-                  className="text-xs font-bold text-white truncate leading-tight"
+                  className="text-xs font-bold text-white truncate leading-tight group-hover:text-[#F48024] transition-colors"
                   title={nomeExibicao}
                 >
                   {nomeExibicao}
@@ -323,7 +330,7 @@ export default function Layout({ children }: LayoutProps) {
                   {perfilEfetivoId.replace('_', ' ')}
                 </p>
               </div>
-            </div>
+            </button>
 
             <div className="flex items-center gap-1">
               {!isStandalone && (
@@ -460,7 +467,15 @@ export default function Layout({ children }: LayoutProps) {
               )}
 
               <div className="flex items-center justify-between text-xs text-white/80 px-1 pt-1">
-                <div className="flex items-center gap-2 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    setModalVerPerfilGlobalAberto(true)
+                  }}
+                  className="flex items-center gap-2 overflow-hidden text-left cursor-pointer"
+                  title="Ver perfil atual"
+                >
                   <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs text-white shrink-0">
                     {iniciais}
                   </div>
@@ -470,7 +485,7 @@ export default function Layout({ children }: LayoutProps) {
                       {perfilEfetivoId.replace('_', ' ')}
                     </p>
                   </div>
-                </div>
+                </button>
                 <button
                   onClick={handleLogoutReal}
                   className="text-xs text-rose-300 hover:underline flex items-center gap-1 ml-2 shrink-0 font-semibold"
@@ -844,6 +859,12 @@ export default function Layout({ children }: LayoutProps) {
 
       {/* MODAL DO ONBOARDING / TUTORIAL POR PERFIL */}
       <ModalTutorialOnboarding />
+
+      {/* MODAL VER PERFIL ATUAL (DISPONÍVEL PARA TODOS OS 9 PERFIS) */}
+      <ModalVerPerfilAtual
+        open={modalVerPerfilGlobalAberto}
+        onOpenChange={setModalVerPerfilGlobalAberto}
+      />
 
       {/* BALÃO DE DICA CONTEXTUAL GLOBAL (#F48024) */}
       <BalaoDicaContextualGlobal />
