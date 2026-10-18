@@ -146,12 +146,18 @@ export function SecaoSolicitacoesAcesso() {
 
   // Ação 1: Aprovar e Criar Usuário (Abre ModalNovoUsuario pré-preenchido)
   const handleAprovarECriar = (sol: SolicitacaoAcesso) => {
-    // Mapear papel pretendido para o papel real do sistema
+    // Mapear perfil pretendido para o perfil dos 9 da v2
     let papelAlvo: PapelUsuario = 'operador'
-    if (sol.papelPretendido === 'operador') papelAlvo = 'operador'
-    else if (sol.papelPretendido === 'sinaleiro') papelAlvo = 'sinaleiro'
-    else if (sol.papelPretendido === 'sst') papelAlvo = 'sst'
-    else if (sol.papelPretendido === 'gestor') papelAlvo = 'gestor'
+    const pret = sol.papelPretendido as string
+    if (pret === 'admin') papelAlvo = 'admin'
+    else if (pret === 'tecnico_manutencao') papelAlvo = 'tecnico_manutencao'
+    else if (pret === 'tecnico_diagnostico') papelAlvo = 'tecnico_diagnostico'
+    else if (pret === 'representante_legal' || pret === 'gestor') papelAlvo = 'representante_legal'
+    else if (pret === 'engenheiro') papelAlvo = 'engenheiro'
+    else if (pret === 'tecnico_seguranca' || pret === 'sst') papelAlvo = 'tecnico_seguranca'
+    else if (pret === 'mestre_obra') papelAlvo = 'mestre_obra'
+    else if (pret === 'operador') papelAlvo = 'operador'
+    else if (pret === 'sinaleiro') papelAlvo = 'sinaleiro'
 
     setDadosPredefinidosUsuario({
       nome: sol.nome,
@@ -195,10 +201,16 @@ export function SecaoSolicitacoesAcesso() {
   // Ação 2: Enviar como Convite (Recurso Adicional Pedido pelo Usuário)
   const handleEnviarComoConvite = (sol: SolicitacaoAcesso) => {
     let papelAlvo: PapelUsuario = 'operador'
-    if (sol.papelPretendido === 'operador') papelAlvo = 'operador'
-    else if (sol.papelPretendido === 'sinaleiro') papelAlvo = 'sinaleiro'
-    else if (sol.papelPretendido === 'sst') papelAlvo = 'sst'
-    else if (sol.papelPretendido === 'gestor') papelAlvo = 'gestor'
+    const pret = sol.papelPretendido as string
+    if (pret === 'admin') papelAlvo = 'admin'
+    else if (pret === 'tecnico_manutencao') papelAlvo = 'tecnico_manutencao'
+    else if (pret === 'tecnico_diagnostico') papelAlvo = 'tecnico_diagnostico'
+    else if (pret === 'representante_legal' || pret === 'gestor') papelAlvo = 'representante_legal'
+    else if (pret === 'engenheiro') papelAlvo = 'engenheiro'
+    else if (pret === 'tecnico_seguranca' || pret === 'sst') papelAlvo = 'tecnico_seguranca'
+    else if (pret === 'mestre_obra') papelAlvo = 'mestre_obra'
+    else if (pret === 'operador') papelAlvo = 'operador'
+    else if (pret === 'sinaleiro') papelAlvo = 'sinaleiro'
 
     setConviteTarget({
       nome: sol.nome,
@@ -486,7 +498,7 @@ export function SecaoSolicitacoesAcesso() {
                           {statusInfo.label}
                         </Badge>
                         <Badge className="bg-[#002B49]/10 text-[#002B49] border border-[#002B49]/20 text-xs font-bold">
-                          Papel pretendido: {papelInfo.label}
+                          Perfil pretendido: {papelInfo.label}
                         </Badge>
                       </div>
 

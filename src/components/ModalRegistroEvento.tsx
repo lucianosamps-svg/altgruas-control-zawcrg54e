@@ -183,18 +183,26 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
   const [interrompidoPor, setInterrompidoPor] = useState('')
   const [interrompidoPorPapel, setInterrompidoPorPapel] = useState(
     profile?.papel === 'operador'
-      ? 'Operador de Equipamento'
+      ? 'Operador de equipamento'
       : profile?.papel === 'sinaleiro'
         ? 'Sinaleiro'
-        : profile?.papel === 'sst'
-          ? 'Profissional de SST'
-          : profile?.papel === 'tecnico_manutencao' || profile?.papel === 'tecnico'
-            ? 'Técnico Especialista em Manutenção'
-            : profile?.papel === 'gestor'
-              ? 'Gestor Operacional'
-              : profile?.papel === 'admin'
-                ? 'Administrador Geral'
-                : 'Profissional Autorizado',
+        : profile?.papel === 'tecnico_seguranca' || profile?.papel === 'sst'
+          ? 'Técnico de segurança do trabalho'
+          : profile?.papel === 'mestre_obra'
+            ? 'Mestre de obra'
+            : profile?.papel === 'engenheiro'
+              ? 'Engenheiro'
+              : profile?.papel === 'representante_legal' ||
+                  profile?.papel === 'gestor' ||
+                  profile?.papel === 'construtora'
+                ? 'Representante legal'
+                : profile?.papel === 'tecnico_diagnostico'
+                  ? 'Técnico de diagnóstico e avaliação de risco'
+                  : profile?.papel === 'tecnico_manutencao' || profile?.papel === 'tecnico'
+                    ? 'Técnico especialista de manutenção'
+                    : profile?.papel === 'admin'
+                      ? 'Administrador'
+                      : 'Profissional autorizado',
   )
   const [usuariosCanteiro, setUsuariosCanteiro] = useState<
     { id: string; nome: string; papel: string }[]
@@ -879,7 +887,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
                 O registro de serviços é restrito a perfis autorizados de campo (Técnicos de
-                Manutenção, Operadores, Sinaleiros, SST, Gestores e Administradores).
+                Manutenção, Operadores, Sinaleiros, SST, Representantes Legais e Administradores).
                 <br />
                 Seu perfil atual (
                 {profile?.papel === 'tecnico_diagnostico'
@@ -1172,8 +1180,8 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                     <div className="mt-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2">
                       <ShieldAlert className="w-4 h-4 text-[#EA6A1E] shrink-0" />
                       <span>
-                        Regra de papéis NeRo ativa: SST registra Ocorrência e Auditoria/Desvio de
-                        Campo.
+                        Regra de perfis NeRo ativa: Técnico de Segurança registra Ocorrência e
+                        Auditoria/Desvio de Campo.
                       </span>
                     </div>
                   )}

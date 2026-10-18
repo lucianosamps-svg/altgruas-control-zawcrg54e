@@ -556,7 +556,7 @@ export default function Usuarios() {
     }
   }
 
-  // Alteração de papel (apenas Admin) — cria ou atualiza perfil em public.profiles
+  // Alteração de perfil (apenas Admin) — cria ou atualiza perfil em public.profiles
   const handleAlterarPapel = async (
     userId: string,
     novoPapelVal: PapelUsuario,
@@ -564,7 +564,7 @@ export default function Usuarios() {
     dadosUsuario?: { nome?: string; email?: string },
   ) => {
     if (!isAdmin) {
-      toast.error('Apenas Administradores podem alterar papéis de usuários.')
+      toast.error('Apenas Administradores podem alterar perfis de usuários.')
       return
     }
 
@@ -572,12 +572,22 @@ export default function Usuarios() {
       const alvo = usuarios.find((u) => u.id === userId)
       const nomeFinal = dadosUsuario?.nome || alvo?.nome || 'Usuário'
       const emailFinal = dadosUsuario?.email || alvo?.email || ''
-      const cidFinal =
-        novoPapelVal === 'construtora'
-          ? novoConstrutoraIdVal !== undefined
-            ? novoConstrutoraIdVal
-            : alvo?.construtoraId || null
-          : null
+      const isLadoCliente = [
+        'representante_legal',
+        'engenheiro',
+        'tecnico_seguranca',
+        'mestre_obra',
+        'operador',
+        'sinaleiro',
+        'construtora',
+        'gestor',
+        'sst',
+      ].includes(novoPapelVal)
+      const cidFinal = isLadoCliente
+        ? novoConstrutoraIdVal !== undefined
+          ? novoConstrutoraIdVal
+          : alvo?.construtoraId || null
+        : null
 
       // Usar upsert para garantir que contas criadas sem perfil agora recebam um perfil em public.profiles
       const { error } = await supabase.from('profiles').upsert(
@@ -592,13 +602,13 @@ export default function Usuarios() {
       )
 
       if (error) {
-        toast.error('Erro ao atualizar papel do usuário: ' + error.message)
+        toast.error('Erro ao atualizar perfil do usuário: ' + error.message)
       } else {
-        toast.success('Papel definido com sucesso! Acesso concedido ao usuário.')
+        toast.success('Perfil definido com sucesso! Acesso concedido ao usuário.')
         await carregarUsuarios()
       }
     } catch (err) {
-      console.error('Erro ao alterar papel:', err)
+      console.error('Erro ao alterar perfil:', err)
     }
   }
 
@@ -700,7 +710,7 @@ export default function Usuarios() {
     return matchBusca && matchPapel
   })
 
-  // Helpers visuais
+  // Helpers visuais dos 9 perfis v2
   const getPapelBadge = (papel?: PapelUsuario | null, construtoraNome?: string) => {
     if (!papel) {
       return (
@@ -710,54 +720,72 @@ export default function Usuarios() {
       )
     }
     switch (papel) {
+      // 1. Administrador (AltGruas)
       case 'admin':
         return (
           <Badge className="bg-purple-100 text-purple-800 border-purple-200 font-bold text-[11px] gap-1">
-            <ShieldCheck className="w-3 h-3 text-purple-600" /> Admin
+            <ShieldCheck className="w-3 h-3 text-purple-600" /> Administrador
           </Badge>
         )
-      case 'gestor':
-        return (
-          <Badge className="bg-blue-100 text-blue-800 border-blue-200 font-bold text-[11px] gap-1">
-            <Shield className="w-3 h-3 text-blue-600" /> Gestor de Frota
-          </Badge>
-        )
+      // 2. Técnico especialista de manutenção (AltGruas)
       case 'tecnico_manutencao':
       case 'tecnico':
         return (
           <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 font-bold text-[11px] gap-1">
-            <Wrench className="w-3 h-3 text-emerald-600" /> Técnico Especialista em Manutenção
+            <Wrench className="w-3 h-3 text-emerald-600" /> Técnico especialista de manutenção
           </Badge>
         )
+      // 3. Técnico de diagnóstico e avaliação de risco (AltGruas)
       case 'tecnico_diagnostico':
         return (
           <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 font-bold text-[11px] gap-1">
-            <Layers className="w-3 h-3 text-cyan-600" /> Técnico de Diagnóstico e Avaliação de Risco
+            <Layers className="w-3 h-3 text-cyan-600" /> Técnico de diagnóstico e avaliação de risco
           </Badge>
         )
+      // 4. Representante legal (Cliente) - substitui Gestor de frota e Construtora (portal)
+      case 'representante_legal':
+      case 'gestor':
+      case 'construtora':
+        return (
+          <Badge className="bg-blue-100 text-blue-800 border-blue-200 font-bold text-[11px] gap-1">
+            <Shield className="w-3 h-3 text-blue-600" /> Representante legal
+            {construtoraNome ? ` (${construtoraNome})` : ''}
+          </Badge>
+        )
+      // 5. Engenheiro (Cliente)
+      case 'engenheiro':
+        return (
+          <Badge className="bg-indigo-100 text-indigo-800 border-indigo-200 font-bold text-[11px] gap-1">
+            <ShieldCheck className="w-3 h-3 text-indigo-600" /> Engenheiro
+          </Badge>
+        )
+      // 6. Técnico de segurança do trabalho (Cliente) - substitui Profissional de SST
+      case 'tecnico_seguranca':
+      case 'sst':
+        return (
+          <Badge className="bg-teal-100 text-teal-900 border-teal-300 font-bold text-[11px] gap-1">
+            <ShieldCheck className="w-3 h-3 text-teal-700" /> Técnico de segurança do trabalho
+          </Badge>
+        )
+      // 7. Mestre de obra (Cliente)
+      case 'mestre_obra':
+        return (
+          <Badge className="bg-yellow-100 text-yellow-900 border-yellow-300 font-bold text-[11px] gap-1">
+            <Building className="w-3 h-3 text-yellow-700" /> Mestre de obra
+          </Badge>
+        )
+      // 8. Operador de equipamento (Cliente)
       case 'operador':
         return (
           <Badge className="bg-amber-100 text-amber-900 border-amber-300 font-bold text-[11px] gap-1">
-            <Wrench className="w-3 h-3 text-amber-700" /> Operador de Equipamento
+            <Wrench className="w-3 h-3 text-amber-700" /> Operador de equipamento
           </Badge>
         )
+      // 9. Sinaleiro (Cliente)
       case 'sinaleiro':
         return (
           <Badge className="bg-orange-100 text-orange-900 border-orange-300 font-bold text-[11px] gap-1">
             <Shield className="w-3 h-3 text-orange-700" /> Sinaleiro
-          </Badge>
-        )
-      case 'sst':
-        return (
-          <Badge className="bg-teal-100 text-teal-900 border-teal-300 font-bold text-[11px] gap-1">
-            <ShieldCheck className="w-3 h-3 text-teal-700" /> Profissional de SST
-          </Badge>
-        )
-      case 'construtora':
-        return (
-          <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-bold text-[11px] gap-1">
-            <Building className="w-3 h-3 text-amber-600" />
-            {construtoraNome ? `Construtora (${construtoraNome})` : 'Portal Construtora'}
           </Badge>
         )
       default:
@@ -769,22 +797,27 @@ export default function Usuarios() {
     if (!papel) return 'Sem perfil definido'
     switch (papel) {
       case 'admin':
-        return 'Administrador Geral'
-      case 'gestor':
-        return 'Gestor de Frota'
+        return 'Administrador'
       case 'tecnico_manutencao':
       case 'tecnico':
-        return 'Técnico Especialista em Manutenção'
+        return 'Técnico especialista de manutenção'
       case 'tecnico_diagnostico':
-        return 'Técnico de Diagnóstico e Avaliação de Risco'
+        return 'Técnico de diagnóstico e avaliação de risco'
+      case 'representante_legal':
+      case 'gestor':
+      case 'construtora':
+        return 'Representante legal'
+      case 'engenheiro':
+        return 'Engenheiro'
+      case 'tecnico_seguranca':
+      case 'sst':
+        return 'Técnico de segurança do trabalho'
+      case 'mestre_obra':
+        return 'Mestre de obra'
       case 'operador':
-        return 'Operador de Equipamento'
+        return 'Operador de equipamento'
       case 'sinaleiro':
         return 'Sinaleiro'
-      case 'sst':
-        return 'Profissional de SST'
-      case 'construtora':
-        return 'Portal Construtora'
       default:
         return papel
     }
@@ -844,7 +877,7 @@ export default function Usuarios() {
         </div>
       </div>
 
-      {/* ABAS: USUÁRIOS & PAPÉIS vs CADASTRO DE CONSTRUTORAS */}
+      {/* ABAS: USUÁRIOS & PERFIS vs CADASTRO DE CONSTRUTORAS */}
       <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
         <button
           onClick={() => setAbaAtiva('usuarios')}
@@ -871,7 +904,7 @@ export default function Usuarios() {
         </button>
       </div>
 
-      {/* AVISO DE PERMISSÃO / PAPEL ATUAL */}
+      {/* AVISO DE PERMISSÃO / PERFIL ATUAL */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center font-bold">
@@ -882,8 +915,8 @@ export default function Usuarios() {
               Você está logado como: <span className="text-[#0F4C5C]">{profile?.nome}</span>
             </p>
             <p className="text-slate-500 text-[11px]">
-              Papel atual: <strong>{getPapelLabel(profile?.papel || 'tecnico')}</strong> · E-mail:{' '}
-              {profile?.email}
+              Perfil atual: <strong>{getPapelLabel(profile?.papel || 'tecnico_manutencao')}</strong>{' '}
+              · E-mail: {profile?.email}
             </p>
           </div>
         </div>
@@ -907,12 +940,12 @@ export default function Usuarios() {
           {isAdmin ? (
             <span className="text-purple-700 font-semibold block">
               ✓ Acesso total: Você pode criar novos usuários, confirmar e-mails manualmente, alterar
-              papéis e excluir contas.
+              perfis e excluir contas.
             </span>
           ) : isGestor ? (
             <span className="text-blue-700 font-semibold block">
-              ℹ Acesso de Gestor: Você pode visualizar a equipe, confirmar e-mails pendentes e criar
-              contas para técnicos.
+              ℹ Acesso de Representante Legal: Você pode visualizar a equipe, confirmar e-mails
+              pendentes e criar contas para sua equipe.
             </span>
           ) : (
             <span className="text-slate-600 block">
@@ -920,7 +953,7 @@ export default function Usuarios() {
             </span>
           )}
           <span className="text-[10px] text-slate-500 block">
-            💡 Dica: O admin/gestor pode confirmar o usuário direto pelo botão{' '}
+            💡 Dica: O admin/representante legal pode confirmar o usuário direto pelo botão{' '}
             <strong>"Confirmar e-mail agora"</strong>, sem depender da entrega do e-mail. O envio de
             e-mail é a alternativa automática.
           </span>
@@ -945,24 +978,29 @@ export default function Usuarios() {
               <div>
                 <Select value={filtroPapel} onValueChange={setFiltroPapel}>
                   <SelectTrigger className="h-9 text-xs">
-                    <SelectValue placeholder="Filtrar por Papel" />
+                    <SelectValue placeholder="Filtrar por Perfil" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todos os papéis</SelectItem>
+                    <SelectItem value="all">Todos os perfis</SelectItem>
                     <SelectItem value="sem_perfil">Sem perfil (pendente)</SelectItem>
-                    <SelectItem value="admin">Administrador Geral</SelectItem>
-                    <SelectItem value="gestor">Gestor de Frota</SelectItem>
+                    {/* 3 Perfis AltGruas */}
+                    <SelectItem value="admin">1. Administrador</SelectItem>
                     <SelectItem value="tecnico_manutencao">
-                      Técnico Especialista em Manutenção
+                      2. Técnico especialista de manutenção
                     </SelectItem>
                     <SelectItem value="tecnico_diagnostico">
-                      Técnico de Diagnóstico e Avaliação de Risco
+                      3. Técnico de diagnóstico e avaliação de risco
                     </SelectItem>
-                    <SelectItem value="operador">Operador de Equipamento</SelectItem>
-                    <SelectItem value="sinaleiro">Sinaleiro</SelectItem>
-                    <SelectItem value="sst">Profissional de SST</SelectItem>
-                    <SelectItem value="construtora">Construtora (Portal)</SelectItem>{' '}
-                  </SelectContent>{' '}
+                    {/* 6 Perfis Cliente */}
+                    <SelectItem value="representante_legal">4. Representante legal</SelectItem>
+                    <SelectItem value="engenheiro">5. Engenheiro</SelectItem>
+                    <SelectItem value="tecnico_seguranca">
+                      6. Técnico de segurança do trabalho
+                    </SelectItem>
+                    <SelectItem value="mestre_obra">7. Mestre de obra</SelectItem>
+                    <SelectItem value="operador">8. Operador de equipamento</SelectItem>
+                    <SelectItem value="sinaleiro">9. Sinaleiro</SelectItem>
+                  </SelectContent>
                 </Select>
               </div>
             </div>
@@ -976,7 +1014,7 @@ export default function Usuarios() {
                   <tr>
                     <th className="py-3.5 px-6">Usuário</th>
                     <th className="py-3.5 px-6">E-mail</th>
-                    <th className="py-3.5 px-6">Papel no Sistema</th>
+                    <th className="py-3.5 px-6">Perfil no Sistema</th>
                     <th className="py-3.5 px-6">Construtora Vinculada</th>
                     <th className="py-3.5 px-6">Data de Cadastro</th>
                     {canManageUsers && <th className="py-3.5 px-6 text-right">Ações</th>}
@@ -1081,25 +1119,30 @@ export default function Usuarios() {
                                         disabled
                                         className="text-rose-700 font-bold"
                                       >
-                                        Definir papel abaixo...
+                                        Definir perfil abaixo...
                                       </SelectItem>
                                     )}
-                                    <SelectItem value="admin">Administrador Geral</SelectItem>
-                                    <SelectItem value="gestor">Gestor de Frota</SelectItem>
+                                    {/* 3 Perfis AltGruas */}
+                                    <SelectItem value="admin">1. Administrador</SelectItem>
                                     <SelectItem value="tecnico_manutencao">
-                                      Técnico Especialista em Manutenção
+                                      2. Técnico especialista de manutenção
                                     </SelectItem>
                                     <SelectItem value="tecnico_diagnostico">
-                                      Técnico de Diagnóstico e Avaliação de Risco
+                                      3. Técnico de diagnóstico e avaliação de risco
                                     </SelectItem>
+                                    {/* 6 Perfis Cliente */}
+                                    <SelectItem value="representante_legal">
+                                      4. Representante legal
+                                    </SelectItem>
+                                    <SelectItem value="engenheiro">5. Engenheiro</SelectItem>
+                                    <SelectItem value="tecnico_seguranca">
+                                      6. Técnico de segurança do trabalho
+                                    </SelectItem>
+                                    <SelectItem value="mestre_obra">7. Mestre de obra</SelectItem>
                                     <SelectItem value="operador">
-                                      Operador de Equipamento
+                                      8. Operador de equipamento
                                     </SelectItem>
-                                    <SelectItem value="sinaleiro">Sinaleiro</SelectItem>
-                                    <SelectItem value="sst">Profissional de SST</SelectItem>
-                                    <SelectItem value="construtora">
-                                      Construtora (Portal)
-                                    </SelectItem>
+                                    <SelectItem value="sinaleiro">9. Sinaleiro</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </div>
@@ -1109,7 +1152,16 @@ export default function Usuarios() {
                           </td>
 
                           <td className="py-3.5 px-6 text-slate-600">
-                            {u.papel === 'construtora' ? (
+                            {u.papel === 'construtora' ||
+                            u.papel === 'representante_legal' ||
+                            u.papel === 'engenheiro' ||
+                            u.papel === 'tecnico_seguranca' ||
+                            u.papel === 'mestre_obra' ||
+                            u.papel === 'operador' ||
+                            u.papel === 'sinaleiro' ||
+                            u.papel === 'gestor' ||
+                            u.papel === 'sst' ||
+                            u.construtoraId ? (
                               <div className="flex items-center gap-2">
                                 {u.construtoraId ? (
                                   <button
@@ -2077,8 +2129,7 @@ export default function Usuarios() {
               </span>
               <span className="block text-slate-600">
                 Esta ação é definitiva e removerá o acesso desta conta ao app. Apenas usuários com
-                papel de <strong>Administrador Geral</strong> têm permissão para executar esta
-                operação.
+                perfil de <strong>Administrador</strong> têm permissão para executar esta operação.
               </span>
             </DialogDescription>
           </DialogHeader>

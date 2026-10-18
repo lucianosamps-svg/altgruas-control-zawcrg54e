@@ -42,35 +42,64 @@ export function ModalLinkAtivacao({
 
   const getPapelBadge = (papel: PapelUsuario) => {
     switch (papel) {
+      // 3 AltGruas
       case 'admin':
         return (
           <Badge className="bg-purple-100 text-purple-800 border-purple-200 font-bold text-[11px] gap-1">
-            <ShieldCheck className="w-3 h-3 text-purple-600" /> Admin
-          </Badge>
-        )
-      case 'gestor':
-        return (
-          <Badge className="bg-blue-100 text-blue-800 border-blue-200 font-bold text-[11px] gap-1">
-            <Shield className="w-3 h-3 text-blue-600" /> Gestor de Frota
+            <ShieldCheck className="w-3 h-3 text-purple-600" /> Administrador
           </Badge>
         )
       case 'tecnico_manutencao':
       case 'tecnico':
         return (
           <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 font-bold text-[11px] gap-1">
-            <Wrench className="w-3 h-3 text-emerald-600" /> Técnico Especialista em Manutenção
+            <Wrench className="w-3 h-3 text-emerald-600" /> Técnico especialista de manutenção
           </Badge>
         )
       case 'tecnico_diagnostico':
         return (
           <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 font-bold text-[11px] gap-1">
-            <Shield className="w-3 h-3 text-cyan-600" /> Técnico de Diagnóstico e Avaliação de Risco
+            <Shield className="w-3 h-3 text-cyan-600" /> Técnico de diagnóstico e avaliação de risco
           </Badge>
         )
+      // 6 Cliente
+      case 'representante_legal':
+      case 'gestor':
       case 'construtora':
         return (
-          <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-bold text-[11px] gap-1">
-            <Building className="w-3 h-3 text-amber-600" /> Portal Construtora
+          <Badge className="bg-blue-100 text-blue-800 border-blue-200 font-bold text-[11px] gap-1">
+            <Shield className="w-3 h-3 text-blue-600" /> Representante legal
+          </Badge>
+        )
+      case 'engenheiro':
+        return (
+          <Badge className="bg-indigo-100 text-indigo-800 border-indigo-200 font-bold text-[11px] gap-1">
+            <ShieldCheck className="w-3 h-3 text-indigo-600" /> Engenheiro
+          </Badge>
+        )
+      case 'tecnico_seguranca':
+      case 'sst':
+        return (
+          <Badge className="bg-teal-100 text-teal-900 border-teal-300 font-bold text-[11px] gap-1">
+            <ShieldCheck className="w-3 h-3 text-teal-700" /> Técnico de segurança do trabalho
+          </Badge>
+        )
+      case 'mestre_obra':
+        return (
+          <Badge className="bg-yellow-100 text-yellow-900 border-yellow-300 font-bold text-[11px] gap-1">
+            <Building className="w-3 h-3 text-yellow-700" /> Mestre de obra
+          </Badge>
+        )
+      case 'operador':
+        return (
+          <Badge className="bg-amber-100 text-amber-900 border-amber-300 font-bold text-[11px] gap-1">
+            <Wrench className="w-3 h-3 text-amber-700" /> Operador de equipamento
+          </Badge>
+        )
+      case 'sinaleiro':
+        return (
+          <Badge className="bg-orange-100 text-orange-900 border-orange-300 font-bold text-[11px] gap-1">
+            <Shield className="w-3 h-3 text-orange-700" /> Sinaleiro
           </Badge>
         )
       default:

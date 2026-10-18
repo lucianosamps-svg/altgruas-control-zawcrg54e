@@ -127,25 +127,63 @@ export const PAPEL_PRETENDIDO_ACESSO_MAP: Record<
   string,
   { label: string; papelSistema: string; descricao: string }
 > = {
+  // Lado AltGruas
+  admin: {
+    label: '1. Administrador',
+    papelSistema: 'admin',
+    descricao: 'Gestão administrativa global AltGruas',
+  },
+  tecnico_manutencao: {
+    label: '2. Técnico especialista de manutenção',
+    papelSistema: 'tecnico_manutencao',
+    descricao: 'Atuação técnica em campo, manutenção e inspeções',
+  },
+  tecnico_diagnostico: {
+    label: '3. Técnico de diagnóstico e avaliação de risco',
+    papelSistema: 'tecnico_diagnostico',
+    descricao: 'Avaliação de integridade e auditoria de risco NeRo',
+  },
+  // Lado Cliente
+  representante_legal: {
+    label: '4. Representante legal',
+    papelSistema: 'representante_legal',
+    descricao: 'Dono da conta do cliente, aprovação de serviços e solicitações',
+  },
+  engenheiro: {
+    label: '5. Engenheiro',
+    papelSistema: 'engenheiro',
+    descricao: 'Responsabilidade técnica de obra, validação de laudos e fichas',
+  },
+  tecnico_seguranca: {
+    label: '6. Técnico de segurança do trabalho',
+    papelSistema: 'tecnico_seguranca',
+    descricao: 'Acompanhamento de SST, conformidade de canteiro e controle de riscos',
+  },
+  mestre_obra: {
+    label: '7. Mestre de obra',
+    papelSistema: 'mestre_obra',
+    descricao: 'Liberação e acompanhamento de intervenções no canteiro',
+  },
   operador: {
-    label: 'Operador de Equipamento',
+    label: '8. Operador de equipamento',
     papelSistema: 'operador',
     descricao: 'Checklists diários e apontamento de horímetro',
   },
   sinaleiro: {
-    label: 'Sinaleiro',
+    label: '9. Sinaleiro',
     papelSistema: 'sinaleiro',
     descricao: 'Inspeção de amarração e apoio à operação',
   },
+  // Legados mapeados para a v2
   sst: {
-    label: 'Profissional de SST',
-    papelSistema: 'sst',
+    label: 'Técnico de segurança do trabalho',
+    papelSistema: 'tecnico_seguranca',
     descricao: 'Auditoria de checklists e rastreabilidade NR-18/NR-35',
   },
   gestor: {
-    label: 'Gestor (Construtora / Frota)',
-    papelSistema: 'gestor',
-    descricao: 'Gestão de obras, relatórios e solicitações',
+    label: 'Representante legal',
+    papelSistema: 'representante_legal',
+    descricao: 'Gestão da empresa cliente, obras e solicitações',
   },
 }
 

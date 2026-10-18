@@ -328,27 +328,39 @@ export function ModalSolicitarAcesso({ open, onOpenChange }: ModalSolicitarAcess
 
               <div className="sm:col-span-2">
                 <Label className="text-xs font-semibold text-slate-700">
-                  Papel Pretendido no App *
+                  Perfil Pretendido no App *
                 </Label>
                 <Select
                   value={papelPretendido}
                   onValueChange={(val: any) => setPapelPretendido(val)}
                 >
                   <SelectTrigger className="mt-1 h-9 text-xs">
-                    <SelectValue placeholder="Selecione a sua função na obra" />
+                    <SelectValue placeholder="Selecione seu perfil no sistema" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="representante_legal">
+                      4. Representante legal (Dono da conta do cliente e solicitações)
+                    </SelectItem>
+                    <SelectItem value="engenheiro">
+                      5. Engenheiro (Validação técnica, laudos e relatórios)
+                    </SelectItem>
+                    <SelectItem value="tecnico_seguranca">
+                      6. Técnico de segurança do trabalho (Auditoria NR-18/NR-35 e riscos)
+                    </SelectItem>
+                    <SelectItem value="mestre_obra">
+                      7. Mestre de obra (Canteiro e acompanhamento de intervenções)
+                    </SelectItem>
                     <SelectItem value="operador">
-                      Operador de Equipamento (Checklist diário & horímetro)
+                      8. Operador de equipamento (Checklist diário e horímetro)
                     </SelectItem>
                     <SelectItem value="sinaleiro">
-                      Sinaleiro (Inspeções e amarração de carga)
+                      9. Sinaleiro (Inspeções e amarração de carga)
                     </SelectItem>
-                    <SelectItem value="sst">
-                      Profissional de SST (Rastreabilidade e auditoria NR-18/35)
+                    <SelectItem value="tecnico_manutencao">
+                      2. Técnico especialista de manutenção (AltGruas)
                     </SelectItem>
-                    <SelectItem value="gestor">
-                      Gestor (Construtora / Frota - Gestão de obras e relatórios)
+                    <SelectItem value="tecnico_diagnostico">
+                      3. Técnico de diagnóstico e avaliação de risco (AltGruas)
                     </SelectItem>
                   </SelectContent>
                 </Select>

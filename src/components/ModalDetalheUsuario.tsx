@@ -126,10 +126,21 @@ export function ModalDetalheUsuario({
     if (!onAlterarPapel || !isAdmin) return
     setSalvandoPapel(true)
     try {
+      const isLadoCliente = [
+        'representante_legal',
+        'engenheiro',
+        'tecnico_seguranca',
+        'mestre_obra',
+        'operador',
+        'sinaleiro',
+        'construtora',
+        'gestor',
+        'sst',
+      ].includes(novoPapel)
       await onAlterarPapel(
         usuario.id,
         novoPapel,
-        novoPapel === 'construtora' ? usuario.construtoraId : null,
+        isLadoCliente ? usuario.construtoraId || null : null,
       )
     } finally {
       setSalvandoPapel(false)
@@ -163,55 +174,73 @@ export function ModalDetalheUsuario({
       )
     }
     switch (papel) {
+      // 1. Administrador (AltGruas)
       case 'admin':
         return (
           <Badge className="bg-purple-100 text-purple-800 border-purple-200 font-bold text-xs gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-purple-600" /> Administrador Geral
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-600" /> Administrador
           </Badge>
         )
-      case 'gestor':
-        return (
-          <Badge className="bg-blue-100 text-blue-800 border-blue-200 font-bold text-xs gap-1">
-            <Shield className="w-3.5 h-3.5 text-blue-600" /> Gestor de Frota
-          </Badge>
-        )
+      // 2. Técnico especialista de manutenção (AltGruas)
       case 'tecnico_manutencao':
       case 'tecnico':
         return (
           <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 font-bold text-xs gap-1">
-            <Wrench className="w-3.5 h-3.5 text-emerald-600" /> Técnico Especialista em Manutenção
+            <Wrench className="w-3.5 h-3.5 text-emerald-600" /> Técnico especialista de manutenção
           </Badge>
         )
+      // 3. Técnico de diagnóstico e avaliação de risco (AltGruas)
       case 'tecnico_diagnostico':
         return (
           <Badge className="bg-cyan-100 text-cyan-800 border-cyan-200 font-bold text-xs gap-1">
-            <Layers className="w-3.5 h-3.5 text-cyan-600" /> Técnico de Diagnóstico e Avaliação de
-            Risco
+            <Layers className="w-3.5 h-3.5 text-cyan-600" /> Técnico de diagnóstico e avaliação de
+            risco
           </Badge>
         )
+      // 4. Representante legal (Cliente)
+      case 'representante_legal':
+      case 'gestor':
+      case 'construtora':
+        return (
+          <Badge className="bg-blue-100 text-blue-800 border-blue-200 font-bold text-xs gap-1">
+            <Shield className="w-3.5 h-3.5 text-blue-600" /> Representante legal
+            {cNome ? ` (${cNome})` : ''}
+          </Badge>
+        )
+      // 5. Engenheiro (Cliente)
+      case 'engenheiro':
+        return (
+          <Badge className="bg-indigo-100 text-indigo-800 border-indigo-200 font-bold text-xs gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" /> Engenheiro
+          </Badge>
+        )
+      // 6. Técnico de segurança do trabalho (Cliente)
+      case 'tecnico_seguranca':
+      case 'sst':
+        return (
+          <Badge className="bg-teal-100 text-teal-900 border-teal-300 font-bold text-xs gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-teal-700" /> Técnico de segurança do trabalho
+          </Badge>
+        )
+      // 7. Mestre de obra (Cliente)
+      case 'mestre_obra':
+        return (
+          <Badge className="bg-yellow-100 text-yellow-900 border-yellow-300 font-bold text-xs gap-1">
+            <Building className="w-3.5 h-3.5 text-yellow-700" /> Mestre de obra
+          </Badge>
+        )
+      // 8. Operador de equipamento (Cliente)
       case 'operador':
         return (
           <Badge className="bg-amber-100 text-amber-900 border-amber-300 font-bold text-xs gap-1">
-            <Wrench className="w-3.5 h-3.5 text-amber-700" /> Operador de Equipamento
+            <Wrench className="w-3.5 h-3.5 text-amber-700" /> Operador de equipamento
           </Badge>
         )
+      // 9. Sinaleiro (Cliente)
       case 'sinaleiro':
         return (
           <Badge className="bg-orange-100 text-orange-900 border-orange-300 font-bold text-xs gap-1">
             <Shield className="w-3.5 h-3.5 text-orange-700" /> Sinaleiro
-          </Badge>
-        )
-      case 'sst':
-        return (
-          <Badge className="bg-teal-100 text-teal-900 border-teal-300 font-bold text-xs gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-teal-700" /> Profissional de SST
-          </Badge>
-        )
-      case 'construtora':
-        return (
-          <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-bold text-xs gap-1">
-            <Building className="w-3.5 h-3.5 text-amber-600" />
-            {cNome ? `Portal Construtora (${cNome})` : 'Portal Construtora'}
           </Badge>
         )
       default:
@@ -352,11 +381,11 @@ export function ModalDetalheUsuario({
             )}
           </div>
 
-          {/* Card: Papel no Sistema */}
+          {/* Card: Perfil no Sistema */}
           <div className="p-3.5 bg-white rounded-2xl border border-slate-200/80 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                Papel no Sistema
+                Perfil no Sistema
               </span>
               {isAdmin && !isCurrent ? (
                 <span className="text-[10px] text-purple-700 font-semibold">
@@ -383,21 +412,26 @@ export function ModalDetalheUsuario({
                 <SelectContent>
                   {!usuario.papel && (
                     <SelectItem value="sem_perfil" disabled className="text-rose-700 font-bold">
-                      Selecione um papel para ativar...
+                      Selecione um perfil para ativar...
                     </SelectItem>
                   )}
-                  <SelectItem value="admin">Administrador Geral</SelectItem>
-                  <SelectItem value="gestor">Gestor de Frota</SelectItem>
+                  {/* 3 Perfis AltGruas */}
+                  <SelectItem value="admin">1. Administrador</SelectItem>
                   <SelectItem value="tecnico_manutencao">
-                    Técnico Especialista em Manutenção
+                    2. Técnico especialista de manutenção
                   </SelectItem>
                   <SelectItem value="tecnico_diagnostico">
-                    Técnico de Diagnóstico e Avaliação de Risco
+                    3. Técnico de diagnóstico e avaliação de risco
                   </SelectItem>
-                  <SelectItem value="operador">Operador de Equipamento</SelectItem>
-                  <SelectItem value="sinaleiro">Sinaleiro</SelectItem>
-                  <SelectItem value="sst">Profissional de SST</SelectItem>
-                  <SelectItem value="construtora">Construtora (Portal do Cliente)</SelectItem>
+                  {/* 6 Perfis Cliente */}
+                  <SelectItem value="representante_legal">4. Representante legal</SelectItem>
+                  <SelectItem value="engenheiro">5. Engenheiro</SelectItem>
+                  <SelectItem value="tecnico_seguranca">
+                    6. Técnico de segurança do trabalho
+                  </SelectItem>
+                  <SelectItem value="mestre_obra">7. Mestre de obra</SelectItem>
+                  <SelectItem value="operador">8. Operador de equipamento</SelectItem>
+                  <SelectItem value="sinaleiro">9. Sinaleiro</SelectItem>
                 </SelectContent>
               </Select>
             ) : (
@@ -405,8 +439,17 @@ export function ModalDetalheUsuario({
             )}
           </div>
 
-          {/* Card: Construtora Vinculada (relevante quando papel == 'construtora' ou quando possui vínculo) */}
-          {usuario.papel === 'construtora' && (
+          {/* Card: Construtora Vinculada (relevante para perfis do lado cliente ou com vínculo de construtora) */}
+          {(usuario.papel === 'construtora' ||
+            usuario.papel === 'representante_legal' ||
+            usuario.papel === 'engenheiro' ||
+            usuario.papel === 'tecnico_seguranca' ||
+            usuario.papel === 'mestre_obra' ||
+            usuario.papel === 'operador' ||
+            usuario.papel === 'sinaleiro' ||
+            usuario.papel === 'gestor' ||
+            usuario.papel === 'sst' ||
+            usuario.construtoraId) && (
             <div className="p-3.5 bg-amber-50/70 rounded-2xl border border-amber-200/80 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">

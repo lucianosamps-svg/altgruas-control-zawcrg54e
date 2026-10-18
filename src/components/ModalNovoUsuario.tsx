@@ -83,7 +83,7 @@ export function ModalNovoUsuario({
   const [senha, setSenha] = useState(SENHA_PADRAO_NOVO_USUARIO)
   const [mostrarSenha, setMostrarSenha] = useState(true)
   const [papel, setPapel] = useState<PapelUsuario>(
-    construtoraPredefinida ? 'construtora' : 'tecnico_manutencao',
+    construtoraPredefinida ? 'representante_legal' : 'tecnico_manutencao',
   )
   const [construtoraId, setConstrutoraId] = useState<string>(
     construtoraPredefinida ? construtoraPredefinida.id : '',
@@ -103,7 +103,7 @@ export function ModalNovoUsuario({
       setRateLimitAlerta(false)
 
       if (construtoraPredefinida) {
-        setPapel('construtora')
+        setPapel('representante_legal')
         setConstrutoraId(construtoraPredefinida.id)
       } else if (dadosPredefinidos?.papel) {
         setPapel(dadosPredefinidos.papel)
@@ -118,22 +118,27 @@ export function ModalNovoUsuario({
   const getPapelLabel = (p: PapelUsuario) => {
     switch (p) {
       case 'admin':
-        return 'Administrador Geral'
-      case 'gestor':
-        return 'Gestor de Frota'
+        return 'Administrador'
       case 'tecnico_manutencao':
       case 'tecnico':
-        return 'Técnico Especialista em Manutenção'
+        return 'Técnico especialista de manutenção'
       case 'tecnico_diagnostico':
-        return 'Técnico de Diagnóstico e Avaliação de Risco'
+        return 'Técnico de diagnóstico e avaliação de risco'
+      case 'representante_legal':
+      case 'gestor':
+      case 'construtora':
+        return 'Representante legal'
+      case 'engenheiro':
+        return 'Engenheiro'
+      case 'tecnico_seguranca':
+      case 'sst':
+        return 'Técnico de segurança do trabalho'
+      case 'mestre_obra':
+        return 'Mestre de obra'
       case 'operador':
-        return 'Operador de Equipamento'
+        return 'Operador de equipamento'
       case 'sinaleiro':
         return 'Sinaleiro'
-      case 'sst':
-        return 'Profissional de SST (Segurança e Saúde no Trabalho)'
-      case 'construtora':
-        return 'Portal Construtora'
       default:
         return p
     }
@@ -155,10 +160,20 @@ export function ModalNovoUsuario({
     }
 
     const construtoraAlvoId = construtoraPredefinida ? construtoraPredefinida.id : construtoraId
-    if (papel === 'construtora' && !construtoraAlvoId) {
-      setErroModal(
-        'Para o papel Construtora, você deve selecionar qual construtora ela representa.',
-      )
+    const isLadoCliente = [
+      'representante_legal',
+      'engenheiro',
+      'tecnico_seguranca',
+      'mestre_obra',
+      'operador',
+      'sinaleiro',
+      'construtora',
+      'gestor',
+      'sst',
+    ].includes(papel)
+
+    if (isLadoCliente && construtoraPredefinida && !construtoraAlvoId) {
+      setErroModal('Para perfis do cliente, selecione a empresa/construtora vinculada.')
       return
     }
 
@@ -173,7 +188,7 @@ export function ModalNovoUsuario({
         email: emailLimpo,
         senha,
         papel,
-        construtoraId: papel === 'construtora' ? construtoraAlvoId : undefined,
+        construtoraId: construtoraAlvoId || undefined,
       })
 
       if (!res.sucesso) {
@@ -192,10 +207,9 @@ export function ModalNovoUsuario({
         : construtoras.find((c) => c.id === construtoraAlvoId)?.nome
 
       toast.success(`Usuário ${nomeLimpo} cadastrado com sucesso!`, {
-        description:
-          papel === 'construtora' && nomeConstrutoraAlvo
-            ? `E-mail: ${emailLimpo} · Vínculo: ${nomeConstrutoraAlvo}`
-            : `E-mail: ${emailLimpo} · Papel: ${papelDesc}`,
+        description: nomeConstrutoraAlvo
+          ? `E-mail: ${emailLimpo} · Perfil: ${papelDesc} · Vínculo: ${nomeConstrutoraAlvo}`
+          : `E-mail: ${emailLimpo} · Perfil: ${papelDesc}`,
       })
 
       const infoSucesso: UsuarioCriadoSucessoInfo = {
@@ -203,8 +217,8 @@ export function ModalNovoUsuario({
         nome: nomeLimpo,
         email: emailLimpo,
         papel,
-        construtoraId: papel === 'construtora' ? construtoraAlvoId : undefined,
-        construtoraNome: papel === 'construtora' ? nomeConstrutoraAlvo : undefined,
+        construtoraId: construtoraAlvoId || undefined,
+        construtoraNome: nomeConstrutoraAlvo || undefined,
         link: res.confirmationLink,
         aviso: res.aviso,
       }
@@ -364,7 +378,7 @@ export function ModalNovoUsuario({
                   Construtora Vinculada (Fixada)
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-full">
-                  Portal Construtora
+                  Lado Cliente
                 </span>
               </div>
               <div className="bg-white px-3 py-2 rounded-lg border border-amber-200/70 font-semibold text-slate-800 text-xs flex items-center justify-between">
@@ -375,61 +389,100 @@ export function ModalNovoUsuario({
                   </span>
                 )}
               </div>
-              <span className="text-[11px] text-amber-900 block leading-snug">
-                O papel está fixado como <strong>Portal Construtora</strong> e vinculado diretamente
-                a <strong>{construtoraPredefinida?.nome}</strong> (somente leitura para as obras e
-                equipamentos desta construtora).
-              </span>
+              <div className="pt-1">
+                <Label className="text-xs font-semibold text-slate-700">
+                  Perfil do Usuário no Cliente *
+                </Label>
+                <Select value={papel} onValueChange={(val: PapelUsuario) => setPapel(val)}>
+                  <SelectTrigger className="mt-1 text-xs h-9 bg-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="representante_legal">
+                      4. Representante legal (Dono da conta da empresa, aprova solicitações)
+                    </SelectItem>
+                    <SelectItem value="engenheiro">
+                      5. Engenheiro (Responsável técnico, valida documentos e laudos)
+                    </SelectItem>
+                    <SelectItem value="tecnico_seguranca">
+                      6. Técnico de segurança do trabalho (Audita conformidade e desvios)
+                    </SelectItem>
+                    <SelectItem value="mestre_obra">
+                      7. Mestre de obra (Recebe técnicos e assina relatórios)
+                    </SelectItem>
+                    <SelectItem value="operador">
+                      8. Operador de equipamento (Checklist diário pré-operação)
+                    </SelectItem>
+                    <SelectItem value="sinaleiro">
+                      9. Sinaleiro (Sinalização e apoio à amarração)
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           ) : (
             /* Fluxo normal da tela /usuarios */
             <>
               <div>
-                <Label className="text-xs font-semibold text-slate-700">Papel do Usuário *</Label>
+                <Label className="text-xs font-semibold text-slate-700">Perfil do Usuário *</Label>
                 <Select value={papel} onValueChange={(val: PapelUsuario) => setPapel(val)}>
                   <SelectTrigger className="mt-1 text-xs h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="tecnico_manutencao">
-                      Técnico Especialista em Manutenção (Registra serviços, checklists NR e fotos
-                      em campo)
-                    </SelectItem>
-                    <SelectItem value="tecnico_diagnostico">
-                      Técnico de Diagnóstico e Avaliação de Risco (Acesso e auditoria na Matriz POP
-                      NeRo de 56 POPs)
-                    </SelectItem>
-                    <SelectItem value="operador">
-                      Operador de Equipamento (Registra checklist diário pré-operação e ocorrências)
-                    </SelectItem>
-                    <SelectItem value="sinaleiro">
-                      Sinaleiro (Sinalização e comunicação em içamentos; registra checklist pré-op e
-                      ocorrências)
-                    </SelectItem>
-                    <SelectItem value="sst">
-                      Profissional de SST (Auditoria de campo, Matriz POP NeRo, desvios e
-                      interrupção de operação)
-                    </SelectItem>
-                    <SelectItem value="gestor">
-                      Gestor de Frota (Cadastra equipamentos, obras, laudos e alertas)
-                    </SelectItem>
+                    {/* LADO ALTGRUAS */}
                     {isAdmin && (
                       <SelectItem value="admin">
-                        Administrador Geral (Acesso total + Gestão de Usuários)
+                        1. Administrador (Acesso global total AltGruas)
                       </SelectItem>
                     )}
-                    <SelectItem value="construtora">
-                      Construtora (Portal do Cliente — Somente Leitura)
+                    <SelectItem value="tecnico_manutencao">
+                      2. Técnico especialista de manutenção (Executa serviços em campo e
+                      check-in/out)
+                    </SelectItem>
+                    <SelectItem value="tecnico_diagnostico">
+                      3. Técnico de diagnóstico e avaliação de risco (Avalia risco e Matriz POP
+                      NeRo)
+                    </SelectItem>
+                    {/* LADO CLIENTE */}
+                    <SelectItem value="representante_legal">
+                      4. Representante legal (Dono da conta cliente no app, aprova solicitações)
+                    </SelectItem>
+                    <SelectItem value="engenheiro">
+                      5. Engenheiro (Valida e assina documentos, relatórios e laudos)
+                    </SelectItem>
+                    <SelectItem value="tecnico_seguranca">
+                      6. Técnico de segurança do trabalho (Acompanha SST e desvios)
+                    </SelectItem>
+                    <SelectItem value="mestre_obra">
+                      7. Mestre de obra (Recebe técnico na obra e assina relatórios)
+                    </SelectItem>
+                    <SelectItem value="operador">
+                      8. Operador de equipamento (Checklist diário pré-operação e horímetro)
+                    </SelectItem>
+                    <SelectItem value="sinaleiro">
+                      9. Sinaleiro (Sinalização e comunicação na operação)
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
-              {papel === 'construtora' && (
+              {/* Se o perfil for do lado cliente, permite vincular à construtora */}
+              {[
+                'representante_legal',
+                'engenheiro',
+                'tecnico_seguranca',
+                'mestre_obra',
+                'operador',
+                'sinaleiro',
+                'construtora',
+                'gestor',
+                'sst',
+              ].includes(papel) && (
                 <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200/80 space-y-2">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-bold text-amber-900">
-                      Vincular à Construtora *
+                      Vincular à Construtora / Empresa Cliente (Opcional)
                     </Label>
                     {onAbrirNovaConstrutora && (
                       <button
@@ -441,27 +494,27 @@ export function ModalNovoUsuario({
                       </button>
                     )}
                   </div>
-                  <Select value={construtoraId} onValueChange={setConstrutoraId}>
+                  <Select
+                    value={construtoraId || 'nenhuma'}
+                    onValueChange={(val) => setConstrutoraId(val === 'nenhuma' ? '' : val)}
+                  >
                     <SelectTrigger className="text-xs h-9 bg-white">
                       <SelectValue placeholder="Selecione a construtora..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {construtoras.length === 0 ? (
-                        <SelectItem value="none" disabled>
-                          Nenhuma construtora cadastrada
+                      <SelectItem value="nenhuma" className="text-slate-400 italic">
+                        Sem vínculo inicial de construtora
+                      </SelectItem>
+                      {construtoras.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
                         </SelectItem>
-                      ) : (
-                        construtoras.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>
-                            {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
-                          </SelectItem>
-                        ))
-                      )}
+                      ))}
                     </SelectContent>
                   </Select>
                   <span className="text-[11px] text-amber-800 block">
-                    Este usuário só poderá visualizar as obras e equipamentos alocados para esta
-                    construtora, sem permissão de edição.
+                    Define o escopo de obras e equipamentos que o usuário do cliente poderá
+                    visualizar no portal.
                   </span>
                 </div>
               )}

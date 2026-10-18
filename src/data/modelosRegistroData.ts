@@ -672,7 +672,7 @@ export const MODELOS_REGISTRO_NERO: Record<string, ModeloRegistroNeRoInfo> = {
     finalidade:
       'Registrar não-conformidades detectadas em auditorias, inspeções ou checklists e estabelecer plano de ação corretivo com responsáveis, prazos de solução e evidências de encerramento.',
     quemExecuta:
-      'Técnico de Diagnóstico e Avaliação de Risco, Gestor de Frota, Administrador ou SST',
+      'Técnico de diagnóstico e avaliação de risco, Representante legal, Administrador ou Técnico de segurança do trabalho',
     quandoExecutar:
       'Sempre que uma inspeção ou checklist apontar item não-conforme com prazo de adequação',
     orientacaoTecnica:
@@ -740,7 +740,7 @@ export const MODELOS_REGISTRO_NERO: Record<string, ModeloRegistroNeRoInfo> = {
     normasAplicaveis: ['NR-18.10.1', 'NR-18.10.22', 'NR-12', 'Portaria MTP 4.219'],
     finalidade:
       'Centralizar todos os documentos técnicos obrigatórios da máquina e do operador: manual em português, laudos estruturais, certificados de ensaio de cabos de aço, diagrama elétrico, notas fiscais e ARTs vigentes.',
-    quemExecuta: 'Administrador AltGruas, Gestor de Frota e Engenharia Mecânica',
+    quemExecuta: 'Administrador AltGruas, Representante legal e Engenheiro',
     quandoExecutar:
       'Na aquisição do ativo, mobilização na obra, renovação anual de laudos ou contratação de operador',
     orientacaoTecnica:

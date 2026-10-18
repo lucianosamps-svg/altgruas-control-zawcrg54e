@@ -129,6 +129,57 @@ export type Database = {
         }
         Relationships: []
       }
+      clientes: {
+        Row: {
+          cliente_base: boolean
+          cliente_nero: boolean
+          cnpj: string | null
+          created_at: string
+          email: string | null
+          endereco: string | null
+          id: string
+          nome_fantasia: string | null
+          razao_social: string
+          representante_legal: string | null
+          status_comercial: string
+          telefone: string | null
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          cliente_base?: boolean
+          cliente_nero?: boolean
+          cnpj?: string | null
+          created_at?: string
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          nome_fantasia?: string | null
+          razao_social: string
+          representante_legal?: string | null
+          status_comercial?: string
+          telefone?: string | null
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          cliente_base?: boolean
+          cliente_nero?: boolean
+          cnpj?: string | null
+          created_at?: string
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          nome_fantasia?: string | null
+          razao_social?: string
+          representante_legal?: string | null
+          status_comercial?: string
+          telefone?: string | null
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       construtoras: {
         Row: {
           cliente_base: boolean
@@ -245,9 +296,14 @@ export type Database = {
           fabricante: string
           horas_uso: number
           id: string
+          localizacao_detalhe: string | null
+          localizacao_tipo: string | null
           modelo: string
           numero_serie: string
           obra_atual_id: string | null
+          proprietario_cliente_id: string | null
+          proprietario_nome: string | null
+          proprietario_tipo: string | null
           responsavel_tecnico: string
           status: string | null
           tipo: string
@@ -264,9 +320,14 @@ export type Database = {
           fabricante: string
           horas_uso?: number
           id?: string
+          localizacao_detalhe?: string | null
+          localizacao_tipo?: string | null
           modelo: string
           numero_serie: string
           obra_atual_id?: string | null
+          proprietario_cliente_id?: string | null
+          proprietario_nome?: string | null
+          proprietario_tipo?: string | null
           responsavel_tecnico?: string
           status?: string | null
           tipo: string
@@ -283,9 +344,14 @@ export type Database = {
           fabricante?: string
           horas_uso?: number
           id?: string
+          localizacao_detalhe?: string | null
+          localizacao_tipo?: string | null
           modelo?: string
           numero_serie?: string
           obra_atual_id?: string | null
+          proprietario_cliente_id?: string | null
+          proprietario_nome?: string | null
+          proprietario_tipo?: string | null
           responsavel_tecnico?: string
           status?: string | null
           tipo?: string
@@ -297,6 +363,13 @@ export type Database = {
             columns: ['obra_atual_id']
             isOneToOne: false
             referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'equipamentos_proprietario_cliente_id_fkey'
+            columns: ['proprietario_cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
             referencedColumns: ['id']
           },
         ]
@@ -470,6 +543,7 @@ export type Database = {
       obras: {
         Row: {
           cliente: string
+          cliente_id: string | null
           construtora_id: string | null
           contato: string | null
           created_at: string | null
@@ -477,11 +551,14 @@ export type Database = {
           endereco: string | null
           id: string
           nome: string
+          responsavel: string | null
           responsavel_tecnico: string | null
+          status: string | null
           updated_at: string
         }
         Insert: {
           cliente?: string
+          cliente_id?: string | null
           construtora_id?: string | null
           contato?: string | null
           created_at?: string | null
@@ -489,11 +566,14 @@ export type Database = {
           endereco?: string | null
           id?: string
           nome: string
+          responsavel?: string | null
           responsavel_tecnico?: string | null
+          status?: string | null
           updated_at?: string
         }
         Update: {
           cliente?: string
+          cliente_id?: string | null
           construtora_id?: string | null
           contato?: string | null
           created_at?: string | null
@@ -501,10 +581,19 @@ export type Database = {
           endereco?: string | null
           id?: string
           nome?: string
+          responsavel?: string | null
           responsavel_tecnico?: string | null
+          status?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'obras_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'obras_construtora_id_fkey'
             columns: ['construtora_id']
@@ -573,33 +662,52 @@ export type Database = {
       }
       profiles: {
         Row: {
+          cargo_funcao: string | null
+          cliente_id: string | null
           construtora_id: string | null
           created_at: string
           email: string
           id: string
           nome: string
+          obra_designada_id: string | null
           papel: string
           updated_at: string
+          vinculo_tipo: string | null
         }
         Insert: {
+          cargo_funcao?: string | null
+          cliente_id?: string | null
           construtora_id?: string | null
           created_at?: string
           email?: string
           id: string
           nome?: string
+          obra_designada_id?: string | null
           papel?: string
           updated_at?: string
+          vinculo_tipo?: string | null
         }
         Update: {
+          cargo_funcao?: string | null
+          cliente_id?: string | null
           construtora_id?: string | null
           created_at?: string
           email?: string
           id?: string
           nome?: string
+          obra_designada_id?: string | null
           papel?: string
           updated_at?: string
+          vinculo_tipo?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: 'profiles_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'profiles_construtora_id_fkey'
             columns: ['construtora_id']
@@ -607,11 +715,20 @@ export type Database = {
             referencedRelation: 'construtoras'
             referencedColumns: ['id']
           },
+          {
+            foreignKeyName: 'profiles_obra_designada_id_fkey'
+            columns: ['obra_designada_id']
+            isOneToOne: false
+            referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
         ]
       }
       relatorios_atendimento: {
         Row: {
           agendamento_id: string | null
+          assinatura_tecnico_em: string | null
+          assinatura_tecnico_nome: string | null
           checkin_hora: string
           checklist: Json | null
           checkout_hora: string
@@ -619,16 +736,26 @@ export type Database = {
           criado_offline: boolean
           data: string
           duracao: string
+          engenheiro_aprovador_id: string | null
+          engenheiro_aprovador_nome: string | null
+          engenheiro_assinado_em: string | null
+          engenheiro_crea: string | null
           equipamento_codigo: string
           equipamento_id: string | null
           fotos: Json | null
           id: string
           localizacao: string
+          mestre_obra_assinado_em: string | null
+          mestre_obra_nome: string | null
           obra_id: string | null
           obra_nome: string
           observacoes: string
           qtd_fotos: number
           responsavel_obra: string
+          sst_acompanhado_em: string | null
+          sst_acompanhante_nome: string | null
+          sst_registro: string | null
+          status_cadeia_assinatura: string | null
           tecnico: string
           tecnico_id: string | null
           tipo_servico: string
@@ -636,6 +763,8 @@ export type Database = {
         }
         Insert: {
           agendamento_id?: string | null
+          assinatura_tecnico_em?: string | null
+          assinatura_tecnico_nome?: string | null
           checkin_hora?: string
           checklist?: Json | null
           checkout_hora?: string
@@ -643,16 +772,26 @@ export type Database = {
           criado_offline?: boolean
           data?: string
           duracao?: string
+          engenheiro_aprovador_id?: string | null
+          engenheiro_aprovador_nome?: string | null
+          engenheiro_assinado_em?: string | null
+          engenheiro_crea?: string | null
           equipamento_codigo?: string
           equipamento_id?: string | null
           fotos?: Json | null
           id: string
           localizacao?: string
+          mestre_obra_assinado_em?: string | null
+          mestre_obra_nome?: string | null
           obra_id?: string | null
           obra_nome?: string
           observacoes?: string
           qtd_fotos?: number
           responsavel_obra?: string
+          sst_acompanhado_em?: string | null
+          sst_acompanhante_nome?: string | null
+          sst_registro?: string | null
+          status_cadeia_assinatura?: string | null
           tecnico?: string
           tecnico_id?: string | null
           tipo_servico: string
@@ -660,6 +799,8 @@ export type Database = {
         }
         Update: {
           agendamento_id?: string | null
+          assinatura_tecnico_em?: string | null
+          assinatura_tecnico_nome?: string | null
           checkin_hora?: string
           checklist?: Json | null
           checkout_hora?: string
@@ -667,16 +808,26 @@ export type Database = {
           criado_offline?: boolean
           data?: string
           duracao?: string
+          engenheiro_aprovador_id?: string | null
+          engenheiro_aprovador_nome?: string | null
+          engenheiro_assinado_em?: string | null
+          engenheiro_crea?: string | null
           equipamento_codigo?: string
           equipamento_id?: string | null
           fotos?: Json | null
           id?: string
           localizacao?: string
+          mestre_obra_assinado_em?: string | null
+          mestre_obra_nome?: string | null
           obra_id?: string | null
           obra_nome?: string
           observacoes?: string
           qtd_fotos?: number
           responsavel_obra?: string
+          sst_acompanhado_em?: string | null
+          sst_acompanhante_nome?: string | null
+          sst_registro?: string | null
+          status_cadeia_assinatura?: string | null
           tecnico?: string
           tecnico_id?: string | null
           tipo_servico?: string
@@ -763,8 +914,12 @@ export type Database = {
       solicitacoes_servico: {
         Row: {
           agendada_em: string | null
+          aprovado_por_id: string | null
+          aprovado_por_nome: string | null
           atualizado_por_id: string | null
           atualizado_por_nome: string | null
+          categoria_solicitacao: string | null
+          cliente_id: string | null
           concluida_em: string | null
           construtora_id: string | null
           contato_telefone: string | null
@@ -776,6 +931,7 @@ export type Database = {
           foto_url: string | null
           id: string
           interesse_comercial: string | null
+          justificativa_decisao: string | null
           origem: string | null
           recebida_em: string
           resposta_orcamento: string | null
@@ -791,8 +947,12 @@ export type Database = {
         }
         Insert: {
           agendada_em?: string | null
+          aprovado_por_id?: string | null
+          aprovado_por_nome?: string | null
           atualizado_por_id?: string | null
           atualizado_por_nome?: string | null
+          categoria_solicitacao?: string | null
+          cliente_id?: string | null
           concluida_em?: string | null
           construtora_id?: string | null
           contato_telefone?: string | null
@@ -804,6 +964,7 @@ export type Database = {
           foto_url?: string | null
           id?: string
           interesse_comercial?: string | null
+          justificativa_decisao?: string | null
           origem?: string | null
           recebida_em?: string
           resposta_orcamento?: string | null
@@ -819,8 +980,12 @@ export type Database = {
         }
         Update: {
           agendada_em?: string | null
+          aprovado_por_id?: string | null
+          aprovado_por_nome?: string | null
           atualizado_por_id?: string | null
           atualizado_por_nome?: string | null
+          categoria_solicitacao?: string | null
+          cliente_id?: string | null
           concluida_em?: string | null
           construtora_id?: string | null
           contato_telefone?: string | null
@@ -832,6 +997,7 @@ export type Database = {
           foto_url?: string | null
           id?: string
           interesse_comercial?: string | null
+          justificativa_decisao?: string | null
           origem?: string | null
           recebida_em?: string
           resposta_orcamento?: string | null
@@ -846,6 +1012,13 @@ export type Database = {
           valor_orcamento?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: 'solicitacoes_servico_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'solicitacoes_servico_construtora_id_fkey'
             columns: ['construtora_id']
