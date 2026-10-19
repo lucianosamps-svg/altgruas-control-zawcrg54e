@@ -1,73 +1,92 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <linearGradient id="bgMaskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F4C5C" />
-      <stop offset="100%" stop-color="#092B34" />
+      <stop offset="0%" stop-color="#00355A" />
+      <stop offset="50%" stop-color="#002B49" />
+      <stop offset="100%" stop-color="#001F35" />
     </linearGradient>
     <linearGradient id="orangeMaskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF9F5A" />
-      <stop offset="100%" stop-color="#FF8C42" />
+      <stop offset="0%" stop-color="#F48024" />
+      <stop offset="100%" stop-color="#EA6A1E" />
+    </linearGradient>
+    <linearGradient id="metalMaskGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E2E8F0" />
     </linearGradient>
   </defs>
 
-  <!-- Fundo 100% preenchido sem cantos arredondados para safe-zone de maskable icons -->
+  <!-- Fundo 100% preenchido sem cantos arredondados para safe-zone de maskable icons (Android circle/squircle) -->
   <rect width="512" height="512" fill="url(#bgMaskGrad)" />
 
-  <!-- Conteúdo centralizado e dimensionado a ~75% para ficar seguro no círculo/squircle de corte -->
-  <g transform="translate(64, 52) scale(0.75)">
-    <!-- Base de fundação da grua -->
-    <rect x="180" y="440" width="152" height="16" rx="4" fill="#FF8C42" />
-    <path d="M196 440 L212 400 H300 L316 440 Z" fill="#FF8C42" fill-opacity="0.9" />
+  <!-- Conteúdo centralizado e dimensionado a ~72% para ficar seguro no círculo/squircle de corte (safe zone de 80% de raio) -->
+  <g transform="translate(68, 64) scale(0.73)">
+    <!-- Base e Sapatas de Fixação -->
+    <rect x="176" y="440" width="160" height="18" rx="5" fill="url(#orangeMaskGrad)" />
+    <polygon points="196,440 216,396 296,396 316,440" fill="url(#orangeMaskGrad)" fill-opacity="0.95" />
 
-    <!-- Mastro vertical da grua -->
-    <rect x="226" y="160" width="10" height="240" rx="3" fill="#ffffff" />
-    <rect x="276" y="160" width="10" height="240" rx="3" fill="#ffffff" />
+    <!-- Colunas Principais do Mastro da Grua (Estrutura Branca / Contraste Máximo) -->
+    <rect x="226" y="146" width="12" height="252" rx="4" fill="url(#metalMaskGrad)" />
+    <rect x="274" y="146" width="12" height="252" rx="4" fill="url(#metalMaskGrad)" />
 
-    <!-- Treliçado diagonal -->
-    <g stroke="#ffffff" stroke-width="5" stroke-linecap="round">
-      <line x1="236" y1="170" x2="276" y2="210" />
-      <line x1="276" y1="170" x2="236" y2="210" />
-      <line x1="236" y1="210" x2="276" y2="250" />
-      <line x1="276" y1="210" x2="236" y2="250" />
-      <line x1="236" y1="250" x2="276" y2="290" />
-      <line x1="276" y1="250" x2="236" y2="290" />
-      <line x1="236" y1="290" x2="276" y2="330" />
-      <line x1="276" y1="290" x2="236" y2="330" />
-      <line x1="236" y1="330" x2="276" y2="370" />
-      <line x1="276" y1="330" x2="236" y2="370" />
-      <line x1="236" y1="370" x2="276" y2="400" />
-      <line x1="276" y1="370" x2="236" y2="400" />
+    <!-- Treliçado Diagonal em X (Industrial / Rastreabilidade NR-18) -->
+    <g stroke="url(#metalMaskGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="236" y1="156" x2="276" y2="196" />
+      <line x1="276" y1="156" x2="236" y2="196" />
+
+      <line x1="236" y1="196" x2="276" y2="236" />
+      <line x1="276" y1="196" x2="236" y2="236" />
+
+      <line x1="236" y1="236" x2="276" y2="276" />
+      <line x1="276" y1="236" x2="236" y2="276" />
+
+      <line x1="236" y1="276" x2="276" y2="316" />
+      <line x1="276" y1="276" x2="236" y2="316" />
+
+      <line x1="236" y1="316" x2="276" y2="356" />
+      <line x1="276" y1="316" x2="236" y2="356" />
+
+      <line x1="236" y1="356" x2="276" y2="396" />
+      <line x1="276" y1="356" x2="236" y2="396" />
     </g>
 
-    <!-- Cabine de comando -->
-    <rect x="210" y="166" width="34" height="42" rx="6" fill="url(#orangeMaskGrad)" />
-    <rect x="214" y="172" width="16" height="20" rx="3" fill="#ffffff" />
+    <!-- Cabine de Comando do Operador (Laranja Destaque com Janela Branca) -->
+    <rect x="202" y="152" width="38" height="46" rx="7" fill="url(#orangeMaskGrad)" />
+    <rect x="207" y="159" width="18" height="24" rx="4" fill="#FFFFFF" />
 
-    <!-- Cúspide e lanças -->
-    <polygon points="256,86 242,160 270,160" fill="url(#orangeMaskGrad)" />
-    <rect x="242" y="152" width="194" height="12" rx="3" fill="url(#orangeMaskGrad)" />
-    <rect x="110" y="152" width="134" height="12" rx="3" fill="url(#orangeMaskGrad)" />
+    <!-- Cúspide / Torre Central Superior -->
+    <polygon points="256,66 238,146 274,146" fill="url(#orangeMaskGrad)" />
 
-    <!-- Contrapesos -->
-    <rect x="114" y="164" width="46" height="28" rx="4" fill="#E2E8F0" />
-    <rect x="118" y="167" width="38" height="22" rx="2" fill="#94A3B8" />
+    <!-- Lança Horizontal (Braço Dianteiro) -->
+    <rect x="242" y="136" width="194" height="15" rx="4" fill="url(#orangeMaskGrad)" />
+    <!-- Contra-lança Horizontal (Braço Traseiro) -->
+    <rect x="98" y="136" width="144" height="15" rx="4" fill="url(#orangeMaskGrad)" />
 
-    <!-- Cabos -->
-    <line x1="256" y1="88" x2="416" y2="152" stroke="#FF8C42" stroke-width="4" stroke-linecap="round" />
-    <line x1="256" y1="88" x2="330" y2="152" stroke="#FF8C42" stroke-width="3" stroke-linecap="round" stroke-dasharray="4,4" />
-    <line x1="256" y1="88" x2="136" y2="152" stroke="#FF8C42" stroke-width="4" stroke-linecap="round" />
+    <!-- Blocos de Contrapeso Robustos -->
+    <rect x="104" y="151" width="52" height="34" rx="5" fill="#E2E8F0" />
+    <rect x="108" y="155" width="44" height="26" rx="3" fill="#94A3B8" />
 
-    <!-- Trolley e gancho -->
-    <rect x="348" y="162" width="28" height="14" rx="3" fill="#ffffff" />
-    <line x1="362" y1="176" x2="362" y2="242" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
-    <path d="M358 242 h8 v14 c0 6 -5 10 -11 10 c-6 0 -11 -4 -11 -10 c0 -3 2 -5 5 -5 c3 0 5 2 5 5 c0 2 2 4 4 4 c3 0 4 -2 4 -5 Z" fill="#FF8C42" />
+    <!-- Tirantes / Cabos de Sustentação de Alta Tensão -->
+    <line x1="256" y1="68" x2="416" y2="136" stroke="#F48024" stroke-width="5" stroke-linecap="round" />
+    <line x1="256" y1="68" x2="330" y2="136" stroke="#EA6A1E" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6,4" />
+    <line x1="256" y1="68" x2="128" y2="136" stroke="#F48024" stroke-width="5" stroke-linecap="round" />
 
-    <!-- Emblema de Segurança -->
-    <g transform="translate(366, 366)">
-      <circle cx="40" cy="40" r="44" fill="#FF8C42" />
-      <circle cx="40" cy="40" r="38" fill="#0F4C5C" />
-      <path d="M40 22 L56 28 V43 C56 53 49 61 40 64 C31 61 24 53 24 43 V28 Z" fill="#FF8C42" />
-      <path d="M33 42 L38 47 L48 35" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Trolley (Carrinho de Carga) na Lança -->
+    <rect x="344" y="148" width="32" height="15" rx="4" fill="#FFFFFF" />
+
+    <!-- Cabo de Içamento em Aço -->
+    <line x1="360" y1="163" x2="360" y2="228" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+
+    <!-- Conjunto Moitão e Gancho Industrial AltGruas -->
+    <circle cx="360" cy="235" r="9" fill="url(#orangeMaskGrad)" stroke="#FFFFFF" stroke-width="2" />
+    <path d="M360 244 v12 c0 9 -7 16 -16 16 c-9 0 -16 -7 -16 -16 c0 -5 3 -9 8 -9 c4 0 7 3 7 7 c0 3 2 5 5 5 c3 0 5 -2 5 -5 v-10 Z"
+          fill="url(#orangeMaskGrad)" />
+    <line x1="344" y1="247" x2="357" y2="254" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Monograma "A" Institucional AltGruas estilizado na base direita -->
+    <g transform="translate(356, 356)">
+      <circle cx="42" cy="42" r="44" fill="url(#orangeMaskGrad)" />
+      <circle cx="42" cy="42" r="37" fill="#002B49" />
+      <text x="42" y="55" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="900" fill="#FFFFFF" text-anchor="middle">A</text>
     </g>
   </g>
 </svg>

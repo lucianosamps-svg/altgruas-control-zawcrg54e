@@ -1,92 +1,100 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F4C5C" />
-      <stop offset="100%" stop-color="#092B34" />
+      <stop offset="0%" stop-color="#00355A" />
+      <stop offset="50%" stop-color="#002B49" />
+      <stop offset="100%" stop-color="#001F35" />
     </linearGradient>
     <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF9F5A" />
-      <stop offset="100%" stop-color="#FF8C42" />
+      <stop offset="0%" stop-color="#F48024" />
+      <stop offset="100%" stop-color="#EA6A1E" />
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.3" flood-color="#000000" />
+    <linearGradient id="metalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E2E8F0" />
+    </linearGradient>
+    <filter id="subtleDrop" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-opacity="0.35" flood-color="#000000" />
     </filter>
   </defs>
 
-  <!-- Background Base (Safe area aware) -->
-  <rect width="512" height="512" rx="104" fill="url(#bgGrad)" />
+  <!-- Fundo Sólido Institucional AltGruas #002B49 com cantos arredondados -->
+  <rect width="512" height="512" rx="108" fill="url(#bgGrad)" />
 
-  <!-- Grid técnico sutil ao fundo -->
-  <path d="M64 128 h384 M64 256 h384 M64 384 h384 M128 64 v384 M256 64 v384 M384 64 v384"
-        stroke="#ffffff" stroke-opacity="0.04" stroke-width="2" stroke-dasharray="6,6" />
+  <!-- Detalhe sutil de anel institucional -->
+  <rect x="12" y="12" width="488" height="488" rx="98" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2" />
 
-  <!-- Torre de Grua Principal -->
-  <g filter="url(#shadow)">
-    <!-- Base de fundação da grua -->
-    <rect x="180" y="440" width="152" height="16" rx="4" fill="#FF8C42" />
-    <path d="M196 440 L212 400 H300 L316 440 Z" fill="#FF8C42" fill-opacity="0.9" />
+  <!-- Elemento Gráfico Centralizado e de Alta Legibilidade (Torre de Grua Industrial + Gancho AltGruas) -->
+  <g filter="url(#subtleDrop)">
+    <!-- Base e Sapatas de Fixação -->
+    <rect x="176" y="440" width="160" height="18" rx="5" fill="url(#orangeGrad)" />
+    <polygon points="196,440 216,396 296,396 316,440" fill="url(#orangeGrad)" fill-opacity="0.95" />
 
-    <!-- Mastro vertical da grua (Treliça) -->
-    <!-- Colunas verticais -->
-    <rect x="226" y="160" width="10" height="240" rx="3" fill="#ffffff" />
-    <rect x="276" y="160" width="10" height="240" rx="3" fill="#ffffff" />
+    <!-- Colunas Principais do Mastro da Grua (Estrutura Branca / Contraste Máximo) -->
+    <rect x="226" y="146" width="12" height="252" rx="4" fill="url(#metalGrad)" />
+    <rect x="274" y="146" width="12" height="252" rx="4" fill="url(#metalGrad)" />
 
-    <!-- Treliçado diagonal (X truss) -->
-    <g stroke="#ffffff" stroke-width="5" stroke-linecap="round">
-      <line x1="236" y1="170" x2="276" y2="210" />
-      <line x1="276" y1="170" x2="236" y2="210" />
+    <!-- Treliçado Diagonal em X (Industrial / Rastreabilidade NR-18) -->
+    <g stroke="url(#metalGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="236" y1="156" x2="276" y2="196" />
+      <line x1="276" y1="156" x2="236" y2="196" />
 
-      <line x1="236" y1="210" x2="276" y2="250" />
-      <line x1="276" y1="210" x2="236" y2="250" />
+      <line x1="236" y1="196" x2="276" y2="236" />
+      <line x1="276" y1="196" x2="236" y2="236" />
 
-      <line x1="236" y1="250" x2="276" y2="290" />
-      <line x1="276" y1="250" x2="236" y2="290" />
+      <line x1="236" y1="236" x2="276" y2="276" />
+      <line x1="276" y1="236" x2="236" y2="276" />
 
-      <line x1="236" y1="290" x2="276" y2="330" />
-      <line x1="276" y1="290" x2="236" y2="330" />
+      <line x1="236" y1="276" x2="276" y2="316" />
+      <line x1="276" y1="276" x2="236" y2="316" />
 
-      <line x1="236" y1="330" x2="276" y2="370" />
-      <line x1="276" y1="330" x2="236" y2="370" />
+      <line x1="236" y1="316" x2="276" y2="356" />
+      <line x1="276" y1="316" x2="236" y2="356" />
 
-      <line x1="236" y1="370" x2="276" y2="400" />
-      <line x1="276" y1="370" x2="236" y2="400" />
+      <line x1="236" y1="356" x2="276" y2="396" />
+      <line x1="276" y1="356" x2="236" y2="396" />
     </g>
 
-    <!-- Cabine de comando com vidro de segurança -->
-    <rect x="210" y="166" width="34" height="42" rx="6" fill="url(#orangeGrad)" />
-    <rect x="214" y="172" width="16" height="20" rx="3" fill="#ffffff" />
+    <!-- Cabine de Comando do Operador (Laranja Destaque com Janela Branca) -->
+    <rect x="202" y="152" width="38" height="46" rx="7" fill="url(#orangeGrad)" />
+    <rect x="207" y="159" width="18" height="24" rx="4" fill="#FFFFFF" />
 
-    <!-- Coroamento superior / Contra-lança & Lança horizontal -->
-    <!-- Torre superior / cúspide -->
-    <polygon points="256,86 242,160 270,160" fill="url(#orangeGrad)" />
+    <!-- Cúspide / Torre Central Superior -->
+    <polygon points="256,66 238,146 274,146" fill="url(#orangeGrad)" />
 
-    <!-- Lança horizontal (Braço frontal) -->
-    <rect x="242" y="152" width="194" height="12" rx="3" fill="url(#orangeGrad)" />
-    <!-- Contra-lança (Braço traseiro com contrapeso) -->
-    <rect x="110" y="152" width="134" height="12" rx="3" fill="url(#orangeGrad)" />
-    <!-- Blocos de contrapeso em concreto -->
-    <rect x="114" y="164" width="46" height="28" rx="4" fill="#E2E8F0" />
-    <rect x="118" y="167" width="38" height="22" rx="2" fill="#94A3B8" />
+    <!-- Lança Horizontal (Braço Dianteiro) -->
+    <rect x="242" y="136" width="194" height="15" rx="4" fill="url(#orangeGrad)" />
+    <!-- Contra-lança Horizontal (Braço Traseiro) -->
+    <rect x="98" y="136" width="144" height="15" rx="4" fill="url(#orangeGrad)" />
 
-    <!-- Cabos de sustentação da lança e contra-lança -->
-    <line x1="256" y1="88" x2="416" y2="152" stroke="#FF8C42" stroke-width="4" stroke-linecap="round" />
-    <line x1="256" y1="88" x2="330" y2="152" stroke="#FF8C42" stroke-width="3" stroke-linecap="round" stroke-dasharray="4,4" />
-    <line x1="256" y1="88" x2="136" y2="152" stroke="#FF8C42" stroke-width="4" stroke-linecap="round" />
+    <!-- Blocos de Contrapeso Robustos -->
+    <rect x="104" y="151" width="52" height="34" rx="5" fill="#E2E8F0" />
+    <rect x="108" y="155" width="44" height="26" rx="3" fill="#94A3B8" />
 
-    <!-- Carrinho de translação da lança (Trolley) -->
-    <rect x="348" y="162" width="28" height="14" rx="3" fill="#ffffff" />
-    <!-- Cabo do gancho e gancho de içamento -->
-    <line x1="362" y1="176" x2="362" y2="242" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
-    <!-- Gancho industrial -->
-    <path d="M358 242 h8 v14 c0 6 -5 10 -11 10 c-6 0 -11 -4 -11 -10 c0 -3 2 -5 5 -5 c3 0 5 2 5 5 c0 2 2 4 4 4 c3 0 4 -2 4 -5 Z" fill="#FF8C42" />
+    <!-- Tirantes / Cabos de Sustentação de Alta Tensão -->
+    <line x1="256" y1="68" x2="416" y2="136" stroke="#F48024" stroke-width="5" stroke-linecap="round" />
+    <line x1="256" y1="68" x2="330" y2="136" stroke="#EA6A1E" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6,4" />
+    <line x1="256" y1="68" x2="128" y2="136" stroke="#F48024" stroke-width="5" stroke-linecap="round" />
 
-    <!-- Emblema de Segurança / Escudo de Conformidade NR-18/35 no canto -->
-    <g transform="translate(366, 366)">
-      <circle cx="40" cy="40" r="44" fill="#FF8C42" />
-      <circle cx="40" cy="40" r="38" fill="#0F4C5C" />
-      <!-- Escudo / Checkmark -->
-      <path d="M40 22 L56 28 V43 C56 53 49 61 40 64 C31 61 24 53 24 43 V28 Z" fill="#FF8C42" />
-      <path d="M33 42 L38 47 L48 35" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Trolley (Carrinho de Carga) na Lança -->
+    <rect x="344" y="148" width="32" height="15" rx="4" fill="#FFFFFF" />
+
+    <!-- Cabo de Içamento em Aço -->
+    <line x1="360" y1="163" x2="360" y2="228" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+
+    <!-- Conjunto Moitão e Gancho Industrial AltGruas (Pesado e Legível) -->
+    <circle cx="360" cy="235" r="9" fill="url(#orangeGrad)" stroke="#FFFFFF" stroke-width="2" />
+    <!-- Haste e Curvatura do Gancho com Trava de Segurança -->
+    <path d="M360 244 v12 c0 9 -7 16 -16 16 c-9 0 -16 -7 -16 -16 c0 -5 3 -9 8 -9 c4 0 7 3 7 7 c0 3 2 5 5 5 c3 0 5 -2 5 -5 v-10 Z"
+          fill="url(#orangeGrad)" />
+    <!-- Trava de segurança no gancho em branco -->
+    <line x1="344" y1="247" x2="357" y2="254" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Monograma "A" Institucional AltGruas estilizado na base direita -->
+    <g transform="translate(356, 356)">
+      <circle cx="42" cy="42" r="44" fill="url(#orangeGrad)" />
+      <circle cx="42" cy="42" r="37" fill="#002B49" />
+      <text x="42" y="55" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="900" fill="#FFFFFF" text-anchor="middle">A</text>
     </g>
   </g>
 </svg>
