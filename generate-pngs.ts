@@ -405,106 +405,113 @@ export function generateAllIcons() {
   const effectiveBgColor: [number, number, number] =
     bgR > 0 || bgG > 0 || bgB > 0 ? [bgR, bgG, bgB] : brandDarkBlue
 
-  // 1. icon-512.png (512x512) - purpose: any (logo centralizada mantendo proporção com folga visual elegante)
+  // 1. icon-512.png e icon-512-v34.png (512x512) - purpose: any
   console.log('Generating icon-512.png...')
   const rgba512 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     512,
-    0.9,
+    0.88,
     effectiveBgColor,
   )
   const png512 = encodeRgbaToPng(512, 512, rgba512)
   fs.writeFileSync(path.join(publicDir, 'icon-512.png'), png512)
+  fs.writeFileSync(path.join(publicDir, 'icon-512-v34.png'), png512)
 
-  // 2. icon-192.png (192x192) - purpose: any
+  // 2. icon-192.png e icon-192-v34.png (192x192) - purpose: any
   console.log('Generating icon-192.png...')
   const rgba192 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     192,
-    0.9,
+    0.88,
     effectiveBgColor,
   )
   const png192 = encodeRgbaToPng(192, 192, rgba192)
   fs.writeFileSync(path.join(publicDir, 'icon-192.png'), png192)
+  fs.writeFileSync(path.join(publicDir, 'icon-192-v34.png'), png192)
 
-  // 3. apple-touch-icon.png (180x180)
+  // 3. apple-touch-icon.png e apple-touch-icon-v34.png (180x180)
   console.log('Generating apple-touch-icon.png (180x180)...')
   const rgba180 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     180,
-    0.9,
+    0.88,
     effectiveBgColor,
   )
   const png180 = encodeRgbaToPng(180, 180, rgba180)
   fs.writeFileSync(path.join(publicDir, 'apple-touch-icon.png'), png180)
+  fs.writeFileSync(path.join(publicDir, 'apple-touch-icon-v34.png'), png180)
 
-  // 4. icon-maskable-512.png (512x512 with safe zone ~75% do diâmetro para não cortar em máscaras redondas/squircle do Android)
+  // 4. icon-maskable-512.png e icon-maskable-512-v34.png (512x512 with safe zone ~70%)
   console.log('Generating icon-maskable-512.png...')
   const rgbaMaskable512 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     512,
-    0.72,
+    0.7,
     effectiveBgColor,
   )
   const pngMaskable512 = encodeRgbaToPng(512, 512, rgbaMaskable512)
   fs.writeFileSync(path.join(publicDir, 'icon-maskable-512.png'), pngMaskable512)
+  fs.writeFileSync(path.join(publicDir, 'icon-maskable-512-v34.png'), pngMaskable512)
 
-  // 5. icon-maskable-192.png (192x192 with safe zone ~75%)
+  // 5. icon-maskable-192.png e icon-maskable-192-v34.png (192x192 with safe zone ~70%)
   console.log('Generating icon-maskable-192.png...')
   const rgbaMaskable192 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     192,
-    0.72,
+    0.7,
     effectiveBgColor,
   )
   const pngMaskable192 = encodeRgbaToPng(192, 192, rgbaMaskable192)
   fs.writeFileSync(path.join(publicDir, 'icon-maskable-192.png'), pngMaskable192)
+  fs.writeFileSync(path.join(publicDir, 'icon-maskable-192-v34.png'), pngMaskable192)
 
-  // 6. favicon-32x32.png and favicon-16x16.png
+  // 6. favicon-32x32.png, favicon-16x16.png e versões v34
   console.log('Generating favicon-32x32 and 16x16...')
   const rgba32 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     32,
-    0.92,
+    0.9,
     effectiveBgColor,
   )
   const png32 = encodeRgbaToPng(32, 32, rgba32)
   fs.writeFileSync(path.join(publicDir, 'favicon-32x32.png'), png32)
+  fs.writeFileSync(path.join(publicDir, 'favicon-32x32-v34.png'), png32)
 
   const rgba16 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     16,
-    0.92,
+    0.9,
     effectiveBgColor,
   )
   const png16 = encodeRgbaToPng(16, 16, rgba16)
   fs.writeFileSync(path.join(publicDir, 'favicon-16x16.png'), png16)
+  fs.writeFileSync(path.join(publicDir, 'favicon-16x16-v34.png'), png16)
 
   const rgba48 = fitRgbaToSquare(
     decoded.rgba,
     decoded.width,
     decoded.height,
     48,
-    0.92,
+    0.9,
     effectiveBgColor,
   )
   const png48 = encodeRgbaToPng(48, 48, rgba48)
 
-  // 7. favicon.ico (multi-resolution container: 16, 32, 48)
+  // 7. favicon.ico e favicon-v34.ico
   console.log('Generating favicon.ico...')
   const icoBuffer = createIcoFromPngs([
     { size: 16, png: png16 },
@@ -512,6 +519,7 @@ export function generateAllIcons() {
     { size: 48, png: png48 },
   ])
   fs.writeFileSync(path.join(publicDir, 'favicon.ico'), icoBuffer)
+  fs.writeFileSync(path.join(publicDir, 'favicon-v34.ico'), icoBuffer)
 
   // 8. og-image.png (se desejado manter harmônico)
   console.log('Updating og-image.png...')

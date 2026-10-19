@@ -13,7 +13,7 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
 
   // Registrar ao carregar a janela para não atrasar métricas de LCP/FCP
   window.addEventListener('load', () => {
-    const swUrl = '/sw.js'
+    const swUrl = '/sw.js?v=34'
 
     navigator.serviceWorker
       .register(swUrl)
