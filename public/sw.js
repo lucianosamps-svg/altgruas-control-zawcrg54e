@@ -1,30 +1,22 @@
 // Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets da aplicação, navegação resiliente e cache seguro
 
-const CACHE_NAME = 'altgruas-pwa-v35-dedicated-app-icon'
+const CACHE_NAME = 'altgruas-v36-path-invalidation'
 
 // Assets críticos pre-cacheados na instalação
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/manifest.webmanifest?v=35',
-  '/icon-192-v35.png',
-  '/icon-512-v35.png',
-  '/icon-maskable-192-v35.png',
-  '/icon-maskable-512-v35.png',
-  '/apple-touch-icon-v35.png',
-  '/favicon-32x32-v35.png',
-  '/favicon-16x16-v35.png',
-  '/favicon-v35.ico',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-maskable-192.png',
-  '/icon-maskable-512.png',
-  '/apple-touch-icon.png',
-  '/favicon-32x32.png',
-  '/favicon-16x16.png',
-  '/favicon.ico',
+  '/manifest.webmanifest?v=36',
+  '/icones-v36/icon-192.png',
+  '/icones-v36/icon-512.png',
+  '/icones-v36/icon-maskable-192.png',
+  '/icones-v36/icon-maskable-512.png',
+  '/icones-v36/apple-touch-icon.png',
+  '/icones-v36/favicon-32x32.png',
+  '/icones-v36/favicon-16x16.png',
+  '/icones-v36/favicon.ico',
 ]
 
 // Instalação do Service Worker

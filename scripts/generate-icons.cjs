@@ -489,77 +489,86 @@ function renderAltGruasIcon(size, isMaskable = false) {
 
 function generateAllIcons() {
   const publicDir = path.resolve(__dirname, '../public')
+  const iconesV36Dir = path.resolve(publicDir, 'icones-v36')
+
   if (!fs.existsSync(publicDir)) {
     fs.mkdirSync(publicDir, { recursive: true })
   }
+  if (!fs.existsSync(iconesV36Dir)) {
+    fs.mkdirSync(iconesV36Dir, { recursive: true })
+  }
 
-  console.log('[generate-icons] Gerando novo Ícone de Instalação AltGruas Control (v35)...')
+  console.log(
+    '[generate-icons] Gerando novo Ícone de Instalação AltGruas Control em icones-v36/...',
+  )
 
-  // 1. icon-512.png e icon-512-v35.png (512x512) - purpose: any
-  console.log(' -> icon-512.png & icon-512-v35.png')
+  // 1. icon-512.png (512x512) - purpose: any
+  console.log(' -> icones-v36/icon-512.png')
   const rgba512 = renderAltGruasIcon(512, false)
   const png512 = encodeRgbaToPng(512, 512, rgba512)
-  fs.writeFileSync(path.join(publicDir, 'icon-512.png'), png512)
-  fs.writeFileSync(path.join(publicDir, 'icon-512-v35.png'), png512)
+  fs.writeFileSync(path.join(iconesV36Dir, 'icon-512.png'), png512)
 
-  // 2. icon-192.png e icon-192-v35.png (192x192) - purpose: any
-  console.log(' -> icon-192.png & icon-192-v35.png')
+  // 2. icon-192.png (192x192) - purpose: any
+  console.log(' -> icones-v36/icon-192.png')
   const rgba192 = renderAltGruasIcon(192, false)
   const png192 = encodeRgbaToPng(192, 192, rgba192)
-  fs.writeFileSync(path.join(publicDir, 'icon-192.png'), png192)
-  fs.writeFileSync(path.join(publicDir, 'icon-192-v35.png'), png192)
+  fs.writeFileSync(path.join(iconesV36Dir, 'icon-192.png'), png192)
 
-  // 3. apple-touch-icon.png e apple-touch-icon-v35.png (180x180)
-  console.log(' -> apple-touch-icon.png & apple-touch-icon-v35.png')
+  // 3. apple-touch-icon.png (180x180)
+  console.log(' -> icones-v36/apple-touch-icon.png')
   const rgba180 = renderAltGruasIcon(180, false)
   const png180 = encodeRgbaToPng(180, 180, rgba180)
-  fs.writeFileSync(path.join(publicDir, 'apple-touch-icon.png'), png180)
-  fs.writeFileSync(path.join(publicDir, 'apple-touch-icon-v35.png'), png180)
+  fs.writeFileSync(path.join(iconesV36Dir, 'apple-touch-icon.png'), png180)
 
-  // 4. icon-maskable-512.png e icon-maskable-512-v35.png (512x512 safe zone)
-  console.log(' -> icon-maskable-512.png & icon-maskable-512-v35.png')
+  // 4. icon-maskable-512.png (512x512 safe zone)
+  console.log(' -> icones-v36/icon-maskable-512.png')
   const rgbaMaskable512 = renderAltGruasIcon(512, true)
   const pngMaskable512 = encodeRgbaToPng(512, 512, rgbaMaskable512)
-  fs.writeFileSync(path.join(publicDir, 'icon-maskable-512.png'), pngMaskable512)
-  fs.writeFileSync(path.join(publicDir, 'icon-maskable-512-v35.png'), pngMaskable512)
+  fs.writeFileSync(path.join(iconesV36Dir, 'icon-maskable-512.png'), pngMaskable512)
 
-  // 5. icon-maskable-192.png e icon-maskable-192-v35.png (192x192 safe zone)
-  console.log(' -> icon-maskable-192.png & icon-maskable-192-v35.png')
+  // 5. icon-maskable-192.png (192x192 safe zone)
+  console.log(' -> icones-v36/icon-maskable-192.png')
   const rgbaMaskable192 = renderAltGruasIcon(192, true)
   const pngMaskable192 = encodeRgbaToPng(192, 192, rgbaMaskable192)
-  fs.writeFileSync(path.join(publicDir, 'icon-maskable-192.png'), pngMaskable192)
-  fs.writeFileSync(path.join(publicDir, 'icon-maskable-192-v35.png'), pngMaskable192)
+  fs.writeFileSync(path.join(iconesV36Dir, 'icon-maskable-192.png'), pngMaskable192)
 
   // 6. favicons 32x32 e 16x16
-  console.log(' -> favicon-32x32 & favicon-16x16')
+  console.log(' -> icones-v36/favicon-32x32.png & favicon-16x16.png')
   const rgba32 = renderAltGruasIcon(32, false)
   const png32 = encodeRgbaToPng(32, 32, rgba32)
-  fs.writeFileSync(path.join(publicDir, 'favicon-32x32.png'), png32)
-  fs.writeFileSync(path.join(publicDir, 'favicon-32x32-v35.png'), png32)
+  fs.writeFileSync(path.join(iconesV36Dir, 'favicon-32x32.png'), png32)
 
   const rgba16 = renderAltGruasIcon(16, false)
   const png16 = encodeRgbaToPng(16, 16, rgba16)
-  fs.writeFileSync(path.join(publicDir, 'favicon-16x16.png'), png16)
-  fs.writeFileSync(path.join(publicDir, 'favicon-16x16-v35.png'), png16)
+  fs.writeFileSync(path.join(iconesV36Dir, 'favicon-16x16.png'), png16)
 
   const rgba48 = renderAltGruasIcon(48, false)
   const png48 = encodeRgbaToPng(48, 48, rgba48)
 
-  // 7. favicon.ico e favicon-v35.ico
-  console.log(' -> favicon.ico & favicon-v35.ico')
+  // 7. favicon.ico
+  console.log(' -> icones-v36/favicon.ico')
   const icoBuffer = createIcoFromPngs([
     { size: 16, png: png16 },
     { size: 32, png: png32 },
     { size: 48, png: png48 },
   ])
-  fs.writeFileSync(path.join(publicDir, 'favicon.ico'), icoBuffer)
-  fs.writeFileSync(path.join(publicDir, 'favicon-v35.ico'), icoBuffer)
+  fs.writeFileSync(path.join(iconesV36Dir, 'favicon.ico'), icoBuffer)
 
-  // 8. og-image.png (512x512)
+  // 8. og-image.png (512x512) mantido em public/ para preview do OpenGraph
   console.log(' -> og-image.png')
   fs.writeFileSync(path.join(publicDir, 'og-image.png'), png512)
 
-  console.log('✓ Todos os ícones dedicados v35 foram gerados com sucesso!')
+  // Copia dos arquivos vetoriais para icones-v36/ também caso referenciados
+  const iconSvgPath = path.join(publicDir, 'icon.svg')
+  const iconMaskableSvgPath = path.join(publicDir, 'icon-maskable.svg')
+  if (fs.existsSync(iconSvgPath)) {
+    fs.copyFileSync(iconSvgPath, path.join(iconesV36Dir, 'icon.svg'))
+  }
+  if (fs.existsSync(iconMaskableSvgPath)) {
+    fs.copyFileSync(iconMaskableSvgPath, path.join(iconesV36Dir, 'icon-maskable.svg'))
+  }
+
+  console.log('✓ Todos os ícones dedicados v36 foram gerados com sucesso sob public/icones-v36/!')
 }
 
 try {

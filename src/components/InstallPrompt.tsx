@@ -228,7 +228,7 @@ export function InstallPrompt({ onlyAuthenticated = true }: InstallPromptProps) 
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
-                  src="/icon-192-v35.png"
+                  src="/icones-v36/icon-192.png"
                   alt="AltGruas Control"
                   className="w-11 h-11 rounded-xl object-contain shrink-0 shadow-lg border border-white/20 bg-[#001E33]"
                 />
@@ -290,7 +290,7 @@ export function InstallPrompt({ onlyAuthenticated = true }: InstallPromptProps) 
         <DialogContent className="max-w-md p-6 bg-white text-slate-800 rounded-2xl">
           <DialogHeader>
             <img
-              src="/icon-192-v35.png"
+              src="/icones-v36/icon-192.png"
               alt="AltGruas Control"
               className="w-14 h-14 rounded-2xl mx-auto mb-2 shadow-md border border-slate-200 bg-[#002B49] object-contain"
             />

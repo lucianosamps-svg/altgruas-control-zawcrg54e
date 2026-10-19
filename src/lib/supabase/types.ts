@@ -129,6 +129,65 @@ export type Database = {
         }
         Relationships: []
       }
+      auditoria_acessos: {
+        Row: {
+          acao: string
+          construtora_id: string | null
+          construtora_nome: string
+          created_at: string
+          documento_id: string
+          documento_nome: string
+          id: string
+          ip_address: string | null
+          tipo_documento: string
+          user_agent: string | null
+          usuario_email: string
+          usuario_id: string | null
+          usuario_nome: string
+          usuario_papel: string
+        }
+        Insert: {
+          acao: string
+          construtora_id?: string | null
+          construtora_nome?: string
+          created_at?: string
+          documento_id?: string
+          documento_nome: string
+          id?: string
+          ip_address?: string | null
+          tipo_documento: string
+          user_agent?: string | null
+          usuario_email?: string
+          usuario_id?: string | null
+          usuario_nome?: string
+          usuario_papel?: string
+        }
+        Update: {
+          acao?: string
+          construtora_id?: string | null
+          construtora_nome?: string
+          created_at?: string
+          documento_id?: string
+          documento_nome?: string
+          id?: string
+          ip_address?: string | null
+          tipo_documento?: string
+          user_agent?: string | null
+          usuario_email?: string
+          usuario_id?: string | null
+          usuario_nome?: string
+          usuario_papel?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'auditoria_acessos_construtora_id_fkey'
+            columns: ['construtora_id']
+            isOneToOne: false
+            referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       clientes: {
         Row: {
           cliente_base: boolean
@@ -234,6 +293,65 @@ export type Database = {
         }
         Relationships: []
       }
+      contratos: {
+        Row: {
+          aditivos: Json
+          arquivo_assinado_nome: string
+          arquivo_assinado_url: string
+          construtora_id: string
+          created_at: string
+          data_fim: string | null
+          data_inicio: string
+          escopo_servico: string | null
+          id: string
+          numero_contrato: string
+          observacoes: string | null
+          status: string
+          titulo: string
+          updated_at: string
+        }
+        Insert: {
+          aditivos?: Json
+          arquivo_assinado_nome?: string
+          arquivo_assinado_url: string
+          construtora_id: string
+          created_at?: string
+          data_fim?: string | null
+          data_inicio: string
+          escopo_servico?: string | null
+          id?: string
+          numero_contrato?: string
+          observacoes?: string | null
+          status?: string
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          aditivos?: Json
+          arquivo_assinado_nome?: string
+          arquivo_assinado_url?: string
+          construtora_id?: string
+          created_at?: string
+          data_fim?: string | null
+          data_inicio?: string
+          escopo_servico?: string | null
+          id?: string
+          numero_contrato?: string
+          observacoes?: string | null
+          status?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'contratos_construtora_id_fkey'
+            columns: ['construtora_id']
+            isOneToOne: false
+            referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       documentos: {
         Row: {
           arquivo_url: string | null
@@ -283,6 +401,51 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      documentos_empresa: {
+        Row: {
+          arquivo_url: string
+          categoria: string
+          created_at: string
+          data_emissao: string
+          data_vencimento: string | null
+          descricao: string | null
+          id: string
+          nome: string
+          nome_arquivo: string
+          status: string
+          tamanho: string | null
+          updated_at: string
+        }
+        Insert: {
+          arquivo_url: string
+          categoria: string
+          created_at?: string
+          data_emissao: string
+          data_vencimento?: string | null
+          descricao?: string | null
+          id?: string
+          nome: string
+          nome_arquivo?: string
+          status?: string
+          tamanho?: string | null
+          updated_at?: string
+        }
+        Update: {
+          arquivo_url?: string
+          categoria?: string
+          created_at?: string
+          data_emissao?: string
+          data_vencimento?: string | null
+          descricao?: string | null
+          id?: string
+          nome?: string
+          nome_arquivo?: string
+          status?: string
+          tamanho?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       equipamentos: {
         Row: {
@@ -1042,6 +1205,104 @@ export type Database = {
           },
         ]
       }
+      tecnico_certificados: {
+        Row: {
+          arquivo_url: string
+          carga_horaria: string | null
+          created_at: string
+          curso: string
+          data_emissao: string
+          data_validade: string | null
+          id: string
+          instituicao: string | null
+          nome_arquivo: string
+          tecnico_id: string
+          tipo_nr: string | null
+          updated_at: string
+        }
+        Insert: {
+          arquivo_url: string
+          carga_horaria?: string | null
+          created_at?: string
+          curso: string
+          data_emissao: string
+          data_validade?: string | null
+          id?: string
+          instituicao?: string | null
+          nome_arquivo?: string
+          tecnico_id: string
+          tipo_nr?: string | null
+          updated_at?: string
+        }
+        Update: {
+          arquivo_url?: string
+          carga_horaria?: string | null
+          created_at?: string
+          curso?: string
+          data_emissao?: string
+          data_validade?: string | null
+          id?: string
+          instituicao?: string | null
+          nome_arquivo?: string
+          tecnico_id?: string
+          tipo_nr?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'tecnico_certificados_tecnico_id_fkey'
+            columns: ['tecnico_id']
+            isOneToOne: false
+            referencedRelation: 'tecnicos_perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      tecnicos_perfis: {
+        Row: {
+          created_at: string
+          curriculo_resumido: string | null
+          email: string | null
+          experiencia_tempo: string
+          foto_url: string | null
+          funcao: string
+          id: string
+          nome_completo: string
+          status: string
+          telefone: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          curriculo_resumido?: string | null
+          email?: string | null
+          experiencia_tempo?: string
+          foto_url?: string | null
+          funcao: string
+          id?: string
+          nome_completo: string
+          status?: string
+          telefone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          curriculo_resumido?: string | null
+          email?: string | null
+          experiencia_tempo?: string
+          foto_url?: string | null
+          funcao?: string
+          id?: string
+          nome_completo?: string
+          status?: string
+          telefone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       termos_aceites: {
         Row: {
           aceito_em: string
@@ -1068,6 +1329,74 @@ export type Database = {
           versao_termos?: string
         }
         Relationships: []
+      }
+      vinculos_tecnicos_obras: {
+        Row: {
+          ativo: boolean
+          construtora_id: string | null
+          contrato_id: string | null
+          created_at: string
+          data_fim: string | null
+          data_inicio: string
+          funcao_designada: string | null
+          id: string
+          obra_id: string | null
+          tecnico_id: string
+        }
+        Insert: {
+          ativo?: boolean
+          construtora_id?: string | null
+          contrato_id?: string | null
+          created_at?: string
+          data_fim?: string | null
+          data_inicio?: string
+          funcao_designada?: string | null
+          id?: string
+          obra_id?: string | null
+          tecnico_id: string
+        }
+        Update: {
+          ativo?: boolean
+          construtora_id?: string | null
+          contrato_id?: string | null
+          created_at?: string
+          data_fim?: string | null
+          data_inicio?: string
+          funcao_designada?: string | null
+          id?: string
+          obra_id?: string | null
+          tecnico_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'vinculos_tecnicos_obras_construtora_id_fkey'
+            columns: ['construtora_id']
+            isOneToOne: false
+            referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'vinculos_tecnicos_obras_contrato_id_fkey'
+            columns: ['contrato_id']
+            isOneToOne: false
+            referencedRelation: 'contratos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'vinculos_tecnicos_obras_obra_id_fkey'
+            columns: ['obra_id']
+            isOneToOne: false
+            referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'vinculos_tecnicos_obras_tecnico_id_fkey'
+            columns: ['tecnico_id']
+            isOneToOne: false
+            referencedRelation: 'tecnicos_perfis'
+            referencedColumns: ['id']
+          },
+        ]
       }
     }
     Views: {
