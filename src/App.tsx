@@ -32,6 +32,9 @@ import PortalAlertas from '@/pages/portal/PortalAlertas'
 import PortalRelatorios from '@/pages/portal/PortalRelatorios'
 import PortalObraDetalhe from '@/pages/portal/PortalObraDetalhe'
 import PortalSolicitacoes from '@/pages/portal/PortalSolicitacoes'
+import PortalDocumentos from '@/pages/portal/PortalDocumentos'
+import DocumentosContratosAdmin from '@/pages/DocumentosContratosAdmin'
+import MeuPerfilTecnico from '@/pages/MeuPerfilTecnico'
 import Solicitacoes from '@/pages/Solicitacoes'
 import RastreabilidadeQR from '@/pages/RastreabilidadeQR'
 import EquipamentoTagPublica from '@/pages/EquipamentoTagPublica'
@@ -163,6 +166,24 @@ function MatrizPopRoute({ children }: { children: React.ReactElement }) {
 
 // Guard para rotas de Solicitações de Serviço (/solicitacoes e /portal/solicitacoes)
 // Operador e Sinaleiro NÃO acessam o painel de solicitações (bloqueados com Navigate to "/")
+// Guard para Documentos & Contratos Admin (admin, gestor ou técnicos AltGruas autorizados)
+function DocumentosAdminRoute({ children }: { children: React.ReactElement }) {
+  const { isAdmin, isGestor, isTecnico, isConstrutora, hasProfile, loading } = useAuth()
+  if (loading) return null
+  if (!hasProfile) return <TelaSemPerfil />
+  if (isConstrutora) return <Navigate to="/portal" replace />
+  if (!isAdmin && !isGestor && !isTecnico) return <Navigate to="/" replace />
+  return children
+}
+// Guard para Meu Perfil Técnico (técnicos da AltGruas ou admin)
+function MeuPerfilTecnicoRoute({ children }: { children: React.ReactElement }) {
+  const { isTecnico, isAdmin, isConstrutora, hasProfile, loading } = useAuth()
+  if (loading) return null
+  if (!hasProfile) return <TelaSemPerfil />
+  if (isConstrutora) return <Navigate to="/portal" replace />
+  if (!isTecnico && !isAdmin) return <Navigate to="/" replace />
+  return children
+}
 // Construtora pode acessar /portal/solicitacoes; equipe interna autorizada acessa /solicitacoes
 function SolicitacoesRoute({
   children,
@@ -350,6 +371,26 @@ const App = () => (
               }
             />
             <Route
+              path="/documentos-contratos"
+              element={
+                <InternoRoute>
+                  <DocumentosAdminRoute>
+                    <DocumentosContratosAdmin />
+                  </DocumentosAdminRoute>
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/meu-perfil-tecnico"
+              element={
+                <InternoRoute>
+                  <MeuPerfilTecnicoRoute>
+                    <MeuPerfilTecnico />
+                  </MeuPerfilTecnicoRoute>
+                </InternoRoute>
+              }
+            />
+            <Route
               path="/equipamentos"
               element={
                 <InternoRoute>
@@ -511,6 +552,14 @@ const App = () => (
               element={
                 <ConstrutoraPortalRoute>
                   <PortalRelatorios />
+                </ConstrutoraPortalRoute>
+              }
+            />
+            <Route
+              path="/portal/documentos"
+              element={
+                <ConstrutoraPortalRoute>
+                  <PortalDocumentos />
                 </ConstrutoraPortalRoute>
               }
             />

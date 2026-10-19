@@ -29,6 +29,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
+      'Documentos e Contratos',
       'Equipamentos',
       'Obras',
       'Clientes',
@@ -49,6 +50,8 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
+      'Meu Perfil Técnico',
+      'Documentos e Contratos',
       'Equipamentos',
       'Obras',
       'Alertas',
@@ -66,6 +69,8 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
+      'Meu Perfil Técnico',
+      'Documentos e Contratos',
       'Equipamentos',
       'Obras',
       'Alertas',
@@ -85,6 +90,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
+      'Documentos & Contrato',
       'Equipamentos',
       'Obras',
       'Alertas',
@@ -103,6 +109,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
+      'Documentos & Contrato',
       'Equipamentos',
       'Obras',
       'Alertas',
@@ -121,6 +128,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
+      'Documentos & Contrato',
       'Equipamentos',
       'Obras',
       'Alertas',
@@ -139,6 +147,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
+      'Documentos & Contrato',
       'Equipamentos',
       'Obras',
       'Alertas',
@@ -152,16 +161,16 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     numero: 8,
     nome: 'Operador de equipamento',
     lado: 'cliente',
-    descricao: 'Opera equipamento designado e registra checklist diário pré-operação.',
-    modulosPermitidos: ['Dashboard', 'Equipamentos', 'Alertas', 'Rastreabilidade QR', 'POPs NeRo'],
+    descricao: 'Preenche checklist pré-operacional diário antes do içamento.',
+    modulosPermitidos: ['Dashboard', 'Documentos & Contrato', 'Equipamentos', 'POPs NeRo'],
   },
   {
     id: 'sinaleiro',
     numero: 9,
-    nome: 'Sinaleiro',
+    nome: 'Sinaleiro / Amarrador',
     lado: 'cliente',
-    descricao: 'Sinalização e comunicação na operação; checklist pré-operação em conjunto.',
-    modulosPermitidos: ['Dashboard', 'Equipamentos', 'Alertas', 'Rastreabilidade QR', 'POPs NeRo'],
+    descricao: 'Confere plano de içamento, amarrações e apoia o operador na carga.',
+    modulosPermitidos: ['Dashboard', 'Documentos & Contrato', 'Equipamentos', 'POPs NeRo'],
   },
 ]
 

@@ -92,6 +92,9 @@ interface AuthContextType {
   canInterromperOperacao: boolean
   canAcessarMatrizPop: boolean
   canAcessarPainelSolicitacoes: boolean
+  canAcessarDocumentosContratos: boolean
+  canAcessarMeuPerfilTecnico: boolean
+  canAcessarPortalDocumentos: boolean
   isAcessoApenasChecklist: boolean
 }
 
@@ -477,6 +480,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     isTecnicoSeguranca || isEngenheiro || isOperador || isSinaleiro || isAdmin
   const canAcessarMatrizPop = modulosPermitidos.includes('Matriz POP NeRo')
   const canAcessarPainelSolicitacoes = modulosPermitidos.includes('Solicitações')
+  const canAcessarDocumentosContratos = modulosPermitidos.includes('Documentos e Contratos')
+  const canAcessarMeuPerfilTecnico = modulosPermitidos.includes('Meu Perfil Técnico')
+  const canAcessarPortalDocumentos = modulosPermitidos.includes('Documentos & Contrato')
   const isAcessoApenasChecklist = isOperadorOuSinaleiro
 
   const value = useMemo(
@@ -540,6 +546,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       canInterromperOperacao,
       canAcessarMatrizPop,
       canAcessarPainelSolicitacoes,
+      canAcessarDocumentosContratos,
+      canAcessarMeuPerfilTecnico,
+      canAcessarPortalDocumentos,
       isAcessoApenasChecklist,
     }),
     [
@@ -598,6 +607,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       canInterromperOperacao,
       canAcessarMatrizPop,
       canAcessarPainelSolicitacoes,
+      canAcessarDocumentosContratos,
+      canAcessarMeuPerfilTecnico,
+      canAcessarPortalDocumentos,
       isAcessoApenasChecklist,
     ],
   )

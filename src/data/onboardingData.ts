@@ -396,6 +396,18 @@ export const FAQ_ADMINISTRADOR: ItemFaqAdmin[] = [
     resposta:
       'O técnico gera, o engenheiro do cliente valida e o mestre de obra assina o recebimento.',
   },
+  {
+    numero: 7,
+    pergunta: 'Como funciona o módulo "Documentos e Contratos"?',
+    resposta:
+      'Armazena os documentos corporativos da AltGruas (CNPJ, certidões federais/estaduais/FGTS, ARTs e apólices), perfis e certificados dos técnicos habilitados, e os contratos com aditivos de cada construtora cliente. Construtoras com contrato ativo têm acesso direto e download ilimitado pelo portal, eliminando pedidos repetidos por WhatsApp ou e-mail.',
+  },
+  {
+    numero: 8,
+    pergunta: 'Como funcionam os alertas de vencimento de documentos e certificados?',
+    resposta:
+      'O sistema monitora automaticamente os prazos de validade e gera alertas com 60, 30 e 7 dias de antecedência para o administrador. Documentos ou certificados com prazo expirado ficam destacados em vermelho com status "vencido".',
+  },
 ]
 
 // FAQ Contextual para os 8 perfis não-admin

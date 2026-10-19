@@ -24,6 +24,8 @@ import {
   QrCode,
   HelpCircle,
   GraduationCap,
+  FolderLock,
+  UserCheck,
 } from 'lucide-react'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { ModalTutorialOnboarding } from '@/components/ModalTutorialOnboarding'
@@ -127,6 +129,24 @@ export default function Layout({ children }: LayoutProps) {
           ? totalSolicitacoesNovas + totalAcessosPendentesBadge
           : undefined,
     },
+    {
+      label: 'Documentos e Contratos',
+      nomeMatriz: 'Documentos e Contratos',
+      path: '/documentos-contratos',
+      icon: FolderLock,
+    },
+    {
+      label: 'Meu Perfil Técnico',
+      nomeMatriz: 'Meu Perfil Técnico',
+      path: '/meu-perfil-tecnico',
+      icon: UserCheck,
+    },
+    {
+      label: 'Documentos & Contrato',
+      nomeMatriz: 'Documentos & Contrato',
+      path: '/portal/documentos',
+      icon: FolderLock,
+    },
     { label: 'Equipamentos', nomeMatriz: 'Equipamentos', path: '/equipamentos', icon: Wrench },
     { label: 'Obras', nomeMatriz: 'Obras', path: '/obras', icon: Building2 },
     { label: 'Clientes', nomeMatriz: 'Clientes', path: '/clientes', icon: Building2 },
@@ -168,10 +188,20 @@ export default function Layout({ children }: LayoutProps) {
     },
   ]
 
-  const navItems = todosItensMenu.filter(
-    (item) =>
-      item.path === '#tutorial' || item.path === '/ajuda-faq' || canAcessarModulo(item.nomeMatriz),
-  )
+  const navItems = todosItensMenu.filter((item) => {
+    // Se for rota da construtora, só mostra no menu se estiver no portal e tiver permissão
+    if (item.path === '/portal/documentos' && !isConstrutora) return false
+    // Se for rota interna, não mostra para quem está em modo construtora
+    if (
+      (item.path === '/documentos-contratos' || item.path === '/meu-perfil-tecnico') &&
+      isConstrutora
+    )
+      return false
+
+    return (
+      item.path === '#tutorial' || item.path === '/ajuda-faq' || canAcessarModulo(item.nomeMatriz)
+    )
+  })
 
   // Resultados de busca rápida global
   const searchResults = searchQuery.trim()
@@ -206,6 +236,9 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/portal') return `Portal do Cliente — ${profile?.construtoraNome || 'Painel'}`
     if (path === '/portal/solicitacoes') return 'Solicitações de Atendimento'
     if (path === '/solicitacoes') return 'Solicitações'
+    if (path === '/documentos-contratos') return 'Documentos & Contratos AltGruas'
+    if (path === '/meu-perfil-tecnico') return 'Meu Perfil Técnico AltGruas'
+    if (path === '/portal/documentos') return 'Documentos da Empresa, Técnicos & Contrato'
     if (path === '/clientes') return 'Clientes & Empresas'
     if (path === '/') return 'Dashboard Geral'
     if (path === '/equipamentos') return 'Equipamentos'
