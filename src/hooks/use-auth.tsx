@@ -41,8 +41,11 @@ interface AuthContextType {
   resendConfirmationEmail: (email: string) => Promise<{ error: any }>
   refreshProfile: () => Promise<void>
   // V2: Seletor de Perfil (Simulação de Login e troca em tempo real)
+  perfilReal: PerfilId
   perfilEfetivoId: PerfilId
   perfilSimuladoAtivo: boolean
+  canSimularPerfis: boolean
+  isAdminReal: boolean
   setPerfilSimulado: (perfilId: PerfilId | null) => void
   // Controle de aceite de Termos de Uso & Confidencialidade
   termosAceitos: boolean | null
@@ -179,12 +182,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       if (data) {
+        const papelCarregado = (data.papel as PapelUsuario) || null
+        const perfilCarregadoReal = normalizarPerfil(papelCarregado)
+        // Se a conta não for admin real, descarta imediatamente qualquer simulação persistida no storage
+        if (perfilCarregadoReal !== 'admin') {
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem(STORAGE_KEY_PERFIL_SIMULADO)
+          }
+          setPerfilSimuladoState(null)
+        }
+
         const construtoraNome = data.construtoras?.nome || undefined
         setProfile({
           id: data.id,
           email: data.email || userEmail || '',
           nome: data.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário'),
-          papel: (data.papel as PapelUsuario) || null,
+          papel: papelCarregado,
           clienteId: data.cliente_id || data.construtora_id || undefined,
           clienteNome: construtoraNome,
           vinculoTipo: data.vinculo_tipo || (data.construtora_id ? 'cliente' : 'altgruas'),
@@ -409,6 +422,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signOut = async () => {
     limparCacheTermos(user?.id)
+    setPerfilSimulado(null)
     const { error } = await supabase.auth.signOut()
     setProfile(null)
     setUser(null)
@@ -419,11 +433,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error }
   }
 
-  // Determinação do perfil efetivo v2: seletor no topo prevalece quando ativo, com fallback para perfil real
+  // Determinação do perfil efetivo v2: seletor no topo prevalece quando ativo (para admin real), com fallback para perfil real
   const hasProfile = Boolean(profile && profile.papel)
   const perfilReal = normalizarPerfil(profile?.papel)
-  const perfilEfetivoId: PerfilId = perfilSimulado || perfilReal
-  const perfilSimuladoAtivo = Boolean(perfilSimulado && perfilSimulado !== perfilReal)
+  const isAdminReal = perfilReal === 'admin'
+  const canSimularPerfis = isAdminReal
+
+  // Se a conta não for admin real, qualquer simulação persistida é descartada
+  useEffect(() => {
+    if (profile && !isAdminReal && perfilSimulado) {
+      setPerfilSimulado(null)
+    }
+  }, [profile, isAdminReal, perfilSimulado, setPerfilSimulado])
+
+  const perfilEfetivoId: PerfilId = canSimularPerfis && perfilSimulado ? perfilSimulado : perfilReal
+  const perfilSimuladoAtivo = Boolean(
+    canSimularPerfis && perfilSimulado && perfilSimulado !== perfilReal,
+  )
 
   // 9 Perfis V2
   const isAdmin = perfilEfetivoId === 'admin'
@@ -507,8 +533,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       versaoTermosVigente: VERSAO_TERMOS_ATUAL,
       aceitarTermos,
       reverificarTermos,
+      perfilReal,
       perfilEfetivoId,
       perfilSimuladoAtivo,
+      canSimularPerfis,
+      isAdminReal,
       setPerfilSimulado,
       isAdmin,
       isTecnicoManutencao,
@@ -560,8 +589,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       hasAnyUser,
       checkHasAnyUser,
       refreshProfile,
+      perfilReal,
       perfilEfetivoId,
       perfilSimuladoAtivo,
+      canSimularPerfis,
+      isAdminReal,
       setPerfilSimulado,
       termosAceitos,
       termosAceitosEm,
