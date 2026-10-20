@@ -178,11 +178,11 @@ export function ModalTecnicoPerfil({ aberto, onClose, onSalvo, tecnico }: ModalT
     <Dialog open={aberto} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-altgruas-blue text-lg">
-            <User className="w-5 h-5 text-altgruas-orange" />
+          <DialogTitle className="flex items-center gap-2 text-[#002B49] text-lg font-bold">
+            <User className="w-5 h-5 text-[#EA6A1E]" />
             {tecnico ? 'Editar Pasta do Profissional' : 'Novo Técnico / Operador'}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-slate-600 text-xs">
             Biblioteca e prontuário de habilitações do profissional (NR-18, NR-35, ASO, NR-11, etc).
           </DialogDescription>
         </DialogHeader>
@@ -191,7 +191,7 @@ export function ModalTecnicoPerfil({ aberto, onClose, onSalvo, tecnico }: ModalT
           {/* Foto e Dados Básicos */}
           <div className="flex flex-col sm:flex-row gap-4 items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
             <div className="relative group">
-              <Avatar className="w-20 h-20 border-2 border-altgruas-blue shadow-sm">
+              <Avatar className="w-20 h-20 border-2 border-[#002B49] shadow-sm">
                 <AvatarImage src={fotoUrl} alt={nomeCompleto} />
                 <AvatarFallback className="bg-slate-200 text-slate-700 font-bold text-lg">
                   {nomeCompleto ? nomeCompleto.substring(0, 2).toUpperCase() : 'TC'}
@@ -320,8 +320,8 @@ export function ModalTecnicoPerfil({ aberto, onClose, onSalvo, tecnico }: ModalT
           <div className="border border-slate-200 rounded-lg p-3 space-y-3 bg-white">
             <div className="flex items-center justify-between border-b pb-2">
               <div className="flex items-center gap-2">
-                <Award className="w-5 h-5 text-altgruas-orange" />
-                <h4 className="font-semibold text-sm text-slate-800">
+                <Award className="w-5 h-5 text-[#EA6A1E]" />
+                <h4 className="font-bold text-sm text-slate-800">
                   Pasta de Certificados & Habilitações ({certificados.length})
                 </h4>
               </div>
@@ -488,7 +488,7 @@ export function ModalTecnicoPerfil({ aberto, onClose, onSalvo, tecnico }: ModalT
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8 text-xs border-altgruas-orange text-altgruas-orange hover:bg-orange-50 font-semibold"
+                  className="h-8 text-xs border-[#EA6A1E] text-[#EA6A1E] hover:bg-orange-50 font-bold"
                   onClick={handleAdicionarCertificado}
                   disabled={adicionandoCert || !novoCertArquivo}
                 >
@@ -514,7 +514,7 @@ export function ModalTecnicoPerfil({ aberto, onClose, onSalvo, tecnico }: ModalT
             </Button>
             <Button
               type="submit"
-              className="bg-altgruas-blue hover:bg-altgruas-blue/90 text-white font-semibold"
+              className="bg-[#002B49] hover:bg-[#072433] text-white font-bold"
               disabled={salvando}
             >
               {salvando ? (

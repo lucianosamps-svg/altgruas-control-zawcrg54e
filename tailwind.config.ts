@@ -81,6 +81,14 @@ export default {
           4: 'hsl(var(--chart-4))',
           5: 'hsl(var(--chart-5))',
         },
+        'altgruas-blue': '#002B49',
+        'altgruas-orange': '#EA6A1E',
+        altgruas: {
+          blue: '#002B49',
+          orange: '#EA6A1E',
+          navy: '#002B49',
+          dark: '#001D33',
+        },
         brand: {
           blue: '#004A99',
           primary: '#004A99',

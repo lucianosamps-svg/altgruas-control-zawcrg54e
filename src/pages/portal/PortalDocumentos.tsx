@@ -238,20 +238,22 @@ export function PortalDocumentos() {
   return (
     <div className="space-y-6 animate-fade-in pb-12">
       {/* HEADER DA ÁREA DA CONSTRUTORA */}
-      <div className="bg-[#004A99] rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#002B49] rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-[#001D33] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold uppercase tracking-wider">
-            <Building2 className="w-3.5 h-3.5 text-[#F48024]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold uppercase tracking-wider border border-white/20">
+            <Building2 className="w-3.5 h-3.5 text-[#EA6A1E]" />
             Área da Construtora Cliente
           </div>
-          <h2 className="text-2xl font-black tracking-tight">CENTRAL DE DOCUMENTOS & FECHAMENTO</h2>
-          <p className="text-xs md:text-sm text-white/80">
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+            CENTRAL DE DOCUMENTOS & FECHAMENTO
+          </h2>
+          <p className="text-xs md:text-sm text-white/85">
             {construtoraUsuario?.nome || 'Sua Empresa'} · Pacotes de liberação de obra, certidões da
             AltGruas e habilitações da equipe técnica.
           </p>
         </div>
 
-        <div className="bg-emerald-500/20 border border-emerald-400/40 px-3.5 py-2 rounded-xl text-emerald-100 text-xs font-bold flex items-center gap-2">
+        <div className="bg-emerald-500/25 border border-emerald-400/50 px-3.5 py-2 rounded-xl text-emerald-100 text-xs font-bold flex items-center gap-2 shadow-sm">
           <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
           <span>Contrato Ativo · Acesso Liberado</span>
         </div>
@@ -275,7 +277,7 @@ export function PortalDocumentos() {
             value="pacotes"
             className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
           >
-            <Package className="w-3.5 h-3.5 mr-1.5 text-altgruas-orange" />
+            <Package className="w-3.5 h-3.5 mr-1.5 text-[#EA6A1E]" />
             Pacotes de Fechamento de Obra ({meusPacotes.length})
           </TabsTrigger>
 
@@ -331,7 +333,7 @@ export function PortalDocumentos() {
                     <div className="flex items-center justify-between gap-2">
                       <Badge
                         variant="outline"
-                        className="font-mono text-xs text-altgruas-blue border-altgruas-blue"
+                        className="font-mono text-xs text-[#002B49] border-[#002B49]/40 bg-blue-50/60 font-bold"
                       >
                         {pacote.codigo}
                       </Badge>
@@ -353,7 +355,7 @@ export function PortalDocumentos() {
                     <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 space-y-1 text-[11px]">
                       <div className="flex justify-between">
                         <span className="text-slate-500">Versão:</span>
-                        <span className="font-bold text-altgruas-blue font-mono">
+                        <span className="font-bold text-[#002B49] font-mono">
                           v{pacote.versaoPacote}
                         </span>
                       </div>
@@ -374,10 +376,10 @@ export function PortalDocumentos() {
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                       <Button
                         size="sm"
-                        className="w-full bg-altgruas-blue hover:bg-altgruas-blue/90 text-white font-semibold text-xs h-8"
+                        className="w-full bg-[#002B49] hover:bg-[#072433] text-white font-bold text-xs h-8 shadow-sm"
                         onClick={() => handleAcessarPacote(pacote)}
                       >
-                        <Printer className="w-3.5 h-3.5 mr-1.5" />
+                        <Printer className="w-3.5 h-3.5 mr-1.5 text-[#EA6A1E]" />
                         Abrir Dossiê Consolidado (PDF)
                       </Button>
 
@@ -541,7 +543,7 @@ export function PortalDocumentos() {
                         {doc.categoria}
                       </Badge>
                       <div className="flex items-center gap-1">
-                        <span className="font-mono text-[10px] text-altgruas-blue font-bold">
+                        <span className="font-mono text-[10px] text-[#002B49] font-bold">
                           v{doc.versao || 1}
                         </span>
                         <Badge

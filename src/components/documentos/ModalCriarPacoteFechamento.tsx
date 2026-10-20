@@ -254,11 +254,11 @@ export function ModalCriarPacoteFechamento({
     <Dialog open={aberto} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-3xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-altgruas-blue text-lg">
-            <Package className="w-5 h-5 text-altgruas-orange" />
+          <DialogTitle className="flex items-center gap-2 text-[#002B49] text-lg font-bold">
+            <Package className="w-5 h-5 text-[#EA6A1E]" />
             Novo Pacote de Fechamento de Contrato & Liberação de Obra
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-slate-600 text-xs">
             Monte o conjunto oficial contendo documentos da empresa + certificados dos técnicos que
             atuarão na obra, pronto para envio ao cliente.
           </DialogDescription>
@@ -363,7 +363,7 @@ export function ModalCriarPacoteFechamento({
           <div className="border border-slate-200 rounded-lg p-3 space-y-2 bg-white">
             <div className="flex items-center justify-between pb-1 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-altgruas-blue" />
+                <FileText className="w-4 h-4 text-[#002B49]" />
                 <span className="font-semibold text-xs text-slate-800">
                   1. Documentos Corporativos da AltGruas ({docsSelecionados.length} de{' '}
                   {docsAtuais.length} selecionados)
@@ -373,7 +373,7 @@ export function ModalCriarPacoteFechamento({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 text-xs text-altgruas-blue"
+                className="h-7 text-xs text-[#002B49] font-semibold"
                 onClick={() => {
                   if (docsSelecionados.length === docsAtuais.length) setDocsSelecionados([])
                   else setDocsSelecionados(docsAtuais.map((d) => d.id))
@@ -401,7 +401,7 @@ export function ModalCriarPacoteFechamento({
                       onClick={() => toggleDoc(doc.id)}
                       className={`flex items-start gap-2.5 p-2 rounded border cursor-pointer transition-colors text-xs ${
                         check
-                          ? 'border-altgruas-blue/60 bg-blue-50/50'
+                          ? 'border-[#002B49]/60 bg-blue-50/50'
                           : 'border-slate-200 hover:border-slate-300 bg-white'
                       }`}
                     >
@@ -413,7 +413,9 @@ export function ModalCriarPacoteFechamento({
                       <div className="flex-1 min-w-0">
                         <div className="font-medium text-slate-800 truncate">{doc.nome}</div>
                         <div className="flex items-center gap-1.5 text-[10px] text-slate-500 mt-0.5">
-                          <span className="font-mono text-altgruas-blue">v{doc.versao || 1}</span>
+                          <span className="font-mono text-[#002B49] font-bold">
+                            v{doc.versao || 1}
+                          </span>
                           <span>•</span>
                           <span>{doc.categoria}</span>
                           <span>•</span>
@@ -446,7 +448,7 @@ export function ModalCriarPacoteFechamento({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 text-xs text-altgruas-blue"
+                className="h-7 text-xs text-[#002B49] font-semibold"
                 onClick={handleSelecionarTodosTecs}
               >
                 {tecsSelecionados.length === tecnicos.length
@@ -518,7 +520,7 @@ export function ModalCriarPacoteFechamento({
             </Button>
             <Button
               type="submit"
-              className="bg-altgruas-blue hover:bg-altgruas-blue/90 text-white font-semibold"
+              className="bg-[#002B49] hover:bg-[#072433] text-white font-bold"
               disabled={salvando}
             >
               {salvando ? (

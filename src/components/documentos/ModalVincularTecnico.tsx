@@ -122,11 +122,11 @@ export function ModalVincularTecnico({
     <Dialog open={aberto} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-altgruas-blue text-lg">
-            <UserPlus className="w-5 h-5 text-altgruas-orange" />
+          <DialogTitle className="flex items-center gap-2 text-[#002B49] text-lg font-bold">
+            <UserPlus className="w-5 h-5 text-[#EA6A1E]" />
             Escalar Técnico em Obra / Contrato
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-slate-600 text-xs">
             Defina o profissional habilitado e a obra onde irá atuar. O sistema valida os
             certificados obrigatórios.
           </DialogDescription>
@@ -247,7 +247,7 @@ export function ModalVincularTecnico({
             </Button>
             <Button
               type="submit"
-              className="bg-altgruas-blue hover:bg-altgruas-blue/90 text-white font-semibold"
+              className="bg-[#002B49] hover:bg-[#072433] text-white font-bold"
               disabled={salvando}
             >
               {salvando ? (
