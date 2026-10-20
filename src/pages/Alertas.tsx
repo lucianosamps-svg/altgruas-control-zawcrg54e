@@ -22,6 +22,12 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { GravidadeAlerta, TipoAlerta, Evento } from '@/types/prontuario'
 import { enfileirarEventoOffline, sincronizarFilaOffline } from '@/services/offlineSyncService'
+import {
+  carregarDocumentosEmpresa,
+  carregarTecnicosPerfis,
+  calcularAlertasVencimento,
+} from '@/services/documentosContratosService'
+import { AlertaVencimentoItem } from '@/types/documentosContratos'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -59,6 +65,25 @@ export default function Alertas() {
   // Estado para teste de simulação de conciliação de conflito offline
   const [simulandoConflito, setSimulandoConflito] = useState(false)
   const [logSimulacao, setLogSimulacao] = useState<string | null>(null)
+
+  // Alertas integrados da Central de Documentos (Documentos Corporativos + Certificados dos Técnicos)
+  const [alertasCentralDocs, setAlertasCentralDocs] = useState<AlertaVencimentoItem[]>([])
+
+  React.useEffect(() => {
+    async function carregarDocsAlertas() {
+      try {
+        const [docsData, tecsData] = await Promise.all([
+          carregarDocumentosEmpresa(true),
+          carregarTecnicosPerfis(),
+        ])
+        const calculados = calcularAlertasVencimento(docsData, tecsData)
+        setAlertasCentralDocs(calculados)
+      } catch (err) {
+        console.warn('Erro ao carregar alertas de documentos corporativos:', err)
+      }
+    }
+    carregarDocsAlertas()
+  }, [])
 
   // Filtros
   const [filtroTipo, setFiltroTipo] = useState<string>('todos')
@@ -246,6 +271,91 @@ export default function Alertas() {
           )}
         </div>
       </div>
+
+      {/* SEÇÃO INTEGRADA: ALERTAS DA CENTRAL DE DOCUMENTOS (EMPRESA + TÉCNICOS) */}
+      {alertasCentralDocs.length > 0 && (
+        <div className="bg-amber-50/60 border border-amber-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/60 pb-3">
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-xl bg-amber-500/10 text-amber-800">
+                <AlertTriangle className="w-5 h-5 text-amber-600" />
+              </div>
+              <div>
+                <h3 className="font-bold text-sm text-slate-900">
+                  Alertas da Central de Documentos & Certificados ({alertasCentralDocs.length})
+                </h3>
+                <p className="text-xs text-slate-600">
+                  Vencimento preventivo de CREA, ART, PCMSO, seguro e NRs dos técnicos.
+                </p>
+              </div>
+            </div>
+
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => navigate('/documentos-contratos')}
+              className="text-xs font-semibold text-altgruas-blue border-altgruas-blue/30 hover:bg-white"
+            >
+              Abrir Central de Documentos &rarr;
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {alertasCentralDocs.map((item) => {
+              const vencido = item.gravidade === 'vencido'
+              const critico = item.gravidade === 'critico'
+
+              return (
+                <div
+                  key={item.id}
+                  className={`p-3 rounded-xl border text-xs flex items-start justify-between gap-2 bg-white ${
+                    vencido ? 'border-red-300' : critico ? 'border-amber-300' : 'border-slate-200'
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-bold text-slate-900 truncate block">{item.titulo}</span>
+                      <Badge
+                        className={`text-[9px] px-1.5 py-0 h-4 ${
+                          vencido
+                            ? 'bg-red-600 text-white'
+                            : critico
+                              ? 'bg-amber-600 text-white'
+                              : 'bg-slate-200 text-slate-800'
+                        }`}
+                      >
+                        {vencido ? 'VENCIDO' : `Vence em ${item.diasParaVencer}d`}
+                      </Badge>
+                    </div>
+
+                    <div className="text-[11px] text-slate-500 mt-1">
+                      <span className="font-medium text-altgruas-blue">{item.referenciaNome}</span>{' '}
+                      · {item.categoriaOuCurso}
+                    </div>
+
+                    <div className="text-[10px] text-slate-400 mt-0.5">
+                      Vencimento: {new Date(item.dataVencimento).toLocaleDateString('pt-BR')}
+                    </div>
+                  </div>
+
+                  {item.arquivoUrl && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 text-xs text-altgruas-blue px-2"
+                      asChild
+                    >
+                      <a href={item.arquivoUrl} target="_blank" rel="noopener noreferrer">
+                        Ver
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* COLUNA ESQUERDA: LISTA DE ALERTAS (Col 8) */}

@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogFooter,
+  DialogDescription,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,228 +17,247 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Loader2 } from 'lucide-react'
-import { VinculoTecnicoObra, TecnicoPerfil, Contrato } from '@/types/documentosContratos'
-import { Obra, Construtora } from '@/types/prontuario'
-import { salvarVinculoTecnicoObra } from '@/services/documentosContratosService'
-import { toast } from 'sonner'
+import { TecnicoPerfil, VinculoTecnicoObra } from '@/types/documentosContratos'
+import {
+  validarEscalacaoTecnico,
+  salvarVinculoTecnicoObra,
+} from '@/services/documentosContratosService'
+import { UserPlus, AlertTriangle, ShieldCheck, Loader2 } from 'lucide-react'
 
 interface ModalVincularTecnicoProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  aberto: boolean
+  onClose: () => void
   onSalvo: (vinculo: VinculoTecnicoObra) => void
   tecnicos: TecnicoPerfil[]
-  obras: Obra[]
-  contratos: Contrato[]
-  construtoras: Construtora[]
+  obras: { id: string; nome: string; construtoraId?: string }[]
+  construtoras: { id: string; nome: string }[]
+  contratos: { id: string; numeroContrato: string; construtoraId: string }[]
 }
 
 export function ModalVincularTecnico({
-  open,
-  onOpenChange,
+  aberto,
+  onClose,
   onSalvo,
   tecnicos,
   obras,
-  contratos,
   construtoras,
+  contratos,
 }: ModalVincularTecnicoProps) {
-  const [salvando, setSalvando] = useState(false)
   const [tecnicoId, setTecnicoId] = useState('')
-  const [construtoraId, setConstrutoraId] = useState('')
   const [obraId, setObraId] = useState('')
+  const [construtoraId, setConstrutoraId] = useState('')
   const [contratoId, setContratoId] = useState('')
   const [funcaoDesignada, setFuncaoDesignada] = useState('')
   const [dataInicio, setDataInicio] = useState(new Date().toISOString().split('T')[0])
+  const [salvando, setSalvando] = useState(false)
 
-  useEffect(() => {
-    if (open) {
-      setTecnicoId(tecnicos[0]?.id || '')
-      setConstrutoraId(construtoras[0]?.id || '')
-      setObraId(obras[0]?.id || '')
-      setContratoId(contratos[0]?.id || '')
-      setFuncaoDesignada('Técnico Responsável pela Manutenção da Obra')
-      setDataInicio(new Date().toISOString().split('T')[0])
+  // Ao mudar técnico, preenche função padrão
+  const handleTecnicoChange = (id: string) => {
+    setTecnicoId(id)
+    const t = tecnicos.find((tec) => tec.id === id)
+    if (t) {
+      setFuncaoDesignada(t.funcao)
     }
-  }, [open, tecnicos, construtoras, obras, contratos])
+  }
 
-  // Filtra obras e contratos pela construtora selecionada
-  const obrasFiltradas = construtoraId
-    ? obras.filter((o) => o.construtoraId === construtoraId)
-    : obras
+  // Ao mudar obra, preenche construtora automaticamente
+  const handleObraChange = (oId: string) => {
+    setObraId(oId)
+    const o = obras.find((ob) => ob.id === oId)
+    if (o && o.construtoraId) {
+      setConstrutoraId(o.construtoraId)
+      const ct = contratos.find((c) => c.construtoraId === o.construtoraId)
+      if (ct) setContratoId(ct.id)
+    }
+  }
 
-  const contratosFiltrados = construtoraId
-    ? contratos.filter((c) => c.construtoraId === construtoraId)
-    : contratos
+  const tecnicoSelecionado = tecnicos.find((t) => t.id === tecnicoId)
+  const validacaoEscalacao = validarEscalacaoTecnico(tecnicoSelecionado)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!tecnicoId) {
-      toast.error('Selecione o técnico da AltGruas')
+      alert('Selecione o técnico para a escalação.')
       return
     }
-    if (!construtoraId) {
-      toast.error('Selecione a construtora cliente')
-      return
+
+    if (!validacaoEscalacao.apto) {
+      const confirma = confirm(
+        `ATENÇÃO: O técnico possui certificados obrigatórios VENCIDOS!\n\n${validacaoEscalacao.motivoBloqueio}\n\nDeseja registrar o vínculo mesmo assim com status "Bloqueado por Certificado Vencido"?`,
+      )
+      if (!confirma) return
     }
 
     setSalvando(true)
     try {
-      const { data, error } = await salvarVinculoTecnicoObra({
-        tecnicoId,
-        construtoraId,
-        obraId: obraId || null,
-        contratoId: contratoId || null,
-        funcaoDesignada: funcaoDesignada.trim(),
-        dataInicio,
-        ativo: true,
-      })
+      const { data, error } = await salvarVinculoTecnicoObra(
+        {
+          tecnicoId,
+          obraId: obraId || null,
+          construtoraId: construtoraId || null,
+          contratoId: contratoId || null,
+          funcaoDesignada: funcaoDesignada || tecnicoSelecionado?.funcao,
+          dataInicio,
+          ativo: true,
+        },
+        tecnicoSelecionado,
+      )
 
       if (error || !data) {
-        toast.error('Erro ao registrar vínculo de técnico')
-      } else {
-        toast.success('Técnico vinculado com sucesso! Visível para a construtora no Portal.')
-        onSalvo(data)
-        onOpenChange(false)
+        alert('Erro ao salvar vinculação do técnico.')
+        return
       }
-    } catch (err: any) {
-      toast.error(err?.message || 'Erro inesperado')
+
+      onSalvo(data)
+      onClose()
+    } catch (err) {
+      console.error('Falha ao vincular técnico:', err)
+      alert('Erro ao vincular técnico.')
     } finally {
       setSalvando(false)
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg bg-white p-6 rounded-2xl">
+    <Dialog open={aberto} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-xl font-black text-[#004A99] tracking-tight">
-            Vincular Técnico à Obra / Contrato
+          <DialogTitle className="flex items-center gap-2 text-altgruas-blue text-lg">
+            <UserPlus className="w-5 h-5 text-altgruas-orange" />
+            Escalar Técnico em Obra / Contrato
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500">
-            Designa o técnico para uma obra ou construtora específica. Apenas técnicos vinculados a
-            contratos ativos ficam visíveis no portal do cliente.
+          <DialogDescription>
+            Defina o profissional habilitado e a obra onde irá atuar. O sistema valida os
+            certificados obrigatórios.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-2">
-          <div className="space-y-1">
-            <Label className="text-xs font-bold text-slate-700">Técnico AltGruas *</Label>
-            <Select value={tecnicoId} onValueChange={setTecnicoId}>
-              <SelectTrigger className="h-10 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+          {/* Técnico */}
+          <div className="space-y-1.5">
+            <Label htmlFor="tecnico">Profissional Habilitado *</Label>
+            <Select value={tecnicoId} onValueChange={handleTecnicoChange} required>
+              <SelectTrigger id="tecnico">
                 <SelectValue placeholder="Selecione o técnico" />
               </SelectTrigger>
-              <SelectContent>
-                {tecnicos.map((t) => (
-                  <SelectItem key={t.id} value={t.id} className="text-xs">
-                    {t.nomeCompleto} — {t.funcao}
-                  </SelectItem>
-                ))}
+              <SelectContent className="max-h-60">
+                {tecnicos.map((t) => {
+                  const val = validarEscalacaoTecnico(t)
+                  return (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.nomeCompleto} - {t.funcao} {!val.apto ? '⚠️ (Cert. Vencido)' : '✓ (Apto)'}
+                    </SelectItem>
+                  )
+                })}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="space-y-1">
-            <Label className="text-xs font-bold text-slate-700">Construtora Cliente *</Label>
-            <Select
-              value={construtoraId}
-              onValueChange={(val) => {
-                setConstrutoraId(val)
-                const novasObras = obras.filter((o) => o.construtoraId === val)
-                if (novasObras.length > 0) setObraId(novasObras[0].id)
-                else setObraId('')
-              }}
+          {/* Destaque da Validação de Escalação */}
+          {tecnicoSelecionado && (
+            <div
+              className={`p-3 rounded-lg border text-xs ${
+                !validacaoEscalacao.apto
+                  ? 'bg-red-50 border-red-300 text-red-900'
+                  : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+              }`}
             >
-              <SelectTrigger className="h-10 text-xs">
-                <SelectValue placeholder="Selecione a construtora" />
+              <div className="flex items-center gap-2 font-bold mb-1">
+                {!validacaoEscalacao.apto ? (
+                  <>
+                    <AlertTriangle className="w-4 h-4 text-red-600" />
+                    <span>ESCALAÇÃO BLOQUEADA / EM ALERTA</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    <span>PROFISSIONAL APTO PARA ESCALAÇÃO</span>
+                  </>
+                )}
+              </div>
+              <p>
+                {!validacaoEscalacao.apto
+                  ? validacaoEscalacao.motivoBloqueio
+                  : `Todos os certificados obrigatórios do técnico estão vigentes (${tecnicoSelecionado.certificados?.length || 0} certificados cadastrados).`}
+              </p>
+            </div>
+          )}
+
+          {/* Obra */}
+          <div className="space-y-1.5">
+            <Label htmlFor="obra">Obra / Canteiro *</Label>
+            <Select value={obraId} onValueChange={handleObraChange}>
+              <SelectTrigger id="obra">
+                <SelectValue placeholder="Selecione a obra" />
               </SelectTrigger>
-              <SelectContent>
-                {construtoras.map((c) => (
-                  <SelectItem key={c.id} value={c.id} className="text-xs">
-                    {c.nome}
+              <SelectContent className="max-h-60">
+                {obras.map((ob) => (
+                  <SelectItem key={ob.id} value={ob.id}>
+                    {ob.nome}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs font-bold text-slate-700">Obra Designada</Label>
-              <Select value={obraId} onValueChange={setObraId}>
-                <SelectTrigger className="h-10 text-xs">
-                  <SelectValue placeholder="Selecione a obra" />
+          {/* Construtora e Função */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="construtora">Construtora</Label>
+              <Select value={construtoraId} onValueChange={setConstrutoraId}>
+                <SelectTrigger id="construtora">
+                  <SelectValue placeholder="Cliente" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="" className="text-xs text-slate-500">
-                    Todas as obras da construtora
-                  </SelectItem>
-                  {obrasFiltradas.map((o) => (
-                    <SelectItem key={o.id} value={o.id} className="text-xs">
-                      {o.nome}
+                <SelectContent className="max-h-60">
+                  {construtoras.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.nome}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs font-bold text-slate-700">Contrato Vinculado</Label>
-              <Select value={contratoId} onValueChange={setContratoId}>
-                <SelectTrigger className="h-10 text-xs">
-                  <SelectValue placeholder="Selecione o contrato" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="" className="text-xs text-slate-500">
-                    Sem contrato específico
-                  </SelectItem>
-                  {contratosFiltrados.map((c) => (
-                    <SelectItem key={c.id} value={c.id} className="text-xs">
-                      {c.numeroContrato} - {c.titulo}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="space-y-1.5">
+              <Label htmlFor="funcaoDesignada">Função na Obra</Label>
+              <Input
+                id="funcaoDesignada"
+                value={funcaoDesignada}
+                onChange={(e) => setFuncaoDesignada(e.target.value)}
+                placeholder="Ex: Operador Grua"
+              />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <Label className="text-xs font-bold text-slate-700">Função Designada na Obra</Label>
+          {/* Data de Início */}
+          <div className="space-y-1.5">
+            <Label htmlFor="dataInicio">Data de Início da Atuação *</Label>
             <Input
-              value={funcaoDesignada}
-              onChange={(e) => setFuncaoDesignada(e.target.value)}
-              placeholder="Ex: Operador Titular / Mecânico Responsável"
-              className="h-10 text-xs"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <Label className="text-xs font-bold text-slate-700">Data de Início da Atuação *</Label>
-            <Input
+              id="dataInicio"
               type="date"
               value={dataInicio}
               onChange={(e) => setDataInicio(e.target.value)}
-              className="h-10 text-xs"
               required
             />
           </div>
 
-          <DialogFooter className="pt-2 gap-2 sm:gap-0">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={salvando}
-              onClick={() => onOpenChange(false)}
-              className="text-xs"
-            >
+          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+            <Button type="button" variant="outline" onClick={onClose} disabled={salvando}>
               Cancelar
             </Button>
             <Button
               type="submit"
+              className="bg-altgruas-blue hover:bg-altgruas-blue/90 text-white font-semibold"
               disabled={salvando}
-              className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs"
             >
-              {salvando && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
-              Confirmar Vínculo
+              {salvando ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Salvando Escalação...
+                </>
+              ) : (
+                'Confirmar Escalação'
+              )}
             </Button>
           </DialogFooter>
         </form>

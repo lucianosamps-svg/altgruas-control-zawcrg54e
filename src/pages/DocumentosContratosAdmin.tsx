@@ -1,98 +1,111 @@
-import React, { useState, useEffect, useMemo } from 'react'
-import {
-  FileText,
-  Users,
-  FileCheck,
-  Bell,
-  Eye,
-  Download,
-  Plus,
-  Search,
-  Filter,
-  Calendar,
-  AlertTriangle,
-  Building2,
-  Trash2,
-  Edit2,
-  ExternalLink,
-  ShieldCheck,
-  TrendingUp,
-  Clock,
-  Layers,
-  CheckCircle2,
-  AlertCircle,
-  Link as LinkIcon,
-  Mail,
-  Loader2,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { useApp } from '@/context/AppContext'
-import { useAuth } from '@/hooks/use-auth'
+import { useState, useEffect } from 'react'
 import {
   DocumentoEmpresa,
   TecnicoPerfil,
   Contrato,
   VinculoTecnicoObra,
   AuditoriaAcesso,
+  AlertaVencimentoItem,
+  PacoteFechamento,
+  EnvioDocumento,
   CATEGORIAS_DOCUMENTOS_EMPRESA,
-  CategoriaDocumentoEmpresa,
-  FUNCOES_TECNICO,
 } from '@/types/documentosContratos'
 import {
   carregarDocumentosEmpresa,
-  carregarTecnicosPerfis,
-  carregarContratos,
-  carregarVinculosTecnicosObras,
-  carregarAuditoriaAcessos,
+  salvarDocumentoEmpresa,
   excluirDocumentoEmpresa,
+  carregarTecnicosPerfis,
+  salvarTecnicoPerfil,
   excluirTecnicoPerfil,
+  carregarContratos,
+  salvarContrato,
   excluirContrato,
+  carregarVinculosTecnicosObras,
   excluirVinculoTecnicoObra,
+  carregarAuditoriaAcessos,
   calcularAlertasVencimento,
   gerarResumoSemanal,
+  carregarPacotesFechamento,
+  carregarEnviosDocumentos,
+  excluirPacoteFechamento,
+  validarEscalacaoTecnico,
   registrarAuditoriaAcesso,
 } from '@/services/documentosContratosService'
+import { carregarConstrutoras, carregarObras } from '@/services/prontuarioService'
+import { useAuth } from '@/hooks/use-auth'
 import { ModalUploadDocumentoEmpresa } from '@/components/documentos/ModalUploadDocumentoEmpresa'
 import { ModalTecnicoPerfil } from '@/components/documentos/ModalTecnicoPerfil'
 import { ModalContrato } from '@/components/documentos/ModalContrato'
 import { ModalVincularTecnico } from '@/components/documentos/ModalVincularTecnico'
-import { toast } from 'sonner'
+import { ModalCriarPacoteFechamento } from '@/components/documentos/ModalCriarPacoteFechamento'
+import { ModalRegistrarEnvio } from '@/components/documentos/ModalRegistrarEnvio'
+import {
+  imprimirOuSalvarDossiePacote,
+  baixarManifestoPacote,
+} from '@/services/pacotesExportService'
 
-export default function DocumentosContratosAdmin() {
-  const { construtoras, obras } = useApp()
-  const { profile, user, isAdmin } = useAuth()
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import {
+  FileText,
+  Users,
+  Briefcase,
+  AlertTriangle,
+  History,
+  Download,
+  Plus,
+  Search,
+  Filter,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  ShieldAlert,
+  Send,
+  Package,
+  Printer,
+  Archive,
+  RefreshCw,
+  FolderOpen,
+  UserCheck,
+  Building2,
+  FileCheck2,
+} from 'lucide-react'
+
+export function DocumentosContratosAdmin() {
+  const { user, profile, isAdmin, canManageFleet } = useAuth()
 
   // Estados principais
-  const [carregando, setCarregando] = useState(true)
   const [documentos, setDocumentos] = useState<DocumentoEmpresa[]>([])
   const [tecnicos, setTecnicos] = useState<TecnicoPerfil[]>([])
   const [contratos, setContratos] = useState<Contrato[]>([])
   const [vinculos, setVinculos] = useState<VinculoTecnicoObra[]>([])
   const [auditorias, setAuditorias] = useState<AuditoriaAcesso[]>([])
+  const [pacotes, setPacotes] = useState<PacoteFechamento[]>([])
+  const [envios, setEnvios] = useState<EnvioDocumento[]>([])
+  const [alertas, setAlertas] = useState<AlertaVencimentoItem[]>([])
 
-  // Filtros
-  const [abaAtiva, setAbaAtiva] = useState('documentos')
-  const [busca, setBusca] = useState('')
-  const [filtroCategoriaDoc, setFiltroCategoriaDoc] = useState<string>('todas')
-  const [filtroFuncaoTec, setFiltroFuncaoTec] = useState<string>('todas')
-  const [filtroStatusContrato, setFiltroStatusContrato] = useState<string>('todos')
-  const [filtroConstrutoraAuditoria, setFiltroConstrutoraAuditoria] = useState<string>('todas')
-  const [filtroAcaoAuditoria, setFiltroAcaoAuditoria] = useState<string>('todas')
+  const [construtoras, setConstrutoras] = useState<{ id: string; nome: string }[]>([])
+  const [obras, setObras] = useState<{ id: string; nome: string; construtoraId?: string }[]>([])
 
-  // Modais de Criação / Edição
+  const [carregando, setCarregando] = useState(true)
+
+  // Filtros de busca
+  const [buscaDoc, setBuscaDoc] = useState('')
+  const [categoriaDocFiltro, setCategoriaDocFiltro] = useState<string>('todas')
+  const [apenasVersoesAtuais, setApenasVersoesAtuais] = useState(true)
+
+  const [buscaTec, setBuscaTec] = useState('')
+  const [funcaoTecFiltro, setFuncaoTecFiltro] = useState<string>('todas')
+
+  const [buscaPacote, setBuscaPacote] = useState('')
+
+  // Modais
   const [modalUploadDocAberto, setModalUploadDocAberto] = useState(false)
-  const [docEditando, setDocEditando] = useState<DocumentoEmpresa | null>(null)
+  const [docSubstituindo, setDocSubstituindo] = useState<DocumentoEmpresa | null>(null)
 
   const [modalTecnicoAberto, setModalTecnicoAberto] = useState(false)
   const [tecnicoEditando, setTecnicoEditando] = useState<TecnicoPerfil | null>(null)
@@ -100,545 +113,484 @@ export default function DocumentosContratosAdmin() {
   const [modalContratoAberto, setModalContratoAberto] = useState(false)
   const [contratoEditando, setContratoEditando] = useState<Contrato | null>(null)
 
-  const [modalVincularAberto, setModalVincularAberto] = useState(false)
+  const [modalVincularTecAberto, setModalVincularTecAberto] = useState(false)
 
-  // Carregamento inicial de todos os dados
-  const carregarTudo = async () => {
+  const [modalCriarPacoteAberto, setModalCriarPacoteAberto] = useState(false)
+  const [modalEnvioAberto, setModalEnvioAberto] = useState(false)
+  const [pacoteParaEnviar, setPacoteParaEnviar] = useState<PacoteFechamento | null>(null)
+
+  const podeGerenciar = isAdmin || canManageFleet
+
+  // Carregar dados
+  const carregarDadosCompletos = async () => {
     setCarregando(true)
     try {
-      const [docs, tecs, contrs, vincs, auds] = await Promise.all([
-        carregarDocumentosEmpresa(),
+      const [
+        docsData,
+        tecsData,
+        contratosData,
+        vinculosData,
+        auditoriasData,
+        pacotesData,
+        enviosData,
+        constData,
+        obrasData,
+      ] = await Promise.all([
+        carregarDocumentosEmpresa(false),
         carregarTecnicosPerfis(),
         carregarContratos(),
         carregarVinculosTecnicosObras(),
-        carregarAuditoriaAcessos(),
+        carregarAuditoriaAcessos({ diasAtras: 30 }),
+        carregarPacotesFechamento(),
+        carregarEnviosDocumentos(),
+        carregarConstrutoras(),
+        carregarObras(),
       ])
-      setDocumentos(docs)
-      setTecnicos(tecs)
-      setContratos(contrs)
-      setVinculos(vincs)
-      setAuditorias(auds)
+
+      setDocumentos(docsData)
+      setTecnicos(tecsData)
+      setContratos(contratosData)
+      setVinculos(vinculosData)
+      setAuditorias(auditoriasData)
+      setPacotes(pacotesData)
+      setEnvios(enviosData)
+      setConstrutoras(constData.map((c) => ({ id: c.id, nome: c.nome })))
+      setObras(obrasData.map((o) => ({ id: o.id, nome: o.nome, construtoraId: o.construtoraId })))
+
+      const alertasCalculados = calcularAlertasVencimento(docsData, tecsData)
+      setAlertas(alertasCalculados)
     } catch (err) {
-      console.error('Erro ao carregar módulo de documentos:', err)
-      toast.error('Erro ao sincronizar documentos com o banco de dados')
+      console.error('Erro ao carregar dados da Central de Documentos:', err)
     } finally {
       setCarregando(false)
     }
   }
 
   useEffect(() => {
-    carregarTudo()
+    carregarDadosCompletos()
   }, [])
 
-  // Alertas automáticos (60, 30 e 7 dias)
-  const alertasVencimento = useMemo(() => {
-    return calcularAlertasVencimento(documentos, tecnicos)
-  }, [documentos, tecnicos])
+  // Handlers para Documentos Corporativos
+  const handleNovoDoc = () => {
+    setDocSubstituindo(null)
+    setModalUploadDocAberto(true)
+  }
 
-  // Resumo semanal para o Administrador (últimos 7 dias)
-  const resumoSemanal = useMemo(() => {
-    return gerarResumoSemanal(auditorias)
-  }, [auditorias])
+  const handleSubstituirDoc = (doc: DocumentoEmpresa) => {
+    setDocSubstituindo(doc)
+    setModalUploadDocAberto(true)
+  }
 
-  // Ações de Download / Visualização com Auditoria
-  const handleAcessarDocumento = async (
-    docNome: string,
-    docId: string,
-    tipo: any,
-    url: string,
-    acao: 'visualizou' | 'baixou',
-  ) => {
+  const handleDocSalvo = async (doc: Partial<DocumentoEmpresa>, substituirId?: string) => {
+    await salvarDocumentoEmpresa(doc, substituirId)
+    await carregarDadosCompletos()
+  }
+
+  const handleExcluirDoc = async (id: string) => {
+    if (confirm('Tem certeza que deseja excluir este documento?')) {
+      await excluirDocumentoEmpresa(id)
+      await carregarDadosCompletos()
+    }
+  }
+
+  // Handlers para Técnicos
+  const handleNovoTecnico = () => {
+    setTecnicoEditando(null)
+    setModalTecnicoAberto(true)
+  }
+
+  const handleEditarTecnico = (tec: TecnicoPerfil) => {
+    setTecnicoEditando(tec)
+    setModalTecnicoAberto(true)
+  }
+
+  const handleTecnicoSalvo = async (tec: TecnicoPerfil) => {
+    await carregarDadosCompletos()
+  }
+
+  const handleExcluirTecnico = async (id: string) => {
+    if (confirm('Deseja excluir este técnico?')) {
+      await excluirTecnicoPerfil(id)
+      await carregarDadosCompletos()
+    }
+  }
+
+  // Handlers para Pacotes e Envios
+  const handleNovoPacote = () => {
+    setModalCriarPacoteAberto(true)
+  }
+
+  const handlePacoteSalvo = async (pacote: PacoteFechamento) => {
+    await carregarDadosCompletos()
+  }
+
+  const handleExcluirPacote = async (id: string) => {
+    if (confirm('Deseja excluir este pacote de fechamento?')) {
+      await excluirPacoteFechamento(id)
+      await carregarDadosCompletos()
+    }
+  }
+
+  const handleAbrirEnvio = (pacote: PacoteFechamento) => {
+    setPacoteParaEnviar(pacote)
+    setModalEnvioAberto(true)
+  }
+
+  const handleEnvioConcluido = async (envio: EnvioDocumento) => {
+    await carregarDadosCompletos()
+  }
+
+  // Downloads e Auditoria
+  const handleDownloadDoc = async (doc: DocumentoEmpresa) => {
     await registrarAuditoriaAcesso({
       usuarioId: user?.id,
-      usuarioNome: profile?.nome || 'Administrador AltGruas',
+      usuarioNome: profile?.nome || 'Usuário AltGruas',
       usuarioEmail: user?.email || '',
-      usuarioPapel: profile?.papel || 'admin',
-      construtoraId: null,
-      construtoraNome: 'AltGruas Equipamentos',
-      tipoDocumento: tipo,
-      documentoId: docId,
-      documentoNome: docNome,
-      acao,
+      usuarioPapel: profile?.papel || '',
+      tipoDocumento: 'documento_empresa',
+      documentoId: doc.id,
+      documentoNome: `${doc.nome} (v${doc.versao || 1})`,
+      acao: 'baixou',
     })
-
-    // Recarrega lista de auditoria após registrar
-    carregarAuditoriaAcessos().then(setAuditorias)
-
-    if (acao === 'baixou') {
-      toast.info(`Download registrado na auditoria: ${docNome}`)
-    }
-    window.open(url, '_blank')
+    window.open(doc.arquivoUrl, '_blank')
   }
 
-  // Exclusões com confirmação
-  const handleExcluirDoc = async (id: string, nome: string) => {
-    if (!confirm(`Tem certeza que deseja excluir o documento "${nome}"?`)) return
-    const ok = await excluirDocumentoEmpresa(id)
-    if (ok) {
-      setDocumentos((prev) => prev.filter((d) => d.id !== id))
-      toast.success('Documento excluído com sucesso!')
-    } else {
-      toast.error('Erro ao excluir documento')
-    }
-  }
+  // Resumo Semanal de Auditoria
+  const resumoSemanal = gerarResumoSemanal(auditorias)
 
-  const handleExcluirTecnico = async (id: string, nome: string) => {
-    if (!confirm(`Tem certeza que deseja remover o técnico "${nome}"?`)) return
-    const ok = await excluirTecnicoPerfil(id)
-    if (ok) {
-      setTecnicos((prev) => prev.filter((t) => t.id !== id))
-      toast.success('Técnico excluído!')
-    } else {
-      toast.error('Erro ao excluir técnico')
-    }
-  }
+  // Filtragem de Documentos
+  const documentosFiltrados = documentos.filter((d) => {
+    if (apenasVersoesAtuais && d.versaoAtual === false) return false
+    const matchBusca =
+      d.nome.toLowerCase().includes(buscaDoc.toLowerCase()) ||
+      d.categoria.toLowerCase().includes(buscaDoc.toLowerCase())
+    const matchCat = categoriaDocFiltro === 'todas' || d.categoria === categoriaDocFiltro
+    return matchBusca && matchCat
+  })
 
-  const handleExcluirContrato = async (id: string, numero: string) => {
-    if (!confirm(`Tem certeza que deseja excluir o contrato "${numero}"?`)) return
-    const ok = await excluirContrato(id)
-    if (ok) {
-      setContratos((prev) => prev.filter((c) => c.id !== id))
-      toast.success('Contrato excluído!')
-    } else {
-      toast.error('Erro ao excluir contrato')
-    }
-  }
+  // Filtragem de Técnicos
+  const tecnicosFiltrados = tecnicos.filter((t) => {
+    const matchBusca =
+      t.nomeCompleto.toLowerCase().includes(buscaTec.toLowerCase()) ||
+      t.funcao.toLowerCase().includes(buscaTec.toLowerCase())
+    const matchFuncao = funcaoTecFiltro === 'todas' || t.funcao === funcaoTecFiltro
+    return matchBusca && matchFuncao
+  })
 
-  const handleExcluirVinculo = async (id: string) => {
-    if (!confirm('Deseja desvincular o técnico desta obra?')) return
-    const ok = await excluirVinculoTecnicoObra(id)
-    if (ok) {
-      setVinculos((prev) => prev.filter((v) => v.id !== id))
-      toast.success('Vínculo removido!')
-    } else {
-      toast.error('Erro ao remover vínculo')
-    }
-  }
-
-  // Filtros aplicados
-  const documentosFiltrados = useMemo(() => {
-    return documentos.filter((d) => {
-      const bateTexto =
-        d.nome.toLowerCase().includes(busca.toLowerCase()) ||
-        d.categoria.toLowerCase().includes(busca.toLowerCase()) ||
-        (d.descricao && d.descricao.toLowerCase().includes(busca.toLowerCase()))
-      const bateCat = filtroCategoriaDoc === 'todas' || d.categoria === filtroCategoriaDoc
-      return bateTexto && bateCat
-    })
-  }, [documentos, busca, filtroCategoriaDoc])
-
-  const tecnicosFiltrados = useMemo(() => {
-    return tecnicos.filter((t) => {
-      const bateTexto =
-        t.nomeCompleto.toLowerCase().includes(busca.toLowerCase()) ||
-        t.funcao.toLowerCase().includes(busca.toLowerCase()) ||
-        t.experienciaTempo.toLowerCase().includes(busca.toLowerCase())
-      const bateFuncao = filtroFuncaoTec === 'todas' || t.funcao === filtroFuncaoTec
-      return bateTexto && bateFuncao
-    })
-  }, [tecnicos, busca, filtroFuncaoTec])
-
-  const contratosFiltrados = useMemo(() => {
-    return contratos.filter((c) => {
-      const bateTexto =
-        c.numeroContrato.toLowerCase().includes(busca.toLowerCase()) ||
-        c.titulo.toLowerCase().includes(busca.toLowerCase()) ||
-        (c.construtoraNome && c.construtoraNome.toLowerCase().includes(busca.toLowerCase()))
-      const bateStatus = filtroStatusContrato === 'todos' || c.status === filtroStatusContrato
-      return bateTexto && bateStatus
-    })
-  }, [contratos, busca, filtroStatusContrato])
-
-  const auditoriasFiltradas = useMemo(() => {
-    return auditorias.filter((a) => {
-      const bateConstrutora =
-        filtroConstrutoraAuditoria === 'todas' || a.construtoraId === filtroConstrutoraAuditoria
-      const bateAcao = filtroAcaoAuditoria === 'todas' || a.acao === filtroAcaoAuditoria
-      const bateTexto =
-        a.documentoNome.toLowerCase().includes(busca.toLowerCase()) ||
-        a.usuarioNome.toLowerCase().includes(busca.toLowerCase()) ||
-        a.usuarioEmail.toLowerCase().includes(busca.toLowerCase()) ||
-        a.construtoraNome.toLowerCase().includes(busca.toLowerCase())
-      return bateConstrutora && bateAcao && bateTexto
-    })
-  }, [auditorias, filtroConstrutoraAuditoria, filtroAcaoAuditoria, busca])
+  // Filtragem de Pacotes
+  const pacotesFiltrados = pacotes.filter((p) => {
+    const termo = buscaPacote.toLowerCase()
+    return (
+      p.titulo.toLowerCase().includes(termo) ||
+      p.codigo.toLowerCase().includes(termo) ||
+      (p.construtoraNome && p.construtoraNome.toLowerCase().includes(termo)) ||
+      (p.obraNome && p.obraNome.toLowerCase().includes(termo))
+    )
+  })
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* HEADER DO MÓDULO */}
-      <div className="bg-[#004A99] rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold tracking-wide uppercase">
-            <FileCheck className="w-3.5 h-3.5 text-[#F48024]" />
-            Módulo Corporativo
-          </div>
-          <h2 className="text-2xl font-black tracking-tight">DOCUMENTOS & CONTRATOS ALTGRUAS</h2>
-          <p className="text-xs md:text-sm text-white/80 max-w-2xl">
-            Repositório corporativo de certidões, fichas completas de técnicos capacitados e
-            contratos vigentes por construtora parceira. Elimina envios repetitivos por WhatsApp ou
-            e-mail.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <Button
-            onClick={() => {
-              setDocEditando(null)
-              setModalUploadDocAberto(true)
-            }}
-            className="bg-[#F48024] hover:bg-[#DD5D12] text-white font-bold text-xs shadow-md"
-          >
-            <Plus className="w-4 h-4 mr-1.5" /> Upload Documento
-          </Button>
-
-          <Button
-            onClick={() => {
-              setTecnicoEditando(null)
-              setModalTecnicoAberto(true)
-            }}
-            variant="outline"
-            className="bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold text-xs shadow-md"
-          >
-            <Plus className="w-4 h-4 mr-1.5" /> Novo Técnico
-          </Button>
-
-          <Button
-            onClick={() => {
-              setContratoEditando(null)
-              setModalContratoAberto(true)
-            }}
-            variant="outline"
-            className="bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold text-xs shadow-md"
-          >
-            <Plus className="w-4 h-4 mr-1.5" /> Novo Contrato
-          </Button>
-        </div>
-      </div>
-
-      {/* BANNER DE ALERTAS AUTOMÁTICOS DE VENCIMENTO (60, 30, 7 DIAS) */}
-      {alertasVencimento.length > 0 && (
-        <Card className="border-2 border-rose-300 bg-rose-50/40 rounded-2xl shadow-sm">
-          <CardHeader className="p-4 pb-2 border-b border-rose-100 flex flex-row items-center justify-between">
+    <div className="space-y-6 pb-12">
+      {/* Header Central de Documentos */}
+      <div className="bg-gradient-to-r from-altgruas-blue to-[#002B49] text-white p-6 rounded-xl shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5 text-rose-600 animate-pulse" />
-              </div>
-              <div>
-                <CardTitle className="text-sm font-black text-rose-950 uppercase tracking-wide">
-                  Alertas Automáticos de Vencimento ({alertasVencimento.length})
-                </CardTitle>
-                <CardDescription className="text-xs text-rose-800">
-                  Documentos corporativos e certificados de técnicos que vencem em 60, 30 ou 7 dias
-                </CardDescription>
-              </div>
+              <span className="bg-altgruas-orange text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-wide uppercase">
+                Módulo Integrado
+              </span>
+              <span className="text-blue-200 text-xs font-mono">v0.0.82</span>
             </div>
-            <Badge className="bg-rose-600 text-white text-xs font-bold">
-              Atenção Administrador
-            </Badge>
-          </CardHeader>
-          <CardContent className="p-4 space-y-2">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {alertasVencimento.slice(0, 6).map((alerta) => (
-                <div
-                  key={alerta.id}
-                  className={`p-3 rounded-xl border flex flex-col justify-between text-xs space-y-2 bg-white ${
-                    alerta.gravidade === 'vencido'
-                      ? 'border-rose-400 bg-rose-50/50'
-                      : alerta.gravidade === 'critico'
-                        ? 'border-amber-400 bg-amber-50/50'
-                        : 'border-blue-300 bg-blue-50/30'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-1 mb-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        {alerta.origem === 'documento_empresa'
-                          ? 'Empresa AltGruas'
-                          : 'Certificado Técnico'}
-                      </span>
-                      <Badge
-                        variant="secondary"
-                        className={`text-[10px] font-black ${
-                          alerta.gravidade === 'vencido'
-                            ? 'bg-rose-600 text-white'
-                            : alerta.gravidade === 'critico'
-                              ? 'bg-amber-600 text-white'
-                              : 'bg-blue-600 text-white'
-                        }`}
-                      >
-                        {alerta.diasParaVencer <= 0 ? 'VENCIDO' : `${alerta.diasParaVencer} dias`}
-                      </Badge>
-                    </div>
-                    <p className="font-bold text-slate-900 line-clamp-1">{alerta.titulo}</p>
-                    <p className="text-[11px] text-slate-600">{alerta.referenciaNome}</p>
-                  </div>
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-500">
-                      Vencimento: {new Date(alerta.dataVencimento).toLocaleDateString('pt-BR')}
-                    </span>
-                    {alerta.arquivoUrl && (
-                      <button
-                        onClick={() =>
-                          handleAcessarDocumento(
-                            alerta.titulo,
-                            alerta.id,
-                            alerta.origem,
-                            alerta.arquivoUrl!,
-                            'visualizou',
-                          )
-                        }
-                        className="text-[#004A99] font-bold hover:underline"
-                      >
-                        Ver arquivo
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+            <h1 className="text-2xl font-bold tracking-tight text-white mt-1">
+              Central de Documentos & Fechamento de Contrato
+            </h1>
+            <p className="text-blue-100 text-sm max-w-2xl mt-1">
+              Hub unificado para envio de documentos corporativos da AltGruas, pastas de
+              certificados dos técnicos, montagem de pacotes de fechamento para construtoras e
+              rastreio de envios.
+            </p>
+          </div>
 
-      {/* BUSCADOR GLOBAL DO MÓDULO */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div className="relative w-full sm:w-96">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <Input
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Pesquisar por documento, técnico, contrato ou construtora..."
-            className="pl-9 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl"
-          />
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={carregarDadosCompletos}
+              disabled={carregando}
+              className="bg-white/10 hover:bg-white/20 text-white border-white/20"
+            >
+              <RefreshCw className={`w-4 h-4 mr-1.5 ${carregando ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+
+            {podeGerenciar && (
+              <Button
+                onClick={handleNovoPacote}
+                className="bg-altgruas-orange hover:bg-altgruas-orange/90 text-white font-semibold shadow"
+              >
+                <Package className="w-4 h-4 mr-2" />
+                Montar Pacote de Fechamento
+              </Button>
+            )}
+          </div>
         </div>
 
-        <div className="text-xs text-slate-500 font-medium">
-          Total: <strong>{documentos.length}</strong> documentos ·{' '}
-          <strong>{tecnicos.length}</strong> técnicos · <strong>{contratos.length}</strong>{' '}
-          contratos
+        {/* Banner de Status Rápido */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/10 text-xs">
+          <div className="bg-white/10 backdrop-blur-sm p-2.5 rounded-lg">
+            <span className="text-blue-200 block text-[11px]">Docs da Empresa (Vigentes)</span>
+            <span className="text-xl font-bold text-white">
+              {documentos.filter((d) => d.versaoAtual !== false).length}
+            </span>
+          </div>
+
+          <div className="bg-white/10 backdrop-blur-sm p-2.5 rounded-lg">
+            <span className="text-blue-200 block text-[11px]">Técnicos Habilitados</span>
+            <span className="text-xl font-bold text-white">
+              {tecnicos.filter((t) => t.status === 'ativo').length}
+            </span>
+          </div>
+
+          <div className="bg-white/10 backdrop-blur-sm p-2.5 rounded-lg">
+            <span className="text-blue-200 block text-[11px]">Pacotes Criados</span>
+            <span className="text-xl font-bold text-white">{pacotes.length}</span>
+          </div>
+
+          <div className="bg-white/10 backdrop-blur-sm p-2.5 rounded-lg">
+            <span className="text-blue-200 block text-[11px]">Alertas de Vencimento</span>
+            <span
+              className={`text-xl font-bold ${
+                alertas.some((a) => a.gravidade === 'vencido')
+                  ? 'text-amber-300'
+                  : 'text-emerald-300'
+              }`}
+            >
+              {alertas.length}
+            </span>
+          </div>
         </div>
       </div>
-
-      {/* TABS DE NAVEGAÇÃO PRINCIPAL */}
-      <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className="space-y-4">
-        <TabsList className="bg-white border border-slate-200 p-1 rounded-xl h-auto flex flex-wrap gap-1 shadow-sm">
+      {/* Regra NeRo Inline */}
+      <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-start gap-2.5">
+        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div>
+          <strong>Regra NeRo e Validade Jurídica:</strong> O AltGruas Control centraliza o envio,
+          organiza o histórico de versões e alerta prazos com antecedência para apoiar o cumprimento
+          de NR-18 e NR-35. O app não substitui o ateste legal dos órgãos competentes — a validade
+          jurídica corresponde sempre à data expressa nos documentos originais expedidos por CREA,
+          órgãos públicos e entidades formadoras.
+        </div>
+      </div>
+      {/* Abas da Central de Documentos */}
+      <Tabs defaultValue="pacotes" className="space-y-4">
+        <TabsList className="bg-slate-100 p-1 flex-wrap h-auto gap-1">
           <TabsTrigger
-            value="documentos"
-            className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
+            value="pacotes"
+            className="data-[state=active]:bg-white text-xs font-semibold"
           >
-            <FileText className="w-3.5 h-3.5 mr-1.5" /> Documentos da Empresa ({documentos.length})
+            <Package className="w-3.5 h-3.5 mr-1.5 text-altgruas-orange" />
+            Pacotes de Fechamento ({pacotes.length})
           </TabsTrigger>
-
+          <TabsTrigger
+            value="empresa"
+            className="data-[state=active]:bg-white text-xs font-semibold"
+          >
+            <FileText className="w-3.5 h-3.5 mr-1.5 text-altgruas-blue" />
+            Biblioteca da Empresa ({documentos.length})
+          </TabsTrigger>
           <TabsTrigger
             value="tecnicos"
-            className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
+            className="data-[state=active]:bg-white text-xs font-semibold"
           >
-            <Users className="w-3.5 h-3.5 mr-1.5" /> Perfis dos Técnicos ({tecnicos.length})
+            <Users className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
+            Biblioteca dos Técnicos ({tecnicos.length})
           </TabsTrigger>
-
           <TabsTrigger
-            value="contratos"
-            className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
+            value="escalacao"
+            className="data-[state=active]:bg-white text-xs font-semibold"
           >
-            <FileCheck className="w-3.5 h-3.5 mr-1.5" /> Contratos por Construtora (
-            {contratos.length})
+            <UserCheck className="w-3.5 h-3.5 mr-1.5 text-indigo-600" />
+            Escalação em Obras ({vinculos.length})
           </TabsTrigger>
-
           <TabsTrigger
-            value="vinculos"
-            className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
+            value="envios"
+            className="data-[state=active]:bg-white text-xs font-semibold"
           >
-            <LinkIcon className="w-3.5 h-3.5 mr-1.5" /> Técnicos em Obras ({vinculos.length})
+            <Send className="w-3.5 h-3.5 mr-1.5 text-sky-600" />
+            Histórico de Envios ({envios.length})
           </TabsTrigger>
-
+          <TabsTrigger
+            value="alertas"
+            className="data-[state=active]:bg-white text-xs font-semibold"
+          >
+            <AlertTriangle className="w-3.5 h-3.5 mr-1.5 text-amber-600" />
+            Alertas de Vencimento ({alertas.length})
+          </TabsTrigger>
           <TabsTrigger
             value="auditoria"
-            className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
+            className="data-[state=active]:bg-white text-xs font-semibold"
           >
-            <Eye className="w-3.5 h-3.5 mr-1.5" /> Auditoria de Acessos ({auditorias.length})
-          </TabsTrigger>
-
-          <TabsTrigger
-            value="resumo"
-            className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
-          >
-            <TrendingUp className="w-3.5 h-3.5 mr-1.5" /> Resumo Semanal
+            <History className="w-3.5 h-3.5 mr-1.5 text-slate-600" />
+            Auditoria & Resumo
           </TabsTrigger>
         </TabsList>
 
-        {/* 1. ABA DOCUMENTOS DA EMPRESA */}
-        <TabsContent value="documentos" className="space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-slate-400" />
-              <span className="text-xs font-bold text-slate-700">Filtrar por Categoria:</span>
-              <Select value={filtroCategoriaDoc} onValueChange={setFiltroCategoriaDoc}>
-                <SelectTrigger className="h-8 text-xs w-56">
-                  <SelectValue placeholder="Todas as categorias" />
-                </SelectTrigger>
-                <SelectContent className="max-h-64">
-                  <SelectItem value="todas" className="text-xs">
-                    Todas as Categorias
-                  </SelectItem>
-                  {CATEGORIAS_DOCUMENTOS_EMPRESA.map((cat) => (
-                    <SelectItem key={cat} value={cat} className="text-xs">
-                      {cat}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        {/* ======================================================== */}
+        {/* ABA 1: PACOTES DE FECHAMENTO (DESTAQUE PRINCIPAL DO TASK) */}
+        {/* ======================================================== */}
+        <TabsContent value="pacotes" className="space-y-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+              <Input
+                placeholder="Buscar pacote por código, cliente ou obra..."
+                className="pl-9 h-9 text-xs"
+                value={buscaPacote}
+                onChange={(e) => setBuscaPacote(e.target.value)}
+              />
             </div>
 
-            <Button
-              size="sm"
-              onClick={() => {
-                setDocEditando(null)
-                setModalUploadDocAberto(true)
-              }}
-              className="bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold"
-            >
-              <Plus className="w-3.5 h-3.5 mr-1" /> Adicionar Documento
-            </Button>
+            {podeGerenciar && (
+              <Button
+                onClick={handleNovoPacote}
+                size="sm"
+                className="bg-altgruas-blue hover:bg-altgruas-blue/90 text-white text-xs font-semibold"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1.5" />
+                Criar Novo Pacote
+              </Button>
+            )}
           </div>
 
-          {documentosFiltrados.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-white border border-slate-200">
-              <FileText className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-              <h4 className="font-bold text-slate-800 text-sm">Nenhum documento encontrado</h4>
-              <p className="text-xs text-slate-500 mt-1">
-                Faça o upload do primeiro documento corporativo ou ajuste os filtros.
-              </p>
-            </div>
+          {pacotesFiltrados.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-slate-500 space-y-3">
+                <Package className="w-12 h-12 text-slate-300 mx-auto" />
+                <div>
+                  <h3 className="font-semibold text-slate-700">
+                    Nenhum pacote de fechamento montado
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                    Reúna os documentos corporativos da AltGruas e os certificados dos técnicos que
+                    atuarão na obra em um dossiê único para envio ao cliente.
+                  </p>
+                </div>
+                {podeGerenciar && (
+                  <Button
+                    onClick={handleNovoPacote}
+                    size="sm"
+                    className="bg-altgruas-orange hover:bg-altgruas-orange/90 text-white font-semibold"
+                  >
+                    Montar Primeiro Pacote
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {documentosFiltrados.map((doc) => {
-                const isVencido = doc.status === 'vencido'
+              {pacotesFiltrados.map((pacote) => {
+                const totalDocs = pacote.itensManifesto.length
+                const totalDocsEmpresa = pacote.itensManifesto.filter(
+                  (i) => i.tipo === 'documento_empresa',
+                ).length
+                const totalCerts = pacote.itensManifesto.filter(
+                  (i) => i.tipo === 'certificado_tecnico',
+                ).length
+
                 return (
                   <Card
-                    key={doc.id}
-                    className={`border shadow-sm rounded-2xl overflow-hidden bg-white flex flex-col justify-between transition-all hover:shadow-md ${
-                      isVencido ? 'border-rose-400 bg-rose-50/10' : 'border-slate-200/80'
-                    }`}
+                    key={pacote.id}
+                    className="hover:shadow-md transition-shadow border-slate-200"
                   >
-                    <CardHeader className="p-4 pb-2 space-y-1.5">
-                      <div className="flex items-start justify-between gap-2">
+                    <CardHeader className="p-4 pb-2">
+                      <div className="flex items-center justify-between gap-2">
                         <Badge
                           variant="outline"
-                          className="text-[10px] bg-slate-50 text-slate-700 font-bold border-slate-200"
+                          className="font-mono text-xs text-altgruas-blue border-altgruas-blue"
                         >
-                          {doc.categoria}
+                          {pacote.codigo}
                         </Badge>
                         <Badge
-                          className={`text-[10px] font-black ${
-                            doc.status === 'vencido'
-                              ? 'bg-rose-600 text-white'
-                              : doc.status === 'alerta'
-                                ? 'bg-amber-500 text-white'
-                                : 'bg-emerald-600 text-white'
+                          className={`text-[10px] ${
+                            pacote.status === 'enviado'
+                              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                              : 'bg-amber-100 text-amber-800 border-amber-300'
                           }`}
                         >
-                          {doc.status.toUpperCase()}
+                          {pacote.status === 'enviado'
+                            ? 'Transmitido ao Cliente'
+                            : 'Pronto para Envio'}
                         </Badge>
                       </div>
 
-                      <CardTitle className="text-sm font-bold text-slate-900 line-clamp-2">
-                        {doc.nome}
+                      <CardTitle className="text-sm font-bold text-slate-900 mt-2 line-clamp-1">
+                        {pacote.titulo}
                       </CardTitle>
-                      {doc.descricao && (
-                        <p className="text-xs text-slate-500 line-clamp-2">{doc.descricao}</p>
-                      )}
+                      <CardDescription className="text-xs text-slate-600 flex items-center gap-1.5 mt-0.5">
+                        <Building2 className="w-3.5 h-3.5 text-altgruas-orange shrink-0" />
+                        <span className="font-medium truncate">{pacote.construtoraNome}</span>
+                      </CardDescription>
                     </CardHeader>
 
-                    <CardContent className="p-4 pt-2 space-y-3">
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
-                        <div className="flex items-center justify-between text-slate-600">
-                          <span>Emissão:</span>
-                          <span className="font-bold text-slate-800">
-                            {new Date(doc.dataEmissao).toLocaleDateString('pt-BR')}
+                    <CardContent className="p-4 pt-1 space-y-3 text-xs">
+                      {pacote.obraNome && (
+                        <div className="text-[11px] text-slate-500">
+                          <strong>Obra:</strong> {pacote.obraNome}
+                        </div>
+                      )}
+
+                      {pacote.descricao && (
+                        <p className="text-slate-600 text-[11px] line-clamp-2 bg-slate-50 p-2 rounded">
+                          {pacote.descricao}
+                        </p>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2 rounded border border-slate-100 text-[11px]">
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">Docs da Empresa</span>
+                          <span className="font-bold text-altgruas-blue">
+                            {totalDocsEmpresa} docs
                           </span>
                         </div>
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={isVencido ? 'text-rose-700 font-bold' : 'text-slate-600'}
-                          >
-                            Vencimento:
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">
+                            Certificados Técnicos
                           </span>
-                          <span
-                            className={`font-bold ${
-                              isVencido ? 'text-rose-700' : 'text-slate-800'
-                            }`}
-                          >
-                            {doc.dataVencimento
-                              ? new Date(doc.dataVencimento).toLocaleDateString('pt-BR')
-                              : 'Sem vencimento'}
-                          </span>
+                          <span className="font-bold text-emerald-700">{totalCerts} certs</span>
                         </div>
-                        {doc.tamanho && (
-                          <div className="flex items-center justify-between text-slate-400 text-[11px]">
-                            <span>Arquivo:</span>
-                            <span className="truncate max-w-[140px]">{doc.nomeArquivo}</span>
-                          </div>
-                        )}
                       </div>
 
-                      {/* Botões de Ação rápida em 2 cliques com Auditoria */}
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                        <div className="flex items-center gap-1.5">
+                      {/* Ações em 1 ou 2 cliques */}
+                      <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 text-[11px] text-altgruas-blue hover:bg-blue-50 border-blue-200"
+                          onClick={() => imprimirOuSalvarDossiePacote(pacote)}
+                        >
+                          <Printer className="w-3 h-3 mr-1" />
+                          Gerar Dossiê PDF
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 text-[11px] text-slate-600 hover:bg-slate-100"
+                          onClick={() => baixarManifestoPacote(pacote)}
+                        >
+                          <Download className="w-3 h-3 mr-1" />
+                          Manifesto
+                        </Button>
+
+                        {podeGerenciar && (
                           <Button
                             size="sm"
-                            variant="outline"
-                            onClick={() =>
-                              handleAcessarDocumento(
-                                doc.nome,
-                                doc.id,
-                                'documento_empresa',
-                                doc.arquivoUrl,
-                                'visualizou',
-                              )
-                            }
-                            className="h-8 text-xs font-bold text-[#004A99] hover:bg-[#004A99]/10"
-                            title="Visualizar documento (auditoria registrada)"
+                            className="h-8 text-[11px] bg-altgruas-orange hover:bg-altgruas-orange/90 text-white font-semibold"
+                            onClick={() => handleAbrirEnvio(pacote)}
                           >
-                            <Eye className="w-3.5 h-3.5 mr-1" /> Ver
+                            <Send className="w-3 h-3 mr-1" />
+                            Enviar ao Cliente
                           </Button>
-
-                          <Button
-                            size="sm"
-                            onClick={() =>
-                              handleAcessarDocumento(
-                                doc.nome,
-                                doc.id,
-                                'documento_empresa',
-                                doc.arquivoUrl,
-                                'baixou',
-                              )
-                            }
-                            className="h-8 text-xs font-bold bg-[#004A99] hover:bg-[#003875] text-white"
-                            title="Baixar arquivo em 2 cliques (notificação gerada)"
-                          >
-                            <Download className="w-3.5 h-3.5 mr-1" /> Baixar
-                          </Button>
-                        </div>
-
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => {
-                              setDocEditando(doc)
-                              setModalUploadDocAberto(true)
-                            }}
-                            className="p-1.5 text-slate-400 hover:text-[#004A99] rounded-lg transition-colors"
-                            title="Editar dados"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleExcluirDoc(doc.id, doc.nome)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition-colors"
-                            title="Excluir documento"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
@@ -648,347 +600,178 @@ export default function DocumentosContratosAdmin() {
           )}
         </TabsContent>
 
-        {/* 2. ABA PERFIS DOS TÉCNICOS */}
-        <TabsContent value="tecnicos" className="space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-slate-400" />
-              <span className="text-xs font-bold text-slate-700">Filtrar por Função:</span>
-              <Select value={filtroFuncaoTec} onValueChange={setFiltroFuncaoTec}>
-                <SelectTrigger className="h-8 text-xs w-56">
-                  <SelectValue placeholder="Todas as funções" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="todas" className="text-xs">
-                    Todas as Funções
-                  </SelectItem>
-                  {FUNCOES_TECNICO.map((f) => (
-                    <SelectItem key={f} value={f} className="text-xs capitalize">
-                      {f}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        {/* ======================================================== */}
+        {/* ABA 2: BIBLIOTECA DA EMPRESA (COM CONTROLE DE VERSÃO) */}
+        {/* ======================================================== */}
+        <TabsContent value="empresa" className="space-y-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 flex-1">
+              <div className="relative flex-1 min-w-[200px] max-w-sm">
+                <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                <Input
+                  placeholder="Buscar certidão, ART, CREA, seguro..."
+                  className="pl-9 h-9 text-xs"
+                  value={buscaDoc}
+                  onChange={(e) => setBuscaDoc(e.target.value)}
+                />
+              </div>
+
+              <select
+                className="h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm"
+                value={categoriaDocFiltro}
+                onChange={(e) => setCategoriaDocFiltro(e.target.value)}
+              >
+                <option value="todas">Todas as categorias</option>
+                {CATEGORIAS_DOCUMENTOS_EMPRESA.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+
+              <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer ml-1">
+                <input
+                  type="checkbox"
+                  checked={apenasVersoesAtuais}
+                  onChange={(e) => setApenasVersoesAtuais(e.target.checked)}
+                  className="rounded border-slate-300"
+                />
+                Apenas versões atuais
+              </label>
             </div>
 
-            <Button
-              size="sm"
-              onClick={() => {
-                setTecnicoEditando(null)
-                setModalTecnicoAberto(true)
-              }}
-              className="bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold"
-            >
-              <Plus className="w-3.5 h-3.5 mr-1" /> Cadastrar Técnico
-            </Button>
+            {podeGerenciar && (
+              <Button
+                onClick={handleNovoDoc}
+                size="sm"
+                className="bg-altgruas-blue hover:bg-altgruas-blue/90 text-white text-xs font-semibold"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1.5" />
+                Adicionar Documento
+              </Button>
+            )}
           </div>
 
-          {tecnicosFiltrados.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-white border border-slate-200">
-              <Users className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-              <h4 className="font-bold text-slate-800 text-sm">Nenhum técnico cadastrado</h4>
-              <p className="text-xs text-slate-500 mt-1">
-                Cadastre a equipe operacional e seus certificados de NR-11, NR-35 e NR-18.
-              </p>
-            </div>
+          {documentosFiltrados.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-slate-500">
+                <FileText className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                <p className="text-sm font-semibold">Nenhum documento corporativo encontrado</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Cadastre CNPJ, Contrato Social, ARTs, CREA, Seguro e PCMSO.
+                </p>
+              </CardContent>
+            </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {tecnicosFiltrados.map((tec) => (
-                <Card
-                  key={tec.id}
-                  className="border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden bg-white flex flex-col justify-between"
-                >
-                  <CardHeader className="p-4 pb-3 flex flex-row items-center gap-3">
-                    <div className="w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                      {tec.fotoUrl ? (
-                        <img
-                          src={tec.fotoUrl}
-                          alt={tec.nomeCompleto}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <Users className="w-6 h-6 text-slate-400 m-4" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <Badge
-                          variant="secondary"
-                          className="text-[10px] font-bold capitalize bg-blue-50 text-blue-800"
-                        >
-                          {tec.funcao}
-                        </Badge>
-                        <Badge
-                          className={`text-[9px] font-black ${
-                            tec.status === 'ativo'
-                              ? 'bg-emerald-600 text-white'
-                              : tec.status === 'em_formacao'
-                                ? 'bg-amber-500 text-white'
-                                : 'bg-slate-400 text-white'
-                          }`}
-                        >
-                          {tec.status.replace('_', ' ').toUpperCase()}
-                        </Badge>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {documentosFiltrados.map((doc) => {
+                const semVal = doc.semValidade || !doc.dataVencimento
+                const ehVersaoAnterior = doc.versaoAtual === false
+
+                return (
+                  <Card
+                    key={doc.id}
+                    className={`border transition-all ${
+                      ehVersaoAnterior
+                        ? 'opacity-70 bg-slate-50 border-dashed border-slate-300'
+                        : 'border-slate-200 hover:border-altgruas-blue/50'
+                    }`}
+                  >
+                    <CardHeader className="p-3.5 pb-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-0.5 min-w-0">
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-altgruas-orange block">
+                            {doc.categoria}
+                          </span>
+                          <CardTitle className="text-sm font-bold text-slate-900 truncate">
+                            {doc.nome}
+                          </CardTitle>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          <Badge
+                            variant="outline"
+                            className="font-mono text-[10px] text-altgruas-blue"
+                          >
+                            v{doc.versao || 1}
+                          </Badge>
+                          {ehVersaoAnterior && (
+                            <Badge variant="secondary" className="text-[9px]">
+                              Histórico
+                            </Badge>
+                          )}
+                        </div>
                       </div>
-                      <h4 className="font-bold text-sm text-slate-900 truncate mt-1">
-                        {tec.nomeCompleto}
-                      </h4>
-                      <p className="text-xs text-slate-500 font-medium">
-                        {tec.experienciaTempo || 'Experiência comprovada'}
-                      </p>
-                    </div>
-                  </CardHeader>
+                    </CardHeader>
 
-                  <CardContent className="p-4 pt-0 space-y-3">
-                    {tec.curriculoResumido && (
-                      <p className="text-xs text-slate-600 line-clamp-2 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                        {tec.curriculoResumido}
-                      </p>
-                    )}
+                    <CardContent className="p-3.5 pt-0 space-y-2.5 text-xs">
+                      {doc.descricao && (
+                        <p className="text-slate-600 text-[11px] line-clamp-2">{doc.descricao}</p>
+                      )}
 
-                    {/* Certificados vinculados */}
-                    <div>
-                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                        Certificados ({tec.certificados?.length || 0}):
-                      </span>
-                      {tec.certificados && tec.certificados.length > 0 ? (
-                        <div className="space-y-1">
-                          {tec.certificados.slice(0, 2).map((cert) => (
-                            <div
-                              key={cert.id}
-                              className="flex items-center justify-between text-xs p-1.5 rounded bg-slate-50 border border-slate-100"
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 p-2 rounded">
+                        <div>
+                          <span className="block text-[10px] text-slate-400">Emissão</span>
+                          <span>{new Date(doc.dataEmissao).toLocaleDateString('pt-BR')}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="block text-[10px] text-slate-400">Validade</span>
+                          {semVal ? (
+                            <span className="text-emerald-700 font-medium">
+                              Vigente (Sem Validade)
+                            </span>
+                          ) : (
+                            <span
+                              className={`font-semibold ${
+                                doc.status === 'vencido'
+                                  ? 'text-red-600'
+                                  : doc.status === 'alerta'
+                                    ? 'text-amber-600'
+                                    : 'text-slate-700'
+                              }`}
                             >
-                              <span className="truncate font-semibold text-slate-800">
-                                {cert.curso}
-                              </span>
-                              <button
-                                onClick={() =>
-                                  handleAcessarDocumento(
-                                    `Certificado ${cert.curso} - ${tec.nomeCompleto}`,
-                                    cert.id,
-                                    'certificado_tecnico',
-                                    cert.arquivoUrl,
-                                    'baixou',
-                                  )
-                                }
-                                className="text-[11px] font-bold text-[#004A99] hover:underline shrink-0 ml-2"
-                              >
-                                Download
-                              </button>
-                            </div>
-                          ))}
-                          {tec.certificados.length > 2 && (
-                            <span className="text-[10px] text-slate-400 block text-right font-medium">
-                              +{tec.certificados.length - 2} outro(s) certificado(s)
+                              {new Date(doc.dataVencimento!).toLocaleDateString('pt-BR')}
                             </span>
                           )}
                         </div>
-                      ) : (
-                        <span className="text-xs text-slate-400 italic">
-                          Nenhum certificado anexado
-                        </span>
-                      )}
-                    </div>
+                      </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setTecnicoEditando(tec)
-                          setModalTecnicoAberto(true)
-                        }}
-                        className="h-8 text-xs font-bold text-[#004A99]"
-                      >
-                        <Edit2 className="w-3.5 h-3.5 mr-1" /> Editar Perfil
-                      </Button>
+                      {/* Botões de Ação */}
+                      <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 text-xs text-altgruas-blue hover:text-altgruas-blue hover:bg-blue-50 px-2"
+                          onClick={() => handleDownloadDoc(doc)}
+                        >
+                          <Download className="w-3 h-3 mr-1" />
+                          Baixar PDF
+                        </Button>
 
-                      <button
-                        onClick={() => handleExcluirTecnico(tec.id, tec.nomeCompleto)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition-colors"
-                        title="Excluir técnico"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </TabsContent>
+                        {podeGerenciar && !ehVersaoAnterior && (
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 text-[11px] text-altgruas-orange border-altgruas-orange/40 hover:bg-orange-50 px-2"
+                              onClick={() => handleSubstituirDoc(doc)}
+                            >
+                              <History className="w-3 h-3 mr-1" />
+                              Nova Versão
+                            </Button>
 
-        {/* 3. ABA CONTRATOS POR CONSTRUTORA */}
-        <TabsContent value="contratos" className="space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-slate-400" />
-              <span className="text-xs font-bold text-slate-700">Status do Contrato:</span>
-              <Select value={filtroStatusContrato} onValueChange={setFiltroStatusContrato}>
-                <SelectTrigger className="h-8 text-xs w-48">
-                  <SelectValue placeholder="Todos os status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="todos" className="text-xs">
-                    Todos os Status
-                  </SelectItem>
-                  <SelectItem value="ativo" className="text-xs">
-                    Ativos (Acesso Liberado)
-                  </SelectItem>
-                  <SelectItem value="encerrado" className="text-xs">
-                    Encerrados (Acesso Revogado)
-                  </SelectItem>
-                  <SelectItem value="suspenso" className="text-xs">
-                    Suspensos
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button
-              size="sm"
-              onClick={() => {
-                setContratoEditando(null)
-                setModalContratoAberto(true)
-              }}
-              className="bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold"
-            >
-              <Plus className="w-3.5 h-3.5 mr-1" /> Cadastrar Contrato
-            </Button>
-          </div>
-
-          {contratosFiltrados.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-white border border-slate-200">
-              <FileCheck className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-              <h4 className="font-bold text-slate-800 text-sm">Nenhum contrato cadastrado</h4>
-              <p className="text-xs text-slate-500 mt-1">
-                Cadastre o contrato assinado com cada construtora cliente.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {contratosFiltrados.map((contrato) => {
-                const isEncerrado = contrato.status === 'encerrado'
-                return (
-                  <Card
-                    key={contrato.id}
-                    className={`border shadow-sm rounded-2xl bg-white p-5 transition-all ${
-                      isEncerrado
-                        ? 'border-slate-300 bg-slate-50/70 opacity-90'
-                        : 'border-slate-200/80'
-                    }`}
-                  >
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                      <div className="space-y-1.5 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-xs font-black text-[#004A99]">
-                            {contrato.numeroContrato}
-                          </span>
-                          <span className="text-slate-300 font-bold">•</span>
-                          <span className="font-bold text-xs text-slate-700">
-                            {contrato.construtoraNome}
-                          </span>
-                          <Badge
-                            className={`text-[10px] font-black ${
-                              contrato.status === 'ativo'
-                                ? 'bg-emerald-600 text-white'
-                                : contrato.status === 'encerrado'
-                                  ? 'bg-slate-500 text-white'
-                                  : 'bg-amber-500 text-white'
-                            }`}
-                          >
-                            {contrato.status === 'ativo'
-                              ? 'CONTRATO ATIVO (ACESSO PORTAL LIBERADO)'
-                              : contrato.status === 'encerrado'
-                                ? 'ENCERRADO (ACESSO REVOGADO)'
-                                : 'SUSPENSO'}
-                          </Badge>
-                        </div>
-
-                        <h4 className="font-bold text-base text-slate-900">{contrato.titulo}</h4>
-
-                        {contrato.escopoServico && (
-                          <p className="text-xs text-slate-600 line-clamp-2">
-                            {contrato.escopoServico}
-                          </p>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 text-red-500 hover:text-red-700 hover:bg-red-50 px-1.5"
+                              onClick={() => handleExcluirDoc(doc.id)}
+                            >
+                              Excluir
+                            </Button>
+                          </div>
                         )}
-
-                        <div className="flex items-center gap-4 text-xs text-slate-500 pt-1 flex-wrap">
-                          <span>
-                            Vigência:{' '}
-                            <strong>
-                              {new Date(contrato.dataInicio).toLocaleDateString('pt-BR')}
-                            </strong>{' '}
-                            até{' '}
-                            <strong>
-                              {contrato.dataFim
-                                ? new Date(contrato.dataFim).toLocaleDateString('pt-BR')
-                                : 'Indeterminado'}
-                            </strong>
-                          </span>
-                          <span>
-                            Aditivos: <strong>{contrato.aditivos.length}</strong>
-                          </span>
-                        </div>
                       </div>
-
-                      {/* Botões do Contrato */}
-                      <div className="flex items-center gap-2 flex-wrap self-start lg:self-center">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            handleAcessarDocumento(
-                              `Contrato ${contrato.numeroContrato} - ${contrato.construtoraNome}`,
-                              contrato.id,
-                              'contrato',
-                              contrato.arquivoAssinadoUrl,
-                              'visualizou',
-                            )
-                          }
-                          className="h-8 text-xs font-bold text-[#004A99]"
-                        >
-                          <Eye className="w-3.5 h-3.5 mr-1" /> Ver Assinado
-                        </Button>
-
-                        <Button
-                          size="sm"
-                          onClick={() =>
-                            handleAcessarDocumento(
-                              `Contrato ${contrato.numeroContrato} - ${contrato.construtoraNome}`,
-                              contrato.id,
-                              'contrato',
-                              contrato.arquivoAssinadoUrl,
-                              'baixou',
-                            )
-                          }
-                          className="h-8 text-xs font-bold bg-[#004A99] hover:bg-[#003875] text-white"
-                        >
-                          <Download className="w-3.5 h-3.5 mr-1" /> Baixar PDF
-                        </Button>
-
-                        <button
-                          onClick={() => {
-                            setContratoEditando(contrato)
-                            setModalContratoAberto(true)
-                          }}
-                          className="p-2 text-slate-400 hover:text-[#004A99] rounded-lg"
-                          title="Editar contrato"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          onClick={() =>
-                            handleExcluirContrato(contrato.id, contrato.numeroContrato)
-                          }
-                          className="p-2 text-slate-400 hover:text-rose-600 rounded-lg"
-                          title="Excluir contrato"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
+                    </CardContent>
                   </Card>
                 )
               })}
@@ -996,388 +779,679 @@ export default function DocumentosContratosAdmin() {
           )}
         </TabsContent>
 
-        {/* 4. ABA VÍNCULOS TÉCNICOS-OBRAS/CONTRATOS */}
-        <TabsContent value="vinculos" className="space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h3 className="text-sm font-bold text-slate-800">
-                Designação de Técnicos por Obra e Construtora
-              </h3>
-              <p className="text-xs text-slate-500">
-                Determina quais técnicos da AltGruas aparecem no portal exclusivo de cada
-                construtora
-              </p>
+        {/* ======================================================== */}
+        {/* ABA 3: BIBLIOTECA DOS TÉCNICOS (PASTAS DE CERTIFICADOS) */}
+        {/* ======================================================== */}
+        <TabsContent value="tecnicos" className="space-y-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 flex-1">
+              <div className="relative flex-1 min-w-[200px] max-w-sm">
+                <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                <Input
+                  placeholder="Buscar técnico por nome ou função..."
+                  className="pl-9 h-9 text-xs"
+                  value={buscaTec}
+                  onChange={(e) => setBuscaTec(e.target.value)}
+                />
+              </div>
+
+              <select
+                className="h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm capitalize"
+                value={funcaoTecFiltro}
+                onChange={(e) => setFuncaoTecFiltro(e.target.value)}
+              >
+                <option value="todas">Todas as funções</option>
+                <option value="operador de grua">Operador de grua</option>
+                <option value="sinaleiro">Sinaleiro</option>
+                <option value="técnico de montagem">Técnico de montagem</option>
+                <option value="mecânico de manutenção">Mecânico de manutenção</option>
+                <option value="técnico de segurança">Técnico de segurança</option>
+              </select>
             </div>
 
-            <Button
-              size="sm"
-              onClick={() => setModalVincularAberto(true)}
-              className="bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold"
-            >
-              <Plus className="w-3.5 h-3.5 mr-1" /> Vincular Técnico à Obra
-            </Button>
+            {podeGerenciar && (
+              <Button
+                onClick={handleNovoTecnico}
+                size="sm"
+                className="bg-altgruas-blue hover:bg-altgruas-blue/90 text-white text-xs font-semibold"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1.5" />
+                Novo Profissional
+              </Button>
+            )}
           </div>
 
-          {vinculos.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-white border border-slate-200">
-              <LinkIcon className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-              <h4 className="font-bold text-slate-800 text-sm">Nenhum vínculo cadastrado</h4>
-              <p className="text-xs text-slate-500 mt-1">
-                Vincule técnicos às obras para que a construtora visualize os profissionais
-                designados para seus canteiros.
-              </p>
-            </div>
+          {tecnicosFiltrados.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-slate-500">
+                <Users className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                <p className="text-sm font-semibold">Nenhum profissional encontrado</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Cadastre montadores, operadores e sinaleiros com suas pastas de certificados.
+                </p>
+              </CardContent>
+            </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {vinculos.map((v) => (
-                <Card
-                  key={v.id}
-                  className="border border-slate-200/80 shadow-sm rounded-2xl p-4 bg-white flex flex-col justify-between space-y-3"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Badge className="bg-blue-100 text-[#004A99] text-[10px] font-bold">
-                        Vínculo Ativo
-                      </Badge>
-                      <button
-                        onClick={() => handleExcluirVinculo(v.id)}
-                        className="text-slate-400 hover:text-rose-600 p-1"
-                        title="Desvincular"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+              {tecnicosFiltrados.map((tec) => {
+                const validacao = validarEscalacaoTecnico(tec)
+                const certs = tec.certificados || []
 
-                    <div>
-                      <h4 className="font-bold text-sm text-slate-900">
-                        {v.tecnico?.nomeCompleto || 'Técnico Designado'}
-                      </h4>
-                      <p className="text-xs text-slate-500 capitalize">
-                        {v.tecnico?.funcao || 'Especialista'} · {v.funcaoDesignada || 'Responsável'}
-                      </p>
-                    </div>
+                return (
+                  <Card key={tec.id} className="border-slate-200 hover:shadow-md transition-shadow">
+                    <CardHeader className="p-4 pb-2">
+                      <div className="flex items-start gap-3">
+                        <Avatar className="w-12 h-12 border border-slate-200">
+                          <AvatarImage src={tec.fotoUrl} alt={tec.nomeCompleto} />
+                          <AvatarFallback className="bg-altgruas-blue text-white font-bold text-xs">
+                            {tec.nomeCompleto.substring(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
 
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
-                      <p className="truncate text-slate-700">
-                        <strong>Construtora:</strong> {v.construtoraNome}
-                      </p>
-                      <p className="truncate text-slate-700">
-                        <strong>Obra:</strong> {v.obraNome || 'Todas as obras da construtora'}
-                      </p>
-                      <p className="text-slate-500 text-[11px]">
-                        Desde: {new Date(v.dataInicio).toLocaleDateString('pt-BR')}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              ))}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <CardTitle className="text-sm font-bold text-slate-900 truncate">
+                              {tec.nomeCompleto}
+                            </CardTitle>
+                            {!validacao.apto ? (
+                              <Badge variant="destructive" className="text-[9px] px-1.5 py-0 h-4">
+                                Bloqueado
+                              </Badge>
+                            ) : (
+                              <Badge className="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0 h-4 border-emerald-300">
+                                Apto
+                              </Badge>
+                            )}
+                          </div>
+                          <span className="text-xs text-slate-500 capitalize block">
+                            {tec.funcao}
+                          </span>
+                          <span className="text-[11px] text-slate-400 block truncate">
+                            {tec.experienciaTempo || 'Experiência comprovada'}
+                          </span>
+                        </div>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="p-4 pt-1 space-y-3 text-xs">
+                      {/* Alerta de Validação */}
+                      {!validacao.apto ? (
+                        <div className="p-2 rounded bg-red-50 border border-red-200 text-[11px] text-red-800 flex items-start gap-1.5">
+                          <AlertTriangle className="w-3.5 h-3.5 text-red-600 shrink-0 mt-0.5" />
+                          <span>{validacao.motivoBloqueio}</span>
+                        </div>
+                      ) : (
+                        <div className="p-2 rounded bg-emerald-50/60 border border-emerald-200 text-[11px] text-emerald-800 flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>Certificados obrigatórios vigentes para escalação.</span>
+                        </div>
+                      )}
+
+                      {/* Lista resumida de certificados */}
+                      <div className="space-y-1">
+                        <span className="font-semibold text-slate-700 text-[11px] block">
+                          Pasta de Habilitações ({certs.length}):
+                        </span>
+                        {certs.length === 0 ? (
+                          <p className="text-[11px] text-slate-400 italic">
+                            Nenhum certificado anexado.
+                          </p>
+                        ) : (
+                          <div className="space-y-1 max-h-24 overflow-y-auto pr-1">
+                            {certs.slice(0, 4).map((c) => (
+                              <div
+                                key={c.id}
+                                className="flex items-center justify-between text-[11px] bg-slate-50 px-2 py-1 rounded"
+                              >
+                                <span className="font-medium truncate max-w-[170px]">
+                                  {c.curso}
+                                </span>
+                                <span className="text-[10px] text-slate-500">
+                                  {c.dataValidade
+                                    ? new Date(c.dataValidade).toLocaleDateString('pt-BR')
+                                    : 'Vigente'}
+                                </span>
+                              </div>
+                            ))}
+                            {certs.length > 4 && (
+                              <span className="text-[10px] text-slate-400 block text-center">
+                                + {certs.length - 4} outros certificados
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Ações */}
+                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs text-altgruas-blue border-blue-200 hover:bg-blue-50"
+                          onClick={() => handleEditarTecnico(tec)}
+                        >
+                          <FolderOpen className="w-3 h-3 mr-1" />
+                          Abrir Pasta Completa
+                        </Button>
+
+                        {podeGerenciar && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 text-red-500 hover:text-red-700 hover:bg-red-50 px-2"
+                            onClick={() => handleExcluirTecnico(tec.id)}
+                          >
+                            Excluir
+                          </Button>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )
+              })}
             </div>
           )}
         </TabsContent>
 
-        {/* 5. ABA AUDITORIA DE ACESSOS */}
-        <TabsContent value="auditoria" className="space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3 flex-wrap">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-slate-700">Construtora:</span>
-                <Select
-                  value={filtroConstrutoraAuditoria}
-                  onValueChange={setFiltroConstrutoraAuditoria}
-                >
-                  <SelectTrigger className="h-8 text-xs w-48">
-                    <SelectValue placeholder="Todas as empresas" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="todas" className="text-xs">
-                      Todas as Construtoras
-                    </SelectItem>
-                    {construtoras.map((c) => (
-                      <SelectItem key={c.id} value={c.id} className="text-xs">
-                        {c.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-slate-700">Ação:</span>
-                <Select value={filtroAcaoAuditoria} onValueChange={setFiltroAcaoAuditoria}>
-                  <SelectTrigger className="h-8 text-xs w-36">
-                    <SelectValue placeholder="Todas as ações" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="todas" className="text-xs">
-                      Todas as Ações
-                    </SelectItem>
-                    <SelectItem value="visualizou" className="text-xs">
-                      Visualizou
-                    </SelectItem>
-                    <SelectItem value="baixou" className="text-xs">
-                      Baixou (Download)
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+        {/* ======================================================== */}
+        {/* ABA 4: ESCALAÇÃO EM OBRAS & VALIDAÇÃO */}
+        {/* ======================================================== */}
+        <TabsContent value="escalacao" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">
+                Técnicos Escalados nos Canteiros de Obras
+              </h3>
+              <p className="text-xs text-slate-500">
+                O sistema valida se os certificados dos técnicos estão vigentes antes e durante a
+                permanência no canteiro.
+              </p>
             </div>
 
-            <span className="text-xs text-slate-500 font-bold">
-              {auditoriasFiltradas.length} registro(s) auditado(s)
-            </span>
+            {podeGerenciar && (
+              <Button
+                size="sm"
+                onClick={() => setModalVincularTecAberto(true)}
+                className="bg-altgruas-blue hover:bg-altgruas-blue/90 text-white text-xs font-semibold"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1.5" />
+                Escalar Técnico
+              </Button>
+            )}
           </div>
 
-          <Card className="border border-slate-200/80 rounded-2xl overflow-hidden bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[11px]">
-                  <tr>
-                    <th className="p-3">Data e Hora</th>
-                    <th className="p-3">Usuário</th>
-                    <th className="p-3">Empresa / Construtora</th>
-                    <th className="p-3">Documento</th>
-                    <th className="p-3">Ação</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {auditoriasFiltradas.length === 0 ? (
+          {vinculos.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-slate-500">
+                <UserCheck className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                <p className="text-sm font-semibold">Nenhum técnico escalado em obra no momento</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Vincule técnicos capacitados para liberar o acesso nos canteiros das construtoras
+                  parceiras.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="bg-white border rounded-lg overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-50 border-b text-slate-600 font-semibold uppercase text-[10px]">
                     <tr>
-                      <td colSpan={5} className="p-6 text-center text-slate-400">
-                        Nenhum registro de auditoria encontrado.
-                      </td>
+                      <th className="p-3">Técnico</th>
+                      <th className="p-3">Obra / Construtora</th>
+                      <th className="p-3">Função Designada</th>
+                      <th className="p-3">Início</th>
+                      <th className="p-3">Status de Escalação</th>
+                      <th className="p-3 text-right">Ação</th>
                     </tr>
-                  ) : (
-                    auditoriasFiltradas.map((item) => (
-                      <tr key={item.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="p-3 font-mono text-slate-600 whitespace-nowrap">
-                          {new Date(item.createdAt).toLocaleString('pt-BR')}
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {vinculos.map((v) => {
+                      const tec = v.tecnico
+                      const validacao = validarEscalacaoTecnico(tec)
+                      const bloqueado = !validacao.apto || v.statusEscalacao === 'bloqueado_vencido'
+
+                      return (
+                        <tr key={v.id} className={bloqueado ? 'bg-red-50/40' : ''}>
+                          <td className="p-3 font-semibold text-slate-900">
+                            <div className="flex items-center gap-2">
+                              <Avatar className="w-7 h-7">
+                                <AvatarImage src={tec?.fotoUrl} />
+                                <AvatarFallback className="text-[10px] bg-altgruas-blue text-white">
+                                  {tec ? tec.nomeCompleto.substring(0, 2).toUpperCase() : 'TC'}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <span>{tec?.nomeCompleto || 'Técnico'}</span>
+                                <span className="block text-[10px] text-slate-400 capitalize">
+                                  {tec?.funcao}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="p-3">
+                            <div className="font-medium text-slate-800">
+                              {v.obraNome || 'Todas as obras'}
+                            </div>
+                            <div className="text-[10px] text-slate-400">{v.construtoraNome}</div>
+                          </td>
+
+                          <td className="p-3 capitalize">{v.funcaoDesignada || tec?.funcao}</td>
+                          <td className="p-3">
+                            {new Date(v.dataInicio).toLocaleDateString('pt-BR')}
+                          </td>
+
+                          <td className="p-3">
+                            {bloqueado ? (
+                              <div className="flex items-center gap-1.5 text-red-700 font-bold">
+                                <AlertTriangle className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                                <span>Bloqueado (Certificado Vencido)</span>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-1.5 text-emerald-700 font-semibold">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span>Apto / Liberado</span>
+                              </div>
+                            )}
+                          </td>
+
+                          <td className="p-3 text-right">
+                            {podeGerenciar && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 text-red-500 hover:text-red-700 hover:bg-red-50"
+                                onClick={async () => {
+                                  if (confirm('Deseja desvincular o técnico desta obra?')) {
+                                    await excluirVinculoTecnicoObra(v.id)
+                                    await carregarDadosCompletos()
+                                  }
+                                }}
+                              >
+                                Desvincular
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </TabsContent>
+
+        {/* ======================================================== */}
+        {/* ABA 5: HISTÓRICO DE ENVIOS DE DOCUMENTOS AO CLIENTE */}
+        {/* ======================================================== */}
+        <TabsContent value="envios" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">
+                Registro de Transmissões & Histórico de Envios
+              </h3>
+              <p className="text-xs text-slate-500">
+                Rastreio completo de quais versões e documentos foram enviados para cada cliente e
+                obra.
+              </p>
+            </div>
+          </div>
+
+          {envios.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-slate-500">
+                <Send className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                <p className="text-sm font-semibold">Nenhum envio registrado ainda</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Monte um pacote de fechamento e clique em "Enviar ao Cliente" para registrar a
+                  primeira transmissão.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="bg-white border rounded-lg overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-50 border-b text-slate-600 font-semibold uppercase text-[10px]">
+                    <tr>
+                      <th className="p-3">Data e Hora</th>
+                      <th className="p-3">Pacote / Título</th>
+                      <th className="p-3">Cliente / Construtora</th>
+                      <th className="p-3">Destinatário</th>
+                      <th className="p-3">Canal</th>
+                      <th className="p-3">Versão</th>
+                      <th className="p-3">Enviado Por</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {envios.map((env) => (
+                      <tr key={env.id} className="hover:bg-slate-50/60">
+                        <td className="p-3 text-slate-500 font-mono text-[11px]">
+                          {new Date(env.createdAt).toLocaleDateString('pt-BR')}{' '}
+                          {new Date(env.createdAt).toLocaleTimeString('pt-BR', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
                         </td>
+
+                        <td className="p-3 font-semibold text-slate-900">
+                          {env.titulo}
+                          {env.pacoteTitulo && (
+                            <span className="block text-[10px] text-slate-400">
+                              {env.pacoteTitulo}
+                            </span>
+                          )}
+                        </td>
+
                         <td className="p-3">
-                          <p className="font-bold text-slate-900">{item.usuarioNome}</p>
-                          <p className="text-[11px] text-slate-400">{item.usuarioEmail}</p>
+                          <span className="font-medium text-slate-800">{env.construtoraNome}</span>
+                          {env.obraNome && (
+                            <span className="block text-[10px] text-slate-500">{env.obraNome}</span>
+                          )}
                         </td>
-                        <td className="p-3 font-semibold text-slate-700">
-                          {item.construtoraNome || 'Equipe Interna AltGruas'}
-                        </td>
+
                         <td className="p-3">
-                          <span className="font-medium text-slate-900 line-clamp-1">
-                            {item.documentoNome}
+                          <span className="text-slate-800">{env.destinatarioNome}</span>
+                          {env.destinatarioEmail && (
+                            <span className="block text-[10px] text-slate-400">
+                              {env.destinatarioEmail}
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="p-3">
+                          <Badge variant="outline" className="text-[10px] capitalize">
+                            {env.canalEnvio.replace('_', ' ')}
+                          </Badge>
+                        </td>
+
+                        <td className="p-3 font-mono font-bold text-altgruas-blue">
+                          v{env.versaoEnviada}
+                        </td>
+
+                        <td className="p-3 text-slate-600">{env.enviadoPorNome}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </TabsContent>
+
+        {/* ======================================================== */}
+        {/* ABA 6: ALERTAS DE VENCIMENTO INTEGRADAS */}
+        {/* ======================================================== */}
+        <TabsContent value="alertas" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">
+                Painel Preventivo de Vencimento de Documentos e Certificados
+              </h3>
+              <p className="text-xs text-slate-500">
+                Varredura automática em tempo real: CREA, ASO, ART, PCMSO, Apólice de Seguro e NRs
+                dos técnicos.
+              </p>
+            </div>
+          </div>
+
+          {alertas.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-emerald-700 bg-emerald-50/40 border-emerald-200">
+                <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2" />
+                <p className="text-sm font-bold">
+                  Nenhum documento ou certificado vencido ou a vencer nos próximos 60 dias!
+                </p>
+                <p className="text-xs text-emerald-600 mt-1">
+                  Todos os documentos da AltGruas e dos técnicos habilitados estão em conformidade
+                  de prazo.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-2">
+              {alertas.map((alerta) => {
+                const vencido = alerta.gravidade === 'vencido'
+                const critico = alerta.gravidade === 'critico'
+
+                return (
+                  <div
+                    key={alerta.id}
+                    className={`p-3.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
+                      vencido
+                        ? 'bg-red-50 border-red-300 text-red-950'
+                        : critico
+                          ? 'bg-amber-50 border-amber-300 text-amber-950'
+                          : 'bg-slate-50 border-slate-200 text-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5">
+                        {vencido ? (
+                          <AlertTriangle className="w-5 h-5 text-red-600" />
+                        ) : (
+                          <Clock className="w-5 h-5 text-amber-600" />
+                        )}
+                      </div>
+
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm">{alerta.titulo}</span>
+                          <Badge
+                            className={`text-[9px] ${
+                              vencido
+                                ? 'bg-red-600 text-white'
+                                : critico
+                                  ? 'bg-amber-600 text-white'
+                                  : 'bg-slate-200 text-slate-800'
+                            }`}
+                          >
+                            {vencido
+                              ? 'VENCIDO'
+                              : critico
+                                ? `Vence em ${alerta.diasParaVencer} dias`
+                                : `Vence em ${alerta.diasParaVencer} dias`}
+                          </Badge>
+                        </div>
+
+                        <div className="text-[11px] text-slate-600 mt-0.5 flex flex-wrap items-center gap-2">
+                          <span className="font-medium text-altgruas-blue">
+                            {alerta.referenciaNome}
                           </span>
-                          <span className="text-[10px] text-slate-400 uppercase">
-                            {item.tipoDocumento.replace('_', ' ')}
+                          <span>•</span>
+                          <span>{alerta.categoriaOuCurso}</span>
+                          <span>•</span>
+                          <span>
+                            Vencimento:{' '}
+                            {new Date(alerta.dataVencimento).toLocaleDateString('pt-BR')}
                           </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-end sm:self-center">
+                      {alerta.arquivoUrl && (
+                        <Button variant="outline" size="sm" className="h-7 text-xs" asChild>
+                          <a href={alerta.arquivoUrl} target="_blank" rel="noopener noreferrer">
+                            Ver Documento
+                          </a>
+                        </Button>
+                      )}
+
+                      {podeGerenciar && alerta.origem === 'documento_empresa' && (
+                        <Button
+                          size="sm"
+                          className="h-7 text-xs bg-altgruas-blue text-white"
+                          onClick={() => {
+                            const doc = documentos.find((d) => `doc-${d.id}` === alerta.id)
+                            if (doc) handleSubstituirDoc(doc)
+                          }}
+                        >
+                          Atualizar / Renovar
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </TabsContent>
+
+        {/* ======================================================== */}
+        {/* ABA 7: AUDITORIA DE ACESSOS & RESUMO SEMANAL */}
+        {/* ======================================================== */}
+        <TabsContent value="auditoria" className="space-y-4">
+          {/* Card Resumo Semanal */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <Card className="bg-slate-50 border-slate-200">
+              <CardContent className="p-4">
+                <span className="text-xs text-slate-500 block">Total Acessos (7 dias)</span>
+                <span className="text-2xl font-bold text-altgruas-blue">
+                  {resumoSemanal.totalAcessos}
+                </span>
+                <span className="text-[10px] text-slate-400 block mt-1">
+                  {resumoSemanal.periodoInicio} a {resumoSemanal.periodoFim}
+                </span>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-slate-50 border-slate-200">
+              <CardContent className="p-4">
+                <span className="text-xs text-slate-500 block">Visualizações</span>
+                <span className="text-2xl font-bold text-slate-800">
+                  {resumoSemanal.totalVisualizacoes}
+                </span>
+                <span className="text-[10px] text-slate-400 block mt-1">Pelo portal ou admin</span>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-slate-50 border-slate-200">
+              <CardContent className="p-4">
+                <span className="text-xs text-slate-500 block">Downloads Realizados</span>
+                <span className="text-2xl font-bold text-altgruas-orange">
+                  {resumoSemanal.totalDownloads}
+                </span>
+                <span className="text-[10px] text-slate-400 block mt-1">
+                  PDFs e pacotes baixados
+                </span>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-slate-50 border-slate-200">
+              <CardContent className="p-4">
+                <span className="text-xs text-slate-500 block">Construtoras Ativas</span>
+                <span className="text-2xl font-bold text-emerald-700">
+                  {resumoSemanal.construtorasDistintas}
+                </span>
+                <span className="text-[10px] text-slate-400 block mt-1">Clientes acessando</span>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Histórico Geral de Logs de Auditoria */}
+          <Card>
+            <CardHeader className="p-4 pb-2">
+              <CardTitle className="text-sm font-bold text-slate-800">
+                Log Detalhado de Rastreabilidade e Auditoria
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Registra quem abriu, baixou ou enviou cada documento e pacote corporativo.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto max-h-96">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-50 border-b text-slate-600 font-semibold uppercase text-[10px] sticky top-0">
+                    <tr>
+                      <th className="p-3">Data e Hora</th>
+                      <th className="p-3">Usuário</th>
+                      <th className="p-3">Empresa / Construtora</th>
+                      <th className="p-3">Ação</th>
+                      <th className="p-3">Documento</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {auditorias.map((a) => (
+                      <tr key={a.id} className="hover:bg-slate-50">
+                        <td className="p-3 font-mono text-slate-500 text-[11px]">
+                          {new Date(a.createdAt).toLocaleDateString('pt-BR')}{' '}
+                          {new Date(a.createdAt).toLocaleTimeString('pt-BR')}
+                        </td>
+                        <td className="p-3 font-medium text-slate-800">{a.usuarioNome}</td>
+                        <td className="p-3 text-slate-600">
+                          {a.construtoraNome || 'Equipe Interna'}
                         </td>
                         <td className="p-3">
                           <Badge
-                            className={`text-[10px] font-bold ${
-                              item.acao === 'baixou'
-                                ? 'bg-[#F48024] text-white'
-                                : 'bg-slate-100 text-slate-800'
+                            variant="secondary"
+                            className={`text-[10px] capitalize ${
+                              a.acao === 'enviou'
+                                ? 'bg-sky-100 text-sky-800'
+                                : a.acao === 'gerou_pacote'
+                                  ? 'bg-purple-100 text-purple-800'
+                                  : a.acao === 'baixou'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : 'bg-slate-100 text-slate-800'
                             }`}
                           >
-                            {item.acao === 'baixou' ? 'Baixou (Download)' : 'Visualizou'}
+                            {a.acao.replace('_', ' ')}
                           </Badge>
                         </td>
+                        <td className="p-3 font-medium text-slate-900">{a.documentoNome}</td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </TabsContent>
-
-        {/* 6. ABA RESUMO SEMANAL */}
-        <TabsContent value="resumo" className="space-y-4">
-          <Card className="border border-slate-200/80 rounded-2xl bg-white shadow-sm p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
-              <div>
-                <h3 className="text-lg font-black text-[#004A99]">
-                  RESUMO SEMANAL DE ACESSOS E DOWNLOADS
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Período: <strong>{resumoSemanal.periodoInicio}</strong> até{' '}
-                  <strong>{resumoSemanal.periodoFim}</strong> (Últimos 7 dias)
-                </p>
-              </div>
-
-              <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#F48024] shrink-0" />
-                <span>
-                  Disparo semanal por e-mail configurado (integração SMTP / Edge Function pendente).
-                </span>
-              </div>
-            </div>
-
-            {/* KPIs da Semana */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[11px] font-bold text-slate-500 uppercase">
-                  Total de Interações
-                </span>
-                <p className="text-2xl font-black text-[#004A99] mt-1">
-                  {resumoSemanal.totalAcessos}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[11px] font-bold text-slate-500 uppercase">
-                  Downloads Realizados
-                </span>
-                <p className="text-2xl font-black text-[#F48024] mt-1">
-                  {resumoSemanal.totalDownloads}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[11px] font-bold text-slate-500 uppercase">
-                  Visualizações
-                </span>
-                <p className="text-2xl font-black text-slate-800 mt-1">
-                  {resumoSemanal.totalVisualizacoes}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[11px] font-bold text-slate-500 uppercase">
-                  Construtoras Ativas
-                </span>
-                <p className="text-2xl font-black text-emerald-700 mt-1">
-                  {resumoSemanal.construtorasDistintas}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Ranking por Construtora */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Construtoras que Mais Acessaram
-                </h4>
-                {resumoSemanal.rankingConstrutoras.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic">
-                    Sem acessos registrados nos últimos 7 dias.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {resumoSemanal.rankingConstrutoras.map((c, i) => (
-                      <div
-                        key={c.construtoraNome}
-                        className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
-                      >
-                        <div className="truncate min-w-0 pr-2">
-                          <span className="font-bold text-slate-900 block truncate">
-                            {i + 1}. {c.construtoraNome}
-                          </span>
-                          <span className="text-[11px] text-slate-500">
-                            {c.visualizacoes} visualizações · {c.downloads} downloads
-                          </span>
-                        </div>
-                        <Badge className="bg-[#004A99] text-white text-[10px] shrink-0 font-bold">
-                          {c.total} ações
-                        </Badge>
-                      </div>
                     ))}
-                  </div>
-                )}
+                  </tbody>
+                </table>
               </div>
-
-              {/* Documentos mais baixados */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Documentos Mais Baixados
-                </h4>
-                {resumoSemanal.documentosMaisBaixados.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic">
-                    Nenhum download registrado na semana.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {resumoSemanal.documentosMaisBaixados.map((d, i) => (
-                      <div
-                        key={d.documentoNome}
-                        className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
-                      >
-                        <span className="font-bold text-slate-900 truncate pr-2">
-                          {i + 1}. {d.documentoNome}
-                        </span>
-                        <Badge className="bg-[#F48024] text-white text-[10px] shrink-0 font-bold">
-                          {d.downloads} downloads
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+            </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
 
-      {/* MODAIS DO MÓDULO */}
       <ModalUploadDocumentoEmpresa
-        open={modalUploadDocAberto}
-        onOpenChange={setModalUploadDocAberto}
-        documentoEditando={docEditando}
-        onSalvo={(salvo) => {
-          setDocumentos((prev) => {
-            const idx = prev.findIndex((d) => d.id === salvo.id)
-            if (idx >= 0) {
-              const copia = [...prev]
-              copia[idx] = salvo
-              return copia
-            }
-            return [salvo, ...prev]
-          })
-        }}
+        aberto={modalUploadDocAberto}
+        onClose={() => setModalUploadDocAberto(false)}
+        onSalvo={handleDocSalvo}
+        documentoSubstituindo={docSubstituindo}
       />
-
       <ModalTecnicoPerfil
-        open={modalTecnicoAberto}
-        onOpenChange={setModalTecnicoAberto}
-        tecnicoEditando={tecnicoEditando}
-        onSalvo={(salvo) => {
-          setTecnicos((prev) => {
-            const idx = prev.findIndex((t) => t.id === salvo.id)
-            if (idx >= 0) {
-              const copia = [...prev]
-              copia[idx] = salvo
-              return copia
-            }
-            return [salvo, ...prev]
-          })
-        }}
+        aberto={modalTecnicoAberto}
+        onClose={() => setModalTecnicoAberto(false)}
+        onSalvo={handleTecnicoSalvo}
+        tecnico={tecnicoEditando}
       />
-
-      <ModalContrato
-        open={modalContratoAberto}
-        onOpenChange={setModalContratoAberto}
-        contratoEditando={contratoEditando}
-        construtoras={construtoras}
-        onSalvo={(salvo) => {
-          setContratos((prev) => {
-            const idx = prev.findIndex((c) => c.id === salvo.id)
-            if (idx >= 0) {
-              const copia = [...prev]
-              copia[idx] = salvo
-              return copia
-            }
-            return [salvo, ...prev]
-          })
-        }}
-      />
-
       <ModalVincularTecnico
-        open={modalVincularAberto}
-        onOpenChange={setModalVincularAberto}
+        aberto={modalVincularTecAberto}
+        onClose={() => setModalVincularTecAberto(false)}
+        onSalvo={async () => {
+          await carregarDadosCompletos()
+        }}
         tecnicos={tecnicos}
         obras={obras}
-        contratos={contratos}
         construtoras={construtoras}
-        onSalvo={(salvo) => {
-          setVinculos((prev) => [salvo, ...prev])
-        }}
+        contratos={contratos}
+      />
+      <ModalCriarPacoteFechamento
+        aberto={modalCriarPacoteAberto}
+        onClose={() => setModalCriarPacoteAberto(false)}
+        onSalvo={handlePacoteSalvo}
+        construtoras={construtoras}
+        contratos={contratos}
+        obras={obras}
+        documentosEmpresa={documentos}
+        tecnicos={tecnicos}
+      />
+      <ModalRegistrarEnvio
+        aberto={modalEnvioAberto}
+        onClose={() => setModalEnvioAberto(false)}
+        pacote={pacoteParaEnviar}
+        onEnviado={handleEnvioConcluido}
       />
     </div>
   )
 }
+
+export default DocumentosContratosAdmin

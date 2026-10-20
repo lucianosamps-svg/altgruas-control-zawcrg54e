@@ -1,11 +1,11 @@
-import React, { useState, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogFooter,
+  DialogDescription,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,308 +18,352 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { UploadCloud, FileText, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react'
+import { Switch } from '@/components/ui/switch'
 import {
-  DocumentoEmpresa,
   CATEGORIAS_DOCUMENTOS_EMPRESA,
+  CATEGORIAS_SEM_VALIDADE_PADRAO,
   CategoriaDocumentoEmpresa,
+  DocumentoEmpresa,
 } from '@/types/documentosContratos'
-import {
-  uploadDocumentoContrato,
-  salvarDocumentoEmpresa,
-} from '@/services/documentosContratosService'
-import { toast } from 'sonner'
+import { uploadDocumentoContrato } from '@/services/documentosContratosService'
+import { UploadCloud, FileText, Loader2, History, AlertTriangle } from 'lucide-react'
 
 interface ModalUploadDocumentoEmpresaProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onSalvo: (doc: DocumentoEmpresa) => void
-  documentoEditando?: DocumentoEmpresa | null
+  aberto: boolean
+  onClose: () => void
+  onSalvo: (doc: Partial<DocumentoEmpresa>, substituirDocumentoId?: string) => void
+  documentoSubstituindo?: DocumentoEmpresa | null
 }
 
 export function ModalUploadDocumentoEmpresa({
-  open,
-  onOpenChange,
+  aberto,
+  onClose,
   onSalvo,
-  documentoEditando,
+  documentoSubstituindo,
 }: ModalUploadDocumentoEmpresaProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [salvando, setSalvando] = useState(false)
-  const [arquivoSelecionado, setArquivoSelecionado] = useState<File | null>(null)
+  const [nome, setNome] = useState('')
+  const [categoria, setCategoria] = useState<CategoriaDocumentoEmpresa>('CNPJ')
+  const [descricao, setDescricao] = useState('')
+  const [dataEmissao, setDataEmissao] = useState(new Date().toISOString().split('T')[0])
+  const [dataVencimento, setDataVencimento] = useState('')
+  const [semValidade, setSemValidade] = useState(false)
+  const [arquivo, setArquivo] = useState<File | null>(null)
+  const [enviando, setEnviando] = useState(false)
+  const [arrastando, setArrastando] = useState(false)
 
-  const [nome, setNome] = useState(documentoEditando?.nome || '')
-  const [categoria, setCategoria] = useState<CategoriaDocumentoEmpresa>(
-    documentoEditando?.categoria || 'Certidão Federal',
-  )
-  const [descricao, setDescricao] = useState(documentoEditando?.descricao || '')
-  const [dataEmissao, setDataEmissao] = useState(
-    documentoEditando?.dataEmissao || new Date().toISOString().split('T')[0],
-  )
-  const [dataVencimento, setDataVencimento] = useState(documentoEditando?.dataVencimento || '')
-  const [isDragOver, setIsDragOver] = useState(false)
+  const isNovaVersao = Boolean(documentoSubstituindo)
 
-  // Resetar quando abrir
-  React.useEffect(() => {
-    if (open) {
-      setNome(documentoEditando?.nome || '')
-      setCategoria(documentoEditando?.categoria || 'Certidão Federal')
-      setDescricao(documentoEditando?.descricao || '')
-      setDataEmissao(documentoEditando?.dataEmissao || new Date().toISOString().split('T')[0])
-      setDataVencimento(documentoEditando?.dataVencimento || '')
-      setArquivoSelecionado(null)
+  useEffect(() => {
+    if (documentoSubstituindo) {
+      setNome(documentoSubstituindo.nome)
+      setCategoria(documentoSubstituindo.categoria)
+      setDescricao(documentoSubstituindo.descricao || '')
+      setDataEmissao(new Date().toISOString().split('T')[0])
+      setDataVencimento('')
+      setSemValidade(Boolean(documentoSubstituindo.semValidade))
+    } else {
+      setNome('')
+      setCategoria('CNPJ')
+      setDescricao('')
+      setDataEmissao(new Date().toISOString().split('T')[0])
+      setDataVencimento('')
+      setSemValidade(true) // CNPJ padrão sem validade
     }
-  }, [open, documentoEditando])
+    setArquivo(null)
+  }, [documentoSubstituindo, aberto])
+
+  // Ajusta sem validade automaticamente conforme categoria
+  const handleCategoriaChange = (cat: CategoriaDocumentoEmpresa) => {
+    setCategoria(cat)
+    if (CATEGORIAS_SEM_VALIDADE_PADRAO.includes(cat)) {
+      setSemValidade(true)
+      setDataVencimento('')
+    } else {
+      setSemValidade(false)
+    }
+    if (!nome || CATEGORIAS_DOCUMENTOS_EMPRESA.includes(nome as any)) {
+      setNome(cat)
+    }
+  }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0]
-      setArquivoSelecionado(file)
+      setArquivo(file)
       if (!nome) {
-        // Sugere o nome do arquivo limpo sem extensão
-        const nomeSugerido = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
-        setNome(nomeSugerido)
+        const nomeLimpo = file.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' ')
+        setNome(nomeLimpo)
       }
     }
   }
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
-    setIsDragOver(false)
+    setArrastando(false)
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0]
-      setArquivoSelecionado(file)
+      setArquivo(file)
       if (!nome) {
-        const nomeSugerido = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ')
-        setNome(nomeSugerido)
+        const nomeLimpo = file.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' ')
+        setNome(nomeLimpo)
       }
     }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!nome.trim()) {
-      toast.error('Informe o nome do documento')
-      return
-    }
-    if (!dataEmissao) {
-      toast.error('Informe a data de emissão')
-      return
-    }
-    if (!arquivoSelecionado && !documentoEditando?.arquivoUrl) {
-      toast.error('Selecione ou arraste o arquivo do documento (PDF ou imagem)')
+    if (!arquivo) {
+      alert('Selecione ou arraste um arquivo PDF para upload.')
       return
     }
 
-    setSalvando(true)
+    if (!semValidade && !dataVencimento) {
+      alert(
+        'Informe a data de vencimento ou marque a opção "Documento sem data de validade (vigente)".',
+      )
+      return
+    }
+
+    setEnviando(true)
     try {
-      let url = documentoEditando?.arquivoUrl || ''
-      let nomeArquivo = documentoEditando?.nomeArquivo || ''
-      let tamanho = documentoEditando?.tamanho || ''
-
-      if (arquivoSelecionado) {
-        const resUpload = await uploadDocumentoContrato(arquivoSelecionado, 'documentos_empresa')
-        url = resUpload.url
-        nomeArquivo = resUpload.nomeArquivo
-        const kb = (arquivoSelecionado.size / 1024).toFixed(0)
-        tamanho = `${kb} KB`
+      const { url, nomeArquivo, error } = await uploadDocumentoContrato(
+        arquivo,
+        'documentos_empresa',
+      )
+      if (error) {
+        console.warn('Upload com erro de storage, usando URL local:', error)
       }
 
-      const { data, error } = await salvarDocumentoEmpresa({
-        id: documentoEditando?.id,
-        nome: nome.trim(),
-        categoria,
-        descricao: descricao.trim(),
-        dataEmissao,
-        dataVencimento: dataVencimento || null,
-        arquivoUrl: url,
-        nomeArquivo,
-        tamanho,
-      })
-
-      if (error || !data) {
-        toast.error('Erro ao salvar documento no banco de dados')
-      } else {
-        toast.success(
-          documentoEditando
-            ? 'Documento atualizado com sucesso!'
-            : 'Documento corporativo salvo com sucesso!',
-        )
-        onSalvo(data)
-        onOpenChange(false)
-      }
-    } catch (err: any) {
-      toast.error(err?.message || 'Erro inesperado ao salvar documento')
+      onSalvo(
+        {
+          nome: nome || categoria,
+          categoria,
+          descricao,
+          dataEmissao,
+          dataVencimento: semValidade ? null : dataVencimento,
+          semValidade,
+          arquivoUrl: url,
+          nomeArquivo: nomeArquivo || arquivo.name,
+          tamanho: `${(arquivo.size / (1024 * 1024)).toFixed(2)} MB`,
+        },
+        documentoSubstituindo ? documentoSubstituindo.id : undefined,
+      )
+      onClose()
+    } catch (err) {
+      console.error('Falha no upload:', err)
+      alert('Não foi possível enviar o documento. Tente novamente.')
     } finally {
-      setSalvando(false)
+      setEnviando(false)
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto bg-white p-6 rounded-2xl">
+    <Dialog open={aberto} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-xl font-black text-[#004A99] tracking-tight">
-            {documentoEditando ? 'Editar Documento da Empresa' : 'Upload de Documento da AltGruas'}
+          <DialogTitle className="flex items-center gap-2 text-altgruas-blue text-lg">
+            {isNovaVersao ? (
+              <>
+                <History className="w-5 h-5 text-altgruas-orange" />
+                Substituir Documento (Versão {(documentoSubstituindo?.versao || 1) + 1})
+              </>
+            ) : (
+              <>
+                <UploadCloud className="w-5 h-5 text-altgruas-blue" />
+                Adicionar Documento da Empresa (Biblioteca Corporativa)
+              </>
+            )}
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500">
-            Adicione certidões, contratos sociais, ARTs ou alvarás com alerta automático de
-            vencimento (60, 30 e 7 dias).
+          <DialogDescription>
+            {isNovaVersao ? (
+              <span className="text-amber-800 text-xs block bg-amber-50 p-2 rounded border border-amber-200">
+                A versão anterior v{documentoSubstituindo?.versao || 1} ficará salva no histórico e
+                a nova versão v{(documentoSubstituindo?.versao || 1) + 1} passará a ser enviada aos
+                clientes.
+              </span>
+            ) : (
+              'Envie certidões, registros, alvarás, apólices de seguro e documentos normativos da AltGruas.'
+            )}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-2">
-          {/* Zona de Drop / Upload em 2 cliques */}
-          <div
-            onDragOver={(e) => {
-              e.preventDefault()
-              setIsDragOver(true)
-            }}
-            onDragLeave={() => setIsDragOver(false)}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-colors ${
-              isDragOver
-                ? 'border-[#004A99] bg-[#004A99]/5'
-                : arquivoSelecionado || documentoEditando?.arquivoUrl
-                  ? 'border-emerald-400 bg-emerald-50/50'
-                  : 'border-slate-300 hover:border-[#004A99] bg-slate-50'
-            }`}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,.png,.jpg,.jpeg,.webp"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-
-            {arquivoSelecionado ? (
-              <div className="flex items-center justify-center gap-3 text-emerald-800">
-                <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
-                <div className="text-left">
-                  <p className="text-xs font-bold truncate max-w-sm">{arquivoSelecionado.name}</p>
-                  <p className="text-[11px] text-emerald-600">
-                    {(arquivoSelecionado.size / 1024).toFixed(0)} KB · Pronto para envio (clique
-                    para trocar)
-                  </p>
-                </div>
-              </div>
-            ) : documentoEditando?.arquivoUrl ? (
-              <div className="flex items-center justify-center gap-3 text-slate-700">
-                <FileText className="w-6 h-6 text-[#004A99] shrink-0" />
-                <div className="text-left">
-                  <p className="text-xs font-bold truncate max-w-sm">
-                    {documentoEditando.nomeArquivo || 'Arquivo atual mantido'}
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Clique ou arraste um novo arquivo para substituir
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center gap-2 text-slate-600">
-                <div className="w-10 h-10 rounded-full bg-[#004A99]/10 text-[#004A99] flex items-center justify-center">
-                  <UploadCloud className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-800">
-                    Clique para selecionar ou arraste o arquivo aqui
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    PDF, PNG ou JPEG (máx. 25 MB) · Upload em 2 cliques
-                  </p>
-                </div>
-              </div>
-            )}
+        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+          {/* Categoria */}
+          <div className="space-y-1.5">
+            <Label htmlFor="categoria">Categoria do Documento *</Label>
+            <Select
+              value={categoria}
+              onValueChange={(val) => handleCategoriaChange(val as CategoriaDocumentoEmpresa)}
+              disabled={isNovaVersao}
+            >
+              <SelectTrigger id="categoria">
+                <SelectValue placeholder="Selecione a categoria" />
+              </SelectTrigger>
+              <SelectContent className="max-h-72">
+                {CATEGORIAS_DOCUMENTOS_EMPRESA.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {cat}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5 md:col-span-2">
-              <Label className="text-xs font-bold text-slate-700">Nome do Documento *</Label>
-              <Input
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
-                placeholder="Ex: Certidão Negativa Federal - Receita Federal"
-                className="h-10 text-xs font-medium"
-                required
-              />
-            </div>
+          {/* Nome / Título */}
+          <div className="space-y-1.5">
+            <Label htmlFor="nome">Título / Identificação do Documento *</Label>
+            <Input
+              id="nome"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              placeholder="Ex: Registro CREA da AltGruas 2026 / ART Geral"
+              required
+            />
+          </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">Categoria Corporativa *</Label>
-              <Select
-                value={categoria}
-                onValueChange={(v) => setCategoria(v as CategoriaDocumentoEmpresa)}
-              >
-                <SelectTrigger className="h-10 text-xs">
-                  <SelectValue placeholder="Selecione a categoria" />
-                </SelectTrigger>
-                <SelectContent className="max-h-60">
-                  {CATEGORIAS_DOCUMENTOS_EMPRESA.map((cat) => (
-                    <SelectItem key={cat} value={cat} className="text-xs">
-                      {cat}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          {/* Descrição */}
+          <div className="space-y-1.5">
+            <Label htmlFor="descricao">Descrição / Finalidade / Órgão Emissor</Label>
+            <Textarea
+              id="descricao"
+              value={descricao}
+              onChange={(e) => setDescricao(e.target.value)}
+              placeholder="Ex: Responsável técnico Eng. Paulo Neves. Válido para montagem e ascensão."
+              rows={2}
+            />
+          </div>
 
+          {/* Datas e Sem Validade */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">Data de Emissão *</Label>
+              <Label htmlFor="dataEmissao" className="text-xs">
+                Data de Emissão *
+              </Label>
               <Input
+                id="dataEmissao"
                 type="date"
                 value={dataEmissao}
                 onChange={(e) => setDataEmissao(e.target.value)}
-                className="h-10 text-xs"
                 required
               />
             </div>
 
-            <div className="space-y-1.5 md:col-span-2">
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-bold text-slate-700">Data de Vencimento</Label>
-                <span className="text-[10px] text-slate-500">
-                  Deixe vazio para documentos sem expiração
-                </span>
+                <Label htmlFor="dataVencimento" className="text-xs">
+                  Data de Validade {!semValidade && '*'}
+                </Label>
               </div>
               <Input
+                id="dataVencimento"
                 type="date"
                 value={dataVencimento}
                 onChange={(e) => setDataVencimento(e.target.value)}
-                className="h-10 text-xs"
+                disabled={semValidade}
+                required={!semValidade}
+                className={semValidade ? 'bg-slate-100 text-slate-400' : ''}
               />
             </div>
 
-            <div className="space-y-1.5 md:col-span-2">
-              <Label className="text-xs font-bold text-slate-700">
-                Observações / Descrição do Documento
-              </Label>
-              <Textarea
-                value={descricao}
-                onChange={(e) => setDescricao(e.target.value)}
-                placeholder="Ex: Renovada anualmente; cobre filiais e matriz..."
-                className="text-xs min-h-[70px]"
+            <div className="sm:col-span-2 pt-1 flex items-center justify-between border-t border-slate-200">
+              <div className="space-y-0.5">
+                <Label htmlFor="semValidade" className="text-xs font-semibold cursor-pointer">
+                  Documento sem data de validade (sempre vigente)
+                </Label>
+                <p className="text-[11px] text-slate-500">
+                  Ex: Cartão CNPJ, Contrato Social, Contrato com Responsável Técnico.
+                </p>
+              </div>
+              <Switch
+                id="semValidade"
+                checked={semValidade}
+                onCheckedChange={(checked) => {
+                  setSemValidade(checked)
+                  if (checked) setDataVencimento('')
+                }}
               />
             </div>
           </div>
 
-          <DialogFooter className="pt-2 gap-2 sm:gap-0">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={salvando}
-              onClick={() => onOpenChange(false)}
-              className="text-xs"
+          {/* Upload Dropzone */}
+          <div className="space-y-1.5">
+            <Label>Arquivo Digital (PDF) *</Label>
+            <div
+              onDragOver={(e) => {
+                e.preventDefault()
+                setArrastando(true)
+              }}
+              onDragLeave={() => setArrastando(false)}
+              onDrop={handleDrop}
+              className={`border-2 border-dashed rounded-lg p-5 text-center transition-colors cursor-pointer ${
+                arrastando
+                  ? 'border-altgruas-orange bg-orange-50'
+                  : arquivo
+                    ? 'border-emerald-500 bg-emerald-50'
+                    : 'border-slate-300 hover:border-altgruas-blue bg-white'
+              }`}
+              onClick={() => document.getElementById('input-file-doc')?.click()}
             >
+              <input
+                id="input-file-doc"
+                type="file"
+                accept=".pdf,application/pdf"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+              {arquivo ? (
+                <div className="flex items-center justify-center gap-2 text-emerald-800">
+                  <FileText className="w-6 h-6 text-emerald-600" />
+                  <div className="text-left">
+                    <p className="font-semibold text-sm truncate max-w-xs">{arquivo.name}</p>
+                    <p className="text-xs text-emerald-600">
+                      {(arquivo.size / (1024 * 1024)).toFixed(2)} MB · Arquivo pronto para upload
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <UploadCloud className="w-8 h-8 text-slate-400 mx-auto" />
+                  <p className="text-sm font-medium text-slate-700">
+                    Clique para selecionar ou arraste o PDF aqui
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Formatos aceitos: PDF oficial digitalizado (máx. 25MB)
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Aviso NeRo */}
+          <div className="flex items-start gap-2 text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded border border-amber-200">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <p>
+              <strong>Regra NeRo:</strong> O app organiza os arquivos e alerta vencimentos com
+              antecedência. A autenticidade legal permanece vinculada à certidão original expedida
+              pelo órgão competente.
+            </p>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+            <Button type="button" variant="outline" onClick={onClose} disabled={enviando}>
               Cancelar
             </Button>
             <Button
               type="submit"
-              disabled={salvando}
-              className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs"
+              className="bg-altgruas-blue hover:bg-altgruas-blue/90 text-white font-semibold"
+              disabled={enviando}
             >
-              {salvando && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
-              {documentoEditando ? 'Salvar Alterações' : 'Concluir Upload'}
+              {enviando ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  {isNovaVersao ? 'Salvando Nova Versão...' : 'Enviando Documento...'}
+                </>
+              ) : isNovaVersao ? (
+                'Salvar Nova Versão'
+              ) : (
+                'Cadastrar na Biblioteca'
+              )}
             </Button>
           </DialogFooter>
         </form>

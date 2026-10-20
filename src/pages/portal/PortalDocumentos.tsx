@@ -13,8 +13,9 @@ import {
   Building2,
   Clock,
   CheckCircle2,
-  Phone,
-  Mail,
+  Package,
+  Printer,
+  FileDown,
   Loader2,
 } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card'
@@ -29,17 +30,24 @@ import {
   Contrato,
   TecnicoPerfil,
   VinculoTecnicoObra,
+  PacoteFechamento,
 } from '@/types/documentosContratos'
 import {
   carregarDocumentosEmpresa,
   carregarContratos,
   carregarTecnicosPerfis,
   carregarVinculosTecnicosObras,
+  carregarPacotesFechamento,
   registrarAuditoriaAcesso,
+  validarEscalacaoTecnico,
 } from '@/services/documentosContratosService'
+import {
+  imprimirOuSalvarDossiePacote,
+  baixarManifestoPacote,
+} from '@/services/pacotesExportService'
 import { toast } from 'sonner'
 
-export default function PortalDocumentos() {
+export function PortalDocumentos() {
   const { profile, user } = useAuth()
   const { construtoras, obras } = useApp()
 
@@ -48,8 +56,9 @@ export default function PortalDocumentos() {
   const [contratos, setContratos] = useState<Contrato[]>([])
   const [tecnicos, setTecnicos] = useState<TecnicoPerfil[]>([])
   const [vinculos, setVinculos] = useState<VinculoTecnicoObra[]>([])
+  const [pacotes, setPacotes] = useState<PacoteFechamento[]>([])
   const [busca, setBusca] = useState('')
-  const [abaAtiva, setAbaAtiva] = useState('contratos')
+  const [abaAtiva, setAbaAtiva] = useState('pacotes')
 
   // Identifica a construtora do usuário autenticado
   const construtoraUsuario = useMemo(() => {
@@ -64,16 +73,18 @@ export default function PortalDocumentos() {
     async function carregar() {
       setCarregando(true)
       try {
-        const [docs, contrs, tecs, vincs] = await Promise.all([
-          carregarDocumentosEmpresa(),
+        const [docs, contrs, tecs, vincs, pacs] = await Promise.all([
+          carregarDocumentosEmpresa(true), // apenas versões atuais para o cliente
           carregarContratos(),
           carregarTecnicosPerfis(),
           carregarVinculosTecnicosObras(),
+          carregarPacotesFechamento(construtoraUsuario?.id),
         ])
         setDocumentos(docs)
         setContratos(contrs)
         setTecnicos(tecs)
         setVinculos(vincs)
+        setPacotes(pacs)
       } catch (err) {
         console.error('Erro ao carregar dados do portal de documentos:', err)
       } finally {
@@ -81,9 +92,8 @@ export default function PortalDocumentos() {
       }
     }
     carregar()
-  }, [])
+  }, [construtoraUsuario])
 
-  // REGRA CENTRAL DO USUÁRIO:
   // Contratos da empresa do usuário
   const meusContratos = useMemo(() => {
     if (!construtoraUsuario) return []
@@ -95,6 +105,12 @@ export default function PortalDocumentos() {
     return meusContratos.some((c) => c.status === 'ativo')
   }, [meusContratos])
 
+  // Pacotes disponibilizados para esta construtora
+  const meusPacotes = useMemo(() => {
+    if (!construtoraUsuario || !temContratoAtivo) return []
+    return pacotes.filter((p) => p.construtoraId === construtoraUsuario.id)
+  }, [pacotes, construtoraUsuario, temContratoAtivo])
+
   // Técnicos vinculados às obras/contratos desta construtora
   const meusTecnicos = useMemo(() => {
     if (!construtoraUsuario || !temContratoAtivo) return []
@@ -104,11 +120,9 @@ export default function PortalDocumentos() {
         .map((v) => v.tecnicoId),
     )
 
-    // Se houver técnicos diretamente vinculados, mostra eles
     if (idsTecnicosVinculados.size > 0) {
       return tecnicos.filter((t) => idsTecnicosVinculados.has(t.id))
     }
-    // Fallback: se não tiver vínculo formal cadastrado, mostra técnicos ativos da AltGruas vinculados
     return tecnicos.filter((t) => t.status === 'ativo')
   }, [tecnicos, vinculos, construtoraUsuario, temContratoAtivo])
 
@@ -148,6 +162,23 @@ export default function PortalDocumentos() {
       toast.success(`Download de "${docNome}" iniciado`)
     }
     window.open(url, '_blank')
+  }
+
+  // Acessar Dossiê do Pacote
+  const handleAcessarPacote = async (pacote: PacoteFechamento) => {
+    await registrarAuditoriaAcesso({
+      usuarioId: user?.id,
+      usuarioNome: profile?.nome || 'Gestor da Construtora',
+      usuarioEmail: user?.email || '',
+      usuarioPapel: profile?.papel || 'cliente',
+      construtoraId: construtoraUsuario?.id || null,
+      construtoraNome: construtoraUsuario?.nome || 'Construtora Cliente',
+      tipoDocumento: 'pacote_fechamento',
+      documentoId: pacote.id,
+      documentoNome: `Dossiê Fechamento ${pacote.codigo}`,
+      acao: 'visualizou',
+    })
+    imprimirOuSalvarDossiePacote(pacote)
   }
 
   if (carregando) {
@@ -211,12 +242,12 @@ export default function PortalDocumentos() {
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold uppercase tracking-wider">
             <Building2 className="w-3.5 h-3.5 text-[#F48024]" />
-            Área da Construtora
+            Área da Construtora Cliente
           </div>
-          <h2 className="text-2xl font-black tracking-tight">DOCUMENTOS & CONTRATO VIGENTE</h2>
+          <h2 className="text-2xl font-black tracking-tight">CENTRAL DE DOCUMENTOS & FECHAMENTO</h2>
           <p className="text-xs md:text-sm text-white/80">
-            {construtoraUsuario?.nome || 'Sua Empresa'} · Acesso direto e ilimitado para auditoria
-            de obras, sem necessidade de solicitar por WhatsApp.
+            {construtoraUsuario?.nome || 'Sua Empresa'} · Pacotes de liberação de obra, certidões da
+            AltGruas e habilitações da equipe técnica.
           </p>
         </div>
 
@@ -226,34 +257,148 @@ export default function PortalDocumentos() {
         </div>
       </div>
 
+      {/* Regra NeRo informativa para o cliente */}
+      <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-start gap-2">
+        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div>
+          <strong>Aviso de Validade Normativa (Regra NeRo):</strong> Os documentos disponibilizados
+          pela AltGruas apoiam a rastreabilidade e os controles de segurança conforme NR-18 e NR-35.
+          A validade jurídica corresponde à data impressa no documento oficial expedido pelos órgãos
+          competentes.
+        </div>
+      </div>
+
       {/* TABS DO PORTAL */}
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className="space-y-4">
         <TabsList className="bg-white border border-slate-200 p-1 rounded-xl h-auto flex flex-wrap gap-1 shadow-sm">
           <TabsTrigger
+            value="pacotes"
+            className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
+          >
+            <Package className="w-3.5 h-3.5 mr-1.5 text-altgruas-orange" />
+            Pacotes de Fechamento de Obra ({meusPacotes.length})
+          </TabsTrigger>
+
+          <TabsTrigger
             value="contratos"
             className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
           >
-            <FileCheck className="w-3.5 h-3.5 mr-1.5" /> Meu Contrato & Aditivos (
-            {meusContratos.length})
+            <FileCheck className="w-3.5 h-3.5 mr-1.5" />
+            Meu Contrato & Aditivos ({meusContratos.length})
           </TabsTrigger>
 
           <TabsTrigger
             value="documentos"
             className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
           >
-            <FileText className="w-3.5 h-3.5 mr-1.5" /> Documentos da AltGruas (
-            {documentosLiberados.length})
+            <FileText className="w-3.5 h-3.5 mr-1.5" />
+            Documentos da AltGruas ({documentosLiberados.length})
           </TabsTrigger>
 
           <TabsTrigger
             value="tecnicos"
             className="text-xs font-bold data-[state=active]:bg-[#004A99] data-[state=active]:text-white rounded-lg px-3 py-2"
           >
-            <Users className="w-3.5 h-3.5 mr-1.5" /> Técnicos da Obra ({meusTecnicos.length})
+            <Users className="w-3.5 h-3.5 mr-1.5" />
+            Técnicos da Obra ({meusTecnicos.length})
           </TabsTrigger>
         </TabsList>
 
-        {/* 1. ABA MEUS CONTRATOS & ADITIVOS */}
+        {/* 1. ABA PACOTES DE FECHAMENTO (NOVO) */}
+        <TabsContent value="pacotes" className="space-y-4">
+          {meusPacotes.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-slate-500 space-y-2">
+                <Package className="w-10 h-10 text-slate-300 mx-auto" />
+                <h3 className="font-bold text-slate-700 text-sm">
+                  Nenhum pacote de fechamento enviado no momento
+                </h3>
+                <p className="text-xs text-slate-500 max-w-md mx-auto">
+                  Assim que a equipe técnica da AltGruas consolidar o dossiê da sua obra com as
+                  certidões e os certificados dos técnicos escalados, ele aparecerá aqui para
+                  download e impressão em 1 clique.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {meusPacotes.map((pacote) => (
+                <Card
+                  key={pacote.id}
+                  className="border-slate-200 hover:shadow-md transition-shadow"
+                >
+                  <CardHeader className="p-4 pb-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge
+                        variant="outline"
+                        className="font-mono text-xs text-altgruas-blue border-altgruas-blue"
+                      >
+                        {pacote.codigo}
+                      </Badge>
+                      <Badge className="bg-emerald-100 text-emerald-800 text-[10px]">
+                        Disponível
+                      </Badge>
+                    </div>
+                    <CardTitle className="text-sm font-bold text-slate-900 mt-2">
+                      {pacote.titulo}
+                    </CardTitle>
+                    {pacote.obraNome && (
+                      <CardDescription className="text-xs text-slate-600">
+                        Obra: {pacote.obraNome}
+                      </CardDescription>
+                    )}
+                  </CardHeader>
+
+                  <CardContent className="p-4 pt-1 space-y-3 text-xs">
+                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 space-y-1 text-[11px]">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Versão:</span>
+                        <span className="font-bold text-altgruas-blue font-mono">
+                          v{pacote.versaoPacote}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Documentos Anexados:</span>
+                        <span className="font-bold text-slate-800">
+                          {pacote.itensManifesto.length} arquivos
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Disponibilizado em:</span>
+                        <span className="text-slate-700">
+                          {new Date(pacote.createdAt).toLocaleDateString('pt-BR')}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <Button
+                        size="sm"
+                        className="w-full bg-altgruas-blue hover:bg-altgruas-blue/90 text-white font-semibold text-xs h-8"
+                        onClick={() => handleAcessarPacote(pacote)}
+                      >
+                        <Printer className="w-3.5 h-3.5 mr-1.5" />
+                        Abrir Dossiê Consolidado (PDF)
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 text-xs"
+                        onClick={() => baixarManifestoPacote(pacote)}
+                        title="Baixar lista com links diretos"
+                      >
+                        <FileDown className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        {/* 2. ABA MEUS CONTRATOS & ADITIVOS */}
         <TabsContent value="contratos" className="space-y-4">
           <div className="space-y-3">
             {meusContratos.map((contrato) => (
@@ -366,7 +511,7 @@ export default function PortalDocumentos() {
           </div>
         </TabsContent>
 
-        {/* 2. ABA DOCUMENTOS DA ALTGRUAS */}
+        {/* 3. ABA DOCUMENTOS DA ALTGRUAS */}
         <TabsContent value="documentos" className="space-y-4">
           <div className="relative w-full max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -381,6 +526,8 @@ export default function PortalDocumentos() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {documentosLiberados.map((doc) => {
               const isVencido = doc.status === 'vencido'
+              const semVal = doc.semValidade || !doc.dataVencimento
+
               return (
                 <Card
                   key={doc.id}
@@ -393,15 +540,18 @@ export default function PortalDocumentos() {
                       <Badge variant="outline" className="text-[10px] font-bold">
                         {doc.categoria}
                       </Badge>
-                      <Badge
-                        className={`text-[9px] font-black ${
-                          doc.status === 'vencido'
-                            ? 'bg-rose-600 text-white'
-                            : 'bg-emerald-600 text-white'
-                        }`}
-                      >
-                        {doc.status.toUpperCase()}
-                      </Badge>
+                      <div className="flex items-center gap-1">
+                        <span className="font-mono text-[10px] text-altgruas-blue font-bold">
+                          v{doc.versao || 1}
+                        </span>
+                        <Badge
+                          className={`text-[9px] font-black ${
+                            isVencido ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
+                          }`}
+                        >
+                          {semVal ? 'VIGENTE' : doc.status.toUpperCase()}
+                        </Badge>
+                      </div>
                     </div>
 
                     <h4 className="font-bold text-xs text-slate-900 line-clamp-2">{doc.nome}</h4>
@@ -419,14 +569,14 @@ export default function PortalDocumentos() {
                     </div>
                     <div className="flex justify-between">
                       <span className={isVencido ? 'text-rose-700 font-bold' : 'text-slate-600'}>
-                        Vencimento:
+                        Validade:
                       </span>
                       <span
                         className={`font-bold ${isVencido ? 'text-rose-700' : 'text-slate-800'}`}
                       >
-                        {doc.dataVencimento
-                          ? new Date(doc.dataVencimento).toLocaleDateString('pt-BR')
-                          : 'Sem expiração'}
+                        {semVal
+                          ? 'Vigente (Sem Validade)'
+                          : new Date(doc.dataVencimento!).toLocaleDateString('pt-BR')}
                       </span>
                     </div>
                   </div>
@@ -470,86 +620,120 @@ export default function PortalDocumentos() {
           </div>
         </TabsContent>
 
-        {/* 3. ABA TÉCNICOS DA OBRA */}
+        {/* 4. ABA TÉCNICOS DA OBRA */}
         <TabsContent value="tecnicos" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {meusTecnicos.map((tec) => (
-              <Card
-                key={tec.id}
-                className="border border-slate-200/80 shadow-sm rounded-2xl bg-white p-4 flex flex-col justify-between space-y-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                    {tec.fotoUrl ? (
-                      <img
-                        src={tec.fotoUrl}
-                        alt={tec.nomeCompleto}
-                        className="w-full h-full object-cover"
-                      />
+            {meusTecnicos.map((tec) => {
+              const validacao = validarEscalacaoTecnico(tec)
+
+              return (
+                <Card
+                  key={tec.id}
+                  className={`border shadow-sm rounded-2xl bg-white p-4 flex flex-col justify-between space-y-3 ${
+                    !validacao.apto ? 'border-amber-300' : 'border-slate-200/80'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                      {tec.fotoUrl ? (
+                        <img
+                          src={tec.fotoUrl}
+                          alt={tec.nomeCompleto}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Users className="w-6 h-6 text-slate-400 m-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <Badge className="bg-[#004A99] text-white text-[10px] font-bold capitalize">
+                          {tec.funcao}
+                        </Badge>
+                        {!validacao.apto ? (
+                          <Badge variant="destructive" className="text-[9px]">
+                            Alerta Cert.
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-emerald-100 text-emerald-800 text-[9px] border-emerald-300">
+                            Liberado
+                          </Badge>
+                        )}
+                      </div>
+
+                      <h4 className="font-bold text-xs text-slate-900 truncate mt-1">
+                        {tec.nomeCompleto}
+                      </h4>
+                      <p className="text-[11px] text-slate-500 font-medium">
+                        {tec.experienciaTempo || 'Profissional habilitado'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {tec.curriculoResumido && (
+                    <p className="text-xs text-slate-600 line-clamp-2 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                      {tec.curriculoResumido}
+                    </p>
+                  )}
+
+                  {/* Certificados para download */}
+                  <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                      Certificados Obrigatórios da Pasta:
+                    </span>
+                    {tec.certificados && tec.certificados.length > 0 ? (
+                      <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
+                        {tec.certificados.map((cert) => {
+                          const hoje = new Date()
+                          hoje.setHours(0, 0, 0, 0)
+                          const dtVal = cert.dataValidade ? new Date(cert.dataValidade) : null
+                          const vencido = dtVal && dtVal.getTime() < hoje.getTime()
+
+                          return (
+                            <div
+                              key={cert.id}
+                              className="flex items-center justify-between text-xs p-1.5 rounded bg-slate-50 border border-slate-100"
+                            >
+                              <div className="truncate pr-1">
+                                <span className="font-medium text-slate-800 block truncate">
+                                  {cert.curso}
+                                </span>
+                                <span className="text-[10px] text-slate-400">
+                                  {dtVal ? dtVal.toLocaleDateString('pt-BR') : 'Vigente'}
+                                </span>
+                              </div>
+                              <button
+                                onClick={() =>
+                                  handleAcessar(
+                                    `Certificado ${cert.curso} - ${tec.nomeCompleto}`,
+                                    cert.id,
+                                    'certificado_tecnico',
+                                    cert.arquivoUrl,
+                                    'baixou',
+                                  )
+                                }
+                                className="text-[11px] font-bold text-[#004A99] hover:underline shrink-0"
+                              >
+                                Baixar
+                              </button>
+                            </div>
+                          )
+                        })}
+                      </div>
                     ) : (
-                      <Users className="w-6 h-6 text-slate-400 m-4" />
+                      <p className="text-xs text-slate-400 italic">
+                        Nenhum certificado registrado.
+                      </p>
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <Badge className="bg-[#004A99] text-white text-[10px] font-bold capitalize">
-                      {tec.funcao}
-                    </Badge>
-                    <h4 className="font-bold text-xs text-slate-900 truncate mt-1">
-                      {tec.nomeCompleto}
-                    </h4>
-                    <p className="text-[11px] text-slate-500 font-medium">
-                      {tec.experienciaTempo || 'Profissional habilitado'}
-                    </p>
-                  </div>
-                </div>
-
-                {tec.curriculoResumido && (
-                  <p className="text-xs text-slate-600 line-clamp-2 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                    {tec.curriculoResumido}
-                  </p>
-                )}
-
-                {/* Certificados para download */}
-                <div className="space-y-1.5 pt-1 border-t border-slate-100">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-                    Certificados NR Disponíveis:
-                  </span>
-                  {tec.certificados && tec.certificados.length > 0 ? (
-                    <div className="space-y-1">
-                      {tec.certificados.map((cert) => (
-                        <div
-                          key={cert.id}
-                          className="flex items-center justify-between text-xs p-1.5 rounded bg-slate-50 border border-slate-100"
-                        >
-                          <span className="truncate font-medium text-slate-800 pr-1">
-                            {cert.curso}
-                          </span>
-                          <button
-                            onClick={() =>
-                              handleAcessar(
-                                `Certificado ${cert.curso} - ${tec.nomeCompleto}`,
-                                cert.id,
-                                'certificado_tecnico',
-                                cert.arquivoUrl,
-                                'baixou',
-                              )
-                            }
-                            className="text-[11px] font-bold text-[#004A99] hover:underline shrink-0"
-                          >
-                            Baixar
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-slate-400 italic">Nenhum certificado registrado.</p>
-                  )}
-                </div>
-              </Card>
-            ))}
+                </Card>
+              )
+            })}
           </div>
         </TabsContent>
       </Tabs>
     </div>
   )
 }
+
+export default PortalDocumentos

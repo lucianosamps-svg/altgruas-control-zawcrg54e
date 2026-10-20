@@ -126,14 +126,31 @@ export default function MeuPerfilTecnico() {
             </Badge>
           </div>
           <h2 className="text-2xl font-black tracking-tight">{tecnico.nomeCompleto}</h2>
-          <p className="text-xs text-white/80">
+          <p className="text-xs md:text-sm text-white/80">
             {tecnico.experienciaTempo || 'Profissional AltGruas especializado'} · Controle de
             Validades e Treinamentos
           </p>
         </div>
       </div>
-
-      {/* DADOS CADASTRAIS & CURRÍCULO */}
+      {/* Alerta de Validade Normativa (Regra NeRo e Bloqueio de Escalação) */}
+      <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-xl flex items-start gap-3 text-xs text-amber-900">
+        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <p>
+            <strong>Regra NeRo e Validade Legal:</strong> O AltGruas Control apoia a rastreabilidade
+            e a organização dos controles conforme NR-18 e NR-35. O app organiza e alerta os prazos
+            de validade com antecedência, mas a validade legal reside na data impressa no documento
+            físico/digital expedido pelos órgãos oficiais e clínicas ocupacionais.
+          </p>
+          <p className="text-[11px] text-amber-800">
+            <strong>Regra de Escalação:</strong> Certificados obrigatórios vencidos (ex.: NR-18,
+            NR-35, ASO, NR-11) bloqueiam preventivamente sua escalação para obras. Caso algum
+            certificado esteja vencido ou próximo do vencimento, procure a administração da AltGruas
+            para a renovação.
+          </p>
+        </div>
+      </div>
+      {/* DADOS CADASTRAIS & CURRÍCULO */}{' '}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="border border-slate-200/80 rounded-2xl bg-white p-5 space-y-3">
           <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -161,7 +178,6 @@ export default function MeuPerfilTecnico() {
           </p>
         </Card>
       </div>
-
       {/* CERTIFICADOS E TREINAMENTOS NR */}
       <Card className="border border-slate-200/80 rounded-2xl bg-white shadow-sm overflow-hidden">
         <CardHeader className="p-5 pb-3 border-b border-slate-100 flex flex-row items-center justify-between">

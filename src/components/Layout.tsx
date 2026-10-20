@@ -130,7 +130,7 @@ export default function Layout({ children }: LayoutProps) {
           : undefined,
     },
     {
-      label: 'Documentos e Contratos',
+      label: 'Central de Documentos',
       nomeMatriz: 'Documentos e Contratos',
       path: '/documentos-contratos',
       icon: FolderLock,
@@ -236,9 +236,9 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/portal') return `Portal do Cliente — ${profile?.construtoraNome || 'Painel'}`
     if (path === '/portal/solicitacoes') return 'Solicitações de Atendimento'
     if (path === '/solicitacoes') return 'Solicitações'
-    if (path === '/documentos-contratos') return 'Documentos & Contratos AltGruas'
+    if (path === '/documentos-contratos') return 'Central de Documentos & Fechamento de Contrato'
     if (path === '/meu-perfil-tecnico') return 'Meu Perfil Técnico AltGruas'
-    if (path === '/portal/documentos') return 'Documentos da Empresa, Técnicos & Contrato'
+    if (path === '/portal/documentos') return 'Central de Documentos & Contrato Vigente'
     if (path === '/clientes') return 'Clientes & Empresas'
     if (path === '/') return 'Dashboard Geral'
     if (path === '/equipamentos') return 'Equipamentos'

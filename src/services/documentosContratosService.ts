@@ -7,6 +7,8 @@ import {
   VinculoTecnicoObra,
   AuditoriaAcesso,
   AlertaVencimentoItem,
+  PacoteFechamento,
+  EnvioDocumento,
   AcaoAuditoria,
   TipoDocumentoAuditoria,
 } from '@/types/documentosContratos'
@@ -20,7 +22,8 @@ export async function uploadDocumentoContrato(
     | 'documentos_empresa'
     | 'contratos'
     | 'certificados'
-    | 'fotos_tecnicos' = 'documentos_empresa',
+    | 'fotos_tecnicos'
+    | 'pacotes' = 'documentos_empresa',
 ): Promise<{ url: string; nomeArquivo: string; error: any }> {
   try {
     const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
@@ -50,14 +53,22 @@ export async function uploadDocumentoContrato(
 }
 
 // ==========================================
-// 1. DOCUMENTOS DA EMPRESA
+// 1. DOCUMENTOS DA EMPRESA (COM CONTROLE DE VERSÃO)
 // ==========================================
-export async function carregarDocumentosEmpresa(): Promise<DocumentoEmpresa[]> {
+export async function carregarDocumentosEmpresa(
+  apenasAtuais: boolean = false,
+): Promise<DocumentoEmpresa[]> {
   const client = supabase as any
-  const { data, error } = await client
+  let query = client
     .from('documentos_empresa')
     .select('*')
     .order('data_vencimento', { ascending: true, nullsFirst: false })
+
+  if (apenasAtuais) {
+    query = query.eq('versao_atual', true)
+  }
+
+  const { data, error } = await query
 
   if (error || !data) {
     console.error('Erro ao carregar documentos da empresa:', error)
@@ -69,7 +80,9 @@ export async function carregarDocumentosEmpresa(): Promise<DocumentoEmpresa[]> {
 
   return data.map((d: any) => {
     let statusCalculado = d.status || 'ativo'
-    if (d.data_vencimento) {
+    const semVal = Boolean(d.sem_validade) || !d.data_vencimento
+
+    if (!semVal && d.data_vencimento) {
       const dtVenc = new Date(d.data_vencimento)
       dtVenc.setHours(0, 0, 0, 0)
       const diffDias = Math.ceil((dtVenc.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24))
@@ -78,6 +91,8 @@ export async function carregarDocumentosEmpresa(): Promise<DocumentoEmpresa[]> {
       } else if (diffDias <= 60 && statusCalculado !== 'arquivado') {
         statusCalculado = 'alerta'
       }
+    } else if (semVal) {
+      statusCalculado = 'ativo'
     }
 
     return {
@@ -87,6 +102,11 @@ export async function carregarDocumentosEmpresa(): Promise<DocumentoEmpresa[]> {
       descricao: d.descricao || '',
       dataEmissao: d.data_emissao,
       dataVencimento: d.data_vencimento,
+      semValidade: semVal,
+      versao: d.versao || 1,
+      versaoAtual: d.versao_atual ?? true,
+      documentoPaiId: d.documento_pai_id || null,
+      substituidoPorId: d.substituido_por_id || null,
       arquivoUrl: d.arquivo_url,
       nomeArquivo: d.nome_arquivo || '',
       tamanho: d.tamanho || '',
@@ -97,16 +117,98 @@ export async function carregarDocumentosEmpresa(): Promise<DocumentoEmpresa[]> {
   })
 }
 
+// Salva documento corporativo — se for nova versão de doc existente, arquiva versão anterior
 export async function salvarDocumentoEmpresa(
   doc: Partial<DocumentoEmpresa>,
+  substituirDocumentoId?: string,
 ): Promise<{ data: DocumentoEmpresa | null; error: any }> {
   const client = supabase as any
+
+  // Se estiver substituindo um documento anterior (criação de nova versão):
+  if (substituirDocumentoId) {
+    const { data: anterior } = await client
+      .from('documentos_empresa')
+      .select('*')
+      .eq('id', substituirDocumentoId)
+      .single()
+
+    const novaVersao = (anterior?.versao || 1) + 1
+    const paiId = anterior?.documento_pai_id || anterior?.id
+
+    const payloadNovo: any = {
+      nome: doc.nome || anterior?.nome,
+      categoria: doc.categoria || anterior?.categoria,
+      descricao: doc.descricao ?? anterior?.descricao ?? '',
+      data_emissao: doc.dataEmissao,
+      data_vencimento: doc.semValidade ? null : doc.dataVencimento || null,
+      sem_validade: Boolean(doc.semValidade),
+      versao: novaVersao,
+      versao_atual: true,
+      documento_pai_id: paiId,
+      arquivo_url: doc.arquivoUrl,
+      nome_arquivo: doc.nomeArquivo || '',
+      tamanho: doc.tamanho || '',
+      status: doc.status || 'ativo',
+      updated_at: new Date().toISOString(),
+    }
+
+    const { data: novoCriado, error: errNovo } = await client
+      .from('documentos_empresa')
+      .insert(payloadNovo)
+      .select()
+      .single()
+
+    if (errNovo || !novoCriado) {
+      console.error('Erro ao criar nova versão do documento:', errNovo)
+      return { data: null, error: errNovo }
+    }
+
+    // Marca versão anterior como substituída/não atual
+    await client
+      .from('documentos_empresa')
+      .update({
+        versao_atual: false,
+        status: 'substituido',
+        substituido_por_id: novoCriado.id,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', substituirDocumentoId)
+
+    return {
+      data: {
+        id: novoCriado.id,
+        nome: novoCriado.nome,
+        categoria: novoCriado.categoria,
+        descricao: novoCriado.descricao || '',
+        dataEmissao: novoCriado.data_emissao,
+        dataVencimento: novoCriado.data_vencimento,
+        semValidade: Boolean(novoCriado.sem_validade),
+        versao: novoCriado.versao,
+        versaoAtual: novoCriado.versao_atual,
+        documentoPaiId: novoCriado.documento_pai_id,
+        substituidoPorId: novoCriado.substituido_por_id,
+        arquivoUrl: novoCriado.arquivo_url,
+        nomeArquivo: novoCriado.nome_arquivo,
+        tamanho: novoCriado.tamanho,
+        status: novoCriado.status,
+        createdAt: novoCriado.created_at,
+        updatedAt: novoCriado.updated_at,
+      },
+      error: null,
+    }
+  }
+
+  // Criação ou edição simples
   const payload: any = {
     nome: doc.nome,
     categoria: doc.categoria,
     descricao: doc.descricao || '',
     data_emissao: doc.dataEmissao,
-    data_vencimento: doc.dataVencimento || null,
+    data_vencimento: doc.semValidade ? null : doc.dataVencimento || null,
+    sem_validade: Boolean(doc.semValidade),
+    versao: doc.versao || 1,
+    versao_atual: doc.versaoAtual ?? true,
+    documento_pai_id: doc.documentoPaiId || null,
     arquivo_url: doc.arquivoUrl,
     nome_arquivo: doc.nomeArquivo || '',
     tamanho: doc.tamanho || '',
@@ -133,6 +235,11 @@ export async function salvarDocumentoEmpresa(
       descricao: data.descricao || '',
       dataEmissao: data.data_emissao,
       dataVencimento: data.data_vencimento,
+      semValidade: Boolean(data.sem_validade),
+      versao: data.versao || 1,
+      versaoAtual: data.versao_atual ?? true,
+      documentoPaiId: data.documento_pai_id,
+      substituidoPorId: data.substituido_por_id,
       arquivoUrl: data.arquivo_url,
       nomeArquivo: data.nome_arquivo,
       tamanho: data.tamanho,
@@ -187,6 +294,8 @@ export async function carregarTecnicosPerfis(): Promise<TecnicoPerfil[]> {
         instituicao: c.instituicao || '',
         dataEmissao: c.data_emissao,
         dataValidade: c.data_validade,
+        obrigatorioEscalacao: c.obrigatorio_escalacao ?? true,
+        observacao: c.observacao || '',
         arquivoUrl: c.arquivo_url,
         nomeArquivo: c.nome_arquivo || '',
         createdAt: c.created_at,
@@ -283,12 +392,14 @@ export async function salvarTecnicoCertificado(
     instituicao: cert.instituicao || '',
     data_emissao: cert.dataEmissao,
     data_validade: cert.dataValidade || null,
+    obrigatorio_escalacao: cert.obrigatorioEscalacao ?? true,
+    observacao: cert.observacao || '',
     arquivo_url: cert.arquivoUrl,
     nome_arquivo: cert.nomeArquivo || '',
     updated_at: new Date().toISOString(),
   }
 
-  if (cert.id) {
+  if (cert.id && !cert.id.startsWith('cert-')) {
     payload.id = cert.id
   }
 
@@ -313,6 +424,8 @@ export async function salvarTecnicoCertificado(
       instituicao: data.instituicao,
       dataEmissao: data.data_emissao,
       dataValidade: data.data_validade,
+      obrigatorioEscalacao: data.obrigatorio_escalacao,
+      observacao: data.observacao,
       arquivoUrl: data.arquivo_url,
       nomeArquivo: data.nome_arquivo,
       createdAt: data.created_at,
@@ -433,13 +546,47 @@ export async function excluirContrato(id: string): Promise<boolean> {
 }
 
 // ==========================================
-// 4. VÍNCULOS TÉCNICOS-OBRAS/CONTRATOS
+// 4. VÍNCULOS TÉCNICOS-OBRAS/CONTRATOS & REGRA DE ESCALAÇÃO
 // ==========================================
+export function validarEscalacaoTecnico(tecnico?: TecnicoPerfil): {
+  apto: boolean
+  motivoBloqueio?: string
+  certificadosVencidos: string[]
+} {
+  if (!tecnico)
+    return { apto: false, motivoBloqueio: 'Técnico não encontrado', certificadosVencidos: [] }
+
+  const hoje = new Date()
+  hoje.setHours(0, 0, 0, 0)
+
+  const vencidos: string[] = []
+  for (const cert of tecnico.certificados || []) {
+    if (!cert.dataValidade) continue
+    const dtVal = new Date(cert.dataValidade)
+    dtVal.setHours(0, 0, 0, 0)
+    if (dtVal.getTime() < hoje.getTime()) {
+      vencidos.push(`${cert.curso} (venceu em ${dtVal.toLocaleDateString('pt-BR')})`)
+    }
+  }
+
+  if (vencidos.length > 0) {
+    return {
+      apto: false,
+      motivoBloqueio: `Certificado(s) obrigatório(s) vencido(s): ${vencidos.join('; ')}`,
+      certificadosVencidos: vencidos,
+    }
+  }
+
+  return { apto: true, certificadosVencidos: [] }
+}
+
 export async function carregarVinculosTecnicosObras(): Promise<VinculoTecnicoObra[]> {
   const client = supabase as any
   const { data, error } = await client
     .from('vinculos_tecnicos_obras')
-    .select('*, obras(id, nome), construtoras(id, nome), tecnicos_perfis(*)')
+    .select(
+      '*, obras(id, nome), construtoras(id, nome), tecnicos_perfis(*, tecnico_certificados(*))',
+    )
     .order('created_at', { ascending: false })
 
   if (error || !data) {
@@ -447,41 +594,81 @@ export async function carregarVinculosTecnicosObras(): Promise<VinculoTecnicoObr
     return []
   }
 
-  return data.map((v: any) => ({
-    id: v.id,
-    tecnicoId: v.tecnico_id,
-    obraId: v.obra_id,
-    obraNome: v.obras?.nome || '',
-    contratoId: v.contrato_id,
-    construtoraId: v.construtora_id,
-    construtoraNome: v.construtoras?.nome || '',
-    funcaoDesignada: v.funcao_designada || '',
-    dataInicio: v.data_inicio,
-    dataFim: v.data_fim,
-    ativo: Boolean(v.ativo),
-    tecnico: v.tecnicos_perfis
-      ? {
-          id: v.tecnicos_perfis.id,
-          nomeCompleto: v.tecnicos_perfis.nome_completo,
-          funcao: v.tecnicos_perfis.funcao,
-          experienciaTempo: v.tecnicos_perfis.experiencia_tempo,
-          curriculoResumido: v.tecnicos_perfis.curriculo_resumido,
-          fotoUrl: v.tecnicos_perfis.foto_url,
-          status: v.tecnicos_perfis.status,
-          telefone: v.tecnicos_perfis.telefone,
-          email: v.tecnicos_perfis.email,
-          userId: v.tecnicos_perfis.user_id,
-          createdAt: v.tecnicos_perfis.created_at,
-          updatedAt: v.tecnicos_perfis.updated_at,
-        }
-      : undefined,
-  }))
+  return data.map((v: any) => {
+    const rawTec = v.tecnicos_perfis
+    let tecPerfil: TecnicoPerfil | undefined
+
+    if (rawTec) {
+      tecPerfil = {
+        id: rawTec.id,
+        nomeCompleto: rawTec.nome_completo,
+        funcao: rawTec.funcao,
+        experienciaTempo: rawTec.experiencia_tempo,
+        curriculoResumido: rawTec.curriculo_resumido,
+        fotoUrl: rawTec.foto_url,
+        status: rawTec.status,
+        telefone: rawTec.telefone,
+        email: rawTec.email,
+        userId: rawTec.user_id,
+        certificados: (rawTec.tecnico_certificados || []).map((c: any) => ({
+          id: c.id,
+          tecnicoId: c.tecnico_id,
+          curso: c.curso,
+          tipoNr: c.tipo_nr,
+          cargaHoraria: c.carga_horaria,
+          instituicao: c.instituicao,
+          dataEmissao: c.data_emissao,
+          dataValidade: c.data_validade,
+          obrigatorioEscalacao: c.obrigatorio_escalacao,
+          arquivoUrl: c.arquivo_url,
+          nomeArquivo: c.nome_arquivo,
+        })),
+        createdAt: rawTec.created_at,
+        updatedAt: rawTec.updated_at,
+      }
+    }
+
+    const validacao = validarEscalacaoTecnico(tecPerfil)
+    const statusEscalacaoCalculado = !validacao.apto
+      ? 'bloqueado_vencido'
+      : v.status_escalacao || 'aprovado'
+
+    return {
+      id: v.id,
+      tecnicoId: v.tecnico_id,
+      obraId: v.obra_id,
+      obraNome: v.obras?.nome || '',
+      contratoId: v.contrato_id,
+      construtoraId: v.construtora_id,
+      construtoraNome: v.construtoras?.nome || '',
+      funcaoDesignada: v.funcao_designada || '',
+      dataInicio: v.data_inicio,
+      dataFim: v.data_fim,
+      ativo: Boolean(v.ativo),
+      statusEscalacao: statusEscalacaoCalculado,
+      bloqueadoMotivo: validacao.motivoBloqueio || v.bloqueado_motivo || '',
+      tecnico: tecPerfil,
+    }
+  })
 }
 
 export async function salvarVinculoTecnicoObra(
   vinculo: Partial<VinculoTecnicoObra>,
+  tecnicoReferencia?: TecnicoPerfil,
 ): Promise<{ data: VinculoTecnicoObra | null; error: any }> {
   const client = supabase as any
+
+  let statusEscalacao = vinculo.statusEscalacao || 'aprovado'
+  let bloqueadoMotivo = vinculo.bloqueadoMotivo || ''
+
+  if (tecnicoReferencia) {
+    const validacao = validarEscalacaoTecnico(tecnicoReferencia)
+    if (!validacao.apto) {
+      statusEscalacao = 'bloqueado_vencido'
+      bloqueadoMotivo = validacao.motivoBloqueio || 'Certificado vencido'
+    }
+  }
+
   const payload: any = {
     tecnico_id: vinculo.tecnicoId,
     obra_id: vinculo.obraId || null,
@@ -491,6 +678,8 @@ export async function salvarVinculoTecnicoObra(
     data_inicio: vinculo.dataInicio || new Date().toISOString().split('T')[0],
     data_fim: vinculo.dataFim || null,
     ativo: vinculo.ativo ?? true,
+    status_escalacao: statusEscalacao,
+    bloqueado_motivo: bloqueadoMotivo,
   }
 
   if (vinculo.id) {
@@ -521,6 +710,8 @@ export async function salvarVinculoTecnicoObra(
       dataInicio: data.data_inicio,
       dataFim: data.data_fim,
       ativo: Boolean(data.ativo),
+      statusEscalacao: data.status_escalacao || 'aprovado',
+      bloqueadoMotivo: data.bloqueado_motivo || '',
     },
     error: null,
   }
@@ -537,7 +728,247 @@ export async function excluirVinculoTecnicoObra(id: string): Promise<boolean> {
 }
 
 // ==========================================
-// 5. AUDITORIA DE ACESSOS (VISUALIZAÇÃO / DOWNLOAD)
+// 5. PACOTES DE FECHAMENTO DE CONTRATO
+// ==========================================
+export async function carregarPacotesFechamento(
+  construtoraId?: string,
+): Promise<PacoteFechamento[]> {
+  const client = supabase as any
+  let query = client
+    .from('pacotes_fechamento')
+    .select('*, construtoras(id, nome), contratos(id, numero_contrato), obras(id, nome)')
+    .order('created_at', { ascending: false })
+
+  if (construtoraId) {
+    query = query.eq('construtora_id', construtoraId)
+  }
+
+  const { data, error } = await query
+
+  if (error || !data) {
+    console.error('Erro ao carregar pacotes de fechamento:', error)
+    return []
+  }
+
+  return data.map((p: any) => ({
+    id: p.id,
+    titulo: p.titulo,
+    codigo: p.codigo || '',
+    construtoraId: p.construtora_id,
+    construtoraNome: p.construtoras?.nome || '',
+    contratoId: p.contrato_id,
+    contratoNumero: p.contratos?.numero_contrato || '',
+    obraId: p.obra_id,
+    obraNome: p.obras?.nome || '',
+    status: p.status || 'pronto',
+    descricao: p.descricao || '',
+    documentosEmpresaIds: Array.isArray(p.documentos_empresa_ids) ? p.documentos_empresa_ids : [],
+    tecnicosIds: Array.isArray(p.tecnicos_ids) ? p.tecnicos_ids : [],
+    certificadosIds: Array.isArray(p.certificados_ids) ? p.certificados_ids : [],
+    itensManifesto: Array.isArray(p.itens_manifesto) ? p.itens_manifesto : [],
+    versaoPacote: p.versao_pacote || 1,
+    arquivoConsolidadoUrl: p.arquivo_consolidado_url || '',
+    arquivoConsolidadoNome: p.arquivo_consolidado_nome || '',
+    criadoPorId: p.criado_por_id,
+    criadoPorNome: p.criado_por_nome || 'Administrador AltGruas',
+    createdAt: p.created_at,
+    updatedAt: p.updated_at,
+  }))
+}
+
+export async function salvarPacoteFechamento(
+  pacote: Partial<PacoteFechamento>,
+): Promise<{ data: PacoteFechamento | null; error: any }> {
+  const client = supabase as any
+  const payload: any = {
+    titulo: pacote.titulo,
+    codigo: pacote.codigo || `PAC-${Date.now().toString().slice(-6)}`,
+    construtora_id: pacote.construtoraId,
+    contrato_id: pacote.contratoId || null,
+    obra_id: pacote.obraId || null,
+    status: pacote.status || 'pronto',
+    descricao: pacote.descricao || '',
+    documentos_empresa_ids: pacote.documentosEmpresaIds || [],
+    tecnicos_ids: pacote.tecnicosIds || [],
+    certificados_ids: pacote.certificadosIds || [],
+    itens_manifesto: pacote.itensManifesto || [],
+    versao_pacote: pacote.versaoPacote || 1,
+    arquivo_consolidado_url: pacote.arquivoConsolidadoUrl || '',
+    arquivo_consolidado_nome: pacote.arquivoConsolidadoNome || '',
+    criado_por_id: pacote.criadoPorId || null,
+    criado_por_nome: pacote.criadoPorNome || 'Administrador AltGruas',
+    updated_at: new Date().toISOString(),
+  }
+
+  if (pacote.id) {
+    payload.id = pacote.id
+  }
+
+  const { data, error } = await client
+    .from('pacotes_fechamento')
+    .upsert(payload)
+    .select('*, construtoras(id, nome), contratos(id, numero_contrato), obras(id, nome)')
+    .single()
+
+  if (error) {
+    console.error('Erro ao salvar pacote de fechamento:', error)
+    return { data: null, error }
+  }
+
+  return {
+    data: {
+      id: data.id,
+      titulo: data.titulo,
+      codigo: data.codigo,
+      construtoraId: data.construtora_id,
+      construtoraNome: data.construtoras?.nome || '',
+      contratoId: data.contrato_id,
+      contratoNumero: data.contratos?.numero_contrato || '',
+      obraId: data.obra_id,
+      obraNome: data.obras?.nome || '',
+      status: data.status,
+      descricao: data.descricao,
+      documentosEmpresaIds: Array.isArray(data.documentos_empresa_ids)
+        ? data.documentos_empresa_ids
+        : [],
+      tecnicosIds: Array.isArray(data.tecnicos_ids) ? data.tecnicos_ids : [],
+      certificadosIds: Array.isArray(data.certificados_ids) ? data.certificados_ids : [],
+      itensManifesto: Array.isArray(data.itens_manifesto) ? data.itens_manifesto : [],
+      versaoPacote: data.versao_pacote,
+      arquivoConsolidadoUrl: data.arquivo_consolidado_url,
+      arquivoConsolidadoNome: data.arquivo_consolidado_nome,
+      criadoPorId: data.criado_por_id,
+      criadoPorNome: data.criado_por_nome,
+      createdAt: data.created_at,
+      updatedAt: data.updated_at,
+    },
+    error: null,
+  }
+}
+
+export async function excluirPacoteFechamento(id: string): Promise<boolean> {
+  const client = supabase as any
+  const { error } = await client.from('pacotes_fechamento').delete().eq('id', id)
+  if (error) {
+    console.error('Erro ao excluir pacote:', error)
+    return false
+  }
+  return true
+}
+
+// ==========================================
+// 6. HISTÓRICO DE ENVIOS DE DOCUMENTOS / PACOTES
+// ==========================================
+export async function carregarEnviosDocumentos(construtoraId?: string): Promise<EnvioDocumento[]> {
+  const client = supabase as any
+  let query = client
+    .from('envios_documentos')
+    .select('*, construtoras(id, nome), pacotes_fechamento(id, titulo), obras(id, nome)')
+    .order('created_at', { ascending: false })
+
+  if (construtoraId) {
+    query = query.eq('construtora_id', construtoraId)
+  }
+
+  const { data, error } = await query
+
+  if (error || !data) {
+    console.error('Erro ao carregar histórico de envios:', error)
+    return []
+  }
+
+  return data.map((e: any) => ({
+    id: e.id,
+    pacoteId: e.pacote_id,
+    pacoteTitulo: e.pacotes_fechamento?.titulo || '',
+    construtoraId: e.construtora_id,
+    construtoraNome: e.construtoras?.nome || '',
+    contratoId: e.contrato_id,
+    obraId: e.obra_id,
+    obraNome: e.obras?.nome || '',
+    titulo: e.titulo,
+    canalEnvio: e.canal_envio || 'portal',
+    destinatarioNome: e.destinatario_nome || '',
+    destinatarioEmail: e.destinatario_email || '',
+    versaoEnviada: e.versao_enviada || 1,
+    resumoItens: Array.isArray(e.resumo_itens) ? e.resumo_itens : [],
+    enviadoPorId: e.enviado_por_id,
+    enviadoPorNome: e.enviado_por_nome || 'Administrador AltGruas',
+    statusEnvio: e.status_envio || 'disponivel_portal',
+    observacoes: e.observacoes || '',
+    createdAt: e.created_at,
+  }))
+}
+
+export async function registrarEnvioDocumento(
+  envio: Partial<EnvioDocumento>,
+): Promise<{ data: EnvioDocumento | null; error: any }> {
+  const client = supabase as any
+  const payload: any = {
+    pacote_id: envio.pacoteId || null,
+    construtora_id: envio.construtoraId,
+    contrato_id: envio.contratoId || null,
+    obra_id: envio.obraId || null,
+    titulo: envio.titulo || 'Transmissão de Pacote de Documentos',
+    canal_envio: envio.canalEnvio || 'portal',
+    destinatario_nome: envio.destinatarioNome || 'Gestor da Construtora',
+    destinatario_email: envio.destinatarioEmail || '',
+    versao_enviada: envio.versaoEnviada || 1,
+    resumo_itens: envio.resumoItens || [],
+    enviado_por_id: envio.enviadoPorId || null,
+    enviado_por_nome: envio.enviadoPorNome || 'Administrador AltGruas',
+    status_envio: envio.statusEnvio || 'disponivel_portal',
+    observacoes: envio.observacoes || '',
+    created_at: new Date().toISOString(),
+  }
+
+  const { data, error } = await client
+    .from('envios_documentos')
+    .insert(payload)
+    .select('*, construtoras(id, nome), pacotes_fechamento(id, titulo), obras(id, nome)')
+    .single()
+
+  if (error) {
+    console.error('Erro ao registrar envio:', error)
+    return { data: null, error }
+  }
+
+  // Atualiza status do pacote para 'enviado'
+  if (envio.pacoteId) {
+    await client
+      .from('pacotes_fechamento')
+      .update({ status: 'enviado', updated_at: new Date().toISOString() })
+      .eq('id', envio.pacoteId)
+  }
+
+  return {
+    data: {
+      id: data.id,
+      pacoteId: data.pacote_id,
+      pacoteTitulo: data.pacotes_fechamento?.titulo || '',
+      construtoraId: data.construtora_id,
+      construtoraNome: data.construtoras?.nome || '',
+      contratoId: data.contrato_id,
+      obraId: data.obra_id,
+      obraNome: data.obras?.nome || '',
+      titulo: data.titulo,
+      canalEnvio: data.canal_envio,
+      destinatarioNome: data.destinatario_nome,
+      destinatarioEmail: data.destinatario_email,
+      versaoEnviada: data.versao_enviada,
+      resumoItens: Array.isArray(data.resumo_itens) ? data.resumo_itens : [],
+      enviadoPorId: data.enviado_por_id,
+      enviadoPorNome: data.enviado_por_nome,
+      statusEnvio: data.status_envio,
+      observacoes: data.observacoes,
+      createdAt: data.created_at,
+    },
+    error: null,
+  }
+}
+
+// ==========================================
+// 7. AUDITORIA DE ACESSOS (VISUALIZAÇÃO / DOWNLOAD / ENVIO)
 // ==========================================
 export async function registrarAuditoriaAcesso(params: {
   usuarioId?: string | null
@@ -628,7 +1059,7 @@ export async function carregarAuditoriaAcessos(filtros?: {
 }
 
 // ==========================================
-// 6. ALERTAS AUTOMÁTICOS DE VENCIMENTO (60, 30, 7 DIAS)
+// 8. ALERTAS AUTOMÁTICOS DE VENCIMENTO (COM DESTAQUE VISUAL)
 // ==========================================
 export function calcularAlertasVencimento(
   docs: DocumentoEmpresa[],
@@ -638,9 +1069,17 @@ export function calcularAlertasVencimento(
   hoje.setHours(0, 0, 0, 0)
   const itens: AlertaVencimentoItem[] = []
 
-  // Documentos da empresa
+  // Documentos corporativos da AltGruas (só versões atuais)
   for (const doc of docs) {
-    if (!doc.dataVencimento || doc.status === 'arquivado') continue
+    if (
+      doc.semValidade ||
+      !doc.dataVencimento ||
+      doc.status === 'arquivado' ||
+      doc.status === 'substituido' ||
+      doc.versaoAtual === false
+    ) {
+      continue
+    }
     const dt = new Date(doc.dataVencimento)
     dt.setHours(0, 0, 0, 0)
     const diffDias = Math.ceil((dt.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24))
@@ -661,11 +1100,12 @@ export function calcularAlertasVencimento(
         diasParaVencer: diffDias,
         gravidade,
         arquivoUrl: doc.arquivoUrl,
+        versao: doc.versao,
       })
     }
   }
 
-  // Certificados dos técnicos
+  // Certificados dos técnicos habilitados
   for (const tec of tecnicos) {
     if (tec.status === 'inativo') continue
     for (const cert of tec.certificados || []) {
@@ -687,7 +1127,7 @@ export function calcularAlertasVencimento(
           referenciaNome: `Técnico: ${tec.nomeCompleto}`,
           categoriaOuCurso: cert.tipoNr
             ? `${cert.tipoNr} · ${cert.cargaHoraria || ''}`
-            : 'Certificado',
+            : 'Certificado / Habilitação',
           dataVencimento: cert.dataValidade,
           diasParaVencer: diffDias,
           gravidade,
@@ -697,12 +1137,11 @@ export function calcularAlertasVencimento(
     }
   }
 
-  // Ordena por criticidade: vencidos primeiro, depois os menores prazos
   return itens.sort((a, b) => a.diasParaVencer - b.diasParaVencer)
 }
 
 // ==========================================
-// 7. RESUMO SEMANAL PARA O ADMINISTRADOR (ÚLTIMOS 7 DIAS)
+// 9. RESUMO SEMANAL
 // ==========================================
 export interface ResumoSemanalAcessos {
   periodoInicio: string
@@ -739,7 +1178,7 @@ export function gerarResumoSemanal(auditorias: AuditoriaAcesso[]): ResumoSemanal
 
   for (const item of auditoriasSemana) {
     if (item.acao === 'visualizou') totalVisualizacoes++
-    if (item.acao === 'baixou') {
+    if (item.acao === 'baixou' || item.acao === 'gerou_pacote') {
       totalDownloads++
       const c = docsDownloadsMap.get(item.documentoNome) || 0
       docsDownloadsMap.set(item.documentoNome, c + 1)
