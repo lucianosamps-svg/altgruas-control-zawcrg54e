@@ -23,16 +23,17 @@ export function SeletorPerfilHeader() {
 
   return (
     <div className="flex items-center gap-2">
-      {/* Botão "Ver perfil atual" disponível para TODOS os 9 perfis (somente leitura) */}
+      {/* Botão "Ver perfil atual" disponível para TODOS os 9 perfis (somente leitura)
+          No mobile (abaixo de md), fica oculto para não colidir nem disputar espaço com o botão do hambúrguer.
+          O acesso ao perfil no mobile continua 100% disponível no rodapé do drawer/menu lateral. */}
       <button
         type="button"
         onClick={() => setModalVerPerfilAberto(true)}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all border border-slate-200 bg-white/90 text-[#004A99] hover:bg-[#004A99]/10 hover:border-[#004A99]/30 shadow-sm active:scale-95"
+        className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all border border-slate-200 bg-white/90 text-[#004A99] hover:bg-[#004A99]/10 hover:border-[#004A99]/30 shadow-sm active:scale-95"
         title="Ver meu perfil atual (somente leitura: nome, perfil, empresa e acessos)"
       >
         <Eye className="w-3.5 h-3.5 text-[#F48024] shrink-0" />
-        <span className="hidden sm:inline">Ver perfil atual</span>
-        <span className="sm:hidden">Perfil</span>
+        <span>Ver perfil atual</span>
       </button>
 
       {/* Seletor de Perfil no topo (Simulação de Login) EXCLUSIVO do Administrador */}

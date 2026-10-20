@@ -410,12 +410,17 @@ export type Database = {
           data_emissao: string
           data_vencimento: string | null
           descricao: string | null
+          documento_pai_id: string | null
           id: string
           nome: string
           nome_arquivo: string
+          sem_validade: boolean
           status: string
+          substituido_por_id: string | null
           tamanho: string | null
           updated_at: string
+          versao: number
+          versao_atual: boolean
         }
         Insert: {
           arquivo_url: string
@@ -424,12 +429,17 @@ export type Database = {
           data_emissao: string
           data_vencimento?: string | null
           descricao?: string | null
+          documento_pai_id?: string | null
           id?: string
           nome: string
           nome_arquivo?: string
+          sem_validade?: boolean
           status?: string
+          substituido_por_id?: string | null
           tamanho?: string | null
           updated_at?: string
+          versao?: number
+          versao_atual?: boolean
         }
         Update: {
           arquivo_url?: string
@@ -438,14 +448,120 @@ export type Database = {
           data_emissao?: string
           data_vencimento?: string | null
           descricao?: string | null
+          documento_pai_id?: string | null
           id?: string
           nome?: string
           nome_arquivo?: string
+          sem_validade?: boolean
           status?: string
+          substituido_por_id?: string | null
           tamanho?: string | null
           updated_at?: string
+          versao?: number
+          versao_atual?: boolean
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'documentos_empresa_documento_pai_id_fkey'
+            columns: ['documento_pai_id']
+            isOneToOne: false
+            referencedRelation: 'documentos_empresa'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'documentos_empresa_substituido_por_id_fkey'
+            columns: ['substituido_por_id']
+            isOneToOne: false
+            referencedRelation: 'documentos_empresa'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      envios_documentos: {
+        Row: {
+          canal_envio: string
+          construtora_id: string
+          contrato_id: string | null
+          created_at: string
+          destinatario_email: string
+          destinatario_nome: string
+          enviado_por_id: string | null
+          enviado_por_nome: string
+          id: string
+          obra_id: string | null
+          observacoes: string | null
+          pacote_id: string | null
+          resumo_itens: Json
+          status_envio: string
+          titulo: string
+          versao_enviada: number
+        }
+        Insert: {
+          canal_envio?: string
+          construtora_id: string
+          contrato_id?: string | null
+          created_at?: string
+          destinatario_email?: string
+          destinatario_nome?: string
+          enviado_por_id?: string | null
+          enviado_por_nome?: string
+          id?: string
+          obra_id?: string | null
+          observacoes?: string | null
+          pacote_id?: string | null
+          resumo_itens?: Json
+          status_envio?: string
+          titulo: string
+          versao_enviada?: number
+        }
+        Update: {
+          canal_envio?: string
+          construtora_id?: string
+          contrato_id?: string | null
+          created_at?: string
+          destinatario_email?: string
+          destinatario_nome?: string
+          enviado_por_id?: string | null
+          enviado_por_nome?: string
+          id?: string
+          obra_id?: string | null
+          observacoes?: string | null
+          pacote_id?: string | null
+          resumo_itens?: Json
+          status_envio?: string
+          titulo?: string
+          versao_enviada?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'envios_documentos_construtora_id_fkey'
+            columns: ['construtora_id']
+            isOneToOne: false
+            referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'envios_documentos_contrato_id_fkey'
+            columns: ['contrato_id']
+            isOneToOne: false
+            referencedRelation: 'contratos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'envios_documentos_obra_id_fkey'
+            columns: ['obra_id']
+            isOneToOne: false
+            referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'envios_documentos_pacote_id_fkey'
+            columns: ['pacote_id']
+            isOneToOne: false
+            referencedRelation: 'pacotes_fechamento'
+            referencedColumns: ['id']
+          },
+        ]
       }
       equipamentos: {
         Row: {
@@ -762,6 +878,94 @@ export type Database = {
             columns: ['construtora_id']
             isOneToOne: false
             referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      pacotes_fechamento: {
+        Row: {
+          arquivo_consolidado_nome: string | null
+          arquivo_consolidado_url: string | null
+          certificados_ids: Json
+          codigo: string
+          construtora_id: string
+          contrato_id: string | null
+          created_at: string
+          criado_por_id: string | null
+          criado_por_nome: string
+          descricao: string | null
+          documentos_empresa_ids: Json
+          id: string
+          itens_manifesto: Json
+          obra_id: string | null
+          status: string
+          tecnicos_ids: Json
+          titulo: string
+          updated_at: string
+          versao_pacote: number
+        }
+        Insert: {
+          arquivo_consolidado_nome?: string | null
+          arquivo_consolidado_url?: string | null
+          certificados_ids?: Json
+          codigo?: string
+          construtora_id: string
+          contrato_id?: string | null
+          created_at?: string
+          criado_por_id?: string | null
+          criado_por_nome?: string
+          descricao?: string | null
+          documentos_empresa_ids?: Json
+          id?: string
+          itens_manifesto?: Json
+          obra_id?: string | null
+          status?: string
+          tecnicos_ids?: Json
+          titulo: string
+          updated_at?: string
+          versao_pacote?: number
+        }
+        Update: {
+          arquivo_consolidado_nome?: string | null
+          arquivo_consolidado_url?: string | null
+          certificados_ids?: Json
+          codigo?: string
+          construtora_id?: string
+          contrato_id?: string | null
+          created_at?: string
+          criado_por_id?: string | null
+          criado_por_nome?: string
+          descricao?: string | null
+          documentos_empresa_ids?: Json
+          id?: string
+          itens_manifesto?: Json
+          obra_id?: string | null
+          status?: string
+          tecnicos_ids?: Json
+          titulo?: string
+          updated_at?: string
+          versao_pacote?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'pacotes_fechamento_construtora_id_fkey'
+            columns: ['construtora_id']
+            isOneToOne: false
+            referencedRelation: 'construtoras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'pacotes_fechamento_contrato_id_fkey'
+            columns: ['contrato_id']
+            isOneToOne: false
+            referencedRelation: 'contratos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'pacotes_fechamento_obra_id_fkey'
+            columns: ['obra_id']
+            isOneToOne: false
+            referencedRelation: 'obras'
             referencedColumns: ['id']
           },
         ]
@@ -1216,6 +1420,8 @@ export type Database = {
           id: string
           instituicao: string | null
           nome_arquivo: string
+          obrigatorio_escalacao: boolean
+          observacao: string | null
           tecnico_id: string
           tipo_nr: string | null
           updated_at: string
@@ -1230,6 +1436,8 @@ export type Database = {
           id?: string
           instituicao?: string | null
           nome_arquivo?: string
+          obrigatorio_escalacao?: boolean
+          observacao?: string | null
           tecnico_id: string
           tipo_nr?: string | null
           updated_at?: string
@@ -1244,6 +1452,8 @@ export type Database = {
           id?: string
           instituicao?: string | null
           nome_arquivo?: string
+          obrigatorio_escalacao?: boolean
+          observacao?: string | null
           tecnico_id?: string
           tipo_nr?: string | null
           updated_at?: string
@@ -1333,6 +1543,7 @@ export type Database = {
       vinculos_tecnicos_obras: {
         Row: {
           ativo: boolean
+          bloqueado_motivo: string | null
           construtora_id: string | null
           contrato_id: string | null
           created_at: string
@@ -1341,10 +1552,12 @@ export type Database = {
           funcao_designada: string | null
           id: string
           obra_id: string | null
+          status_escalacao: string
           tecnico_id: string
         }
         Insert: {
           ativo?: boolean
+          bloqueado_motivo?: string | null
           construtora_id?: string | null
           contrato_id?: string | null
           created_at?: string
@@ -1353,10 +1566,12 @@ export type Database = {
           funcao_designada?: string | null
           id?: string
           obra_id?: string | null
+          status_escalacao?: string
           tecnico_id: string
         }
         Update: {
           ativo?: boolean
+          bloqueado_motivo?: string | null
           construtora_id?: string | null
           contrato_id?: string | null
           created_at?: string
@@ -1365,6 +1580,7 @@ export type Database = {
           funcao_designada?: string | null
           id?: string
           obra_id?: string | null
+          status_escalacao?: string
           tecnico_id?: string
         }
         Relationships: [

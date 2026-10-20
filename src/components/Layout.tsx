@@ -534,18 +534,18 @@ export default function Layout({ children }: LayoutProps) {
       {/* ÁREA DE CONTEÚDO PRINCIPAL (com offset para a sidebar no desktop) */}
       <div className="flex-1 flex flex-col md:pl-[260px] min-w-0">
         {/* BARRA SUPERIOR GLOBAL */}
-        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 h-16 px-4 md:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            {/* Hambúrguer Mobile */}
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 h-16 px-3 sm:px-4 md:px-8 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            {/* Hambúrguer Mobile com área de toque confortável e sem elementos colados */}
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden p-2 text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100"
+              className="md:hidden p-2 text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100 shrink-0 touch-manipulation"
               aria-label="Abrir menu"
             >
               <Menu className="w-6 h-6" />
             </button>
 
-            <h1 className="text-lg md:text-xl font-bold text-[#004A99] truncate">
+            <h1 className="text-base sm:text-lg md:text-xl font-bold text-[#004A99] truncate">
               {getPageTitle()}
             </h1>
           </div>
