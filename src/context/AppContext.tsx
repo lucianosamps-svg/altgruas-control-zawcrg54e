@@ -30,6 +30,8 @@ import { DEFAULT_ALERTA_CONFIG } from '@/data/mockData'
 import {
   carregarEquipamentos,
   salvarEquipamento,
+  excluirEquipamento,
+  ExcluirEquipamentoResult,
   carregarObras,
   salvarObra,
   excluirObra,
@@ -105,6 +107,8 @@ interface AppContextType {
   // Ações
   adicionarEquipamento: (eq: Omit<Equipamento, 'id'>) => Equipamento
   atualizarEquipamento: (id: string, eq: Partial<Equipamento>) => void
+  removerEquipamento: (id: string) => Promise<ExcluirEquipamentoResult>
+  recarregarEquipamentos: () => Promise<void>
   adicionarObra: (ob: Omit<Obra, 'id'>) => Obra
   atualizarObra: (id: string, ob: Partial<Obra>) => void
   removerObra: (id: string) => Promise<boolean>
@@ -442,6 +446,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
       return atualizados
     })
+  }, [])
+
+  const recarregarEquipamentos = useCallback(async () => {
+    const lista = await carregarEquipamentos()
+    setEquipamentos(lista)
+    salvarCacheLeitura('equipamentos', lista)
+  }, [])
+
+  const removerEquipamento = useCallback(async (id: string): Promise<ExcluirEquipamentoResult> => {
+    const res = await excluirEquipamento(id)
+    if (res.ok) {
+      // 1. Remove do estado reativo de equipamentos
+      setEquipamentos((prev) => {
+        const filtrados = prev.filter((e) => e.id !== id)
+        salvarCacheLeitura('equipamentos', filtrados)
+        return filtrados
+      })
+
+      // 2. Remove eventos do equipamento excluído
+      setEventos((prev) => {
+        const filtrados = prev.filter((e) => e.equipamentoId !== id)
+        salvarCacheLeitura('eventos', filtrados)
+        return filtrados
+      })
+
+      // 3. Remove documentos do equipamento excluído
+      setDocumentos((prev) => {
+        const filtrados = prev.filter((d) => d.equipamentoId !== id)
+        salvarCacheLeitura('documentos', filtrados)
+        return filtrados
+      })
+
+      // 4. Desvincula o equipamento de qualquer solicitação em memória
+      setSolicitacoes((prev) =>
+        prev.map((s) => (s.equipamentoId === id ? { ...s, equipamentoId: undefined } : s)),
+      )
+    }
+    return res
   }, [])
 
   const recarregarConstrutoras = useCallback(async () => {
@@ -1111,6 +1153,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         carregando,
         adicionarEquipamento,
         atualizarEquipamento,
+        removerEquipamento,
+        recarregarEquipamentos,
         adicionarObra,
         atualizarObra,
         removerObra,

@@ -58,9 +58,19 @@ import { toast } from 'sonner'
 export default function EquipamentoDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { canRegistrarEventos, canRegistrarServicoEvento, canRegistrarChecklistPreOp } = useAuth()
+  const {
+    canRegistrarEventos,
+    canRegistrarServicoEvento,
+    canRegistrarChecklistPreOp,
+    canManageFleet,
+    isAdminReal,
+    perfilSimuladoAtivo,
+  } = useAuth()
   const podeRegistrarQualquerEvento =
     canRegistrarServicoEvento || canRegistrarChecklistPreOp || canRegistrarEventos
+  // Apenas o Administrador REAL (e não durante simulação de outro perfil) pode excluir equipamentos
+  const podeExcluirEquipamento = isAdminReal && !perfilSimuladoAtivo
+
   const {
     getEquipamentoById,
     getObraById,
@@ -69,8 +79,8 @@ export default function EquipamentoDetalhe() {
     getFotosByEquipamento,
     adicionarDocumento,
     removerDocumento,
+    removerEquipamento,
   } = useApp()
-  const { canManageFleet } = useAuth()
 
   const equipamento = id ? getEquipamentoById(id) : undefined
   const obra = equipamento ? getObraById(equipamento.obraId) : undefined
@@ -82,6 +92,9 @@ export default function EquipamentoDetalhe() {
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
   const [modalDocOpen, setModalDocOpen] = useState(false)
   const [modalEtiquetaOpen, setModalEtiquetaOpen] = useState(false)
+  const [modalExcluirOpen, setModalExcluirOpen] = useState(false)
+  const [confirmacaoTexto, setConfirmacaoTexto] = useState('')
+  const [excluindo, setExcluindo] = useState(false)
   const [itemExpandidoId, setItemExpandidoId] = useState<string | null>(null)
 
   // Lightbox de foto
@@ -192,6 +205,41 @@ export default function EquipamentoDetalhe() {
     setArquivoUpload(null)
   }
 
+  // Texto esperado para confirmação explícita (número de série ou nome do modelo)
+  const textoEsperadoSerie = (equipamento.numeroSerie || '').trim().toLowerCase()
+  const textoEsperadoModelo = `${equipamento.fabricante} ${equipamento.modelo}`.trim().toLowerCase()
+  const confirmacaoDigitadaLimpa = confirmacaoTexto.trim().toLowerCase()
+  const confirmacaoValida =
+    confirmacaoDigitadaLimpa.length > 0 &&
+    (confirmacaoDigitadaLimpa === textoEsperadoSerie ||
+      confirmacaoDigitadaLimpa === textoEsperadoModelo ||
+      confirmacaoDigitadaLimpa === (equipamento.modelo || '').trim().toLowerCase())
+
+  const handleExcluirEquipamento = async () => {
+    if (!confirmacaoValida) {
+      toast.error('Digite o número de série ou modelo exatamente para confirmar')
+      return
+    }
+
+    setExcluindo(true)
+    try {
+      const res = await removerEquipamento(equipamento.id)
+      if (res.ok) {
+        toast.success(
+          `Equipamento ${equipamento.fabricante} ${equipamento.modelo} (Série: ${equipamento.numeroSerie}) excluído com sucesso!`,
+        )
+        setModalExcluirOpen(false)
+        navigate('/equipamentos')
+      } else {
+        toast.error(res.error || 'Não foi possível excluir o equipamento')
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Erro inesperado ao excluir o equipamento')
+    } finally {
+      setExcluindo(false)
+    }
+  }
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* BOTÃO VOLTAR E AÇÕES DO TOPO */}
@@ -232,6 +280,21 @@ export default function EquipamentoDetalhe() {
               className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-9 shadow-md"
             >
               <Plus className="w-4 h-4 mr-1.5" /> Novo Evento Técnico
+            </Button>
+          )}
+
+          {podeExcluirEquipamento && (
+            <Button
+              onClick={() => {
+                setConfirmacaoTexto('')
+                setModalExcluirOpen(true)
+              }}
+              variant="outline"
+              className="border-rose-300 text-rose-700 hover:bg-rose-600 hover:text-white font-bold text-xs h-9 shadow-sm flex items-center gap-1.5 transition-colors"
+              title="Excluir este equipamento permanentemente (ação de Administrador)"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Excluir Equipamento</span>
             </Button>
           )}
         </div>
@@ -1053,6 +1116,135 @@ export default function EquipamentoDetalhe() {
         equipamento={equipamento}
         obraNome={obra?.nome}
       />
+
+      {/* MODAL DE CONFIRMAÇÃO EXPLÍCITA DE EXCLUSÃO DE EQUIPAMENTO (Apenas Administrador Real) */}
+      <Dialog
+        open={modalExcluirOpen}
+        onOpenChange={(open) => {
+          if (!excluindo) {
+            setModalExcluirOpen(open)
+            if (!open) setConfirmacaoTexto('')
+          }
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
+              </div>
+              <div>
+                <DialogTitle className="text-lg font-bold text-slate-900">
+                  Excluir Equipamento Permanentemente
+                </DialogTitle>
+                <DialogDescription className="text-xs text-slate-500">
+                  Esta ação é destrutiva e removerá o equipamento da frota do AltGruas Control.
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="space-y-4 pt-2 text-xs">
+            {/* CARD DE IDENTIFICAÇÃO DO EQUIPAMENTO */}
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-extrabold text-[#002B49] text-sm">
+                  {equipamento.fabricante} {equipamento.modelo}
+                </span>
+                <Badge variant="outline" className="font-mono text-[11px] font-bold">
+                  Série: {equipamento.numeroSerie}
+                </Badge>
+              </div>
+              <p className="text-slate-600 flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#EA6A1E]" />
+                {obra ? `${obra.nome} (${obra.cliente})` : 'Pátio Central de Equipamentos'}
+              </p>
+            </div>
+
+            {/* AVISO DE IMPACTO E VÍNCULOS */}
+            <div className="border border-amber-200 bg-amber-50/70 rounded-xl p-3 text-amber-900 space-y-2">
+              <p className="font-bold flex items-center gap-1.5 text-amber-950">
+                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+                Tratamento seguro de vínculos e dependências:
+              </p>
+              <ul className="list-disc pl-5 space-y-1 text-slate-700 text-[11px]">
+                <li>
+                  <strong>Eventos Técnicos:</strong> {eventos.length} evento(s) e suas fotos
+                  vinculadas serão excluídos em cascata.
+                </li>
+                <li>
+                  <strong>Documentos & ARTs:</strong> {documentos.length} documento(s) vinculados a
+                  este equipamento serão removidos.
+                </li>
+                <li>
+                  <strong>Solicitações de Serviço:</strong> serão preservadas no histórico com o
+                  vínculo do equipamento desatrelado com segurança.
+                </li>
+                <li>
+                  <strong>Obra:</strong> a alocação deste equipamento na obra será desfeita sem
+                  afetar a obra.
+                </li>
+              </ul>
+            </div>
+
+            {/* CONFIRMAÇÃO EXPLÍCITA */}
+            <div className="space-y-2">
+              <Label htmlFor="input-confirmar-serie" className="text-xs font-bold text-slate-800">
+                Para confirmar a exclusão, digite o número de série{' '}
+                <span className="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-900 select-all">
+                  {equipamento.numeroSerie}
+                </span>{' '}
+                ou o modelo{' '}
+                <span className="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-900 select-all">
+                  {equipamento.modelo}
+                </span>
+                :
+              </Label>
+              <Input
+                id="input-confirmar-serie"
+                value={confirmacaoTexto}
+                onChange={(e) => setConfirmacaoTexto(e.target.value)}
+                placeholder={`Digite ${equipamento.numeroSerie} para confirmar`}
+                disabled={excluindo}
+                className="text-xs font-mono border-slate-300 focus-visible:ring-rose-500"
+                autoComplete="off"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="border-t pt-3 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={excluindo}
+              onClick={() => {
+                setModalExcluirOpen(false)
+                setConfirmacaoTexto('')
+              }}
+              className="text-xs font-bold"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={!confirmacaoValida || excluindo}
+              onClick={handleExcluirEquipamento}
+              className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm"
+            >
+              {excluindo ? (
+                <>Excluindo equipamento...</>
+              ) : (
+                <>
+                  <Trash2 className="w-4 h-4" />
+                  Confirmar Exclusão Definitiva
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

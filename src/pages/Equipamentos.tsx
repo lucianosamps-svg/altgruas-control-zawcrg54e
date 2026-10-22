@@ -50,11 +50,19 @@ export default function Equipamentos() {
     fabricantes,
     alertasAtivos,
     adicionarEquipamento,
+    removerEquipamento,
     adicionarObra,
     adicionarFabricante,
     removerFabricante,
   } = useApp()
-  const { profile, canManageFleet } = useAuth()
+  const { profile, canManageFleet, isAdminReal, perfilSimuladoAtivo } = useAuth()
+  const podeExcluirEquipamento = isAdminReal && !perfilSimuladoAtivo
+
+  // Modal de exclusão a partir da lista
+  const [modalExcluirListaOpen, setModalExcluirListaOpen] = useState(false)
+  const [equipamentoParaExcluir, setEquipamentoParaExcluir] = useState<Equipamento | null>(null)
+  const [confirmacaoTextoLista, setConfirmacaoTextoLista] = useState('')
+  const [excluindoLista, setExcluindoLista] = useState(false)
 
   // Filtros, Ordenação e Paginação (Itens 4, 5, 9 e 13)
   const [busca, setBusca] = useState('')
@@ -751,13 +759,31 @@ export default function Equipamentos() {
                         </td>
 
                         <td className="py-3.5 px-6 text-right">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 text-[#0F4C5C] hover:bg-slate-200 text-xs font-semibold"
-                          >
-                            Ficha técnica <ChevronRight className="w-4 h-4 ml-0.5" />
-                          </Button>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 text-[#0F4C5C] hover:bg-slate-200 text-xs font-semibold"
+                            >
+                              Ficha técnica <ChevronRight className="w-4 h-4 ml-0.5" />
+                            </Button>
+                            {podeExcluirEquipamento && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  setEquipamentoParaExcluir(eq)
+                                  setConfirmacaoTextoLista('')
+                                  setModalExcluirListaOpen(true)
+                                }}
+                                className="h-8 w-8 p-0 text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                                title="Excluir equipamento (Apenas Administrador)"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     )
@@ -868,9 +894,26 @@ export default function Equipamentos() {
                   <span className="truncate max-w-[180px]">
                     📍 {obra ? obra.nome : 'Pátio Central'}
                   </span>
-                  <span className="text-[#FF8C42] font-bold flex items-center">
-                    Ver ficha <ChevronRight className="w-3.5 h-3.5" />
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {podeExcluirEquipamento && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setEquipamentoParaExcluir(eq)
+                          setConfirmacaoTextoLista('')
+                          setModalExcluirListaOpen(true)
+                        }}
+                        className="text-xs text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1 p-1 rounded hover:bg-rose-50"
+                        title="Excluir equipamento"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Excluir
+                      </button>
+                    )}
+                    <span className="text-[#FF8C42] font-bold flex items-center">
+                      Ver ficha <ChevronRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
                 </div>
 
                 {alerta && (
@@ -1229,6 +1272,155 @@ export default function Equipamentos() {
               onClick={() => setModalFabricantesOpen(false)}
             >
               Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL DE EXCLUSÃO EXPLÍCITA A PARTIR DA LISTA DE EQUIPAMENTOS */}
+      <Dialog
+        open={modalExcluirListaOpen}
+        onOpenChange={(open) => {
+          if (!excluindoLista) {
+            setModalExcluirListaOpen(open)
+            if (!open) {
+              setEquipamentoParaExcluir(null)
+              setConfirmacaoTextoLista('')
+            }
+          }
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
+              </div>
+              <div>
+                <DialogTitle className="text-lg font-bold text-slate-900">
+                  Excluir Equipamento Permanentemente
+                </DialogTitle>
+                <DialogDescription className="text-xs text-slate-500">
+                  Esta ação é destrutiva e removerá o equipamento da frota do AltGruas Control.
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          {equipamentoParaExcluir && (
+            <div className="space-y-4 pt-2 text-xs">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-extrabold text-[#002B49] text-sm">
+                    {equipamentoParaExcluir.fabricante} {equipamentoParaExcluir.modelo}
+                  </span>
+                  <Badge variant="outline" className="font-mono text-[11px] font-bold">
+                    Série: {equipamentoParaExcluir.numeroSerie}
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="border border-amber-200 bg-amber-50/70 rounded-xl p-3 text-amber-900 space-y-2">
+                <p className="font-bold flex items-center gap-1.5 text-amber-950">
+                  <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+                  Tratamento seguro de vínculos:
+                </p>
+                <p className="text-slate-700 text-[11px] leading-relaxed">
+                  Os eventos técnicos, laudos, fotos e documentos vinculados a este equipamento
+                  serão excluídos em cascata. Solicitações de serviço prévias serão mantidas no
+                  histórico desatreladas com segurança.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label
+                  htmlFor="input-confirma-serie-lista"
+                  className="text-xs font-bold text-slate-800"
+                >
+                  Para confirmar, digite o número de série{' '}
+                  <span className="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-900 select-all">
+                    {equipamentoParaExcluir.numeroSerie}
+                  </span>{' '}
+                  ou o modelo{' '}
+                  <span className="font-mono bg-slate-200 px-1.5 py-0.5 rounded text-slate-900 select-all">
+                    {equipamentoParaExcluir.modelo}
+                  </span>
+                  :
+                </Label>
+                <Input
+                  id="input-confirma-serie-lista"
+                  value={confirmacaoTextoLista}
+                  onChange={(e) => setConfirmacaoTextoLista(e.target.value)}
+                  placeholder={`Digite ${equipamentoParaExcluir.numeroSerie} para confirmar`}
+                  disabled={excluindoLista}
+                  className="text-xs font-mono border-slate-300 focus-visible:ring-rose-500"
+                  autoComplete="off"
+                />
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="border-t pt-3 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={excluindoLista}
+              onClick={() => {
+                setModalExcluirListaOpen(false)
+                setEquipamentoParaExcluir(null)
+                setConfirmacaoTextoLista('')
+              }}
+              className="text-xs font-bold"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={
+                !equipamentoParaExcluir ||
+                excluindoLista ||
+                (confirmacaoTextoLista.trim().toLowerCase() !==
+                  (equipamentoParaExcluir.numeroSerie || '').trim().toLowerCase() &&
+                  confirmacaoTextoLista.trim().toLowerCase() !==
+                    (equipamentoParaExcluir.modelo || '').trim().toLowerCase() &&
+                  confirmacaoTextoLista.trim().toLowerCase() !==
+                    `${equipamentoParaExcluir.fabricante} ${equipamentoParaExcluir.modelo}`
+                      .trim()
+                      .toLowerCase())
+              }
+              onClick={async () => {
+                if (!equipamentoParaExcluir) return
+                setExcluindoLista(true)
+                try {
+                  const res = await removerEquipamento(equipamentoParaExcluir.id)
+                  if (res.ok) {
+                    toast.success(
+                      `Equipamento ${equipamentoParaExcluir.fabricante} ${equipamentoParaExcluir.modelo} excluído com sucesso!`,
+                    )
+                    setModalExcluirListaOpen(false)
+                    setEquipamentoParaExcluir(null)
+                    setConfirmacaoTextoLista('')
+                  } else {
+                    toast.error(res.error || 'Não foi possível excluir o equipamento')
+                  }
+                } catch (err: any) {
+                  toast.error(err?.message || 'Erro inesperado ao excluir equipamento')
+                } finally {
+                  setExcluindoLista(false)
+                }
+              }}
+              className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm"
+            >
+              {excluindoLista ? (
+                <>Excluindo equipamento...</>
+              ) : (
+                <>
+                  <Trash2 className="w-4 h-4" />
+                  Confirmar Exclusão
+                </>
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

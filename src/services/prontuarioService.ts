@@ -443,6 +443,137 @@ export async function salvarEquipamento(eq: Equipamento): Promise<Equipamento> {
   return eq
 }
 
+export interface ExcluirEquipamentoResult {
+  ok: boolean
+  error?: string
+  detalhes?: {
+    eventosRemovidos: number
+    fotosRemovidas: number
+    documentosRemovidos: number
+    solicitacoesDesvinculadas: number
+    agendamentosDesvinculados: number
+    relatoriosDesvinculados: number
+  }
+}
+
+/**
+ * Exclusão segura de equipamento com tratamento de vínculos:
+ * 1. Remove fotos e eventos vinculados (cascata)
+ * 2. Remove documentos vinculados (cascata)
+ * 3. Desvincula solicitações de serviço, agendamentos e relatórios (SET NULL)
+ * 4. Exclui o registro do equipamento em public.equipamentos
+ * Permissão de banco: RLS permite DELETE apenas para admin/gestor.
+ */
+export async function excluirEquipamento(id: string): Promise<ExcluirEquipamentoResult> {
+  const client = supabase as any
+
+  try {
+    // 1. Obter IDs de eventos do equipamento para limpar fotos vinculadas
+    const { data: evts } = await client.from('eventos').select('id').eq('equipamento_id', id)
+
+    const eventoIds: string[] = (evts || []).map((e: any) => e.id)
+    let fotosRemovidas = 0
+    if (eventoIds.length > 0) {
+      const { data: fotosDeletadas } = await client
+        .from('fotos')
+        .delete()
+        .in('evento_id', eventoIds)
+        .select('id')
+      fotosRemovidas = fotosDeletadas ? fotosDeletadas.length : 0
+    }
+
+    // 2. Excluir eventos do equipamento
+    const { data: eventosDeletados, error: errEventos } = await client
+      .from('eventos')
+      .delete()
+      .eq('equipamento_id', id)
+      .select('id')
+    if (errEventos) {
+      console.warn('Aviso ao remover eventos vinculados ao equipamento:', errEventos)
+    }
+    const eventosRemovidos = eventosDeletados ? eventosDeletados.length : eventoIds.length
+
+    // 3. Excluir documentos vinculados ao equipamento
+    const { data: docsDeletados, error: errDocs } = await client
+      .from('documentos')
+      .delete()
+      .eq('equipamento_id', id)
+      .select('id')
+    if (errDocs) {
+      console.warn('Aviso ao remover documentos do equipamento:', errDocs)
+    }
+    const documentosRemovidos = docsDeletados ? docsDeletados.length : 0
+
+    // 4. Desvincular solicitações de serviço (mantém histórico da solicitação sem quebrar a integridade)
+    let solicitacoesDesvinculadas = 0
+    const { data: solAtualizadas, error: errSol } = await client
+      .from('solicitacoes_servico')
+      .update({ equipamento_id: null, updated_at: new Date().toISOString() })
+      .eq('equipamento_id', id)
+      .select('id')
+    if (errSol) {
+      console.warn('Aviso ao desvincular solicitações de serviço:', errSol)
+    } else if (solAtualizadas) {
+      solicitacoesDesvinculadas = solAtualizadas.length
+    }
+
+    // 5. Desvincular agendamentos se houver
+    let agendamentosDesvinculados = 0
+    const { data: agAtualizados, error: errAg } = await client
+      .from('agendamentos')
+      .update({ equipamento_id: null, updated_at: new Date().toISOString() })
+      .eq('equipamento_id', id)
+      .select('id')
+    if (errAg) {
+      console.warn('Aviso ao desvincular agendamentos:', errAg)
+    } else if (agAtualizados) {
+      agendamentosDesvinculados = agAtualizados.length
+    }
+
+    // 6. Desvincular relatórios de atendimento se houver
+    let relatoriosDesvinculados = 0
+    const { data: relAtualizados, error: errRel } = await client
+      .from('relatorios_atendimento')
+      .update({ equipamento_id: null, updated_at: new Date().toISOString() })
+      .eq('equipamento_id', id)
+      .select('id')
+    if (errRel) {
+      console.warn('Aviso ao desvincular relatórios:', errRel)
+    } else if (relAtualizados) {
+      relatoriosDesvinculados = relAtualizados.length
+    }
+
+    // 7. Excluir o equipamento
+    const { error: errEq } = await client.from('equipamentos').delete().eq('id', id)
+
+    if (errEq) {
+      console.error('Erro ao excluir equipamento no Supabase:', errEq)
+      return {
+        ok: false,
+        error: errEq.message || 'Falha ao excluir equipamento no banco de dados.',
+      }
+    }
+
+    return {
+      ok: true,
+      detalhes: {
+        eventosRemovidos,
+        fotosRemovidas,
+        documentosRemovidos,
+        solicitacoesDesvinculadas,
+        agendamentosDesvinculados,
+        relatoriosDesvinculados,
+      },
+    }
+  } catch (err: any) {
+    console.error('Exceção ao excluir equipamento:', err)
+    return {
+      ok: false,
+      error: err?.message || 'Erro inesperado durante a exclusão do equipamento.',
+    }
+  }
+}
+
 // ----------------------------------------------------
 // EVENTOS & FOTOS & PEÇAS
 // ----------------------------------------------------
