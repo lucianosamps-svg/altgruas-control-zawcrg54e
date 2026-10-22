@@ -192,33 +192,33 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-[#072433] bg-radial-[at_top] from-[#0d3f57] via-[#072433] to-[#041620] flex flex-col justify-center items-center p-4 md:p-6 text-[#1D2A32] font-sans antialiased selection:bg-[#FF8C42]/30">
+    <div className="min-h-screen w-full bg-[#072433] bg-radial-[at_top] from-[#0d3f57] via-[#072433] to-[#041620] flex flex-col justify-center items-center px-3 py-6 sm:p-6 text-[#1D2A32] font-sans antialiased selection:bg-[#FF8C42]/30 overflow-x-hidden">
       {/* Background Decorativo sutil */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-[#00529B]/20 blur-3xl" />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-[#FF8C42]/15 blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full max-w-md mx-auto">
         {/* Card Principal */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden w-full">
           {/* Topo Brand AltGruas com Logomarca Oficial em Capa Harmonizada */}
-          <div className="bg-[#002B49] text-white p-6 sm:p-7 text-center relative overflow-hidden border-b border-white/10">
+          <div className="bg-[#002B49] text-white p-4 sm:p-7 text-center relative overflow-hidden border-b border-white/10">
             {/* Padrão de brilho sutil */}
             <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/30 pointer-events-none" />
 
             <div className="relative z-10 flex flex-col items-center">
               {/* Bloco de Capa da Logomarca Oficial com cantos arredondados e sombra */}
-              <div className="relative mb-3 flex items-center justify-center p-1 rounded-2xl bg-[#002642] ring-1 ring-white/15 shadow-xl transition-transform hover:scale-[1.02]">
+              <div className="relative mb-2 sm:mb-3 flex items-center justify-center p-1 rounded-2xl bg-[#002642] ring-1 ring-white/15 shadow-xl transition-transform hover:scale-[1.02] max-w-[220px] sm:max-w-none">
                 <img
                   src={logoAltGruasControl}
                   alt="AltGruas Control - Gestão de Gruas e Elevadores"
-                  className="w-48 sm:w-56 h-auto object-contain rounded-xl max-h-48 drop-shadow-md select-none"
+                  className="w-40 sm:w-56 h-auto object-contain rounded-xl max-h-36 sm:max-h-48 drop-shadow-md select-none"
                   loading="eager"
                 />
               </div>
 
-              <p className="text-xs text-white/85 mt-1 font-medium max-w-sm leading-relaxed">
+              <p className="text-[11px] sm:text-xs text-white/85 mt-1 font-medium max-w-sm leading-relaxed px-1">
                 Gestão de frota, gruas e elevadores de cremalheira. Rastreabilidade, controles,
                 compliance, diagnóstico de risco e implantação de POPs.
               </p>
@@ -227,7 +227,7 @@ export default function Login() {
 
           {/* Banner de Modo Primeiro Acesso (Bootstrap) */}
           {isBootstrapMode && (
-            <div className="bg-amber-50 border-b border-amber-200/80 px-6 py-3.5 flex items-start gap-3">
+            <div className="bg-amber-50 border-b border-amber-200/80 px-4 sm:px-6 py-3 sm:py-3.5 flex items-start gap-2.5 sm:gap-3">
               <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
                 <Sparkles className="w-4 h-4 text-[#FF8C42]" />
               </div>
@@ -242,7 +242,7 @@ export default function Login() {
           )}
 
           {/* Formulário de Autenticação */}
-          <div className="p-7 md:p-8">
+          <div className="p-4 sm:p-7 md:p-8">
             <div className="mb-6">
               <h2 className="text-lg font-bold text-slate-900">
                 {isBootstrapMode
@@ -534,16 +534,16 @@ export default function Login() {
 
             {/* Solicitação de Acesso ao App e Apoio Suporte */}
             <div className="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
-              <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-7 h-7 rounded-lg bg-amber-100 text-[#0F4C5C] flex items-center justify-center shrink-0">
                     <UserPlus className="w-4 h-4 text-[#FF8C42]" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-bold text-slate-900 block leading-tight">
                       Ainda não tem acesso?
                     </span>
-                    <span className="text-[11px] text-slate-600">
+                    <span className="text-[11px] text-slate-600 block mt-0.5">
                       Operadores, sinaleiros e equipes de obra.
                     </span>
                   </div>
@@ -554,13 +554,13 @@ export default function Login() {
                   variant="outline"
                   size="sm"
                   onClick={() => setModalSolicitarAcessoOpen(true)}
-                  className="h-8 px-3 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 shrink-0"
+                  className="w-full sm:w-auto h-9 sm:h-8 px-3 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 shrink-0"
                 >
                   Solicitar Acesso
                 </Button>
               </div>
 
-              <div className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
                 <div className="flex items-start gap-2">
                   <User className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
                   <div>
@@ -570,7 +570,7 @@ export default function Login() {
                 </div>
                 <a
                   href="mailto:suporte@altgruas.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20Acesso%20-%20AltGruas%20Control"
-                  className="font-bold text-[#0F4C5C] hover:text-[#FF8C42] hover:underline whitespace-nowrap"
+                  className="font-bold text-[#0F4C5C] hover:text-[#FF8C42] hover:underline self-start sm:self-auto pl-5 sm:pl-0"
                 >
                   Fale com o suporte &rarr;
                 </a>
@@ -578,7 +578,7 @@ export default function Login() {
 
               <div className="flex items-start gap-2 text-[11px] text-slate-500">
                 <Building2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
-                <span>
+                <span className="break-words">
                   Apoio à rastreabilidade de cada serviço, ART e relatório técnico por responsável
                   habilitado conforme NR-18/NR-35.
                 </span>
@@ -588,7 +588,7 @@ export default function Login() {
         </div>
 
         {/* Rodapé externo discreto */}
-        <div className="text-center text-xs text-slate-300/80 mt-6 space-y-1">
+        <div className="text-center text-xs text-slate-300/80 mt-6 space-y-1 px-2">
           <p>© {new Date().getFullYear()} AltGruas Control · Gruas e Elevadores de Cremalheira</p>
           <p>
             <a

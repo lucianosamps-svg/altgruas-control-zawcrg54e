@@ -38,8 +38,10 @@ import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { triggerPwaInstall, useInstallPromptState } from '@/components/InstallPrompt'
 import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
+import { ModalAlterarSenha } from '@/components/ModalAlterarSenha'
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { toast } from 'sonner'
+import { KeyRound } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -95,6 +97,7 @@ export default function Layout({ children }: LayoutProps) {
   const [searchFocused, setSearchFocused] = useState(false)
   const [totalAcessosPendentesBadge, setTotalAcessosPendentesBadge] = useState(0)
   const [modalVerPerfilGlobalAberto, setModalVerPerfilGlobalAberto] = useState(false)
+  const [modalAlterarSenhaAberto, setModalAlterarSenhaAberto] = useState(false)
 
   // Atualiza contador de solicitações de acesso pendentes para admin/gestor interno
   useEffect(() => {
@@ -366,6 +369,15 @@ export default function Layout({ children }: LayoutProps) {
             </button>
 
             <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setModalAlterarSenhaAberto(true)}
+                title="Alterar minha senha de acesso"
+                className="p-1.5 text-white/70 hover:text-[#F48024] hover:bg-white/10 rounded-lg transition-colors"
+                aria-label="Alterar minha senha"
+              >
+                <KeyRound className="w-4 h-4" />
+              </button>
               {!isStandalone && (
                 <button
                   onClick={triggerPwaInstall}
@@ -393,9 +405,18 @@ export default function Layout({ children }: LayoutProps) {
               </button>
             </div>
           </div>
+
+          {/* Acesso rápido explícito para trocar senha no rodapé da sidebar */}
+          <button
+            type="button"
+            onClick={() => setModalAlterarSenhaAberto(true)}
+            className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 hover:text-white text-[11px] font-semibold transition-colors border border-white/10"
+          >
+            <KeyRound className="w-3.5 h-3.5 text-[#F48024]" />
+            <span>Alterar minha senha</span>
+          </button>
         </div>
       </aside>
-
       {/* DRAWER MOBILE (≤640px) */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
@@ -526,6 +547,20 @@ export default function Layout({ children }: LayoutProps) {
                   <LogOut className="w-3.5 h-3.5" /> Sair
                 </button>
               </div>
+
+              {/* Botão Alterar Senha no Drawer Mobile */}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  setModalAlterarSenhaAberto(true)
+                }}
+                className="w-full bg-white/5 hover:bg-white/15 text-white/90 border-white/20 font-bold text-xs h-9 flex items-center justify-center gap-2"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-[#F48024]" />
+                <span>Alterar Senha</span>
+              </Button>
             </div>
           </div>
         </div>
@@ -835,7 +870,7 @@ export default function Layout({ children }: LayoutProps) {
         )}
 
         {/* CONTEÚDO PRINCIPAL RENDERIZADO */}
-        <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-12">
+        <main className="flex-1 p-3 sm:p-4 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-12 overflow-x-hidden">
           {children}
         </main>
 
@@ -897,7 +932,11 @@ export default function Layout({ children }: LayoutProps) {
       <ModalVerPerfilAtual
         open={modalVerPerfilGlobalAberto}
         onOpenChange={setModalVerPerfilGlobalAberto}
+        onAbrirAlterarSenha={() => setModalAlterarSenhaAberto(true)}
       />
+
+      {/* MODAL ALTERAR SENHA DO USUÁRIO LOGADO */}
+      <ModalAlterarSenha open={modalAlterarSenhaAberto} onOpenChange={setModalAlterarSenhaAberto} />
 
       {/* BALÃO DE DICA CONTEXTUAL GLOBAL (#F48024) */}
       <BalaoDicaContextualGlobal />

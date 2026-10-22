@@ -122,8 +122,8 @@ export function ModalSolicitarAcesso({ open, onOpenChange }: ModalSolicitarAcess
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-lg max-h-[92vh] overflow-y-auto p-0">
-        <DialogHeader className="bg-[#002B49] text-white p-5 rounded-t-lg border-b-2 border-[#EA6A1E]">
+      <DialogContent className="max-w-lg w-[calc(100vw-1.5rem)] sm:w-full max-h-[92vh] overflow-y-auto p-0 rounded-2xl">
+        <DialogHeader className="bg-[#002B49] text-white p-4 sm:p-5 rounded-t-2xl border-b-2 border-[#EA6A1E]">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-[#EA6A1E] flex items-center justify-center text-white shadow-md">
               <User className="w-5 h-5" />
@@ -140,7 +140,7 @@ export function ModalSolicitarAcesso({ open, onOpenChange }: ModalSolicitarAcess
         </DialogHeader>
 
         {sucesso ? (
-          <div className="p-6 space-y-5 animate-fade-in text-xs">
+          <div className="p-4 sm:p-6 space-y-5 animate-fade-in text-xs">
             <div className="text-center space-y-2">
               <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
                 <CheckCircle2 className="w-8 h-8" />
@@ -228,7 +228,7 @@ export function ModalSolicitarAcesso({ open, onOpenChange }: ModalSolicitarAcess
             </Button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
+          <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 text-xs">
             {/* Aviso informativo de governança e política */}
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-600 space-y-1.5 leading-relaxed">
               <div className="flex items-center gap-1.5 font-bold text-xs text-[#002B49]">

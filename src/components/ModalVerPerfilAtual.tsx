@@ -26,14 +26,20 @@ import {
   UserCheck,
   Briefcase,
   Eye,
+  KeyRound,
 } from 'lucide-react'
 
 export interface ModalVerPerfilAtualProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onAbrirAlterarSenha?: () => void
 }
 
-export function ModalVerPerfilAtual({ open, onOpenChange }: ModalVerPerfilAtualProps) {
+export function ModalVerPerfilAtual({
+  open,
+  onOpenChange,
+  onAbrirAlterarSenha,
+}: ModalVerPerfilAtualProps) {
   const {
     user,
     profile,
@@ -174,9 +180,9 @@ export function ModalVerPerfilAtual({ open, onOpenChange }: ModalVerPerfilAtualP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 border-0 rounded-2xl shadow-2xl bg-[#F0F0F0]">
+      <DialogContent className="max-w-2xl w-[calc(100vw-1.5rem)] sm:w-full max-h-[90vh] overflow-y-auto p-0 border-0 rounded-2xl shadow-2xl bg-[#F0F0F0]">
         {/* CABEÇALHO AZUL #004A99 COM LARANJA #F48024 */}
-        <div className="bg-[#004A99] p-6 text-white rounded-t-2xl relative">
+        <div className="bg-[#004A99] p-4 sm:p-6 text-white rounded-t-2xl relative">
           <div className="flex items-center justify-between gap-3 mb-2">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#F48024]" />
@@ -213,7 +219,7 @@ export function ModalVerPerfilAtual({ open, onOpenChange }: ModalVerPerfilAtualP
         </div>
 
         {/* CORPO DO MODAL (Fundo #F0F0F0 com Cards Brancos) */}
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
           {/* CARD 1: DADOS DO USUÁRIO E PERFIL ATIVO */}
           <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -236,14 +242,29 @@ export function ModalVerPerfilAtual({ open, onOpenChange }: ModalVerPerfilAtualP
                 </span>
               </div>
 
-              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide block flex items-center gap-1">
-                  <Mail className="w-3 h-3 text-slate-400" />
-                  E-mail de Acesso
-                </span>
-                <span className="text-xs font-bold text-slate-800 font-mono block mt-0.5 truncate">
-                  {emailUsuario}
-                </span>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex flex-col justify-between">
+                <div>
+                  <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide block flex items-center gap-1">
+                    <Mail className="w-3 h-3 text-slate-400" />
+                    E-mail de Acesso
+                  </span>
+                  <span className="text-xs font-bold text-slate-800 font-mono block mt-0.5 truncate">
+                    {emailUsuario}
+                  </span>
+                </div>
+                {onAbrirAlterarSenha && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenChange(false)
+                      onAbrirAlterarSenha()
+                    }}
+                    className="mt-2 text-[11px] font-bold text-[#004A99] hover:text-[#EA6A1E] flex items-center gap-1 transition-colors text-left"
+                  >
+                    <KeyRound className="w-3 h-3" />
+                    <span>Alterar minha senha &rarr;</span>
+                  </button>
+                )}
               </div>
 
               <div className="p-3 bg-blue-50/60 rounded-lg border border-blue-100/80">
@@ -381,23 +402,39 @@ export function ModalVerPerfilAtual({ open, onOpenChange }: ModalVerPerfilAtualP
         </div>
 
         {/* RODAPÉ DO MODAL */}
-        <DialogFooter className="p-4 bg-white border-t border-slate-200/80 flex items-center justify-between sm:justify-between rounded-b-2xl">
-          <div className="text-[11px] text-slate-500">
+        <DialogFooter className="p-4 bg-white border-t border-slate-200/80 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2 rounded-b-2xl">
+          <div className="text-[11px] text-slate-500 text-center sm:text-left">
             {isAdmin ? (
               <span className="font-semibold text-purple-700">
                 Perfil Administrador (Governança Geral)
               </span>
             ) : (
-              <span>Modo somente leitura ativo</span>
+              <span>Modo consulta de perfil</span>
             )}
           </div>
-          <Button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs h-9 px-5 rounded-lg shadow-sm"
-          >
-            Fechar
-          </Button>
+          <div className="flex items-center gap-2 justify-end">
+            {onAbrirAlterarSenha && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  onOpenChange(false)
+                  onAbrirAlterarSenha()
+                }}
+                className="border-[#004A99]/30 text-[#004A99] hover:bg-[#004A99]/10 font-bold text-xs h-9 px-3.5 rounded-lg flex items-center gap-1.5"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-[#EA6A1E]" />
+                <span>Alterar Senha</span>
+              </Button>
+            )}
+            <Button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs h-9 px-5 rounded-lg shadow-sm"
+            >
+              Fechar
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

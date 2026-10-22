@@ -39,6 +39,7 @@ interface AuthContextType {
   signOut: () => Promise<{ error: any }>
   resetPasswordForEmail: (email: string) => Promise<{ error: any }>
   resendConfirmationEmail: (email: string) => Promise<{ error: any }>
+  changePassword: (senhaAtual: string, novaSenha: string) => Promise<{ error: any }>
   refreshProfile: () => Promise<void>
   // V2: Seletor de Perfil (Simulação de Login e troca em tempo real)
   perfilReal: PerfilId
@@ -381,6 +382,48 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error }
   }
 
+  // Alteração de senha da conta real do usuário logado: valida senha atual via signInWithPassword e atualiza com updateUser
+  const changePassword = async (senhaAtual: string, novaSenha: string) => {
+    if (!user || !user.email) {
+      return { error: new Error('Sessão de usuário não encontrada. Faça login novamente.') }
+    }
+
+    if (!senhaAtual) {
+      return { error: new Error('Informe a senha atual.') }
+    }
+
+    if (!novaSenha || novaSenha.length < 6) {
+      return { error: new Error('A nova senha deve ter no mínimo 6 caracteres.') }
+    }
+
+    // 1. Reautenticar para validar se a senha atual está correta
+    const { error: reauthError } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: senhaAtual,
+    })
+
+    if (reauthError) {
+      if (
+        reauthError.message.includes('Invalid login credentials') ||
+        reauthError.message.includes('invalid_grant')
+      ) {
+        return { error: new Error('A senha atual está incorreta. Verifique e tente novamente.') }
+      }
+      return { error: new Error(reauthError.message || 'Erro ao validar a senha atual.') }
+    }
+
+    // 2. Atualizar a senha da conta real do usuário logado
+    const { error: updateError } = await supabase.auth.updateUser({
+      password: novaSenha,
+    })
+
+    if (updateError) {
+      return { error: new Error(updateError.message || 'Erro ao alterar a senha.') }
+    }
+
+    return { error: null }
+  }
+
   // Solicitação de redefinição de senha com redirect para a origem atual
   const resetPasswordForEmail = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
@@ -525,6 +568,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       signOut,
       resetPasswordForEmail,
       resendConfirmationEmail,
+      changePassword,
       refreshProfile,
       termosAceitos,
       termosAceitosEm,
@@ -603,6 +647,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       reverificarTermos,
       resetPasswordForEmail,
       resendConfirmationEmail,
+      changePassword,
       isAdmin,
       isTecnicoManutencao,
       isTecnicoDiagnostico,
