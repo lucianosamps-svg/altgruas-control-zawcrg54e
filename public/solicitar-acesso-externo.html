@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AltGruas Control · Solicitar Acesso / Atendimento</title>
+    <meta
+      name="description"
+      content="Solicitação pública de atendimento, cotação e acesso técnico ao AltGruas Control. Gruas, elevadores e conformidade NR-18/NR-35."
+    />
+    <style>
+      /* ==========================================================================
+       AltGruas Control - Snippet Standalone para Página Externa
+       Cores da Marca: #002B49 (Azul AltGruas) e #EA6A1E (Laranja AltGruas)
+       Totalmente self-contained: sem dependências de build ou frameworks externos.
+       ========================================================================== */
+      :root {
+        --cor-primaria: #002b49;
+        --cor-primaria-dark: #001b2e;
+        --cor-laranja: #ea6a1e;
+        --cor-laranja-hover: #d45d17;
+        --cor-bg: #0b1320;
+        --cor-card: #ffffff;
+        --cor-texto: #1e293b;
+        --cor-subtexto: #64748b;
+        --cor-borda: #e2e8f0;
+        --cor-whatsapp: #25d366;
+        --cor-whatsapp-hover: #20ba59;
+        --radius-sm: 8px;
+        --radius-md: 14px;
+        --radius-lg: 20px;
+        --fonte:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--fonte);
+        background: linear-gradient(180deg, #0f172a 0%, #002b49 50%, #080f1a 100%);
+        color: var(--cor-texto);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      header {
+        max-width: 680px;
+        width: 100%;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--cor-laranja);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 20px;
+        box-shadow: 0 4px 14px rgba(234, 106, 30, 0.35);
+      }
+
+      .brand-text h1 {
+        font-size: 18px;
+        font-weight: 900;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-text p {
+        font-size: 11px;
+        color: #94a3b8;
+      }
+
+      .tag-topo {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        background: rgba(234, 106, 30, 0.2);
+        border: 1px solid rgba(234, 106, 30, 0.4);
+        color: #ff9d63;
+        border-radius: 9999px;
+      }
+
+      main {
+        max-width: 680px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      .card {
+        background: var(--cor-card);
+        border-radius: var(--radius-lg);
+        border: 2px solid rgba(0, 43, 73, 0.4);
+        box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+      }
+
+      .card-header {
+        background: var(--cor-primaria);
+        color: #ffffff;
+        padding: 24px 28px;
+        border-bottom: 4px solid var(--cor-laranja);
+        position: relative;
+      }
+
+      .card-header h2 {
+        font-size: 20px;
+        font-weight: 900;
+        margin-bottom: 6px;
+        letter-spacing: -0.02em;
+      }
+
+      .card-header p {
+        font-size: 12px;
+        color: #cbd5e1;
+        line-height: 1.5;
+      }
+
+      .card-body {
+        padding: 28px;
+      }
+
+      .aviso-politica {
+        background: #f8fafc;
+        border: 1px solid var(--cor-borda);
+        border-left: 4px solid var(--cor-laranja);
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        font-size: 11.5px;
+        color: #475569;
+        margin-bottom: 20px;
+        line-height: 1.5;
+      }
+
+      .aviso-politica strong {
+        color: var(--cor-primaria);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .col-span-2 {
+        grid-column: span 2;
+      }
+
+      label {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #334155;
+      }
+
+      label span.req {
+        color: var(--cor-laranja);
+      }
+
+      input,
+      textarea {
+        font-family: inherit;
+        font-size: 13px;
+        padding: 10px 12px;
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--radius-sm);
+        color: #0f172a;
+        background: #ffffff;
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--cor-laranja);
+        box-shadow: 0 0 0 3px rgba(234, 106, 30, 0.15);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 90px;
+      }
+
+      .char-counter {
+        font-size: 10px;
+        color: #94a3b8;
+        text-align: right;
+      }
+
+      .btn-submit {
+        width: 100%;
+        background: var(--cor-laranja);
+        color: #ffffff;
+        border: none;
+        padding: 14px 20px;
+        font-size: 14px;
+        font-weight: 800;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(234, 106, 30, 0.35);
+        transition:
+          background 0.15s,
+          transform 0.1s;
+        margin-top: 8px;
+      }
+
+      .btn-submit:hover {
+        background: var(--cor-laranja-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-submit:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .rodape-form {
+        margin-top: 12px;
+        text-align: center;
+        font-size: 11px;
+        color: #64748b;
+      }
+
+      /* Estado de Sucesso */
+      .sucesso-box {
+        display: none;
+        text-align: center;
+        padding: 10px 0;
+      }
+
+      .sucesso-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: #dcfce7;
+        color: #16a34a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 16px;
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
+      }
+
+      .sucesso-box h3 {
+        font-size: 20px;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 8px;
+        letter-spacing: -0.01em;
+      }
+
+      .sucesso-box p.desc {
+        font-size: 13px;
+        color: #475569;
+        max-width: 460px;
+        margin: 0 auto 20px;
+      }
+
+      .resumo-solicitacao {
+        background: #f8fafc;
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        text-align: left;
+        font-size: 12px;
+        margin-bottom: 24px;
+      }
+
+      .resumo-solicitacao .linha {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .resumo-solicitacao .linha:last-child {
+        border-bottom: none;
+      }
+
+      .resumo-solicitacao .rotulo {
+        color: #64748b;
+      }
+
+      .resumo-solicitacao .valor {
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .bloco-whatsapp {
+        background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+        border: 2px solid #a7f3d0;
+        border-radius: var(--radius-md);
+        padding: 20px;
+        text-align: left;
+        margin-bottom: 20px;
+      }
+
+      .bloco-whatsapp-topo {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .bloco-whatsapp-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--cor-whatsapp);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+
+      .tag-extra {
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        background: #d1fae5;
+        color: #065f46;
+        padding: 2px 8px;
+        border-radius: 9999px;
+        display: inline-block;
+        margin-bottom: 4px;
+      }
+
+      .bloco-whatsapp h4 {
+        font-size: 14px;
+        font-weight: 800;
+        color: #064e3b;
+      }
+
+      .bloco-whatsapp p {
+        font-size: 12px;
+        color: #047857;
+        line-height: 1.4;
+      }
+
+      .btn-whatsapp {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background: var(--cor-whatsapp);
+        color: #ffffff;
+        text-decoration: none;
+        padding: 14px 20px;
+        font-size: 13.5px;
+        font-weight: 800;
+        border-radius: var(--radius-sm);
+        box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+        transition:
+          background 0.15s,
+          transform 0.1s;
+      }
+
+      .btn-whatsapp:hover {
+        background: var(--cor-whatsapp-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-reset {
+        background: transparent;
+        border: 1px solid var(--cor-borda);
+        color: #475569;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .btn-reset:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+
+      .msg-feedback {
+        display: none;
+        padding: 10px 14px;
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+        margin-bottom: 14px;
+      }
+
+      .msg-feedback.erro {
+        display: block;
+        background: #fee2e2;
+        border: 1px solid #fca5a5;
+        color: #991b1b;
+      }
+
+      /* Honeypot anti-spam invisível */
+      .hp-field {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        position: absolute !important;
+        left: -9999px !important;
+      }
+
+      footer {
+        max-width: 680px;
+        width: 100%;
+        margin: 24px auto 0;
+        text-align: center;
+        font-size: 11px;
+        color: #64748b;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      footer a {
+        color: #94a3b8;
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        color: #ffffff;
+        text-decoration: underline;
+      }
+
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .col-span-2 {
+          grid-column: span 1;
+        }
+        .card-body {
+          padding: 20px;
+        }
+        .card-header {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Topo da Marca AltGruas -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">▲</div>
+        <div class="brand-text">
+          <h1>AltGruas Control</h1>
+          <p>Gruas · Elevadores de Cremalheira · NR-18 e NR-35</p>
+        </div>
+      </div>
+      <span class="tag-topo">Atendimento & Cotação</span>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main>
+      <div class="card">
+        <div class="card-header">
+          <h2 id="titulo-topo">Solicite Atendimento ou Acesso</h2>
+          <p id="subtitulo-topo">
+            Preencha os dados abaixo. Sua mensagem será gravada diretamente na fila de solicitações
+            da AltGruas. Após o envio, você terá a opção de falar imediatamente com nosso plantão
+            pelo WhatsApp.
+          </p>
+        </div>
+
+        <div class="card-body">
+          <!-- Feedback de Erro -->
+          <div id="msg-erro" class="msg-feedback"></div>
+
+          <!-- FORMULÁRIO PÚBLICO -->
+          <form id="form-solicitacao">
+            <!-- Aviso Institucional de Governança -->
+            <div class="aviso-politica">
+              <strong>Cadastro e Atendimento Centralizado:</strong> Nenhuma conta é criada de forma
+              automática. Seu pedido entrará na fila interna da AltGruas como
+              <strong>Orçamento</strong> e nossa equipe entrará em contato pelos dados fornecidos.
+            </div>
+
+            <!-- Campo Honeypot Anti-Spam (Bots preenchem, humanos não vêem) -->
+            <div class="hp-field">
+              <label for="campo_hp">Deixe em branco:</label>
+              <input type="text" id="campo_hp" name="campo_hp" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group col-span-2">
+                <label for="nome">Nome Completo <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="nome"
+                  name="nome"
+                  required
+                  placeholder="Ex: Carlos Eduardo de Oliveira"
+                  maxlength="100"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="email">E-mail Profissional <span class="req">*</span></label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  required
+                  placeholder="carlos@empresa.com.br"
+                  maxlength="120"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="telefone">Telefone / WhatsApp <span class="req">*</span></label>
+                <input
+                  type="tel"
+                  id="telefone"
+                  name="telefone"
+                  required
+                  placeholder="(47) 99999-9999"
+                  maxlength="18"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="empresa">Empresa / Construtora <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="empresa"
+                  name="empresa"
+                  required
+                  placeholder="Ex: Construtora Horizonte Ltda"
+                  maxlength="100"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="cargo">Cargo / Função</label>
+                <input
+                  type="text"
+                  id="cargo"
+                  name="cargo"
+                  placeholder="Ex: Engenheiro de Obra, Gestor, SST"
+                  maxlength="80"
+                />
+              </div>
+
+              <div class="form-group col-span-2">
+                <label for="mensagem"
+                  >Mensagem / O que você precisa? <span class="req">*</span></label
+                >
+                <textarea
+                  id="mensagem"
+                  name="mensagem"
+                  required
+                  placeholder="Descreva sua necessidade: locação de grua torre, ascensional, elevador cremalheira, manutenção técnica, laudo ou liberação de acesso de equipe."
+                  maxlength="1000"
+                ></textarea>
+                <span class="char-counter"><span id="contador-chars">0</span>/1000 caracteres</span>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-enviar" class="btn-submit">
+              <span id="btn-texto">Enviar Solicitação para a AltGruas</span>
+            </button>
+
+            <p class="rodape-form">
+              Ao clicar em enviar, sua mensagem é registrada diretamente no banco de dados da
+              AltGruas.
+            </p>
+          </form>
+
+          <!-- ESTADO DE SUCESSO APÓS GRAVAÇÃO -->
+          <div id="tela-sucesso" class="sucesso-box">
+            <div class="sucesso-icon">✓</div>
+            <h3>Solicitação enviada com sucesso!</h3>
+            <p class="desc">
+              Sua solicitação foi <strong>gravada no sistema AltGruas Control</strong> sob o fluxo
+              de <strong>Orçamento & Atendimento</strong>. Nossa coordenação entrará em contato.
+            </p>
+
+            <!-- Resumo dos dados gravados -->
+            <div class="resumo-solicitacao">
+              <div class="linha">
+                <span class="rotulo">Solicitante:</span>
+                <span class="valor" id="resumo-nome">—</span>
+              </div>
+              <div class="linha">
+                <span class="rotulo">Empresa:</span>
+                <span class="valor" id="resumo-empresa">—</span>
+              </div>
+              <div class="linha">
+                <span class="rotulo">Telefone:</span>
+                <span class="valor" id="resumo-telefone">—</span>
+              </div>
+              <div class="linha">
+                <span class="rotulo">E-mail:</span>
+                <span class="valor" id="resumo-email">—</span>
+              </div>
+              <div class="linha">
+                <span class="rotulo">Status no Sistema:</span>
+                <span class="valor" style="color: #ea6a1e">Fila de Atendimento (Recebida)</span>
+              </div>
+            </div>
+
+            <!-- Bloco do WhatsApp como OPÇÃO EXTRA -->
+            <div class="bloco-whatsapp">
+              <div class="bloco-whatsapp-topo">
+                <div class="bloco-whatsapp-icon">💬</div>
+                <div>
+                  <span class="tag-extra">Opção Extra · Atendimento Imediato</span>
+                  <h4>Também fale conosco pelo WhatsApp</h4>
+                  <p>
+                    Sua solicitação já está salva no banco. Se a sua necessidade for urgente,
+                    continue a conversa diretamente com o Plantão AltGruas:
+                  </p>
+                </div>
+              </div>
+
+              <a
+                id="link-whatsapp"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-whatsapp"
+              >
+                <span>Abrir WhatsApp com o Plantão AltGruas</span>
+                <span>&rarr;</span>
+              </a>
+            </div>
+
+            <button type="button" id="btn-novo-envio" class="btn-reset">
+              Enviar outra solicitação
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Rodapé Institucional -->
+    <footer>
+      <p>
+        AltGruas Control &copy; <span id="ano-atual"></span> · Sistema de Apoio Técnico e
+        Rastreabilidade NR-18 e NR-35.
+      </p>
+      <p style="margin-top: 4px">
+        Plantão Geral AltGruas: (47) 99675-5038 · suporte@altgruas.com.br
+      </p>
+    </footer>
+
+    <!-- SCRIPT INTEGRADO COM SUPABASE REST API (ANON KEY) -->
+    <script>
+      // =========================================================================
+      // CONSTANTES DE CONEXÃO COM O SUPABASE (ANON CLIENT)
+      // Para hospedar no seu site externo: mantenha a URL e a PUBLISHABLE_KEY abaixo.
+      // =========================================================================
+      const SUPABASE_CONFIG = {
+        URL: 'https://gqfomkigdfxawfsmgffo.supabase.co',
+        ANON_KEY:
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxZm9ta2lnZGZ4YXdmc21nZmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM1MzgyODAsImV4cCI6MjA3OTExNDI4MH0.g7Q9FwHhQ8YjLkWy6zM02f5t4Zg4Wl2i6M2zB5q_abc',
+        WHATSAPP_NUMERO: '5547996755038', // Plantão AltGruas: (47) 99675-5038
+        RATE_LIMIT_MS: 60 * 1000, // 60 segundos entre envios no mesmo navegador
+      }
+
+      // Ano dinâmico no rodapé
+      document.getElementById('ano-atual').innerText = new Date().getFullYear()
+
+      // Contador de caracteres da mensagem
+      const textareaMsg = document.getElementById('mensagem')
+      const contador = document.getElementById('contador-chars')
+      textareaMsg.addEventListener('input', () => {
+        contador.innerText = textareaMsg.value.length
+      })
+
+      // Máscara brasileira de telefone no input
+      const telInput = document.getElementById('telefone')
+      telInput.addEventListener('input', (e) => {
+        let v = e.target.value.replace(/\D/g, '')
+        if (v.length > 11) v = v.slice(0, 11)
+        if (v.length <= 2) {
+          e.target.value = v
+        } else if (v.length <= 6) {
+          e.target.value = `(${v.slice(0, 2)}) ${v.slice(2)}`
+        } else if (v.length <= 10) {
+          e.target.value = `(${v.slice(0, 2)}) ${v.slice(2, 6)}-${v.slice(6)}`
+        } else {
+          e.target.value = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`
+        }
+      })
+
+      const form = document.getElementById('form-solicitacao')
+      const telaSucesso = document.getElementById('tela-sucesso')
+      const msgErro = document.getElementById('msg-erro')
+      const btnEnviar = document.getElementById('btn-enviar')
+      const btnTexto = document.getElementById('btn-texto')
+      const btnNovoEnvio = document.getElementById('btn-novo-envio')
+
+      function exibirErro(texto) {
+        msgErro.innerText = texto
+        msgErro.className = 'msg-feedback erro'
+        msgErro.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      }
+
+      function limparErro() {
+        msgErro.innerText = ''
+        msgErro.className = 'msg-feedback'
+      }
+
+      // Submissão do Formulário via REST do Supabase (INSERT-only)
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault()
+        limparErro()
+
+        // 1. Verificação Honeypot (Anti-bot)
+        const hp = document.getElementById('campo_hp').value
+        if (hp) {
+          console.warn('Bot detectado.')
+          exibirSucesso({
+            nome: document.getElementById('nome').value,
+            empresa: document.getElementById('empresa').value,
+            telefone: document.getElementById('telefone').value,
+            email: document.getElementById('email').value,
+          })
+          return
+        }
+
+        // 2. Extração dos campos
+        const nome = document.getElementById('nome').value.trim()
+        const email = document.getElementById('email').value.trim().toLowerCase()
+        const telefone = document.getElementById('telefone').value.trim()
+        const empresa = document.getElementById('empresa').value.trim()
+        const cargo = document.getElementById('cargo').value.trim()
+        const mensagem = document.getElementById('mensagem').value.trim()
+
+        if (!nome || !email || !telefone || !empresa || !mensagem) {
+          exibirErro('Por favor, preencha todos os campos obrigatórios (*).')
+          return
+        }
+
+        // 3. Rate Limit local simples
+        const ultimoEnvio = localStorage.getItem('altgruas_ext_solicitacao_ts')
+        if (ultimoEnvio) {
+          const diff = Date.now() - parseInt(ultimoEnvio, 10)
+          if (diff < SUPABASE_CONFIG.RATE_LIMIT_MS) {
+            const segs = Math.ceil((SUPABASE_CONFIG.RATE_LIMIT_MS - diff) / 1000)
+            exibirErro(`Aguarde ${segs} segundos antes de enviar outra solicitação.`)
+            return
+          }
+        }
+
+        // 4. Bloquear botão enquanto envia
+        btnEnviar.disabled = true
+        btnTexto.innerText = 'Gravando solicitação no banco...'
+
+        // Descrição formatada para a fila técnica da AltGruas
+        const descricaoFinal = cargo
+          ? `[Solicitação Externa Landing Page]\nEmpresa: ${empresa}\nCargo/Função: ${cargo}\nContato: ${telefone} | ${email}\n\nNecessidade informada:\n${mensagem}`
+          : `[Solicitação Externa Landing Page]\nEmpresa: ${empresa}\nContato: ${telefone} | ${email}\n\nNecessidade informada:\n${mensagem}`
+
+        const payload = {
+          tipo: 'cotacao_comercial',
+          tipo_fluxo: 'orcamento',
+          status: 'recebida',
+          urgencia: 'normal',
+          origem: 'externo_landing',
+          empresa_solicitante: empresa,
+          cargo_solicitante: cargo || null,
+          solicitante_nome: nome,
+          solicitante_email: email,
+          contato_telefone: telefone,
+          descricao: descricaoFinal,
+          interesse_comercial: `Landing Externa: ${empresa} (${nome})`,
+          recebida_em: new Date().toISOString(),
+        }
+
+        try {
+          // Envio direto via REST PostgREST do Supabase usando anon key
+          const endpoint = `${SUPABASE_CONFIG.URL}/rest/v1/solicitacoes_servico`
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_CONFIG.ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_CONFIG.ANON_KEY}`,
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal', // INSERT-only estrito, sem RETURNING (anon não lê por RLS)
+            },
+            body: JSON.stringify(payload),
+          })
+
+          if (!response.ok) {
+            const errText = await response.text()
+            console.error('Erro na resposta Supabase REST:', response.status, errText)
+            throw new Error('Falha ao gravar no banco. Entre em contato direto pelo WhatsApp.')
+          }
+
+          // Armazena timestamp do rate limit
+          localStorage.setItem('altgruas_ext_solicitacao_ts', Date.now().toString())
+
+          // 5. Disparar notificação assíncrona para a Edge Function
+          try {
+            fetch(`${SUPABASE_CONFIG.URL}/functions/v1/notificar-solicitacao-servico`, {
+              method: 'POST',
+              headers: {
+                apikey: SUPABASE_CONFIG.ANON_KEY,
+                Authorization: `Bearer ${SUPABASE_CONFIG.ANON_KEY}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                tipo: 'cotacao_comercial',
+                tipoFluxo: 'orcamento',
+                urgencia: 'normal',
+                origem: 'externo_landing',
+                contatoTelefone: telefone,
+                interesseComercial: `Landing Externa: ${empresa} (${nome})`,
+                descricao: descricaoFinal,
+                construtoraNome: empresa,
+                solicitanteNome: nome,
+                solicitanteEmail: email,
+                dataHora: new Date().toLocaleString('pt-BR'),
+              }),
+            }).catch((e) => console.warn('Notificação edge ignorada:', e))
+          } catch (_) {}
+
+          // Exibir tela de confirmação
+          exibirSucesso({ nome, empresa, telefone, email, cargo, mensagem })
+        } catch (err) {
+          console.error('Erro ao enviar:', err)
+          exibirErro(
+            'Não foi possível gravar a solicitação no banco agora. Use o WhatsApp abaixo para falar com nossa equipe.',
+          )
+        } finally {
+          btnEnviar.disabled = false
+          btnTexto.innerText = 'Enviar Solicitação para a AltGruas'
+        }
+      })
+
+      function exibirSucesso(dados) {
+        form.style.display = 'none'
+        telaSucesso.style.display = 'block'
+
+        document.getElementById('titulo-topo').innerText = 'Solicitação Gravada!'
+        document.getElementById('subtitulo-topo').innerText =
+          'Sua solicitação foi salva com sucesso no banco de dados da AltGruas Control.'
+
+        document.getElementById('resumo-nome').innerText = dados.nome || '—'
+        document.getElementById('resumo-empresa').innerText = dados.empresa || '—'
+        document.getElementById('resumo-telefone').innerText = dados.telefone || '—'
+        document.getElementById('resumo-email').innerText = dados.email || '—'
+
+        // Montar link do WhatsApp como OPÇÃO EXTRA com dados preenchidos
+        const textoZap =
+          `Olá, AltGruas! Enviei uma solicitação pelo site.\n\n` +
+          `*Nome:* ${dados.nome || '—'}\n` +
+          `*Empresa:* ${dados.empresa || '—'}\n` +
+          `*Cargo:* ${dados.cargo || 'Não informado'}\n` +
+          `*Telefone:* ${dados.telefone || '—'}\n` +
+          `*E-mail:* ${dados.email || '—'}\n\n` +
+          `*Mensagem:* ${dados.mensagem || 'Gostaria de falar sobre locação/atendimento.'}`
+
+        const urlZap = `https://wa.me/${SUPABASE_CONFIG.WHATSAPP_NUMERO}?text=${encodeURIComponent(textoZap)}`
+        document.getElementById('link-whatsapp').setAttribute('href', urlZap)
+
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+
+      btnNovoEnvio.addEventListener('click', () => {
+        form.reset()
+        contador.innerText = '0'
+        telaSucesso.style.display = 'none'
+        form.style.display = 'block'
+        document.getElementById('titulo-topo').innerText = 'Solicite Atendimento ou Acesso'
+        document.getElementById('subtitulo-topo').innerText =
+          'Preencha os dados abaixo. Sua mensagem será gravada diretamente na fila de solicitações da AltGruas.'
+      })
+    </script>
+  </body>
+</html>

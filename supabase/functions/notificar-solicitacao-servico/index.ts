@@ -45,6 +45,11 @@ Deno.serve(async (req: Request) => {
       payload.tipoFluxo === 'cotacao_comercial' ||
       payload.origem === 'area_comercial_portal'
 
+    const isPublicaAnon =
+      payload.origem === 'pagina_publica' ||
+      payload.origem === 'externo_landing' ||
+      payload.tipoFluxo === 'orcamento'
+
     const tipoDescricao = isCotacaoComercial
       ? 'Cotação Comercial (Ampliação/Renovação de Frota)'
       : payload.tipo === 'manutencao_corretiva'
@@ -116,7 +121,7 @@ Deno.serve(async (req: Request) => {
                 ${fluxoTexto}
               </div>
               <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #0D3B45;">
-                ${isCotacaoComercial ? 'Nova Solicitação de Cotação Comercial Recebida' : 'Nova solicitação recebida pelo Portal da Construtora'}
+                ${isCotacaoComercial ? 'Nova Solicitação de Cotação Comercial Recebida' : isPublicaAnon ? 'Nova Solicitação Externa / Pública (Orçamento)' : 'Nova solicitação recebida pelo Portal da Construtora'}
               </h3>
               <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
                 <tr><td style="padding: 6px 0; color: #64748b; width: 140px;">Construtora:</td><td style="padding: 6px 0; font-weight: bold;">${payload.construtoraNome || '—'}</td></tr>

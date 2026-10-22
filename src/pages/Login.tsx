@@ -549,15 +549,23 @@ export default function Login() {
                   </div>
                 </div>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setModalSolicitarAcessoOpen(true)}
-                  className="w-full sm:w-auto h-9 sm:h-8 px-3 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 shrink-0"
-                >
-                  Solicitar Acesso
-                </Button>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setModalSolicitarAcessoOpen(true)}
+                    className="h-9 sm:h-8 px-3 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 shrink-0"
+                  >
+                    Solicitar Acesso
+                  </Button>
+                  <a
+                    href="/solicitar-acesso"
+                    className="h-9 sm:h-8 px-3 text-xs font-bold bg-[#EA6A1E] text-white hover:bg-[#d45d17] rounded-md inline-flex items-center justify-center transition-colors shadow-sm"
+                  >
+                    Página Pública
+                  </a>
+                </div>
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">

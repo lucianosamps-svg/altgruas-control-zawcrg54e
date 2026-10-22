@@ -1285,6 +1285,7 @@ export type Database = {
           aprovado_por_nome: string | null
           atualizado_por_id: string | null
           atualizado_por_nome: string | null
+          cargo_solicitante: string | null
           categoria_solicitacao: string | null
           cliente_id: string | null
           concluida_em: string | null
@@ -1293,6 +1294,7 @@ export type Database = {
           created_at: string
           descricao: string
           em_execucao_em: string | null
+          empresa_solicitante: string | null
           equipamento_id: string | null
           evento_id: string | null
           foto_url: string | null
@@ -1318,6 +1320,7 @@ export type Database = {
           aprovado_por_nome?: string | null
           atualizado_por_id?: string | null
           atualizado_por_nome?: string | null
+          cargo_solicitante?: string | null
           categoria_solicitacao?: string | null
           cliente_id?: string | null
           concluida_em?: string | null
@@ -1326,6 +1329,7 @@ export type Database = {
           created_at?: string
           descricao: string
           em_execucao_em?: string | null
+          empresa_solicitante?: string | null
           equipamento_id?: string | null
           evento_id?: string | null
           foto_url?: string | null
@@ -1351,6 +1355,7 @@ export type Database = {
           aprovado_por_nome?: string | null
           atualizado_por_id?: string | null
           atualizado_por_nome?: string | null
+          cargo_solicitante?: string | null
           categoria_solicitacao?: string | null
           cliente_id?: string | null
           concluida_em?: string | null
@@ -1359,6 +1364,7 @@ export type Database = {
           created_at?: string
           descricao?: string
           em_execucao_em?: string | null
+          empresa_solicitante?: string | null
           equipamento_id?: string | null
           evento_id?: string | null
           foto_url?: string | null

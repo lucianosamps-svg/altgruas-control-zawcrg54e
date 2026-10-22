@@ -676,10 +676,21 @@ export default function Solicitacoes() {
                               Cliente / Construtora
                             </span>
                             <p className="font-black text-slate-800 text-sm mt-0.5">
-                              {sol.construtoraNome || 'Construtora Cliente'}
+                              {sol.construtoraNome ||
+                                sol.empresaSolicitante ||
+                                'Construtora Cliente'}
                             </p>
                             <p className="text-[11px] text-slate-500">
-                              Obra: <strong>{sol.obraNome || 'Não informada'}</strong>
+                              {sol.origem === 'pagina_publica' ||
+                              sol.origem === 'externo_landing' ? (
+                                <>
+                                  Origem: <strong>Página Pública (Anon)</strong>
+                                </>
+                              ) : (
+                                <>
+                                  Obra: <strong>{sol.obraNome || 'Não informada'}</strong>
+                                </>
+                              )}
                             </p>
                           </div>
 
@@ -710,14 +721,24 @@ export default function Solicitacoes() {
 
                           <div>
                             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                              Solicitante no Portal
+                              Solicitante
                             </span>
                             <p className="font-semibold text-slate-800 mt-0.5">
-                              {sol.solicitanteNome || 'Usuário do Portal'}
+                              {sol.solicitanteNome || 'Solicitante'}
+                              {sol.cargoSolicitante && (
+                                <span className="text-slate-500 font-normal ml-1">
+                                  ({sol.cargoSolicitante})
+                                </span>
+                              )}
                             </p>
                             {sol.solicitanteEmail && (
                               <p className="text-[11px] text-slate-500 truncate">
                                 {sol.solicitanteEmail}
+                              </p>
+                            )}
+                            {sol.contatoTelefone && (
+                              <p className="text-[11px] text-emerald-700 font-medium flex items-center gap-1 mt-0.5">
+                                <Phone className="w-3 h-3" /> {sol.contatoTelefone}
                               </p>
                             )}
                           </div>
@@ -844,7 +865,9 @@ export default function Solicitacoes() {
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-slate-700 uppercase tracking-wider text-[11px]">
-                        {solicitacaoSelecionada.construtoraNome || 'Construtora Cliente'}
+                        {solicitacaoSelecionada.construtoraNome ||
+                          solicitacaoSelecionada.empresaSolicitante ||
+                          'Construtora Cliente'}
                       </span>
                       <Badge
                         className={`${URGENCIA_MAP[solicitacaoSelecionada.urgencia]?.badge} text-[10px]`}
@@ -859,6 +882,21 @@ export default function Solicitacoes() {
                     <p className="text-slate-600 bg-white p-3 rounded-xl border border-slate-200 text-xs">
                       {solicitacaoSelecionada.descricao}
                     </p>
+                    {(solicitacaoSelecionada.solicitanteNome ||
+                      solicitacaoSelecionada.contatoTelefone) && (
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                        <span>
+                          Solicitante: <strong>{solicitacaoSelecionada.solicitanteNome}</strong>
+                          {solicitacaoSelecionada.cargoSolicitante &&
+                            ` (${solicitacaoSelecionada.cargoSolicitante})`}
+                        </span>
+                        {solicitacaoSelecionada.contatoTelefone && (
+                          <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                            <Phone className="w-3 h-3" /> {solicitacaoSelecionada.contatoTelefone}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* MUDANÇA DE STATUS (recebida → agendada → em_execucao → concluida) */}

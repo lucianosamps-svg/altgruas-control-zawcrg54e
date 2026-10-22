@@ -10,6 +10,7 @@ import { InstallPrompt } from '@/components/InstallPrompt'
 
 import Login from '@/pages/Login'
 import Termos from '@/pages/Termos'
+import SolicitarAcessoPublico from '@/pages/SolicitarAcessoPublico'
 import Index from '@/pages/Index'
 import { TelaSemPerfil } from '@/components/TelaSemPerfil'
 import Equipamentos from '@/pages/Equipamentos'
@@ -340,6 +341,9 @@ const App = () => (
         <Routes>
           <Route path="/login" element={<PublicLoginRoute />} />
           <Route path="/termos" element={<TermosRoute />} />
+
+          {/* Rota pública de solicitação de acesso / orçamento (sem login, anon INSERT-only) */}
+          <Route path="/solicitar-acesso" element={<SolicitarAcessoPublico />} />
 
           {/* Rota pública de leitura de tag QR afixada na máquina: https://app.altgruas.com.br/e/:codigo */}
           <Route path="/e/:codigo" element={<EquipamentoTagPublica />} />

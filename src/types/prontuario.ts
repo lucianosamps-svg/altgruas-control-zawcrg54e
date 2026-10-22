@@ -386,6 +386,8 @@ export interface SolicitacaoServico {
   emExecucaoEm?: string
   concluidaEm?: string
   solicitanteId?: string
+  empresaSolicitante?: string
+  cargoSolicitante?: string
   solicitanteNome?: string
   solicitanteEmail?: string
   atualizadoPorId?: string

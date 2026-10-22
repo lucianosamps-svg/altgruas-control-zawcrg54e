@@ -61,9 +61,11 @@ export async function carregarSolicitacoesServico(): Promise<SolicitacaoServico[
       return {
         id: row.id,
         clienteId: row.cliente_id || row.construtora_id || undefined,
-        clienteNome: construtoraNome,
+        clienteNome: construtoraNome || row.empresa_solicitante || undefined,
         construtoraId: row.construtora_id || undefined,
-        construtoraNome,
+        construtoraNome: construtoraNome || row.empresa_solicitante || undefined,
+        empresaSolicitante: row.empresa_solicitante || undefined,
+        cargoSolicitante: row.cargo_solicitante || undefined,
         categoria:
           (row.categoria_solicitacao as any) ||
           (row.tipo === 'cotacao_comercial' ? 'cotacao' : 'atendimento'),
