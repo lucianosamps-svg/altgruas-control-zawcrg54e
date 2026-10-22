@@ -50,6 +50,7 @@ export default function Equipamentos() {
     fabricantes,
     alertasAtivos,
     adicionarEquipamento,
+    atualizarEquipamento,
     removerEquipamento,
     adicionarObra,
     adicionarFabricante,
@@ -86,6 +87,7 @@ export default function Equipamentos() {
 
   // Modal Novo Equipamento / Edição rápida de cadastro
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
+  const [salvandoEquipamento, setSalvandoEquipamento] = useState(false)
   const [equipamentoCompletandoCadastro, setEquipamentoCompletandoCadastro] =
     useState<Equipamento | null>(null)
   const [novoNumeroSerie, setNovoNumeroSerie] = useState('')
@@ -97,6 +99,7 @@ export default function Equipamentos() {
   const [novoAno, setNovoAno] = useState(new Date().getFullYear())
   const [novoStatus, setNovoStatus] = useState<StatusEquipamento>('em_obra')
   const [novaObraId, setNovaObraId] = useState('')
+  const [buscaObraSelect, setBuscaObraSelect] = useState('')
   const [novoResponsavel, setNovoResponsavel] = useState(responsavelPadrao)
   const [novoHorimetro, setNovoHorimetro] = useState(0)
 
@@ -107,6 +110,29 @@ export default function Equipamentos() {
     }
   }, [profile?.nome])
 
+  // Função central para abrir o modal de novo equipamento limpo
+  const abrirModalNovoEquipamento = () => {
+    setEquipamentoCompletandoCadastro(null)
+    setNovoNumeroSerie('')
+    setNovoFabricante('')
+    setNovoModelo('')
+    setNovoTipo('grua_torre_fixa')
+    setNovaCapacidade('')
+    setNovaAltura('')
+    setNovoAno(new Date().getFullYear())
+    setNovoStatus('em_obra')
+    setNovaObraId('')
+    setBuscaObraSelect('')
+    setNovoResponsavel(profile?.nome || responsavelPadrao)
+    setNovoHorimetro(0)
+    setMostrarCriarObraRapida(false)
+    setNomeNovaObra('')
+    setConstrutoraNovaObraId('')
+    setClienteNovaObra('')
+    setEnderecoNovaObra('')
+    setModalNovoOpen(true)
+  }
+
   // Criar novo fabricante rápido no modal de equipamento
   const [mostrarCriarFabRapido, setMostrarCriarFabRapido] = useState(false)
   const [nomeFabRapido, setNomeFabRapido] = useState('')
@@ -114,6 +140,7 @@ export default function Equipamentos() {
   // Criar nova obra rápida no modal
   const [mostrarCriarObraRapida, setMostrarCriarObraRapida] = useState(false)
   const [nomeNovaObra, setNomeNovaObra] = useState('')
+  const [construtoraNovaObraId, setConstrutoraNovaObraId] = useState('')
   const [clienteNovaObra, setClienteNovaObra] = useState('')
   const [enderecoNovaObra, setEnderecoNovaObra] = useState('')
 
@@ -296,95 +323,117 @@ export default function Equipamentos() {
   }
 
   // Submissão do novo equipamento
-  const handleCriarEquipamento = () => {
+  const handleCriarEquipamento = async () => {
     if (!novoNumeroSerie.trim() || !novoFabricante.trim() || !novoModelo.trim()) {
       toast.error('Preencha os campos obrigatórios (Série, Fabricante e Modelo)')
       return
     }
 
-    let finalObraId = novaObraId
+    setSalvandoEquipamento(true)
+    try {
+      let finalObraId = novaObraId
 
-    // Se criou obra rápida
-    if (mostrarCriarObraRapida && nomeNovaObra.trim()) {
-      const novaObra = adicionarObra({
-        nome: nomeNovaObra.trim(),
-        cliente: clienteNovaObra.trim() || 'Cliente Não Informado',
-        endereco: enderecoNovaObra.trim() || 'Endereço a definir',
-        contato: '(11) 90000-0000',
-        responsavelTecnico: novoResponsavel,
-        dataInicio: new Date().toISOString().split('T')[0],
-      })
-      finalObraId = novaObra.id
-    }
+      // Se criou obra rápida
+      if (mostrarCriarObraRapida && nomeNovaObra.trim()) {
+        const constrAlvo = construtoras.find((c) => c.id === construtoraNovaObraId)
+        const nomeClienteFinal = constrAlvo
+          ? constrAlvo.nome
+          : clienteNovaObra.trim() || 'Cliente Não Informado'
+        const novaObra = await adicionarObra({
+          nome: nomeNovaObra.trim(),
+          cliente: nomeClienteFinal,
+          construtoraId: construtoraNovaObraId || undefined,
+          endereco: enderecoNovaObra.trim() || 'Endereço a definir',
+          contato: constrAlvo?.telefone || '(11) 90000-0000',
+          responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
+          dataInicio: new Date().toISOString().split('T')[0],
+        })
+        finalObraId = novaObra.id
+      }
 
-    if (equipamentoCompletandoCadastro) {
-      // Atualiza o existente mantendo id
-      equipamentoCompletandoCadastro.numeroSerie = novoNumeroSerie.trim().toUpperCase()
-      equipamentoCompletandoCadastro.fabricante = novoFabricante.trim()
-      equipamentoCompletandoCadastro.modelo = novoModelo.trim()
-      equipamentoCompletandoCadastro.tipo = novoTipo
-      equipamentoCompletandoCadastro.capacidadeCarga = novaCapacidade.trim() || '5.000 kg'
-      equipamentoCompletandoCadastro.alturaMaxima = novaAltura.trim() || '40 m'
-      equipamentoCompletandoCadastro.anoFabricacao = Number(novoAno) || new Date().getFullYear()
-      equipamentoCompletandoCadastro.status = novoStatus
-      equipamentoCompletandoCadastro.obraId = finalObraId || (obras[0]?.id ?? '')
-      equipamentoCompletandoCadastro.horasUso = Number(novoHorimetro) || 0
+      if (equipamentoCompletandoCadastro) {
+        // Atualiza o existente mantendo id
+        const atualizadoPayload: Partial<Equipamento> = {
+          numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+          fabricante: novoFabricante.trim(),
+          modelo: novoModelo.trim(),
+          tipo: novoTipo,
+          capacidadeCarga: novaCapacidade.trim() || '5.000 kg',
+          alturaMaxima: novaAltura.trim() || '40 m',
+          anoFabricacao: Number(novoAno) || new Date().getFullYear(),
+          status: novoStatus,
+          obraId: finalObraId || '',
+          horasUso: Number(novoHorimetro) || 0,
+        }
 
-      toast.success('Cadastro do equipamento atualizado com sucesso!', {
-        description: `Série ${equipamentoCompletandoCadastro.numeroSerie} confirmada para ${equipamentoCompletandoCadastro.modelo}.`,
-      })
-      setEquipamentoCompletandoCadastro(null)
-    } else {
-      // Verificação da Política de Uso: se a obra pertencer a construtora em Demonstração
-      if (finalObraId) {
-        const obraAlvo = obras.find((o) => o.id === finalObraId)
-        if (obraAlvo?.construtoraId) {
-          const constrAlvo = construtoras.find((c) => c.id === obraAlvo.construtoraId)
-          if (constrAlvo && !constrAlvo.clienteBase && !constrAlvo.clienteNero) {
-            // Demonstração: verificar limite de 1 equipamento
-            const eqsObraDestaConstr = equipamentos.filter((eq) => {
-              const o = obras.find((ob) => ob.id === eq.obraId)
-              return o?.construtoraId === constrAlvo.id
-            })
-            if (eqsObraDestaConstr.length >= 1) {
-              toast.error(
-                'Modo Demonstração: sua conta permite cadastrar 1 equipamento. Contrate um serviço da Fator 4/AltGruas ou um pacote NeRo para liberar a frota completa — fale com o Plantão de Atendimento AltGruas: (47) 99675-5038 · suporte@altgruas.com.br',
-                { duration: 8000 },
-              )
-              return
+        await atualizarEquipamento(equipamentoCompletandoCadastro.id, atualizadoPayload)
+
+        toast.success('Cadastro do equipamento atualizado com sucesso!', {
+          description: `Série ${atualizadoPayload.numeroSerie} confirmada para ${atualizadoPayload.modelo}.`,
+        })
+        setEquipamentoCompletandoCadastro(null)
+      } else {
+        // Verificação da Política de Uso: se a obra pertencer a construtora em Demonstração
+        if (finalObraId) {
+          const obraAlvo = obras.find((o) => o.id === finalObraId)
+          if (obraAlvo?.construtoraId) {
+            const constrAlvo = construtoras.find((c) => c.id === obraAlvo.construtoraId)
+            if (constrAlvo && !constrAlvo.clienteBase && !constrAlvo.clienteNero) {
+              // Demonstração: verificar limite de 1 equipamento
+              const eqsObraDestaConstr = equipamentos.filter((eq) => {
+                const o = obras.find((ob) => ob.id === eq.obraId)
+                return o?.construtoraId === constrAlvo.id
+              })
+              if (eqsObraDestaConstr.length >= 1) {
+                toast.error(
+                  'Modo Demonstração: sua conta permite cadastrar 1 equipamento. Contrate um serviço da Fator 4/AltGruas ou um pacote NeRo para liberar a frota completa — fale com o Plantão de Atendimento AltGruas: (47) 99675-5038 · suporte@altgruas.com.br',
+                  { duration: 8000 },
+                )
+                return
+              }
             }
           }
         }
+
+        const criado = await adicionarEquipamento({
+          numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+          fabricante: novoFabricante.trim(),
+          modelo: novoModelo.trim(),
+          tipo: novoTipo,
+          capacidadeCarga: novaCapacidade.trim() || '5.000 kg',
+          alturaMaxima: novaAltura.trim() || '40 m',
+          anoFabricacao: Number(novoAno) || new Date().getFullYear(),
+          status: novoStatus,
+          obraId: finalObraId || '',
+          responsavelTecnico: novoResponsavel.trim() || responsavelPadrao || 'AltGruas Gestão',
+          horasUso: Number(novoHorimetro) || 0,
+        })
+
+        toast.success('Equipamento cadastrado com sucesso!', {
+          description: `${criado.fabricante} ${criado.modelo} adicionado à frota.`,
+        })
       }
 
-      const criado = adicionarEquipamento({
-        numeroSerie: novoNumeroSerie.trim().toUpperCase(),
-        fabricante: novoFabricante.trim(),
-        modelo: novoModelo.trim(),
-        tipo: novoTipo,
-        capacidadeCarga: novaCapacidade.trim() || '5.000 kg',
-        alturaMaxima: novaAltura.trim() || '40 m',
-        anoFabricacao: Number(novoAno) || new Date().getFullYear(),
-        status: novoStatus,
-        obraId: finalObraId || (obras[0]?.id ?? ''),
-        responsavelTecnico: novoResponsavel.trim() || responsavelPadrao || 'AltGruas Gestão',
-        horasUso: Number(novoHorimetro) || 0,
-      })
-
-      toast.success('Equipamento cadastrado com sucesso!', {
-        description: `${criado.fabricante} ${criado.modelo} adicionado à frota.`,
-      })
+      setModalNovoOpen(false)
+      // Limpar formulário
+      setNovoNumeroSerie('')
+      setNovoFabricante('')
+      setNovoModelo('')
+      setNovaCapacidade('')
+      setNovaAltura('')
+      setNovoHorimetro(0)
+      setNovaObraId('')
+      setBuscaObraSelect('')
+      setMostrarCriarObraRapida(false)
+      setNomeNovaObra('')
+      setConstrutoraNovaObraId('')
+      setClienteNovaObra('')
+      setEnderecoNovaObra('')
+    } catch (err: any) {
+      toast.error(err?.message || 'Erro ao salvar equipamento')
+    } finally {
+      setSalvandoEquipamento(false)
     }
-
-    setModalNovoOpen(false)
-    // Limpar
-    setNovoNumeroSerie('')
-    setNovoFabricante('')
-    setNovoModelo('')
-    setNovaCapacidade('')
-    setNovaAltura('')
-    setNovoHorimetro(0)
-    setMostrarCriarObraRapida(false)
   }
 
   return (
@@ -415,7 +464,7 @@ export default function Equipamentos() {
               Fabricantes
             </Button>
             <Button
-              onClick={() => setModalNovoOpen(true)}
+              onClick={abrirModalNovoEquipamento}
               className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md"
             >
               <Plus className="w-4 h-4 mr-1.5" />
@@ -592,7 +641,7 @@ export default function Equipamentos() {
                         </p>
                         {canManageFleet && (
                           <Button
-                            onClick={() => setModalNovoOpen(true)}
+                            onClick={abrirModalNovoEquipamento}
                             className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs"
                           >
                             <Plus className="w-4 h-4 mr-1.5" /> Cadastro de equipamento
@@ -636,7 +685,9 @@ export default function Equipamentos() {
                                 setNovaAltura(eq.alturaMaxima)
                                 setNovoHorimetro(eq.horasUso)
                                 setNovoStatus(eq.status)
-                                setNovaObraId(eq.obraId)
+                                setNovaObraId(eq.obraId || '')
+                                setBuscaObraSelect('')
+                                setMostrarCriarObraRapida(false)
                                 setModalNovoOpen(true)
                               }}
                               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 ${
@@ -1087,10 +1138,20 @@ export default function Equipamentos() {
             {/* Obra Atual com opção de criar rápida */}
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold text-slate-800">Alocação em Obra</Label>
+                <div>
+                  <Label className="text-xs font-semibold text-slate-800">Alocação em Obra</Label>
+                  <p className="text-[11px] text-slate-500">
+                    Selecione uma obra existente ou crie uma nova na hora
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setMostrarCriarObraRapida((prev) => !prev)}
+                  onClick={() => {
+                    setMostrarCriarObraRapida((prev) => !prev)
+                    if (!mostrarCriarObraRapida) {
+                      setNovaObraId('')
+                    }
+                  }}
                   className="text-xs text-[#FF8C42] hover:underline font-semibold"
                 >
                   {mostrarCriarObraRapida
@@ -1100,46 +1161,138 @@ export default function Equipamentos() {
               </div>
 
               {!mostrarCriarObraRapida ? (
-                <Select value={novaObraId} onValueChange={setNovaObraId}>
-                  <SelectTrigger className="text-xs bg-white">
-                    <SelectValue placeholder="Selecione a obra de destino..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {obras.map((ob) => (
-                      <SelectItem key={ob.id} value={ob.id}>
-                        {ob.nome} ({ob.cliente})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="space-y-2">
+                  {/* Campo de filtro rápido caso haja várias obras */}
+                  {obras.length > 5 && (
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <Input
+                        value={buscaObraSelect}
+                        onChange={(e) => setBuscaObraSelect(e.target.value)}
+                        placeholder="Buscar por nome da obra ou construtora..."
+                        className="pl-8 text-xs bg-white h-8"
+                      />
+                    </div>
+                  )}
+
+                  <select
+                    value={novaObraId}
+                    onChange={(e) => setNovaObraId(e.target.value)}
+                    className="w-full h-9 rounded-md border border-slate-300 bg-white px-3 py-1 text-xs shadow-xs focus:border-[#0F4C5C] focus:ring-1 focus:ring-[#0F4C5C] focus:outline-none"
+                  >
+                    <option value="">Sem obra vinculada (Pátio AltGruas / Não alocado)</option>
+                    {obras
+                      .filter((ob) => {
+                        if (!buscaObraSelect.trim()) return true
+                        const term = buscaObraSelect.toLowerCase()
+                        return (
+                          ob.nome.toLowerCase().includes(term) ||
+                          (ob.cliente && ob.cliente.toLowerCase().includes(term))
+                        )
+                      })
+                      .map((ob) => (
+                        <option key={ob.id} value={ob.id}>
+                          {ob.nome} — {ob.cliente || 'Sem construtora'}
+                        </option>
+                      ))}
+                  </select>
+
+                  {novaObraId && (
+                    <div className="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-200 space-y-0.5">
+                      {(() => {
+                        const o = obras.find((x) => x.id === novaObraId)
+                        if (!o) return null
+                        return (
+                          <>
+                            <p>
+                              <strong>Obra Selecionada:</strong> {o.nome}
+                            </p>
+                            <p>
+                              <strong>Construtora/Cliente:</strong> {o.cliente || 'Não vinculada'}
+                            </p>
+                            {o.endereco && (
+                              <p className="text-slate-500">
+                                <strong>Endereço:</strong> {o.endereco}
+                              </p>
+                            )}
+                          </>
+                        )
+                      })()}
+                    </div>
+                  )}
+                </div>
               ) : (
-                <div className="space-y-2 pt-1">
+                <div className="space-y-2.5 pt-1 bg-white p-3 rounded-lg border border-slate-200">
+                  <div className="border-b border-slate-100 pb-2">
+                    <span className="text-[11px] font-bold text-[#0F4C5C] uppercase tracking-wide">
+                      Cadastro Rápido da Nova Obra
+                    </span>
+                    <p className="text-[10px] text-slate-500">
+                      Esta obra será cadastrada e vinculada automaticamente ao equipamento
+                    </p>
+                  </div>
+
                   <div>
-                    <Label className="text-[11px] text-slate-600">Nome da Nova Obra *</Label>
+                    <Label className="text-[11px] font-semibold text-slate-700">
+                      Nome da Nova Obra *
+                    </Label>
                     <Input
                       value={nomeNovaObra}
                       onChange={(e) => setNomeNovaObra(e.target.value)}
-                      placeholder="Ex: Edifício Parque das Flores"
-                      className="text-xs bg-white h-8"
+                      placeholder="Ex: DI PADUA / Edifício Residencial"
+                      className="text-xs bg-slate-50 h-8 mt-0.5"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <Label className="text-[11px] font-semibold text-slate-700">
+                        Construtora Cadastrada
+                      </Label>
+                      <span className="text-[10px] text-slate-400">Vínculo para o Portal</span>
+                    </div>
+                    <select
+                      value={construtoraNovaObraId}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        setConstrutoraNovaObraId(val)
+                        const c = construtoras.find((item) => item.id === val)
+                        if (c) {
+                          setClienteNovaObra(c.nome)
+                        }
+                      }}
+                      className="mt-0.5 w-full h-8 rounded-md border border-slate-300 bg-slate-50 px-2 py-1 text-xs shadow-xs focus:border-[#0F4C5C] focus:outline-none"
+                    >
+                      <option value="">Selecione construtora existente ou digite abaixo...</option>
+                      {construtoras.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <Label className="text-[11px] text-slate-600">Cliente / Construtora</Label>
+                      <Label className="text-[11px] font-semibold text-slate-700">
+                        Nome da Construtora / Cliente *
+                      </Label>
                       <Input
                         value={clienteNovaObra}
                         onChange={(e) => setClienteNovaObra(e.target.value)}
-                        placeholder="Ex: Construtora Alfa"
-                        className="text-xs bg-white h-8"
+                        placeholder="Ex: TREZE INCORPORADORA"
+                        className="text-xs bg-slate-50 h-8 mt-0.5"
                       />
                     </div>
                     <div>
-                      <Label className="text-[11px] text-slate-600">Endereço</Label>
+                      <Label className="text-[11px] font-semibold text-slate-700">
+                        Endereço da Obra
+                      </Label>
                       <Input
                         value={enderecoNovaObra}
                         onChange={(e) => setEnderecoNovaObra(e.target.value)}
-                        placeholder="Ex: Av. Paulista, 1000 - SP"
-                        className="text-xs bg-white h-8"
+                        placeholder="Ex: Rua Simeão Eseramldino de Menezes, 1108"
+                        className="text-xs bg-slate-50 h-8 mt-0.5"
                       />
                     </div>
                   </div>
@@ -1170,10 +1323,11 @@ export default function Equipamentos() {
             <Button
               type="button"
               size="sm"
+              disabled={salvandoEquipamento}
               onClick={handleCriarEquipamento}
               className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
             >
-              Salvar Equipamento
+              {salvandoEquipamento ? 'Salvando equipamento...' : 'Salvar Equipamento'}
             </Button>
           </DialogFooter>
         </DialogContent>

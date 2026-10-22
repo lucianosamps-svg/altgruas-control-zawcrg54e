@@ -130,7 +130,7 @@ export default function Obras() {
     setModalObraAberto(true)
   }
 
-  const handleSalvarObra = () => {
+  const handleSalvarObra = async () => {
     if (!nome.trim() || !cliente.trim()) {
       toast.error('Preencha o nome da obra e a construtora/cliente')
       return
@@ -157,7 +157,7 @@ export default function Obras() {
       return
     }
 
-    const nova = adicionarObra({
+    const nova = await adicionarObra({
       nome: nome.trim(),
       cliente: clienteFinal,
       construtoraId: construtoraId || undefined,

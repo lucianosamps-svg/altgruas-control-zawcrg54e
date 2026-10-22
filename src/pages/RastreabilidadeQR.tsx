@@ -399,7 +399,7 @@ export function RastreabilidadeQR() {
       dataAquisicao: new Date().toISOString().split('T')[0],
     }
 
-    const criado = adicionarEquipamento(novoEq)
+    const criado = await adicionarEquipamento(novoEq)
     toast.success(`Equipamento ${codigo} cadastrado com sucesso!`)
 
     // Registrar evento inicial de cadastro na timeline

@@ -105,11 +105,11 @@ interface AppContextType {
   sincronizandoOffline: boolean
   sincronizarAgora: () => Promise<void>
   // Ações
-  adicionarEquipamento: (eq: Omit<Equipamento, 'id'>) => Equipamento
-  atualizarEquipamento: (id: string, eq: Partial<Equipamento>) => void
+  adicionarEquipamento: (eq: Omit<Equipamento, 'id'>) => Promise<Equipamento>
+  atualizarEquipamento: (id: string, eq: Partial<Equipamento>) => Promise<void>
   removerEquipamento: (id: string) => Promise<ExcluirEquipamentoResult>
   recarregarEquipamentos: () => Promise<void>
-  adicionarObra: (ob: Omit<Obra, 'id'>) => Obra
+  adicionarObra: (ob: Omit<Obra, 'id'>) => Promise<Obra>
   atualizarObra: (id: string, ob: Partial<Obra>) => void
   removerObra: (id: string) => Promise<boolean>
   vincularObra: (obraId: string, construtoraId: string | null) => Promise<boolean>
@@ -420,32 +420,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [alertasResolvidos])
 
   // Ações CRUD com persistência no Supabase
-  const adicionarEquipamento = useCallback((eqData: Omit<Equipamento, 'id'>): Equipamento => {
-    const id =
-      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `eq-${Date.now()}`
-    const novo: Equipamento = {
-      ...eqData,
-      id,
-    }
-    setEquipamentos((prev) => [novo, ...prev])
-    salvarEquipamento(novo).catch((err) => console.error('Erro ao persistir equipamento:', err))
-    return novo
-  }, [])
+  const adicionarEquipamento = useCallback(
+    async (eqData: Omit<Equipamento, 'id'>): Promise<Equipamento> => {
+      const id =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `eq-${Date.now()}`
+      const novo: Equipamento = {
+        ...eqData,
+        id,
+      }
+      setEquipamentos((prev) => [novo, ...prev])
+      try {
+        await salvarEquipamento(novo)
+      } catch (err) {
+        console.error('Erro ao persistir equipamento no Supabase:', err)
+      }
+      return novo
+    },
+    [],
+  )
 
-  const atualizarEquipamento = useCallback((id: string, eqData: Partial<Equipamento>) => {
+  const atualizarEquipamento = useCallback(async (id: string, eqData: Partial<Equipamento>) => {
+    let eqParaSalvar: Equipamento | null = null
     setEquipamentos((prev) => {
       const atualizados = prev.map((eq) => {
         if (eq.id === id) {
           const modificado = { ...eq, ...eqData }
-          salvarEquipamento(modificado).catch((err) =>
-            console.error('Erro ao atualizar equipamento:', err),
-          )
+          eqParaSalvar = modificado
           return modificado
         }
         return eq
       })
       return atualizados
     })
+    if (eqParaSalvar) {
+      try {
+        await salvarEquipamento(eqParaSalvar)
+      } catch (err) {
+        console.error('Erro ao atualizar equipamento:', err)
+      }
+    }
   }, [])
 
   const recarregarEquipamentos = useCallback(async () => {
@@ -580,7 +595,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return ok
   }, [])
 
-  const adicionarObra = useCallback((obData: Omit<Obra, 'id'>): Obra => {
+  const adicionarObra = useCallback(async (obData: Omit<Obra, 'id'>): Promise<Obra> => {
     const id =
       typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `obr-${Date.now()}`
     const nova: Obra = {
@@ -588,7 +603,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       id,
     }
     setObras((prev) => [nova, ...prev])
-    salvarObra(nova).catch((err) => console.error('Erro ao persistir obra:', err))
+    try {
+      await salvarObra(nova)
+    } catch (err) {
+      console.error('Erro ao persistir obra:', err)
+    }
     return nova
   }, [])
 

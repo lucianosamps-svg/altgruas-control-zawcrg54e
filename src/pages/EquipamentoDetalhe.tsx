@@ -72,6 +72,7 @@ export default function EquipamentoDetalhe() {
   const podeExcluirEquipamento = isAdminReal && !perfilSimuladoAtivo
 
   const {
+    obras,
     getEquipamentoById,
     getObraById,
     getEventosByEquipamento,
@@ -80,6 +81,7 @@ export default function EquipamentoDetalhe() {
     adicionarDocumento,
     removerDocumento,
     removerEquipamento,
+    atualizarEquipamento,
   } = useApp()
 
   const equipamento = id ? getEquipamentoById(id) : undefined
@@ -93,6 +95,9 @@ export default function EquipamentoDetalhe() {
   const [modalDocOpen, setModalDocOpen] = useState(false)
   const [modalEtiquetaOpen, setModalEtiquetaOpen] = useState(false)
   const [modalExcluirOpen, setModalExcluirOpen] = useState(false)
+  const [modalEditarObraOpen, setModalEditarObraOpen] = useState(false)
+  const [obraEdicaoId, setObraEdicaoId] = useState(equipamento?.obraId || '')
+  const [salvandoObraEdicao, setSalvandoObraEdicao] = useState(false)
   const [confirmacaoTexto, setConfirmacaoTexto] = useState('')
   const [excluindo, setExcluindo] = useState(false)
   const [itemExpandidoId, setItemExpandidoId] = useState<string | null>(null)
@@ -327,19 +332,34 @@ export default function EquipamentoDetalhe() {
             <h2 className="text-2xl md:text-3xl font-extrabold text-[#0F4C5C] mt-2 tracking-tight">
               {equipamento.fabricante} {equipamento.modelo}
             </h2>
-            <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#FF8C42]" />
-              {obra ? (
-                <Link
-                  to={`/obras/${obra.id}`}
-                  className="hover:underline font-semibold text-slate-700"
+            <div className="text-xs text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
+              <span className="flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#FF8C42]" />
+                {obra ? (
+                  <Link
+                    to={`/obras/${obra.id}`}
+                    className="hover:underline font-semibold text-slate-700"
+                  >
+                    {obra.nome} ({obra.cliente}) — {obra.endereco}
+                  </Link>
+                ) : (
+                  <span>Pátio Central de Equipamentos (Sem obra vinculada)</span>
+                )}
+              </span>
+
+              {podeRegistrarQualquerEvento && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setObraEdicaoId(equipamento.obraId || '')
+                    setModalEditarObraOpen(true)
+                  }}
+                  className="text-xs text-[#0F4C5C] hover:text-[#0C3E4B] font-bold underline ml-1"
                 >
-                  {obra.nome} ({obra.cliente}) — {obra.endereco}
-                </Link>
-              ) : (
-                'Pátio Central de Equipamentos'
+                  [Alterar Obra / Destino]
+                </button>
               )}
-            </p>
+            </div>
           </div>
 
           <div className="text-right text-xs space-y-1">
@@ -1116,6 +1136,96 @@ export default function EquipamentoDetalhe() {
         equipamento={equipamento}
         obraNome={obra?.nome}
       />
+
+      {/* MODAL ALTERAR OBRA DO EQUIPAMENTO */}
+      <Dialog open={modalEditarObraOpen} onOpenChange={setModalEditarObraOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold text-[#0F4C5C] flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-[#FF8C42]" />
+              Alterar Alocação de Obra
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-500">
+              Vincule {equipamento.fabricante} {equipamento.modelo} (Série {equipamento.numeroSerie}
+              ) à obra correspondente.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <Label className="text-xs font-semibold text-slate-700">
+              Selecione a Obra de Destino
+            </Label>
+            <select
+              value={obraEdicaoId}
+              onChange={(e) => setObraEdicaoId(e.target.value)}
+              className="w-full h-9 rounded-md border border-slate-300 bg-white px-3 py-1 text-xs shadow-xs focus:border-[#0F4C5C] focus:ring-1 focus:ring-[#0F4C5C] focus:outline-none"
+            >
+              <option value="">Sem obra vinculada (Pátio AltGruas / Desalocado)</option>
+              {obras.map((ob) => (
+                <option key={ob.id} value={ob.id}>
+                  {ob.nome} — {ob.cliente || 'Sem construtora'}
+                </option>
+              ))}
+            </select>
+
+            {obraEdicaoId && (
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-1">
+                {(() => {
+                  const o = obras.find((x) => x.id === obraEdicaoId)
+                  if (!o) return null
+                  return (
+                    <>
+                      <p>
+                        <strong>Obra:</strong> {o.nome}
+                      </p>
+                      <p>
+                        <strong>Cliente/Construtora:</strong> {o.cliente || 'Não vinculada'}
+                      </p>
+                      {o.endereco && (
+                        <p className="text-slate-500">
+                          <strong>Endereço:</strong> {o.endereco}
+                        </p>
+                      )}
+                    </>
+                  )
+                })()}
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="border-t pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={salvandoObraEdicao}
+              onClick={() => setModalEditarObraOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={salvandoObraEdicao}
+              onClick={async () => {
+                setSalvandoObraEdicao(true)
+                try {
+                  await atualizarEquipamento(equipamento.id, { obraId: obraEdicaoId })
+                  toast.success('Obra do equipamento atualizada com sucesso!')
+                  setModalEditarObraOpen(false)
+                } catch (err: any) {
+                  toast.error(err?.message || 'Erro ao atualizar obra')
+                } finally {
+                  setSalvandoObraEdicao(false)
+                }
+              }}
+              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
+            >
+              {salvandoObraEdicao ? 'Salvando...' : 'Salvar Alocação'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* MODAL DE CONFIRMAÇÃO EXPLÍCITA DE EXCLUSÃO DE EQUIPAMENTO (Apenas Administrador Real) */}
       <Dialog
