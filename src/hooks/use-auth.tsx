@@ -172,9 +172,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const fetchProfile = useCallback(async (userId: string, userEmail?: string) => {
     try {
       const client = supabase as any
+      // Busca perfil com join em clientes (unificado)
       const { data, error } = await client
         .from('profiles')
-        .select('*, construtoras(id, nome)')
+        .select('*, clientes(id, razao_social, nome_fantasia)')
         .eq('id', userId)
         .maybeSingle()
 
@@ -193,19 +194,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setPerfilSimuladoState(null)
         }
 
-        const construtoraNome = data.construtoras?.nome || undefined
+        const empresaNome = data.clientes?.nome_fantasia || data.clientes?.razao_social || undefined
+        const empresaId = data.cliente_id || data.construtora_id || undefined
+
         setProfile({
           id: data.id,
           email: data.email || userEmail || '',
           nome: data.nome || (userEmail ? userEmail.split('@')[0] : 'Usuário'),
           papel: papelCarregado,
-          clienteId: data.cliente_id || data.construtora_id || undefined,
-          clienteNome: construtoraNome,
-          vinculoTipo: data.vinculo_tipo || (data.construtora_id ? 'cliente' : 'altgruas'),
+          clienteId: empresaId,
+          clienteNome: empresaNome,
+          vinculoTipo: data.vinculo_tipo || (empresaId ? 'cliente' : 'altgruas'),
           obraDesignadaId: data.obra_designada_id || undefined,
           cargoFuncao: data.cargo_funcao || '',
-          construtoraId: data.construtora_id || undefined,
-          construtoraNome,
+          construtoraId: empresaId,
+          construtoraNome: empresaNome,
           createdAt: data.created_at,
           updatedAt: data.updated_at,
           hasProfile: true,

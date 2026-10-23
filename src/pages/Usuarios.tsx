@@ -196,16 +196,16 @@ export default function Usuarios() {
         return
       }
 
-      // 2. Fallback caso a RPC não esteja disponível: busca profiles com join em construtoras
-      const { data, error } = await supabase
+      // 2. Fallback caso a RPC não esteja disponível: busca profiles com join em clientes
+      const { data, error } = await (supabase as any)
         .from('profiles')
-        .select('*, construtoras(id, nome)')
+        .select('*, clientes(id, razao_social, nome_fantasia)')
         .order('created_at', { ascending: true })
 
       if (error) {
         console.error('Erro ao listar perfis:', error)
         // Fallback secundário simples
-        const { data: fallbackData, error: fallbackErr } = await supabase
+        const { data: fallbackData, error: fallbackErr } = await (supabase as any)
           .from('profiles')
           .select('*')
           .order('created_at', { ascending: true })
@@ -214,13 +214,14 @@ export default function Usuarios() {
           toast.error('Erro ao carregar lista de usuários')
         } else {
           const formatados: PerfilUsuario[] = (fallbackData || []).map((row: any) => {
-            const constrObj = construtoras.find((c) => c.id === row.construtora_id)
+            const cId = row.cliente_id || row.construtora_id
+            const constrObj = construtoras.find((c) => c.id === cId)
             return {
               id: row.id,
               email: row.email,
               nome: row.nome,
               papel: row.papel as PapelUsuario,
-              construtoraId: row.construtora_id || undefined,
+              construtoraId: cId || undefined,
               construtoraNome: constrObj?.nome,
               createdAt: row.created_at,
               updatedAt: row.updated_at,
@@ -230,17 +231,17 @@ export default function Usuarios() {
         }
       } else {
         const formatados: PerfilUsuario[] = (data || []).map((row: any) => {
+          const cId = row.cliente_id || row.construtora_id
           const cNome =
-            row.construtoras?.nome ||
-            (row.construtora_id
-              ? construtoras.find((c) => c.id === row.construtora_id)?.nome
-              : undefined)
+            row.clientes?.nome_fantasia ||
+            row.clientes?.razao_social ||
+            (cId ? construtoras.find((c) => c.id === cId)?.nome : undefined)
           return {
             id: row.id,
             email: row.email,
             nome: row.nome,
             papel: row.papel as PapelUsuario,
-            construtoraId: row.construtora_id || undefined,
+            construtoraId: cId || undefined,
             construtoraNome: cNome,
             createdAt: row.created_at,
             updatedAt: row.updated_at,
@@ -624,13 +625,14 @@ export default function Usuarios() {
         : null
 
       // Usar upsert para garantir que contas criadas sem perfil agora recebam um perfil em public.profiles
-      const { error } = await supabase.from('profiles').upsert(
+      const { error } = await (supabase as any).from('profiles').upsert(
         {
           id: userId,
           nome: nomeFinal,
           email: emailFinal,
           papel: novoPapelVal,
           construtora_id: cidFinal,
+          cliente_id: cidFinal,
         },
         { onConflict: 'id' },
       )
@@ -657,9 +659,12 @@ export default function Usuarios() {
     }
 
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('profiles')
-        .update({ construtora_id: construtoraIdSelecionada })
+        .update({
+          construtora_id: construtoraIdSelecionada,
+          cliente_id: construtoraIdSelecionada,
+        })
         .eq('id', userId)
 
       if (error) {

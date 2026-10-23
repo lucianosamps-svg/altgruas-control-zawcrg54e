@@ -77,41 +77,44 @@ export async function excluirFabricante(id: string): Promise<boolean> {
 // ----------------------------------------------------
 export async function carregarConstrutoras(): Promise<Construtora[]> {
   const client = supabase as any
+  // Unificação: lê exclusivamente de public.clientes filtrando por construtora ou todos os clientes aptos
   const { data, error } = await client
-    .from('construtoras')
+    .from('clientes')
     .select('*')
-    .order('nome', { ascending: true })
+    .order('razao_social', { ascending: true })
 
   if (error || !data) {
-    console.error('Erro ao carregar construtoras:', error)
+    console.error('Erro ao carregar construtoras de clientes:', error)
     return []
   }
 
-  return data.map((c: any) => ({
-    id: c.id,
-    nome: c.nome,
-    cnpj: c.cnpj || undefined,
-    contato: c.contato || undefined,
-    email: c.email || undefined,
-    telefone: c.telefone || undefined,
-    endereco: c.endereco || undefined,
-    clienteBase: c.cliente_base !== undefined ? Boolean(c.cliente_base) : true,
-    clienteNero: c.cliente_nero !== undefined ? Boolean(c.cliente_nero) : false,
-    demoAtivadoEm: c.demo_ativado_em || c.created_at,
-    perfilAcesso:
-      c.perfil_acesso ||
-      (c.cliente_base && c.cliente_nero
-        ? 'base_nero'
-        : c.cliente_base
-          ? 'base'
-          : c.cliente_nero
-            ? 'nero'
-            : 'demonstracao'),
-    decisaoEncerramento: c.decisao_encerramento || 'demonstracao',
-    statusComercial: c.status_comercial || 'ativo',
-    createdAt: c.created_at,
-    updatedAt: c.updated_at,
-  }))
+  return data.map((c: any) => {
+    const nomeExibicao = c.nome_fantasia || c.razao_social || 'Construtora sem nome'
+    return {
+      id: c.id,
+      nome: nomeExibicao,
+      cnpj: c.cnpj || undefined,
+      contato: c.representante_legal || undefined,
+      email: c.email || undefined,
+      telefone: c.telefone || undefined,
+      endereco: c.endereco || undefined,
+      clienteBase: c.cliente_base !== undefined ? Boolean(c.cliente_base) : true,
+      clienteNero: c.cliente_nero !== undefined ? Boolean(c.cliente_nero) : false,
+      demoAtivadoEm: c.created_at,
+      perfilAcesso:
+        c.cliente_base && c.cliente_nero
+          ? 'base_nero'
+          : c.cliente_base
+            ? 'base'
+            : c.cliente_nero
+              ? 'nero'
+              : 'demonstracao',
+      decisaoEncerramento: 'demonstracao',
+      statusComercial: c.status_comercial || 'ativo',
+      createdAt: c.created_at,
+      updatedAt: c.updated_at,
+    }
+  })
 }
 
 export async function salvarConstrutora(construtora: {
@@ -130,12 +133,14 @@ export async function salvarConstrutora(construtora: {
 }): Promise<Construtora | null> {
   const client = supabase as any
   const payload: any = {
-    nome: construtora.nome,
+    razao_social: construtora.nome,
+    nome_fantasia: construtora.nome,
     cnpj: construtora.cnpj || null,
-    contato: construtora.contato || null,
+    representante_legal: construtora.contato || '',
     email: construtora.email || null,
     telefone: construtora.telefone || null,
     endereco: construtora.endereco || null,
+    tipo: 'construtora',
     updated_at: new Date().toISOString(),
   }
   if (construtora.clienteBase !== undefined) {
@@ -143,12 +148,6 @@ export async function salvarConstrutora(construtora: {
   }
   if (construtora.clienteNero !== undefined) {
     payload.cliente_nero = construtora.clienteNero
-  }
-  if (construtora.demoAtivadoEm !== undefined) {
-    payload.demo_ativado_em = construtora.demoAtivadoEm
-  }
-  if (construtora.decisaoEncerramento !== undefined) {
-    payload.decisao_encerramento = construtora.decisaoEncerramento
   }
   if (construtora.statusComercial !== undefined) {
     payload.status_comercial = construtora.statusComercial
@@ -158,27 +157,35 @@ export async function salvarConstrutora(construtora: {
     payload.id = construtora.id
   }
 
-  const { data, error } = await client.from('construtoras').upsert(payload).select('*').single()
+  const { data, error } = await client.from('clientes').upsert(payload).select('*').single()
 
   if (error) {
-    console.error('Erro ao salvar construtora no Supabase:', error)
+    console.error('Erro ao salvar cliente/construtora no Supabase:', error)
     return null
   }
 
+  const nomeExibicao = data.nome_fantasia || data.razao_social || construtora.nome
   return {
     id: data.id,
-    nome: data.nome,
+    nome: nomeExibicao,
     cnpj: data.cnpj || undefined,
-    contato: data.contato || undefined,
+    contato: data.representante_legal || undefined,
     email: data.email || undefined,
     telefone: data.telefone || undefined,
     endereco: data.endereco || undefined,
     clienteBase: data.cliente_base !== undefined ? Boolean(data.cliente_base) : true,
     clienteNero: data.cliente_nero !== undefined ? Boolean(data.cliente_nero) : false,
-    demoAtivadoEm: data.demo_ativado_em || data.created_at,
-    perfilAcesso: data.perfil_acesso,
-    decisaoEncerramento: data.decisao_encerramento,
-    statusComercial: data.status_comercial,
+    demoAtivadoEm: data.created_at,
+    perfilAcesso:
+      data.cliente_base && data.cliente_nero
+        ? 'base_nero'
+        : data.cliente_base
+          ? 'base'
+          : data.cliente_nero
+            ? 'nero'
+            : 'demonstracao',
+    decisaoEncerramento: 'demonstracao',
+    statusComercial: data.status_comercial || 'ativo',
     createdAt: data.created_at,
     updatedAt: data.updated_at,
   }
@@ -187,34 +194,30 @@ export async function salvarConstrutora(construtora: {
 export async function excluirConstrutora(id: string): Promise<{ ok: boolean; error?: any }> {
   const client = supabase as any
 
-  // 1. Desvincula explicitamente as obras vinculadas a esta construtora (construtora_id = null)
-  // preservando as obras e todo o histórico
+  // 1. Desvincula explicitamente as obras vinculadas a este cliente/construtora
   const { error: unbindObrasError } = await client
     .from('obras')
-    .update({ construtora_id: null, updated_at: new Date().toISOString() })
-    .eq('construtora_id', id)
+    .update({ construtora_id: null, cliente_id: null, updated_at: new Date().toISOString() })
+    .or(`construtora_id.eq.${id},cliente_id.eq.${id}`)
 
   if (unbindObrasError) {
-    console.warn('Aviso ao desvincular obras da construtora antes de excluir:', unbindObrasError)
+    console.warn('Aviso ao desvincular obras do cliente antes de excluir:', unbindObrasError)
   }
 
-  // 2. Desvincula explicitamente os perfis de usuários vinculados a esta construtora (construtora_id = null)
+  // 2. Desvincula explicitamente os perfis de usuários vinculados
   const { error: unbindProfilesError } = await client
     .from('profiles')
-    .update({ construtora_id: null, updated_at: new Date().toISOString() })
-    .eq('construtora_id', id)
+    .update({ construtora_id: null, cliente_id: null, updated_at: new Date().toISOString() })
+    .or(`construtora_id.eq.${id},cliente_id.eq.${id}`)
 
   if (unbindProfilesError) {
-    console.warn(
-      'Aviso ao desvincular usuários da construtora antes de excluir:',
-      unbindProfilesError,
-    )
+    console.warn('Aviso ao desvincular usuários do cliente antes de excluir:', unbindProfilesError)
   }
 
-  // 3. Exclui a construtora no Supabase (RLS garante que somente admin consegue)
-  const { error } = await client.from('construtoras').delete().eq('id', id)
+  // 3. Exclui da tabela unificada clientes (RLS garante que somente admin consegue)
+  const { error } = await client.from('clientes').delete().eq('id', id)
   if (error) {
-    console.error('Erro ao excluir construtora no Supabase:', error)
+    console.error('Erro ao excluir cliente/construtora no Supabase:', error)
     return { ok: false, error }
   }
   return { ok: true }
@@ -316,6 +319,7 @@ export async function vincularObraConstrutora(
   const client = supabase as any
   const payload: any = {
     construtora_id: construtoraId,
+    cliente_id: construtoraId,
     updated_at: new Date().toISOString(),
   }
   if (clienteNome) {
@@ -339,6 +343,7 @@ export async function vincularObrasEmLote(
   const client = supabase as any
   const payload: any = {
     construtora_id: construtoraId,
+    cliente_id: construtoraId,
     updated_at: new Date().toISOString(),
   }
   if (clienteNome) {

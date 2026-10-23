@@ -27,12 +27,8 @@ export const carregarClientes = async (): Promise<Cliente[]> => {
       .order('razao_social', { ascending: true })
 
     if (error) {
-      console.warn('Erro ao carregar clientes, tentando construtoras:', error.message)
-      const { data: legacyData } = await client
-        .from('construtoras')
-        .select('*')
-        .order('nome', { ascending: true })
-      return (legacyData || []).map(mapearClienteDb)
+      console.error('Erro ao carregar clientes da tabela clientes:', error.message)
+      return []
     }
 
     return (data || []).map(mapearClienteDb)
