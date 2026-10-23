@@ -1,5 +1,5 @@
 {
-  "version": "0.0.95",
-  "buildTime": "2026-04-18T12:00:00.000Z",
-  "changelog": "Correção do CTA de atualização em todas as rotas (incluindo login) e registro da versão 0.0.95"
+  "version": "0.0.98",
+  "buildTime": "2026-10-23T15:00:00.000Z",
+  "changelog": "Publicação da edge function admin-create-user corrigida, ajuste de RLS para portal do cliente e exibição centralizada da versão 0.0.98"
 }

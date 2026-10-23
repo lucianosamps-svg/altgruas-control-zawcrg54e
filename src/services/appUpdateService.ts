@@ -1,5 +1,6 @@
 // Gerenciamento e detecção de atualizações do AltGruas Control
 // Suporta detecção via Service Worker (PWA) e via verificação periódica de /version.json com cache busting
+import { APP_VERSION } from '@/config/version'
 
 export interface AppUpdateState {
   hasUpdate: boolean
@@ -21,7 +22,7 @@ export function subscribeAppUpdate(listener: UpdateListener): () => void {
     listener({
       hasUpdate: true,
       latestVersion: detectedVersion || undefined,
-      currentVersion: '0.0.95',
+      currentVersion: APP_VERSION,
       reason: waitingServiceWorker ? 'sw' : 'version_check',
     })
   }
@@ -45,7 +46,7 @@ export function notifyUpdateAvailable(opts?: {
   const state: AppUpdateState = {
     hasUpdate: true,
     latestVersion: detectedVersion || opts?.version,
-    currentVersion: '0.0.95',
+    currentVersion: APP_VERSION,
     reason: opts?.reason || (waitingServiceWorker ? 'sw' : 'version_check'),
   }
   updateListeners.forEach((fn) => {
@@ -124,7 +125,7 @@ export function iniciarVerificacaoVersao() {
       const data = await res.json()
       const remoteVersion = data?.version
       if (remoteVersion && typeof remoteVersion === 'string') {
-        const currentVersion = '0.0.95'
+        const currentVersion = APP_VERSION
         if (remoteVersion.trim() !== currentVersion.trim()) {
           console.log(
             `[Update] Nova versão identificada: ${remoteVersion} (atual: ${currentVersion})`,

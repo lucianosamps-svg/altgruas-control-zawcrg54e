@@ -21,6 +21,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { ModalSolicitarAcesso } from '@/components/ModalSolicitarAcesso'
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
+import { APP_VERSION } from '@/config/version'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -623,7 +624,9 @@ export default function Login() {
               Termos de Uso & Confidencialidade
             </a>
             <span className="text-slate-400">&bull;</span>
-            <span className="text-slate-300 font-mono text-[11px] font-semibold">v0.0.95</span>
+            <span className="text-slate-300 font-mono text-[11px] font-semibold">
+              v{APP_VERSION}
+            </span>
           </p>
         </div>
       </div>

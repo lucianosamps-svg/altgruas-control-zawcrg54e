@@ -69,17 +69,20 @@ export default function PortalDashboard() {
     (profile?.construtoraId ? 'Sua Construtora' : 'Construtora Parceira')
 
   // Obras da construtora
+  const empresaId = profile?.clienteId || profile?.construtoraId
   const minhasObras = useMemo(() => {
-    if (!profile?.construtoraId) return obras
-    return obras.filter((o) => o.construtoraId === profile.construtoraId)
-  }, [obras, profile?.construtoraId])
+    if (!empresaId) return obras
+    return obras.filter((o) => o.construtoraId === empresaId || o.clienteId === empresaId)
+  }, [obras, empresaId])
 
   const obrasIds = useMemo(() => new Set(minhasObras.map((o) => o.id)), [minhasObras])
 
-  // Equipamentos da construtora (alocados nas obras dela)
+  // Equipamentos da construtora (alocados nas obras dela ou de sua propriedade)
   const meusEquipamentos = useMemo(() => {
-    return equipamentos.filter((eq) => obrasIds.has(eq.obraId))
-  }, [equipamentos, obrasIds])
+    return equipamentos.filter(
+      (eq) => obrasIds.has(eq.obraId) || (empresaId && eq.proprietarioClienteId === empresaId),
+    )
+  }, [equipamentos, obrasIds, empresaId])
 
   // Avaliação da política de uso
   const estadoDemo = useMemo(() => {

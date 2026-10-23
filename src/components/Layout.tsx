@@ -53,6 +53,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { APP_VERSION } from '@/config/version'
 
 interface LayoutProps {
   children?: React.ReactNode
@@ -891,7 +892,7 @@ export default function Layout({ children }: LayoutProps) {
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
               <span className="text-slate-500 font-bold">&bull;</span>
-              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.95</span>
+              <span className="text-slate-700 font-mono text-[11px] font-bold">v{APP_VERSION}</span>
             </div>
           </div>
           {/* Seção 11 da Política de Uso (VERBATIM) */}
