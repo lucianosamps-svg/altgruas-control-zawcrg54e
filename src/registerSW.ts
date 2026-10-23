@@ -5,6 +5,8 @@ export interface RegisterPWAOptions {
   onOfflineReady?: () => void
 }
 
+import { notifyUpdateAvailable, aplicarAtualizacao } from './services/appUpdateService'
+
 export function registerServiceWorker(options: RegisterPWAOptions = {}) {
   // Apenas registrar em ambientes com suporte e fora de iframes/incompatíveis
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
@@ -20,13 +22,22 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
       .then((registration) => {
         console.log('[PWA] Service Worker registrado com sucesso. Escopo:', registration.scope)
 
-        // Verificar atualizações periodicamente (a cada 60 min)
-        setInterval(
-          () => {
-            registration.update().catch((err) => console.debug('[PWA] Checagem de update:', err))
-          },
-          60 * 60 * 1000,
-        )
+        // Se já houver um worker esperando ativação, avisa imediatamente
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          console.log('[PWA] Worker em espera já detectado.')
+          notifyUpdateAvailable({ worker: registration.waiting, reason: 'sw' })
+          if (options.onNeedRefresh) {
+            options.onNeedRefresh()
+          }
+        }
+
+        // Verificar atualizações com mais frequência (a cada 15 min e ao focar a aba)
+        const checkUpdate = () => {
+          registration.update().catch((err) => console.debug('[PWA] Checagem de update:', err))
+        }
+
+        setInterval(checkUpdate, 15 * 60 * 1000)
+        window.addEventListener('focus', checkUpdate)
 
         // Escuta por nova versão instalando
         registration.addEventListener('updatefound', () => {
@@ -38,6 +49,7 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
               if (navigator.serviceWorker.controller) {
                 // Nova versão pronta para substituir a atual
                 console.log('[PWA] Nova versão disponível!')
+                notifyUpdateAvailable({ worker: installingWorker, reason: 'sw' })
                 if (options.onNeedRefresh) {
                   options.onNeedRefresh()
                 }
@@ -56,27 +68,17 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
         console.warn('[PWA] Falha ao registrar Service Worker:', error)
       })
 
-    // Recarregar suavemente quando o novo controller assumir
+    // Escuta mudanças de controlador
     let refreshing = false
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!refreshing) {
         refreshing = true
-        // Opcional recarregar ou avisar
       }
     })
   })
 }
 
-// Força a ativação do worker em espera
+// Força a ativação do worker em espera e recarrega de forma resiliente
 export function skipWaitingAndReload() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistration().then((reg) => {
-      if (reg && reg.waiting) {
-        reg.waiting.postMessage({ type: 'SKIP_WAITING' })
-      }
-      window.location.reload()
-    })
-  } else {
-    window.location.reload()
-  }
+  aplicarAtualizacao()
 }

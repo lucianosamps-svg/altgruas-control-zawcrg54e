@@ -30,8 +30,9 @@ self.addEventListener('install', (event) => {
         })
       })
       .then(() => {
-        // Ativa imediatamente a nova versão sem aguardar fechar abas
-        return self.skipWaiting()
+        // Notifica clientes que a nova versão foi instalada
+        // Não chamamos skipWaiting() aqui para permitir que o usuário veja o CTA
+        // e decida recarregar quando for conveniente (skipWaiting será acionado via mensagem)
       }),
   )
 })

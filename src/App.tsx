@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from '@/hooks/use-auth'
 import { AppProvider } from '@/context/AppContext'
 import Layout from '@/components/Layout'
 import { InstallPrompt } from '@/components/InstallPrompt'
+import { BannerAtualizacaoApp } from '@/components/BannerAtualizacaoApp'
 
 import Login from '@/pages/Login'
 import Termos from '@/pages/Termos'
@@ -571,6 +572,7 @@ const App = () => (
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <BannerAtualizacaoApp />
         <InstallPrompt onlyAuthenticated={true} />
       </TooltipProvider>
     </BrowserRouter>

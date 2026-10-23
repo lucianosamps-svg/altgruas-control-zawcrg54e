@@ -1,0 +1,5 @@
+{
+  "version": "0.0.95",
+  "buildTime": "2026-04-18T12:00:00.000Z",
+  "changelog": "Correção do CTA de atualização em todas as rotas (incluindo login) e registro da versão 0.0.95"
+}

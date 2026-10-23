@@ -891,7 +891,7 @@ export default function Layout({ children }: LayoutProps) {
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
               <span className="text-slate-500 font-bold">&bull;</span>
-              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.94</span>
+              <span className="text-slate-700 font-mono text-[11px] font-bold">v0.0.95</span>
             </div>
           </div>
           {/* Seção 11 da Política de Uso (VERBATIM) */}
