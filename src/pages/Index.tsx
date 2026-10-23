@@ -39,7 +39,8 @@ import { Badge } from '@/components/ui/badge'
 export default function Index() {
   const navigate = useNavigate()
   const { equipamentos, obras, eventos, alertasAtivos } = useApp()
-  const { profile, isAdmin, isGestor, canRegistrarEventos } = useAuth()
+  const { profile, isAdmin, isGestor, canRegistrarEventos, canAcessarMatrizPop, canManageFleet } =
+    useAuth()
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
 
   // Nome do usuário logado para saudação
@@ -269,13 +270,15 @@ export default function Index() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button
-            asChild
-            variant="outline"
-            className="border-slate-300 text-[#002B49] hover:bg-slate-100"
-          >
-            <Link to="/relatorios">Gerar Relatório</Link>
-          </Button>
+          {profile && (
+            <Button
+              asChild
+              variant="outline"
+              className="border-slate-300 text-[#002B49] hover:bg-slate-100"
+            >
+              <Link to="/relatorios">Gerar Relatório</Link>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -666,14 +669,16 @@ export default function Index() {
               da manutenção
             </CardDescription>
           </div>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="text-xs font-semibold text-[#002B49] border-slate-300 hover:bg-slate-100"
-          >
-            <Link to="/matriz-pop">Matriz POP NeRo &rarr;</Link>
-          </Button>
+          {canAcessarMatrizPop && (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="text-xs font-semibold text-[#004A99] border-[#004A99]/30 hover:bg-[#004A99]/10"
+            >
+              <Link to="/matriz-pop">Matriz POP NeRo &rarr;</Link>
+            </Button>
+          )}{' '}
         </CardHeader>
         <CardContent className="p-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -773,13 +778,15 @@ export default function Index() {
                   <p className="text-[11px] text-slate-400">
                     Cadastre gruas ou elevadores para visualizar o comparativo de horímetros.
                   </p>
-                  <Button
-                    asChild
-                    size="sm"
-                    className="bg-[#002B49] hover:bg-[#072433] text-white text-xs mt-2"
-                  >
-                    <Link to="/equipamentos">Cadastrar Equipamento</Link>
-                  </Button>
+                  {canManageFleet && (
+                    <Button
+                      asChild
+                      size="sm"
+                      className="bg-[#002B49] hover:bg-[#072433] text-white text-xs mt-2"
+                    >
+                      <Link to="/equipamentos">Cadastrar Equipamento</Link>
+                    </Button>
+                  )}
                 </div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">

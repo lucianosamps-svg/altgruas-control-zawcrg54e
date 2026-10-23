@@ -121,15 +121,22 @@ export default function Layout({ children }: LayoutProps) {
       .join('') || 'AG'
 
   // ITENS DO MENU FILTRADOS CONFORME MATRIZ DE PERMISSÕES DO PROMPT (Item 4)
+  // Perfis do lado cliente (ex: representante legal, engenheiro, SST, mestre, operador, sinaleiro)
+  // apontam para rotas do portal quando aplicável (/portal/solicitacoes, /portal/documentos, /portal/equipamentos, etc.)
   const todosItensMenu = [
-    { label: 'Dashboard', nomeMatriz: 'Dashboard', path: '/', icon: LayoutDashboard },
+    {
+      label: 'Dashboard',
+      nomeMatriz: 'Dashboard',
+      path: isConstrutora ? '/portal' : '/',
+      icon: LayoutDashboard,
+    },
     {
       label: 'Solicitações',
       nomeMatriz: 'Solicitações',
-      path: '/solicitacoes',
+      path: isConstrutora ? '/portal/solicitacoes' : '/solicitacoes',
       icon: ClipboardList,
       badge:
-        totalSolicitacoesNovas + totalAcessosPendentesBadge > 0
+        !isConstrutora && totalSolicitacoesNovas + totalAcessosPendentesBadge > 0
           ? totalSolicitacoesNovas + totalAcessosPendentesBadge
           : undefined,
     },
@@ -151,13 +158,28 @@ export default function Layout({ children }: LayoutProps) {
       path: '/portal/documentos',
       icon: FolderLock,
     },
-    { label: 'Equipamentos', nomeMatriz: 'Equipamentos', path: '/equipamentos', icon: Wrench },
-    { label: 'Obras', nomeMatriz: 'Obras', path: '/obras', icon: Building2 },
-    { label: 'Clientes', nomeMatriz: 'Clientes', path: '/clientes', icon: Building2 },
+    {
+      label: 'Equipamentos',
+      nomeMatriz: 'Equipamentos',
+      path: isConstrutora ? '/portal/equipamentos' : '/equipamentos',
+      icon: Wrench,
+    },
+    {
+      label: 'Obras',
+      nomeMatriz: 'Obras',
+      path: isConstrutora ? '/portal#obras' : '/obras',
+      icon: Building2,
+    },
+    {
+      label: 'Clientes',
+      nomeMatriz: 'Clientes',
+      path: '/clientes',
+      icon: Building2,
+    },
     {
       label: 'Alertas',
       nomeMatriz: 'Alertas',
-      path: '/alertas',
+      path: isConstrutora ? '/portal/alertas' : '/alertas',
       icon: Bell,
       badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
     },
@@ -170,13 +192,28 @@ export default function Layout({ children }: LayoutProps) {
     {
       label: 'Relatórios NR 18/35',
       nomeMatriz: 'Relatórios NR 18/35',
-      path: '/relatorios',
+      path: isConstrutora ? '/portal/relatorios' : '/relatorios',
       icon: FileText,
     },
-    { label: 'POPs NeRo', nomeMatriz: 'POPs NeRo', path: '/pops-nero', icon: FileText },
-    { label: 'Matriz POP NeRo', nomeMatriz: 'Matriz POP NeRo', path: '/matriz-pop', icon: Layers },
-    { label: 'Usuários', nomeMatriz: 'Usuários', path: '/usuarios', icon: Users },
-    // Módulo de Onboarding / Suporte (sempre acessíveis ou ao administrador)
+    {
+      label: 'POPs NeRo',
+      nomeMatriz: 'POPs NeRo',
+      path: '/pops-nero',
+      icon: FileText,
+    },
+    {
+      label: 'Matriz POP NeRo',
+      nomeMatriz: 'Matriz POP NeRo',
+      path: '/matriz-pop',
+      icon: Layers,
+    },
+    {
+      label: 'Usuários',
+      nomeMatriz: 'Usuários',
+      path: '/usuarios',
+      icon: Users,
+    },
+    // Módulo de Onboarding / Suporte (sempre acessíveis ao app)
     {
       label: 'Tutorial',
       nomeMatriz: 'Tutorial',
@@ -193,19 +230,64 @@ export default function Layout({ children }: LayoutProps) {
   ]
 
   const navItems = todosItensMenu.filter((item) => {
-    // Se for rota da construtora, só mostra no menu se estiver no portal e tiver permissão
-    if (item.path === '/portal/documentos' && !isConstrutora) return false
-    // Se for rota interna, não mostra para quem está em modo construtora
+    // Se for rota exclusiva da construtora, só mostra se isConstrutora
+    if (item.path.startsWith('/portal') && !isConstrutora) return false
+
+    // Se for item exclusivo AltGruas interno, não mostra para lado cliente
     if (
-      (item.path === '/documentos-contratos' || item.path === '/meu-perfil-tecnico') &&
-      isConstrutora
-    )
+      isConstrutora &&
+      (item.nomeMatriz === 'Documentos e Contratos' ||
+        item.nomeMatriz === 'Meu Perfil Técnico' ||
+        item.nomeMatriz === 'Clientes')
+    ) {
       return false
+    }
 
     return (
       item.path === '#tutorial' || item.path === '/ajuda-faq' || canAcessarModulo(item.nomeMatriz)
     )
   })
+
+  // Se a rota atual deixar de ser permitida após trocar de perfil (ex: seletor de perfil no topo),
+  // redireciona imediatamente para a home do perfil
+  useEffect(() => {
+    const currentPath = location.pathname
+    if (
+      currentPath === '/login' ||
+      currentPath === '/termos' ||
+      currentPath === '/solicitar-acesso' ||
+      currentPath.startsWith('/e/')
+    ) {
+      return
+    }
+
+    const homePath = isConstrutora ? '/portal' : '/'
+
+    // Se for rota da construtora tentando acessar interno ou vice-versa
+    if (isConstrutora && !currentPath.startsWith('/portal') && currentPath !== homePath) {
+      if (currentPath === '/usuarios' && canAcessarModulo('Usuários')) {
+        // Permitido para representante legal
+        return
+      }
+      if (
+        (currentPath === '/pops-nero' || currentPath.startsWith('/pops-nero/')) &&
+        canAcessarModulo('POPs NeRo')
+      ) {
+        return
+      }
+      if (currentPath === '/matriz-pop' && canAcessarModulo('Matriz POP NeRo')) {
+        return
+      }
+      if (currentPath === '/rastreabilidade' && canAcessarModulo('Rastreabilidade QR')) {
+        return
+      }
+      if (currentPath === '/ajuda-faq') {
+        return
+      }
+      // Rota não pertencente ao cliente -> redireciona
+      navigate(homePath, { replace: true })
+    }
+  }, [location.pathname, isConstrutora, canAcessarModulo, navigate])
 
   // Resultados de busca rápida global
   const searchResults = searchQuery.trim()

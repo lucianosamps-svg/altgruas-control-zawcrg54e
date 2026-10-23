@@ -119,30 +119,32 @@ export default function PortalDashboard() {
       {/* BANNER COMERCIAL CONSULTIVO: estritamente ao gestor com canSolicitarCotacao */}
       {isGestorComercial && estadoDemo.isCliente && <BannerComercialPortal />}
 
-      {/* ATALHO RÁPIDO PARA O MÓDULO DE DOCUMENTOS & CONTRATO */}
-      <Card className="border border-slate-200/80 bg-white shadow-sm p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#004A99]/10 text-[#004A99] flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5" />
+      {/* ATALHO RÁPIDO PARA O MÓDULO DE DOCUMENTOS & CONTRATO (apenas se perfil tiver acesso ao módulo) */}
+      {canAcessarModulo('Documentos & Contrato') && (
+        <Card className="border border-slate-200/80 bg-white shadow-sm p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#004A99]/10 text-[#004A99] flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="font-bold text-sm text-slate-900">
+                Documentos da AltGruas, Técnicos & Contrato Vigente
+              </h4>
+              <p className="text-xs text-slate-500">
+                Acesse e baixe certidões, ARTs, apólices, contratos sociais e perfis dos técnicos
+                vinculados à sua obra em até 2 cliques.
+              </p>
+            </div>
           </div>
-          <div>
-            <h4 className="font-bold text-sm text-slate-900">
-              Documentos da AltGruas, Técnicos & Contrato Vigente
-            </h4>
-            <p className="text-xs text-slate-500">
-              Acesse e baixe certidões, ARTs, apólices, contratos sociais e perfis dos técnicos
-              vinculados à sua obra em até 2 cliques.
-            </p>
-          </div>
-        </div>
-        <Link
-          to="/portal/documentos"
-          className="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold transition-colors shadow-sm"
-        >
-          <span>Acessar Documentos</span>
-          <ChevronRight className="w-3.5 h-3.5" />
-        </Link>
-      </Card>
+          <Link
+            to="/portal/documentos"
+            className="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold transition-colors shadow-sm"
+          >
+            <span>Acessar Documentos</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+        </Card>
+      )}
 
       {/* CABEÇALHO DO PORTAL DO CLIENTE */}
       <div className="bg-gradient-to-r from-[#0F4C5C] to-[#176B82] rounded-3xl p-6 md:p-8 text-white shadow-lg relative overflow-hidden">
@@ -680,16 +682,18 @@ export default function PortalDashboard() {
             </p>
           </div>
 
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="text-xs font-bold text-[#FF8C42] hover:text-[#E6782E]"
-          >
-            <Link to="/portal/equipamentos">
-              Ver lista completa <ChevronRight className="w-4 h-4 ml-1" />
-            </Link>
-          </Button>
+          {canAcessarModulo('Equipamentos') && (
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="text-xs font-bold text-[#FF8C42] hover:text-[#E6782E]"
+            >
+              <Link to="/portal/equipamentos">
+                Ver lista completa <ChevronRight className="w-4 h-4 ml-1" />
+              </Link>
+            </Button>
+          )}
         </div>
 
         {meusEquipamentos.length === 0 ? (

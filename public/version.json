@@ -1,5 +1,5 @@
 {
-  "version": "0.0.98",
-  "buildTime": "2026-10-23T15:00:00.000Z",
-  "changelog": "Publicação da edge function admin-create-user corrigida, ajuste de RLS para portal do cliente e exibição centralizada da versão 0.0.98"
+  "version": "0.0.99",
+  "buildTime": "2026-10-23T15:30:00.000Z",
+  "changelog": "Ocultação de funcionalidades não disponíveis por perfil na navegação, guards de rota com AcessoNegado e versão 0.0.99"
 }

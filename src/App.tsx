@@ -14,6 +14,7 @@ import Termos from '@/pages/Termos'
 import SolicitarAcessoPublico from '@/pages/SolicitarAcessoPublico'
 import Index from '@/pages/Index'
 import { TelaSemPerfil } from '@/components/TelaSemPerfil'
+import { AcessoNegado } from '@/components/AcessoNegado'
 import Equipamentos from '@/pages/Equipamentos'
 import EquipamentoDetalhe from '@/pages/EquipamentoDetalhe'
 import Obras from '@/pages/Obras'
@@ -47,9 +48,9 @@ import { ShieldCheck, Loader2 } from 'lucide-react'
 
 // Guard para rota interna da AltGruas (admin, gestor, tecnico, etc.)
 // Se for conta sem perfil: bloqueado (ProtectedLayout já intercepta, mas defesa em profundidade)
-// Se for papel 'construtora', redireciona para o portal /portal
-function InternoRoute({ children }: { children: React.ReactElement }) {
-  const { isConstrutora, hasProfile, loading } = useAuth()
+// Se for papel do lado cliente ou sem acesso ao módulo, exibe AcessoNegado (ou redireciona ao portal)
+function InternoRoute({ children, modulo }: { children: React.ReactElement; modulo?: string }) {
+  const { isConstrutora, hasProfile, loading, canAcessarModulo } = useAuth()
 
   if (loading) return null
 
@@ -59,6 +60,10 @@ function InternoRoute({ children }: { children: React.ReactElement }) {
 
   if (isConstrutora) {
     return <Navigate to="/portal" replace />
+  }
+
+  if (modulo && !canAcessarModulo(modulo)) {
+    return <AcessoNegado moduloNome={modulo} />
   }
 
   return children
@@ -102,11 +107,9 @@ function AdminRoute({ children }: { children: React.ReactElement }) {
 
 // Guard específico para gerenciamento de usuários (/usuarios)
 // Permite Administrador e Representante Legal (canManageUsers)
-// Se loading -> null; se !hasProfile -> TelaSemPerfil;
-// Se !canManageUsers -> Navigate para '/portal' se isConstrutora, senão '/';
-// Senão renderiza children.
+// Se não tiver permissão, renderiza AcessoNegado
 function ManageUsersRoute({ children }: { children: React.ReactElement }) {
-  const { canManageUsers, isConstrutora, hasProfile, loading } = useAuth()
+  const { canManageUsers, canAcessarModulo, hasProfile, loading } = useAuth()
 
   if (loading) return null
 
@@ -114,40 +117,38 @@ function ManageUsersRoute({ children }: { children: React.ReactElement }) {
     return <TelaSemPerfil />
   }
 
-  if (!canManageUsers) {
-    return isConstrutora ? <Navigate to="/portal" replace /> : <Navigate to="/" replace />
+  if (!canManageUsers && !canAcessarModulo('Usuários')) {
+    return <AcessoNegado moduloNome="Usuários" />
   }
 
   return children
 }
 
 // Guard estrito para Apresentação Comercial: ACESSO RESTRITO exclusivo ao Administrador
-// Esconder em vez de falhar: quem não for admin é redirecionado para "/" (ou tela sem perfil se não autenticado)
 function AdminOnlyRoute({ children }: { children: React.ReactElement }) {
-  const { isAdmin, isConstrutora, hasProfile, loading } = useAuth()
+  const { isAdmin, hasProfile, loading } = useAuth()
 
   if (loading) return null
 
   if (!hasProfile) {
     return <TelaSemPerfil />
-  }
-
-  if (isConstrutora) {
-    return <Navigate to="/portal" replace />
   }
 
   if (!isAdmin) {
-    return <Navigate to="/" replace />
+    return (
+      <AcessoNegado
+        moduloNome="Apresentação Comercial"
+        mensagem="Esta apresentação é reservada à administração AltGruas."
+      />
+    )
   }
 
   return children
 }
 
-// Guard para rota da Matriz POP NeRo (admin, gestor, técnico de diagnóstico e SST)
-// Conta sem perfil: NUNCA autorizada; Operador e Sinaleiro são expressamente redirecionados para "/"
+// Guard para rota da Matriz POP NeRo (admin, gestor, técnico de diagnóstico, SST, engenheiro)
 function MatrizPopRoute({ children }: { children: React.ReactElement }) {
-  const { canAcessarMatrizPop, isConstrutora, isOperadorOuSinaleiro, hasProfile, loading } =
-    useAuth()
+  const { canAcessarMatrizPop, isConstrutora, hasProfile, loading } = useAuth()
 
   if (loading) return null
 
@@ -159,33 +160,58 @@ function MatrizPopRoute({ children }: { children: React.ReactElement }) {
     return <Navigate to="/portal" replace />
   }
 
-  if (isOperadorOuSinaleiro || !canAcessarMatrizPop) {
-    return <Navigate to="/" replace />
+  if (!canAcessarMatrizPop) {
+    return <AcessoNegado moduloNome="Matriz POP NeRo" />
   }
 
   return children
 }
 
-// Guard para rotas de Solicitações de Serviço (/solicitacoes e /portal/solicitacoes)
-// Operador e Sinaleiro NÃO acessam o painel de solicitações (bloqueados com Navigate to "/")
-// Guard para Documentos & Contratos Admin (admin, gestor ou técnicos AltGruas autorizados)
+// Guard para rota de POPs NeRo (/pops-nero)
+function PopsNeroRoute({ children }: { children: React.ReactElement }) {
+  const { canAcessarModulo, isConstrutora, hasProfile, loading } = useAuth()
+
+  if (loading) return null
+
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
+
+  if (isConstrutora) {
+    return <Navigate to="/portal" replace />
+  }
+
+  if (!canAcessarModulo('POPs NeRo')) {
+    return <AcessoNegado moduloNome="POPs NeRo" />
+  }
+
+  return children
+}
+
+// Guard para Documentos & Contratos Admin
 function DocumentosAdminRoute({ children }: { children: React.ReactElement }) {
-  const { isAdmin, isGestor, isTecnico, isConstrutora, hasProfile, loading } = useAuth()
+  const { canAcessarDocumentosContratos, isConstrutora, hasProfile, loading } = useAuth()
   if (loading) return null
   if (!hasProfile) return <TelaSemPerfil />
   if (isConstrutora) return <Navigate to="/portal" replace />
-  if (!isAdmin && !isGestor && !isTecnico) return <Navigate to="/" replace />
+  if (!canAcessarDocumentosContratos) {
+    return <AcessoNegado moduloNome="Documentos e Contratos" />
+  }
   return children
 }
+
 // Guard para Meu Perfil Técnico (técnicos da AltGruas ou admin)
 function MeuPerfilTecnicoRoute({ children }: { children: React.ReactElement }) {
-  const { isTecnico, isAdmin, isConstrutora, hasProfile, loading } = useAuth()
+  const { canAcessarMeuPerfilTecnico, isConstrutora, hasProfile, loading } = useAuth()
   if (loading) return null
   if (!hasProfile) return <TelaSemPerfil />
   if (isConstrutora) return <Navigate to="/portal" replace />
-  if (!isTecnico && !isAdmin) return <Navigate to="/" replace />
+  if (!canAcessarMeuPerfilTecnico) {
+    return <AcessoNegado moduloNome="Meu Perfil Técnico" />
+  }
   return children
 }
+
 // Construtora pode acessar /portal/solicitacoes; equipe interna autorizada acessa /solicitacoes
 function SolicitacoesRoute({
   children,
@@ -208,9 +234,8 @@ function SolicitacoesRoute({
     return <TelaSemPerfil />
   }
 
-  // Operador e Sinaleiro são expressamente barrados do painel de solicitações
   if (isOperadorOuSinaleiro || !canAcessarPainelSolicitacoes) {
-    return <Navigate to="/" replace />
+    return <AcessoNegado moduloNome="Solicitações" />
   }
 
   if (tipoPortal) {
@@ -226,10 +251,15 @@ function SolicitacoesRoute({
   return children
 }
 
-// Guard para rotas do Portal da Construtora
-// Apenas contas com perfil explicitamente configurado como 'construtora'
-function ConstrutoraPortalRoute({ children }: { children: React.ReactElement }) {
-  const { isConstrutora, hasProfile, loading } = useAuth()
+// Guard para rotas do Portal da Construtora (lado cliente)
+function ConstrutoraPortalRoute({
+  children,
+  modulo,
+}: {
+  children: React.ReactElement
+  modulo?: string
+}) {
+  const { isConstrutora, hasProfile, loading, canAcessarModulo } = useAuth()
 
   if (loading) return null
 
@@ -239,6 +269,10 @@ function ConstrutoraPortalRoute({ children }: { children: React.ReactElement }) 
 
   if (!isConstrutora) {
     return <Navigate to="/" replace />
+  }
+
+  if (modulo && !canAcessarModulo(modulo)) {
+    return <AcessoNegado moduloNome={modulo} />
   }
 
   return children
@@ -368,7 +402,7 @@ const App = () => (
             <Route
               path="/solicitacoes"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Solicitações">
                   <SolicitacoesRoute>
                     <Solicitacoes />
                   </SolicitacoesRoute>
@@ -378,7 +412,7 @@ const App = () => (
             <Route
               path="/documentos-contratos"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Documentos e Contratos">
                   <DocumentosAdminRoute>
                     <DocumentosContratosAdmin />
                   </DocumentosAdminRoute>
@@ -388,7 +422,7 @@ const App = () => (
             <Route
               path="/meu-perfil-tecnico"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Meu Perfil Técnico">
                   <MeuPerfilTecnicoRoute>
                     <MeuPerfilTecnico />
                   </MeuPerfilTecnicoRoute>
@@ -398,7 +432,7 @@ const App = () => (
             <Route
               path="/equipamentos"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Equipamentos">
                   <Equipamentos />
                 </InternoRoute>
               }
@@ -406,7 +440,7 @@ const App = () => (
             <Route
               path="/equipamentos/:id"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Equipamentos">
                   <EquipamentoDetalhe />
                 </InternoRoute>
               }
@@ -414,7 +448,7 @@ const App = () => (
             <Route
               path="/obras"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Obras">
                   <Obras />
                 </InternoRoute>
               }
@@ -422,7 +456,7 @@ const App = () => (
             <Route
               path="/obras/:id"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Obras">
                   <ObraDetalhe />
                 </InternoRoute>
               }
@@ -430,7 +464,7 @@ const App = () => (
             <Route
               path="/clientes"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Clientes">
                   <Clientes />
                 </InternoRoute>
               }
@@ -438,7 +472,7 @@ const App = () => (
             <Route
               path="/alertas"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Alertas">
                   <Alertas />
                 </InternoRoute>
               }
@@ -446,7 +480,7 @@ const App = () => (
             <Route
               path="/relatorios"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Relatórios NR 18/35">
                   <Relatorios />
                 </InternoRoute>
               }
@@ -454,7 +488,7 @@ const App = () => (
             <Route
               path="/rastreabilidade"
               element={
-                <InternoRoute>
+                <InternoRoute modulo="Rastreabilidade QR">
                   <RastreabilidadeQR />
                 </InternoRoute>
               }
@@ -478,17 +512,17 @@ const App = () => (
             <Route
               path="/pops-nero"
               element={
-                <MatrizPopRoute>
+                <PopsNeroRoute>
                   <PopsNero />
-                </MatrizPopRoute>
+                </PopsNeroRoute>
               }
             />
             <Route
               path="/pops-nero/:id"
               element={
-                <MatrizPopRoute>
+                <PopsNeroRoute>
                   <PopNeroDetalhe />
-                </MatrizPopRoute>
+                </PopsNeroRoute>
               }
             />
             <Route
@@ -505,7 +539,7 @@ const App = () => (
             <Route
               path="/portal"
               element={
-                <ConstrutoraPortalRoute>
+                <ConstrutoraPortalRoute modulo="Dashboard">
                   <PortalDashboard />
                 </ConstrutoraPortalRoute>
               }
@@ -513,7 +547,7 @@ const App = () => (
             <Route
               path="/portal/solicitacoes"
               element={
-                <ConstrutoraPortalRoute>
+                <ConstrutoraPortalRoute modulo="Solicitações">
                   <SolicitacoesRoute tipoPortal={true}>
                     <PortalSolicitacoes />
                   </SolicitacoesRoute>
@@ -523,7 +557,7 @@ const App = () => (
             <Route
               path="/portal/obras/:id"
               element={
-                <ConstrutoraPortalRoute>
+                <ConstrutoraPortalRoute modulo="Obras">
                   <PortalObraDetalhe />
                 </ConstrutoraPortalRoute>
               }
@@ -531,7 +565,7 @@ const App = () => (
             <Route
               path="/portal/equipamentos"
               element={
-                <ConstrutoraPortalRoute>
+                <ConstrutoraPortalRoute modulo="Equipamentos">
                   <PortalEquipamentos />
                 </ConstrutoraPortalRoute>
               }
@@ -539,7 +573,7 @@ const App = () => (
             <Route
               path="/portal/equipamentos/:id"
               element={
-                <ConstrutoraPortalRoute>
+                <ConstrutoraPortalRoute modulo="Equipamentos">
                   <PortalEquipamentoDetalhe />
                 </ConstrutoraPortalRoute>
               }
@@ -547,7 +581,7 @@ const App = () => (
             <Route
               path="/portal/alertas"
               element={
-                <ConstrutoraPortalRoute>
+                <ConstrutoraPortalRoute modulo="Alertas">
                   <PortalAlertas />
                 </ConstrutoraPortalRoute>
               }
@@ -555,7 +589,7 @@ const App = () => (
             <Route
               path="/portal/relatorios"
               element={
-                <ConstrutoraPortalRoute>
+                <ConstrutoraPortalRoute modulo="Relatórios NR 18/35">
                   <PortalRelatorios />
                 </ConstrutoraPortalRoute>
               }
@@ -563,7 +597,7 @@ const App = () => (
             <Route
               path="/portal/documentos"
               element={
-                <ConstrutoraPortalRoute>
+                <ConstrutoraPortalRoute modulo="Documentos & Contrato">
                   <PortalDocumentos />
                 </ConstrutoraPortalRoute>
               }
