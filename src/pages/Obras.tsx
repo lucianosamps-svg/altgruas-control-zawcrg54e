@@ -466,10 +466,10 @@ export default function Obras() {
                 <option value="">Selecione ou digite abaixo manualmente...</option>
                 {construtoras.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
+                    {c.nome}
                   </option>
                 ))}
-              </select>
+              </select>{' '}
             </div>
 
             <div>

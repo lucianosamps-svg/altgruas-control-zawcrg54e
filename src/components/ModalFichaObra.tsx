@@ -823,7 +823,7 @@ export function ModalFichaObra({
                 <option value="">Selecione ou mantenha manual...</option>
                 {construtoras.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
+                    {c.nome}
                   </option>
                 ))}
               </select>

@@ -38,7 +38,8 @@ export async function carregarSolicitacoesServico(): Promise<SolicitacaoServico[
       .from('solicitacoes_servico')
       .select(`
         *,
-        construtoras (id, nome),
+        clientes:cliente_id (id, razao_social, nome_fantasia),
+        construtoras:construtora_id (id, nome),
         equipamentos (id, numero_serie, modelo, fabricante, obra_atual_id, obras (id, nome))
       `)
       .order('created_at', { ascending: false })
@@ -51,7 +52,11 @@ export async function carregarSolicitacoesServico(): Promise<SolicitacaoServico[
     if (!data) return []
 
     return data.map((row: any): SolicitacaoServico => {
-      const construtoraNome = row.construtoras?.nome || undefined
+      const construtoraNome =
+        row.clientes?.nome_fantasia ||
+        row.clientes?.razao_social ||
+        row.construtoras?.nome ||
+        undefined
       const equipamentoSerie = row.equipamentos?.numero_serie || undefined
       const equipamentoModelo = row.equipamentos
         ? `${row.equipamentos.fabricante || ''} ${row.equipamentos.modelo || ''}`.trim()
@@ -147,7 +152,8 @@ export async function criarSolicitacaoServico(
       .insert(payload)
       .select(`
         *,
-        construtoras (id, nome),
+        clientes:cliente_id (id, razao_social, nome_fantasia),
+        construtoras:construtora_id (id, nome),
         equipamentos (id, numero_serie, modelo, fabricante, obra_atual_id, obras (id, nome))
       `)
       .single()
@@ -157,10 +163,16 @@ export async function criarSolicitacaoServico(
       return { solicitacao: null, error }
     }
 
+    const nomeEmpresa =
+      data.clientes?.nome_fantasia ||
+      data.clientes?.razao_social ||
+      data.construtoras?.nome ||
+      undefined
+
     const nova: SolicitacaoServico = {
       id: data.id,
       construtoraId: data.construtora_id || undefined,
-      construtoraNome: data.construtoras?.nome || undefined,
+      construtoraNome: nomeEmpresa,
       equipamentoId: data.equipamento_id || undefined,
       equipamentoModelo: data.equipamentos
         ? `${data.equipamentos.fabricante || ''} ${data.equipamentos.modelo || ''}`.trim()
@@ -241,7 +253,8 @@ export async function atualizarStatusSolicitacao(
       .eq('id', params.solicitacaoId)
       .select(`
         *,
-        construtoras (id, nome),
+        clientes:cliente_id (id, razao_social, nome_fantasia),
+        construtoras:construtora_id (id, nome),
         equipamentos (id, numero_serie, modelo, fabricante, obra_atual_id, obras (id, nome))
       `)
       .single()
@@ -251,10 +264,16 @@ export async function atualizarStatusSolicitacao(
       return { solicitacao: null, error }
     }
 
+    const nomeEmpresaAtualizada =
+      data.clientes?.nome_fantasia ||
+      data.clientes?.razao_social ||
+      data.construtoras?.nome ||
+      undefined
+
     const atualizada: SolicitacaoServico = {
       id: data.id,
       construtoraId: data.construtora_id || undefined,
-      construtoraNome: data.construtoras?.nome || undefined,
+      construtoraNome: nomeEmpresaAtualizada,
       equipamentoId: data.equipamento_id || undefined,
       equipamentoModelo: data.equipamentos
         ? `${data.equipamentos.fabricante || ''} ${data.equipamentos.modelo || ''}`.trim()

@@ -1266,7 +1266,7 @@ export default function Equipamentos() {
                       <option value="">Selecione construtora existente ou digite abaixo...</option>
                       {construtoras.map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.nome} {c.cnpj ? `(${c.cnpj})` : ''}
+                          {c.nome}
                         </option>
                       ))}
                     </select>

@@ -78,18 +78,20 @@ export async function excluirFabricante(id: string): Promise<boolean> {
 export async function carregarConstrutoras(): Promise<Construtora[]> {
   const client = supabase as any
   // Unificação: lê exclusivamente de public.clientes filtrando por construtora ou todos os clientes aptos
+  // Unificação: lê exclusivamente de public.clientes filtrando por construtora ou todos os clientes aptos
   const { data, error } = await client
     .from('clientes')
     .select('*')
-    .order('razao_social', { ascending: true })
+    .order('nome_fantasia', { ascending: true })
 
   if (error || !data) {
     console.error('Erro ao carregar construtoras de clientes:', error)
     return []
   }
 
-  return data.map((c: any) => {
-    const nomeExibicao = c.nome_fantasia || c.razao_social || 'Construtora sem nome'
+  // Mapear empresas e ordenar pelo nome de exibição (nome fantasia / razão social)
+  const lista = data.map((c: any) => {
+    const nomeExibicao = (c.nome_fantasia || c.razao_social || 'Construtora sem nome').trim()
     return {
       id: c.id,
       nome: nomeExibicao,
@@ -115,6 +117,16 @@ export async function carregarConstrutoras(): Promise<Construtora[]> {
       updatedAt: c.updated_at,
     }
   })
+
+  // Elimina duplicatas visíveis por ID e ordena alfabeticamente pelo nome de exibição
+  const mapaUnico = new Map<string, Construtora>()
+  lista.forEach((item: Construtora) => {
+    if (!mapaUnico.has(item.id)) {
+      mapaUnico.set(item.id, item)
+    }
+  })
+
+  return Array.from(mapaUnico.values()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 }
 
 export async function salvarConstrutora(construtora: {

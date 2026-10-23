@@ -178,15 +178,7 @@ export type Database = {
           usuario_nome?: string
           usuario_papel?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: 'auditoria_acessos_construtora_id_fkey'
-            columns: ['construtora_id']
-            isOneToOne: false
-            referencedRelation: 'construtoras'
-            referencedColumns: ['id']
-          },
-        ]
+        Relationships: []
       }
       clientes: {
         Row: {
@@ -342,15 +334,7 @@ export type Database = {
           titulo?: string
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: 'contratos_construtora_id_fkey'
-            columns: ['construtora_id']
-            isOneToOne: false
-            referencedRelation: 'construtoras'
-            referencedColumns: ['id']
-          },
-        ]
+        Relationships: []
       }
       documentos: {
         Row: {
@@ -533,13 +517,6 @@ export type Database = {
           versao_enviada?: number
         }
         Relationships: [
-          {
-            foreignKeyName: 'envios_documentos_construtora_id_fkey'
-            columns: ['construtora_id']
-            isOneToOne: false
-            referencedRelation: 'construtoras'
-            referencedColumns: ['id']
-          },
           {
             foreignKeyName: 'envios_documentos_contrato_id_fkey'
             columns: ['contrato_id']
@@ -873,13 +850,6 @@ export type Database = {
             referencedRelation: 'clientes'
             referencedColumns: ['id']
           },
-          {
-            foreignKeyName: 'obras_construtora_id_fkey'
-            columns: ['construtora_id']
-            isOneToOne: false
-            referencedRelation: 'construtoras'
-            referencedColumns: ['id']
-          },
         ]
       }
       pacotes_fechamento: {
@@ -947,13 +917,6 @@ export type Database = {
           versao_pacote?: number
         }
         Relationships: [
-          {
-            foreignKeyName: 'pacotes_fechamento_construtora_id_fkey'
-            columns: ['construtora_id']
-            isOneToOne: false
-            referencedRelation: 'construtoras'
-            referencedColumns: ['id']
-          },
           {
             foreignKeyName: 'pacotes_fechamento_contrato_id_fkey'
             columns: ['contrato_id']
@@ -1073,13 +1036,6 @@ export type Database = {
             columns: ['cliente_id']
             isOneToOne: false
             referencedRelation: 'clientes'
-            referencedColumns: ['id']
-          },
-          {
-            foreignKeyName: 'profiles_construtora_id_fkey'
-            columns: ['construtora_id']
-            isOneToOne: false
-            referencedRelation: 'construtoras'
             referencedColumns: ['id']
           },
           {
@@ -1393,13 +1349,6 @@ export type Database = {
             referencedColumns: ['id']
           },
           {
-            foreignKeyName: 'solicitacoes_servico_construtora_id_fkey'
-            columns: ['construtora_id']
-            isOneToOne: false
-            referencedRelation: 'construtoras'
-            referencedColumns: ['id']
-          },
-          {
             foreignKeyName: 'solicitacoes_servico_equipamento_id_fkey'
             columns: ['equipamento_id']
             isOneToOne: false
@@ -1590,13 +1539,6 @@ export type Database = {
           tecnico_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: 'vinculos_tecnicos_obras_construtora_id_fkey'
-            columns: ['construtora_id']
-            isOneToOne: false
-            referencedRelation: 'construtoras'
-            referencedColumns: ['id']
-          },
           {
             foreignKeyName: 'vinculos_tecnicos_obras_contrato_id_fkey'
             columns: ['contrato_id']
