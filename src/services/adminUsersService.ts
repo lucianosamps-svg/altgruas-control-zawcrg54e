@@ -1,5 +1,12 @@
 import { supabase } from '@/lib/supabase/client'
-import { PapelUsuario } from '@/types/prontuario'
+import {
+  PapelUsuario,
+  PAPEIS_LADO_CLIENTE,
+  isPapelLadoCliente,
+  obterLabelPapelOuCargo,
+} from '@/types/prontuario'
+
+export { PAPEIS_LADO_CLIENTE, isPapelLadoCliente, obterLabelPapelOuCargo }
 
 export interface CriarUsuarioParams {
   nome: string
@@ -109,7 +116,8 @@ export async function cadastrarUsuarioPeloAdmin(
         password: params.senha,
         nome: nomeLimpo,
         papel: params.papel,
-        construtora_id: params.papel === 'construtora' ? params.construtoraId : null,
+        construtora_id:
+          isPapelLadoCliente(params.papel) && params.construtoraId ? params.construtoraId : null,
         emailRedirectTo: `${redirectOrigin}/`,
       },
     })
@@ -176,12 +184,15 @@ export async function cadastrarUsuarioPeloAdmin(
 
   // 2. Fallback resiliente: fluxo client-side do Supabase Auth
   try {
+    const ehLadoCliente = isPapelLadoCliente(params.papel)
+    const construtoraAlvoId = ehLadoCliente && params.construtoraId ? params.construtoraId : null
+
     const metadata: Record<string, any> = {
       nome: nomeLimpo,
       papel: params.papel,
     }
-    if (params.papel === 'construtora' && params.construtoraId) {
-      metadata.construtora_id = params.construtoraId
+    if (construtoraAlvoId) {
+      metadata.construtora_id = construtoraAlvoId
     }
 
     const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
@@ -213,17 +224,41 @@ export async function cadastrarUsuarioPeloAdmin(
       }
     }
 
+    // Tentar identificar se construtoraAlvoId também existe em clientes (unificação)
+    let clienteAlvoId: string | null = null
+    if (construtoraAlvoId) {
+      try {
+        const { data: clRow } = await supabase
+          .from('clientes')
+          .select('id')
+          .eq('id', construtoraAlvoId)
+          .maybeSingle()
+        if (clRow?.id) {
+          clienteAlvoId = clRow.id
+        }
+      } catch (errCl) {
+        console.warn('Aviso ao consultar clientes no fallback:', errCl)
+      }
+    }
+
     // Upsert explícito em public.profiles para garantir
-    const profilePayload = {
+    const profilePayload: Record<string, any> = {
       id: createdUserId,
       email: emailLimpo,
       nome: nomeLimpo,
       papel: params.papel,
-      construtora_id: params.papel === 'construtora' ? params.construtoraId || null : null,
+      construtora_id: construtoraAlvoId,
+      cliente_id: clienteAlvoId,
+      vinculo_tipo: construtoraAlvoId ? 'construtora' : 'altgruas',
+      cargo_funcao: construtoraAlvoId
+        ? obterLabelPapelOuCargo(params.papel)
+        : params.papel === 'admin'
+          ? 'Administrador AltGruas'
+          : 'Técnico Especialista AltGruas',
     }
     const { error: upsertErr } = await supabase
       .from('profiles')
-      .upsert(profilePayload, { onConflict: 'id' })
+      .upsert(profilePayload as any, { onConflict: 'id' })
     if (upsertErr) {
       console.warn('Aviso upsert profile no fallback:', upsertErr)
     }

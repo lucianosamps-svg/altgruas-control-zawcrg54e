@@ -17,8 +17,59 @@ interface RequestBody {
     | 'operador'
     | 'sinaleiro'
     | 'sst'
+    | 'representante_legal'
+    | 'engenheiro'
+    | 'tecnico_seguranca'
+    | 'mestre_obra'
   construtora_id?: string | null
   emailRedirectTo?: string
+}
+
+const PAPEIS_LADO_CLIENTE: readonly string[] = [
+  'representante_legal',
+  'engenheiro',
+  'tecnico_seguranca',
+  'mestre_obra',
+  'operador',
+  'sinaleiro',
+  'construtora',
+  'gestor',
+  'sst',
+]
+
+function isPapelLadoCliente(papel?: string | null): boolean {
+  if (!papel) return false
+  return PAPEIS_LADO_CLIENTE.includes(papel)
+}
+
+function obterLabelPapelCargo(papel?: string | null): string {
+  if (!papel) return ''
+  switch (papel) {
+    case 'admin':
+      return 'Administrador'
+    case 'tecnico_manutencao':
+    case 'tecnico':
+      return 'Técnico especialista de manutenção'
+    case 'tecnico_diagnostico':
+      return 'Técnico de diagnóstico e avaliação de risco'
+    case 'representante_legal':
+    case 'gestor':
+    case 'construtora':
+      return 'Representante legal'
+    case 'engenheiro':
+      return 'Engenheiro'
+    case 'tecnico_seguranca':
+    case 'sst':
+      return 'Técnico de segurança do trabalho'
+    case 'mestre_obra':
+      return 'Mestre de obra'
+    case 'operador':
+      return 'Operador de equipamento'
+    case 'sinaleiro':
+      return 'Sinaleiro'
+    default:
+      return papel
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -188,10 +239,10 @@ Deno.serve(async (req: Request) => {
       )
     }
 
-    if (papel === 'construtora' && !construtoraId) {
+    if (isPapelLadoCliente(papel) && !construtoraId) {
       return new Response(
         JSON.stringify({
-          error: 'Para o papel Construtora, você deve selecionar qual construtora ela representa.',
+          error: `Para o papel "${obterLabelPapelCargo(papel)}", você deve selecionar qual construtora ela representa.`,
         }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       )
@@ -316,14 +367,45 @@ Deno.serve(async (req: Request) => {
       linkErrorMsg = err?.message || 'Falha ao gerar link'
     }
 
-    // Garantir que a tabela public.profiles esteja preenchida com o papel e construtora_id corretos
+    // Garantir que a tabela public.profiles esteja preenchida com o papel, construtora_id, cliente_id, vinculo_tipo e cargo_funcao
     if (userId) {
-      const profileData = {
+      const ehCliente = isPapelLadoCliente(papel)
+      const finalConstrutoraId = ehCliente && construtoraId ? construtoraId : null
+
+      // Se houver construtoraId, verificar se o id existe na tabela public.clientes (unificação)
+      let finalClienteId: string | null = null
+      if (finalConstrutoraId) {
+        try {
+          const { data: clienteEncontrado } = await adminClient
+            .from('clientes')
+            .select('id')
+            .eq('id', finalConstrutoraId)
+            .maybeSingle()
+
+          if (clienteEncontrado?.id) {
+            finalClienteId = clienteEncontrado.id
+          }
+        } catch (errCliente) {
+          console.warn('Aviso ao consultar clientes pelo construtoraId:', errCliente)
+        }
+      }
+
+      const vinculoTipo = finalConstrutoraId ? 'construtora' : 'altgruas'
+      const cargoFuncao = finalConstrutoraId
+        ? obterLabelPapelCargo(papel)
+        : papel === 'admin'
+          ? 'Administrador AltGruas'
+          : 'Técnico Especialista AltGruas'
+
+      const profileData: Record<string, any> = {
         id: userId,
         email: emailLimpo,
         nome,
         papel,
-        construtora_id: papel === 'construtora' ? construtoraId : null,
+        construtora_id: finalConstrutoraId,
+        cliente_id: finalClienteId,
+        vinculo_tipo: vinculoTipo,
+        cargo_funcao: cargoFuncao,
       }
 
       const { error: upsertErr } = await adminClient
@@ -335,12 +417,7 @@ Deno.serve(async (req: Request) => {
         // Tentativa de update caso o registro já exista mas o upsert falhe
         const { error: updateErr } = await adminClient
           .from('profiles')
-          .update({
-            email: emailLimpo,
-            nome,
-            papel,
-            construtora_id: papel === 'construtora' ? construtoraId : null,
-          })
+          .update(profileData)
           .eq('id', userId)
 
         if (updateErr) {

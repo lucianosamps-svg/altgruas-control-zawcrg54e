@@ -249,6 +249,53 @@ export type PerfilUsuarioId =
 
 export type PapelUsuario = PerfilUsuarioId
 
+export const PAPEIS_LADO_CLIENTE: readonly PerfilUsuarioId[] = [
+  'representante_legal',
+  'engenheiro',
+  'tecnico_seguranca',
+  'mestre_obra',
+  'operador',
+  'sinaleiro',
+  'construtora',
+  'gestor',
+  'sst',
+] as const
+
+export function isPapelLadoCliente(papel?: string | null): boolean {
+  if (!papel) return false
+  return (PAPEIS_LADO_CLIENTE as readonly string[]).includes(papel)
+}
+
+export function obterLabelPapelOuCargo(papel?: string | null): string {
+  if (!papel) return ''
+  switch (papel) {
+    case 'admin':
+      return 'Administrador'
+    case 'tecnico_manutencao':
+    case 'tecnico':
+      return 'Técnico especialista de manutenção'
+    case 'tecnico_diagnostico':
+      return 'Técnico de diagnóstico e avaliação de risco'
+    case 'representante_legal':
+    case 'gestor':
+    case 'construtora':
+      return 'Representante legal'
+    case 'engenheiro':
+      return 'Engenheiro'
+    case 'tecnico_seguranca':
+    case 'sst':
+      return 'Técnico de segurança do trabalho'
+    case 'mestre_obra':
+      return 'Mestre de obra'
+    case 'operador':
+      return 'Operador de equipamento'
+    case 'sinaleiro':
+      return 'Sinaleiro'
+    default:
+      return papel
+  }
+}
+
 export interface PerfilUsuario {
   id: string
   email: string

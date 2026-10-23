@@ -626,6 +626,30 @@ export default function Usuarios() {
           : alvo?.construtoraId || null
         : null
 
+      // Se houver vínculo de construtora, checar existência em clientes
+      let clienteIdFinal: string | null = null
+      if (cidFinal) {
+        try {
+          const { data: clData } = await (supabase as any)
+            .from('clientes')
+            .select('id')
+            .eq('id', cidFinal)
+            .maybeSingle()
+          if (clData?.id) {
+            clienteIdFinal = clData.id
+          }
+        } catch (clErr) {
+          console.warn('Aviso checagem clientes:', clErr)
+        }
+      }
+
+      const vinculoTipoFinal = cidFinal ? 'construtora' : 'altgruas'
+      const cargoFuncaoFinal = cidFinal
+        ? getPapelLabel(novoPapelVal)
+        : novoPapelVal === 'admin'
+          ? 'Administrador AltGruas'
+          : 'Técnico AltGruas'
+
       // Usar upsert para garantir que contas criadas sem perfil agora recebam um perfil em public.profiles
       const { error } = await (supabase as any).from('profiles').upsert(
         {
@@ -634,7 +658,9 @@ export default function Usuarios() {
           email: emailFinal,
           papel: novoPapelVal,
           construtora_id: cidFinal,
-          cliente_id: cidFinal,
+          cliente_id: clienteIdFinal,
+          vinculo_tipo: vinculoTipoFinal,
+          cargo_funcao: cargoFuncaoFinal,
         },
         { onConflict: 'id' },
       )
@@ -661,12 +687,33 @@ export default function Usuarios() {
     }
 
     try {
+      let clienteIdFinal: string | null = null
+      if (construtoraIdSelecionada) {
+        try {
+          const { data: clData } = await (supabase as any)
+            .from('clientes')
+            .select('id')
+            .eq('id', construtoraIdSelecionada)
+            .maybeSingle()
+          if (clData?.id) {
+            clienteIdFinal = clData.id
+          }
+        } catch (clErr) {
+          console.warn('Aviso checagem clientes no update construtora:', clErr)
+        }
+      }
+
+      const vinculoTipoFinal = construtoraIdSelecionada ? 'construtora' : 'altgruas'
+
+      const updatePayload: Record<string, any> = {
+        construtora_id: construtoraIdSelecionada,
+        cliente_id: clienteIdFinal,
+        vinculo_tipo: vinculoTipoFinal,
+      }
+
       const { error } = await (supabase as any)
         .from('profiles')
-        .update({
-          construtora_id: construtoraIdSelecionada,
-          cliente_id: construtoraIdSelecionada,
-        })
+        .update(updatePayload)
         .eq('id', userId)
 
       if (error) {
