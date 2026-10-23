@@ -70,6 +70,30 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
   // Modal para exibir a Ficha da Obra dentro de Gerenciar Obras
   const [obraParaFicha, setObraParaFicha] = useState<Obra | null>(null)
 
+  // Reset de estado ao abrir modal ou trocar construtora selecionada
+  React.useEffect(() => {
+    if (open) {
+      setSubAba('vinculadas')
+      setBusca('')
+      setSelecionadas([])
+      setObraParaFicha(null)
+      setObraParaMover(null)
+    }
+  }, [open, construtora?.id])
+
+  // Ouvinte de expiração de sessão: fecha imediatamente o modal para não ficar órfão sobre a tela de login
+  React.useEffect(() => {
+    const handleSessionExpired = () => {
+      onOpenChange(false)
+      setObraParaFicha(null)
+      setObraParaMover(null)
+    }
+    window.addEventListener('altgruas:session-expired', handleSessionExpired)
+    return () => {
+      window.removeEventListener('altgruas:session-expired', handleSessionExpired)
+    }
+  }, [onOpenChange])
+
   // Map rápido de construtoras por ID
   const construtorasMap = useMemo(() => {
     return new Map(construtoras.map((c) => [c.id, c]))
@@ -284,48 +308,85 @@ export function ModalGerenciarObras({ open, onOpenChange, construtora }: ModalGe
                 </div>
               </div>
 
-              {/* Badges de resumo */}
+              {/* Badges de resumo / atalhos de alternância */}
               <div className="flex items-center gap-2">
-                <div className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-[#002B49] text-xs font-bold flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5 text-[#002B49]" />
-                  <span>{obrasVinculadas.length} obra(s) vinculada(s)</span>
-                </div>
-                <div className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-[#EA6A1E]" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubAba('vinculadas')
+                    setSelecionadas([])
+                  }}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    subAba === 'vinculadas'
+                      ? 'bg-[#002B49] text-white border-[#002B49]'
+                      : 'bg-slate-100 border-slate-200 text-[#002B49] hover:bg-slate-200'
+                  }`}
+                  title="Alternar para Obras Vinculadas"
+                >
+                  <Building2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>{obrasVinculadas.length} vinculada(s)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubAba('disponiveis')
+                    setSelecionadas([])
+                  }}
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    subAba === 'disponiveis'
+                      ? 'bg-[#002B49] text-white border-[#002B49]'
+                      : 'bg-slate-100 border-slate-200 text-[#002B49] hover:bg-slate-200'
+                  }`}
+                  title="Alternar para Obras Disponíveis para Vínculo"
+                >
+                  <LinkIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{obrasDisponiveis.length} disponível(is)</span>
+                </button>
+                <div className="hidden sm:flex px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-[#EA6A1E] shrink-0" />
                   <span>{totalEquipamentosConstrutora} eq. alocado(s)</span>
                 </div>
               </div>
             </div>
 
             {/* ABAS: Obras Vinculadas vs Obras Disponíveis */}
-            <div className="flex items-center gap-2 mt-4 pt-2 border-t border-slate-100">
+            <div
+              className="flex items-center gap-2 mt-4 pt-2 border-t border-slate-100"
+              role="tablist"
+            >
               <button
+                type="button"
+                role="tab"
+                aria-selected={subAba === 'vinculadas'}
                 onClick={() => {
                   setSubAba('vinculadas')
                   setSelecionadas([])
                 }}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all select-none active:scale-[0.98] ${
                   subAba === 'vinculadas'
-                    ? 'bg-[#002B49] text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-[#002B49] text-white shadow-md ring-2 ring-[#002B49]/20'
+                    : 'text-slate-600 bg-slate-50 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Obras Vinculadas ({obrasVinculadas.length})</span>
               </button>
 
               <button
+                type="button"
+                role="tab"
+                aria-selected={subAba === 'disponiveis'}
                 onClick={() => {
                   setSubAba('disponiveis')
                   setSelecionadas([])
                 }}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all select-none active:scale-[0.98] ${
                   subAba === 'disponiveis'
-                    ? 'bg-[#002B49] text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-[#002B49] text-white shadow-md ring-2 ring-[#002B49]/20'
+                    : 'text-slate-600 bg-slate-50 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                <LinkIcon className="w-4 h-4" />
+                <LinkIcon className="w-4 h-4 shrink-0" />
                 <span>Obras Disponíveis para Vínculo ({obrasDisponiveis.length})</span>
               </button>
             </div>

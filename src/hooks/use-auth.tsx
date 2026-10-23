@@ -281,23 +281,42 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // 1. Ouvinte do estado de auth do Supabase (NUNCA async/await dentro do callback — sync only)
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
       setUser(newSession?.user ?? null)
-      if (newSession?.user) {
-        // Disparar busca de perfil fora da função síncrona
-        Promise.all([
-          fetchProfile(newSession.user.id, newSession.user.email),
-          checarTermosUsuario(newSession.user.id),
-        ]).finally(() => {
-          setLoading(false)
-        })
-      } else {
+
+      // Se a sessão expirou ou foi encerrada inesperadamente durante o uso
+      if (!newSession?.user) {
         setProfile(null)
         setTermosAceitos(null)
         setTermosAceitosEm(null)
         setLoading(false)
+
+        // Se o evento foi SIGNED_OUT e havia uma sessão prévia conhecida no localStorage
+        if (event === 'SIGNED_OUT') {
+          const wasExplicit = sessionStorage.getItem('altgruas_explicit_signout')
+          if (!wasExplicit) {
+            // Sessão expirou silenciosamente no Supabase
+            sessionStorage.setItem(
+              'altgruas_session_expired_message',
+              'Sua sessão expirou, entre novamente para continuar.',
+            )
+            // Dispara evento para fechar modais abertos no DOM imediatamente
+            window.dispatchEvent(new CustomEvent('altgruas:session-expired'))
+          } else {
+            sessionStorage.removeItem('altgruas_explicit_signout')
+          }
+        }
+        return
       }
+
+      // Disparar busca de perfil fora da função síncrona
+      Promise.all([
+        fetchProfile(newSession.user.id, newSession.user.email),
+        checarTermosUsuario(newSession.user.id),
+      ]).finally(() => {
+        setLoading(false)
+      })
     })
 
     // 2. Leitura inicial da sessão
@@ -469,6 +488,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signOut = async () => {
     limparCacheTermos(user?.id)
     setPerfilSimulado(null)
+    try {
+      sessionStorage.setItem('altgruas_explicit_signout', 'true')
+    } catch {
+      // ignora se sessionStorage inacessível
+    }
     const { error } = await supabase.auth.signOut()
     setProfile(null)
     setUser(null)
@@ -476,6 +500,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setTermosAceitos(null)
     setTermosAceitosEm(null)
     setErroVerificacaoTermos(null)
+    // Notifica fechamento de modais
+    window.dispatchEvent(new CustomEvent('altgruas:session-expired'))
     return { error }
   }
 

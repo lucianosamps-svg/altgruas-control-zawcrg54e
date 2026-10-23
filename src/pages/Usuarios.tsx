@@ -449,8 +449,10 @@ export default function Usuarios() {
     }
   }
 
-  // Abrir Gerenciador de Obras para uma construtora
+  // Abrir Gerenciador de Obras para uma construtora (fecha detalhes da construtora para não sobrepor modais)
   const handleAbrirGerenciadorObras = (c: Construtora) => {
+    setModalDetalheConstrutoraOpen(false)
+    setConstrutoraEmDetalhe(null)
     setConstrutoraSelecionadaObras(c)
     setModalObrasConstrutoraOpen(true)
   }

@@ -41,6 +41,23 @@ export default function Login() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [modalSolicitarAcessoOpen, setModalSolicitarAcessoOpen] = useState(false)
 
+  // Mensagem de expiração de sessão passada via sessionStorage
+  React.useEffect(() => {
+    try {
+      const msg = sessionStorage.getItem('altgruas_session_expired_message')
+      if (msg) {
+        setErrorMessage(msg)
+        toast.error(msg, {
+          description: 'Sua autenticação não está mais ativa. Informe suas credenciais.',
+          duration: 6000,
+        })
+        sessionStorage.removeItem('altgruas_session_expired_message')
+      }
+    } catch {
+      // ignora se sessionStorage indisponível
+    }
+  }, [])
+
   // Modos alternativos: Login normal, Esqueci minha senha, Reenviar confirmação
   const [modoAuth, setModoAuth] = useState<'login' | 'esqueci' | 'reenviar'>('login')
   const [solicitandoReset, setSolicitandoReset] = useState(false)
