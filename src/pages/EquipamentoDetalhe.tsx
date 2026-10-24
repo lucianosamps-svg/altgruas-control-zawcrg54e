@@ -28,6 +28,7 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { TipoDocumento, Documento } from '@/types/prontuario'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
+import { AuvoImportModal } from '@/components/AuvoImportModal'
 import {
   ModalEtiquetaRastreabilidade,
   downloadEtiquetaPNG,
@@ -93,6 +94,7 @@ export default function EquipamentoDetalhe() {
 
   // Modais e Estados Locais
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
+  const [modalAuvoOpen, setModalAuvoOpen] = useState(false)
   const [modalDocOpen, setModalDocOpen] = useState(false)
   const [modalEtiquetaOpen, setModalEtiquetaOpen] = useState(false)
   const [modalExcluirOpen, setModalExcluirOpen] = useState(false)
@@ -289,6 +291,18 @@ export default function EquipamentoDetalhe() {
             >
               <Pencil className="w-4 h-4 text-[#0F4C5C]" />
               <span>Editar Equipamento</span>
+            </Button>
+          )}
+
+          {canManageFleet && (
+            <Button
+              onClick={() => setModalAuvoOpen(true)}
+              variant="outline"
+              className="border-[#0F4C5C] text-[#0F4C5C] hover:bg-[#0F4C5C] hover:text-white font-bold text-xs h-9 shadow-sm flex items-center gap-1.5 transition-colors"
+              title="Importar Relatório de Ordem de Serviço do Auvo em PDF e integrar ao histórico e documentos"
+            >
+              <FileText className="w-4 h-4 text-[#FF8C42]" />
+              <span>Importar Relatório (Auvo)</span>
             </Button>
           )}
 
@@ -1140,6 +1154,13 @@ export default function EquipamentoDetalhe() {
         open={modalEventoOpen}
         onOpenChange={setModalEventoOpen}
         equipamentoIdInicial={equipamento.id}
+      />
+
+      {/* MODAL IMPORTAÇÃO DE RELATÓRIO AUVO */}
+      <AuvoImportModal
+        open={modalAuvoOpen}
+        onOpenChange={setModalAuvoOpen}
+        equipamento={equipamento}
       />
 
       {/* MODAL ETIQUETA DE RASTREABILIDADE (QR CODE REAL, DOWNLOAD PNG 460x560 E IMPRESSÃO) */}
