@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
-  "buildTime": "2026-10-23T15:30:00.000Z",
-  "changelog": "Função completa de edição de equipamento (lista desktop/mobile e ficha técnica) e versão 0.1.0"
+  "version": "0.0.101",
+  "buildTime": "2026-10-24T12:00:00.000Z",
+  "changelog": "Fluxo de importação e leitura automática de relatórios de OS do Auvo em PDF para o histórico do equipamento"
 }
