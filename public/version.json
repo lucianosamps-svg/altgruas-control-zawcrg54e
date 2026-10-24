@@ -1,5 +1,5 @@
 {
-  "version": "0.0.99",
+  "version": "0.1.0",
   "buildTime": "2026-10-23T15:30:00.000Z",
-  "changelog": "Ocultação de funcionalidades não disponíveis por perfil na navegação, guards de rota com AcessoNegado e versão 0.0.99"
+  "changelog": "Função completa de edição de equipamento (lista desktop/mobile e ficha técnica) e versão 0.1.0"
 }

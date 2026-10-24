@@ -22,6 +22,7 @@ import {
   X,
   Upload,
   CheckSquare,
+  Pencil,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -278,6 +279,18 @@ export default function EquipamentoDetalhe() {
             <span className="hidden sm:inline">Baixar Etiqueta PNG</span>
             <span className="sm:hidden">Etiqueta PNG</span>
           </Button>
+
+          {canManageFleet && (
+            <Button
+              onClick={() => navigate(`/equipamentos?editar=${equipamento.id}`)}
+              variant="outline"
+              className="border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-[#0F4C5C] font-bold text-xs h-9 shadow-sm flex items-center gap-1.5 transition-colors"
+              title="Editar dados técnicos, série, fabricante, modelo, capacidade e horímetro deste equipamento"
+            >
+              <Pencil className="w-4 h-4 text-[#0F4C5C]" />
+              <span>Editar Equipamento</span>
+            </Button>
+          )}
 
           {podeRegistrarQualquerEvento && (
             <Button

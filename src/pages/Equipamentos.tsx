@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Search,
   Filter,
@@ -14,6 +14,7 @@ import {
   Layers,
   Factory,
   Trash2,
+  Pencil,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -43,6 +44,7 @@ import { toast } from 'sonner'
 
 export default function Equipamentos() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const {
     equipamentos,
     obras,
@@ -85,11 +87,12 @@ export default function Equipamentos() {
   const [nomeNovoFabModal, setNomeNovoFabModal] = useState('')
   const [salvandoFab, setSalvandoFab] = useState(false)
 
-  // Modal Novo Equipamento / Edição rápida de cadastro
+  // Modal Novo Equipamento / Edição rápida de cadastro / Edição Completa
   const [modalNovoOpen, setModalNovoOpen] = useState(false)
   const [salvandoEquipamento, setSalvandoEquipamento] = useState(false)
   const [equipamentoCompletandoCadastro, setEquipamentoCompletandoCadastro] =
     useState<Equipamento | null>(null)
+  const [equipamentoEmEdicao, setEquipamentoEmEdicao] = useState<Equipamento | null>(null)
   const [novoNumeroSerie, setNovoNumeroSerie] = useState('')
   const [novoFabricante, setNovoFabricante] = useState('')
   const [novoModelo, setNovoModelo] = useState('')
@@ -110,9 +113,48 @@ export default function Equipamentos() {
     }
   }, [profile?.nome])
 
+  // Função para abrir modal de edição total do equipamento
+  const abrirModalEditarEquipamento = (eq: Equipamento) => {
+    setEquipamentoCompletandoCadastro(null)
+    setEquipamentoEmEdicao(eq)
+    setNovoNumeroSerie(eq.numeroSerie || '')
+    setNovoFabricante(eq.fabricante || '')
+    setNovoModelo(eq.modelo || '')
+    setNovoTipo(eq.tipo || 'grua_torre_fixa')
+    setNovaCapacidade(eq.capacidadeCarga || '')
+    setNovaAltura(eq.alturaMaxima || '')
+    setNovoAno(eq.anoFabricacao || new Date().getFullYear())
+    setNovoStatus(eq.status || 'em_obra')
+    setNovaObraId(eq.obraId || '')
+    setBuscaObraSelect('')
+    setNovoResponsavel(eq.responsavelTecnico || profile?.nome || responsavelPadrao)
+    setNovoHorimetro(eq.horasUso || 0)
+    setMostrarCriarObraRapida(false)
+    setNomeNovaObra('')
+    setConstrutoraNovaObraId('')
+    setClienteNovaObra('')
+    setEnderecoNovaObra('')
+    setModalNovoOpen(true)
+  }
+
+  // Monitora searchParam ?editar=<id> vindo por exemplo de EquipamentoDetalhe
+  React.useEffect(() => {
+    const idParaEditar = searchParams.get('editar')
+    if (idParaEditar && equipamentos.length > 0 && canManageFleet) {
+      const eqAlvo = equipamentos.find((e) => e.id === idParaEditar)
+      if (eqAlvo) {
+        abrirModalEditarEquipamento(eqAlvo)
+        const novoParams = new URLSearchParams(searchParams)
+        novoParams.delete('editar')
+        setSearchParams(novoParams, { replace: true })
+      }
+    }
+  }, [searchParams, equipamentos, canManageFleet, setSearchParams])
+
   // Função central para abrir o modal de novo equipamento limpo
   const abrirModalNovoEquipamento = () => {
     setEquipamentoCompletandoCadastro(null)
+    setEquipamentoEmEdicao(null)
     setNovoNumeroSerie('')
     setNovoFabricante('')
     setNovoModelo('')
@@ -351,7 +393,29 @@ export default function Equipamentos() {
         finalObraId = novaObra.id
       }
 
-      if (equipamentoCompletandoCadastro) {
+      if (equipamentoEmEdicao) {
+        // Modo edição completa de equipamento já existente
+        const atualizadoPayload: Partial<Equipamento> = {
+          numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+          fabricante: novoFabricante.trim(),
+          modelo: novoModelo.trim(),
+          tipo: novoTipo,
+          capacidadeCarga: novaCapacidade.trim() || '5.000 kg',
+          alturaMaxima: novaAltura.trim() || '40 m',
+          anoFabricacao: Number(novoAno) || new Date().getFullYear(),
+          status: novoStatus,
+          obraId: finalObraId || '',
+          responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
+          horasUso: Number(novoHorimetro) || 0,
+        }
+
+        await atualizarEquipamento(equipamentoEmEdicao.id, atualizadoPayload)
+
+        toast.success('Dados do equipamento atualizados com sucesso!', {
+          description: `${atualizadoPayload.fabricante} ${atualizadoPayload.modelo} (Série ${atualizadoPayload.numeroSerie}) salvo com sucesso.`,
+        })
+        setEquipamentoEmEdicao(null)
+      } else if (equipamentoCompletandoCadastro) {
         // Atualiza o existente mantendo id
         const atualizadoPayload: Partial<Equipamento> = {
           numeroSerie: novoNumeroSerie.trim().toUpperCase(),
@@ -363,6 +427,7 @@ export default function Equipamentos() {
           anoFabricacao: Number(novoAno) || new Date().getFullYear(),
           status: novoStatus,
           obraId: finalObraId || '',
+          responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
           horasUso: Number(novoHorimetro) || 0,
         }
 
@@ -676,6 +741,7 @@ export default function Equipamentos() {
                               onClick={(e) => {
                                 e.stopPropagation()
                                 if (!canManageFleet) return
+                                setEquipamentoEmEdicao(null)
                                 setEquipamentoCompletandoCadastro(eq)
                                 setNovoNumeroSerie('')
                                 setNovoFabricante(eq.fabricante)
@@ -683,10 +749,14 @@ export default function Equipamentos() {
                                 setNovoTipo(eq.tipo)
                                 setNovaCapacidade(eq.capacidadeCarga)
                                 setNovaAltura(eq.alturaMaxima)
+                                setNovoAno(eq.anoFabricacao || new Date().getFullYear())
                                 setNovoHorimetro(eq.horasUso)
                                 setNovoStatus(eq.status)
                                 setNovaObraId(eq.obraId || '')
                                 setBuscaObraSelect('')
+                                setNovoResponsavel(
+                                  eq.responsavelTecnico || profile?.nome || responsavelPadrao,
+                                )
                                 setMostrarCriarObraRapida(false)
                                 setModalNovoOpen(true)
                               }}
@@ -811,9 +881,28 @@ export default function Equipamentos() {
 
                         <td className="py-3.5 px-6 text-right">
                           <div className="flex items-center justify-end gap-1">
+                            {canManageFleet && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  abrirModalEditarEquipamento(eq)
+                                }}
+                                className="h-8 px-2 text-slate-600 hover:text-[#004A99] hover:bg-slate-100 text-xs font-semibold"
+                                title="Editar dados do equipamento"
+                              >
+                                <Pencil className="w-3.5 h-3.5 mr-1" />
+                                <span>Editar</span>
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                navigate(`/equipamentos/${eq.id}`)
+                              }}
                               className="h-8 text-[#0F4C5C] hover:bg-slate-200 text-xs font-semibold"
                             >
                               Ficha técnica <ChevronRight className="w-4 h-4 ml-0.5" />
@@ -946,6 +1035,19 @@ export default function Equipamentos() {
                     📍 {obra ? obra.nome : 'Pátio Central'}
                   </span>
                   <div className="flex items-center gap-2">
+                    {canManageFleet && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          abrirModalEditarEquipamento(eq)
+                        }}
+                        className="text-xs text-[#004A99] hover:text-[#003875] font-bold flex items-center gap-1 p-1 rounded hover:bg-blue-50"
+                        title="Editar equipamento"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Editar
+                      </button>
+                    )}
                     {podeExcluirEquipamento && (
                       <button
                         type="button"
@@ -961,7 +1063,13 @@ export default function Equipamentos() {
                         <Trash2 className="w-3.5 h-3.5" /> Excluir
                       </button>
                     )}
-                    <span className="text-[#FF8C42] font-bold flex items-center">
+                    <span
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        navigate(`/equipamentos/${eq.id}`)
+                      }}
+                      className="text-[#FF8C42] font-bold flex items-center cursor-pointer"
+                    >
                       Ver ficha <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -979,17 +1087,41 @@ export default function Equipamentos() {
         )}
       </div>
 
-      {/* MODAL NOVO EQUIPAMENTO */}
-      <Dialog open={modalNovoOpen} onOpenChange={setModalNovoOpen}>
+      {/* MODAL NOVO / EDITAR EQUIPAMENTO */}
+      <Dialog
+        open={modalNovoOpen}
+        onOpenChange={(aberto) => {
+          setModalNovoOpen(aberto)
+          if (!aberto) {
+            setEquipamentoEmEdicao(null)
+            setEquipamentoCompletandoCadastro(null)
+          }
+        }}
+      >
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-[#0F4C5C] flex items-center gap-2">
-              <Wrench className="w-5 h-5 text-[#FF8C42]" />
-              Cadastrar Novo Equipamento
+              {equipamentoEmEdicao ? (
+                <>
+                  <Pencil className="w-5 h-5 text-[#FF8C42]" />
+                  Editar Equipamento
+                </>
+              ) : equipamentoCompletandoCadastro ? (
+                <>
+                  <AlertTriangle className="w-5 h-5 text-amber-500" />
+                  Completar Cadastro de Equipamento
+                </>
+              ) : (
+                <>
+                  <Wrench className="w-5 h-5 text-[#FF8C42]" />
+                  Cadastrar Novo Equipamento
+                </>
+              )}
             </DialogTitle>
             <DialogDescription>
-              Insira as informações técnicas para abertura da ficha técnica e apoio à organização de
-              controles conforme NR-18/NR-35.
+              {equipamentoEmEdicao
+                ? 'Atualize os dados técnicos, horímetro e alocação da máquina na frota.'
+                : 'Insira as informações técnicas para abertura da ficha técnica e apoio à organização de controles conforme NR-18/NR-35.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -1316,7 +1448,11 @@ export default function Equipamentos() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setModalNovoOpen(false)}
+              onClick={() => {
+                setModalNovoOpen(false)
+                setEquipamentoEmEdicao(null)
+                setEquipamentoCompletandoCadastro(null)
+              }}
             >
               Cancelar
             </Button>
@@ -1327,7 +1463,11 @@ export default function Equipamentos() {
               onClick={handleCriarEquipamento}
               className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
             >
-              {salvandoEquipamento ? 'Salvando equipamento...' : 'Salvar Equipamento'}
+              {salvandoEquipamento
+                ? 'Salvando equipamento...'
+                : equipamentoEmEdicao
+                  ? 'Salvar Alterações'
+                  : 'Salvar Equipamento'}
             </Button>
           </DialogFooter>
         </DialogContent>
