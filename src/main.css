@@ -327,6 +327,32 @@
     color: #0f172a;
     font-weight: 600;
   }
+
+  /* Scrollbar discreta para gaveta e sidebar, preservando scroll suave e por toque */
+  .drawer-scroll-area {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+
+  .drawer-scroll-area::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .drawer-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .drawer-scroll-area::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.25);
+    border-radius: 9999px;
+  }
+
+  .drawer-scroll-area::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.4);
+  }
 }
 
 /* Ocultação global de selo/marca d'água externa caso injetada pela plataforma de hospedagem */

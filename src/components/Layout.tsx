@@ -346,88 +346,86 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-[#F0F0F0] flex flex-col md:flex-row text-[#1A1A1A] font-sans antialiased">
       {/* SIDEBAR DESKTOP (Fixa, 260px, Azul #004A99 v2) */}
-      <aside className="hidden md:flex flex-col w-[260px] bg-[#004A99] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-2xl justify-between border-r border-[#003875]">
-        {/* Topo / Logo */}
-        <div>
-          <div className="h-16 flex items-center px-4 border-b border-white/10 gap-3 bg-[#003D7A]">
-            <div className="w-11 h-11 rounded-xl bg-[#002D5A] p-1 border border-white/15 flex items-center justify-center shrink-0 shadow-md">
-              <img
-                src={logoAltGruasControl}
-                alt="AltGruas Control"
-                className="w-full h-full object-contain rounded-lg select-none"
-              />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-lg font-black text-white tracking-tight leading-none truncate">
-                ALTGRUAS
-              </h1>
-              <span className="text-[10px] font-bold text-[#F48024] uppercase tracking-wider block mt-0.5">
-                CONTROL v2
-              </span>
-            </div>
+      <aside className="hidden md:flex flex-col w-[260px] bg-[#004A99] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-2xl h-screen max-h-screen border-r border-[#003875] overflow-hidden">
+        {/* Topo / Logo (fixo no topo da sidebar) */}
+        <div className="h-16 flex items-center px-4 border-b border-white/10 gap-3 bg-[#003D7A] shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#002D5A] p-1 border border-white/15 flex items-center justify-center shrink-0 shadow-md">
+            <img
+              src={logoAltGruasControl}
+              alt="AltGruas Control"
+              className="w-full h-full object-contain rounded-lg select-none"
+            />
           </div>
-
-          {/* Navegação */}
-          <nav className="p-4 space-y-1.5">
-            {navItems.map((item) => {
-              const Icon = item.icon
-              const isActive =
-                item.path === '/'
-                  ? location.pathname === '/'
-                  : item.path === '/portal#obras'
-                    ? location.pathname === '/portal' && location.hash === '#obras'
-                    : item.path === '/portal'
-                      ? location.pathname === '/portal' && !location.hash
-                      : location.pathname.startsWith(item.path)
-
-              if (item.acaoCustom) {
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={item.acaoCustom}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group text-white/80 hover:bg-white/10 hover:text-white text-left"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className="w-4 h-4 text-[#F48024] transition-transform group-hover:scale-110" />
-                      <span>{item.label}</span>
-                    </div>
-                  </button>
-                )
-              }
-
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group ${
-                    isActive
-                      ? 'bg-white/15 text-white shadow-sm border-l-4 border-[#F48024]'
-                      : 'text-white/80 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon
-                      className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                        isActive ? 'text-[#F48024]' : 'text-white/70'
-                      }`}
-                    />
-                    <span>{item.label}</span>
-                  </div>
-
-                  {item.badge !== undefined && (
-                    <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#F48024] text-white shadow-sm animate-pulse">
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              )
-            })}
-          </nav>
+          <div className="min-w-0">
+            <h1 className="text-lg font-black text-white tracking-tight leading-none truncate">
+              ALTGRUAS
+            </h1>
+            <span className="text-[10px] font-bold text-[#F48024] uppercase tracking-wider block mt-0.5">
+              CONTROL v2
+            </span>
+          </div>
         </div>
 
-        {/* Rodapé da Sidebar - Usuário & Ações */}
-        <div className="p-4 border-t border-white/10 bg-[#001E33]/70 space-y-3">
+        {/* Navegação rolável verticalmente */}
+        <nav className="flex-1 min-h-0 drawer-scroll-area p-4 space-y-1.5">
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const isActive =
+              item.path === '/'
+                ? location.pathname === '/'
+                : item.path === '/portal#obras'
+                  ? location.pathname === '/portal' && location.hash === '#obras'
+                  : item.path === '/portal'
+                    ? location.pathname === '/portal' && !location.hash
+                    : location.pathname.startsWith(item.path)
+
+            if (item.acaoCustom) {
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={item.acaoCustom}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group text-white/80 hover:bg-white/10 hover:text-white text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon className="w-4 h-4 text-[#F48024] transition-transform group-hover:scale-110" />
+                    <span>{item.label}</span>
+                  </div>
+                </button>
+              )
+            }
+
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group ${
+                  isActive
+                    ? 'bg-white/15 text-white shadow-sm border-l-4 border-[#F48024]'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Icon
+                    className={`w-4 h-4 transition-transform group-hover:scale-110 ${
+                      isActive ? 'text-[#F48024]' : 'text-white/70'
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </div>
+
+                {item.badge !== undefined && (
+                  <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#F48024] text-white shadow-sm animate-pulse">
+                    {item.badge}
+                  </span>
+                )}
+              </Link>
+            )
+          })}
+        </nav>
+
+        {/* Rodapé da Sidebar - Usuário & Ações (fixo na base) */}
+        <div className="shrink-0 p-4 border-t border-white/10 bg-[#001E33]/70 space-y-3">
           <div className="flex items-center justify-between pt-1">
             <button
               type="button"
@@ -503,92 +501,98 @@ export default function Layout({ children }: LayoutProps) {
       {/* DRAWER MOBILE (≤640px) */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
+          {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
           />
-          <div className="relative w-4/5 max-w-xs bg-[#002B49] text-white h-full flex flex-col justify-between shadow-2xl p-4 z-10 border-r border-[#001E33]">
-            <div>
-              <div className="flex items-center justify-between pb-4 border-b border-white/15">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#002642] p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
-                    <img
-                      src={logoAltGruasControl}
-                      alt="AltGruas Control"
-                      className="w-full h-full object-contain rounded-lg select-none"
-                    />
-                  </div>
-                  <div className="flex items-baseline gap-1">
-                    <span className="font-bold text-lg text-white">AltGruas</span>
-                    <span className="text-xs font-semibold text-[#EA6A1E]">Control</span>
-                  </div>
+          {/* Drawer container: altura total da viewport (dvh/h-full), flex column, sem vazamento */}
+          <div className="relative w-4/5 max-w-xs bg-[#002B49] text-white h-[100dvh] max-h-[100dvh] flex flex-col shadow-2xl z-10 border-r border-[#001E33] overflow-hidden">
+            {/* Cabeçalho do Drawer (fixo no topo) */}
+            <div className="flex items-center justify-between p-4 pb-3 border-b border-white/15 shrink-0 bg-[#00243d]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#002642] p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
+                  <img
+                    src={logoAltGruasControl}
+                    alt="AltGruas Control"
+                    className="w-full h-full object-contain rounded-lg select-none"
+                  />
                 </div>
-                <button
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="p-1.5 text-white/70 hover:text-white"
-                >
-                  <X className="w-6 h-6" />
-                </button>
+                <div className="flex items-baseline gap-1">
+                  <span className="font-bold text-lg text-white">AltGruas</span>
+                  <span className="text-xs font-semibold text-[#EA6A1E]">Control</span>
+                </div>
               </div>
-
-              <nav className="mt-4 space-y-1">
-                {navItems.map((item) => {
-                  const Icon = item.icon
-                  const isActive =
-                    item.path === '/'
-                      ? location.pathname === '/'
-                      : item.path === '/portal#obras'
-                        ? location.pathname === '/portal' && location.hash === '#obras'
-                        : item.path === '/portal'
-                          ? location.pathname === '/portal' && !location.hash
-                          : location.pathname.startsWith(item.path)
-
-                  if (item.acaoCustom) {
-                    return (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => {
-                          setMobileMenuOpen(false)
-                          item.acaoCustom?.()
-                        }}
-                        className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors text-white/80 hover:bg-white/10 text-left"
-                      >
-                        <div className="flex items-center gap-3">
-                          <Icon className="w-4 h-4 text-[#F48024]" />
-                          <span>{item.label}</span>
-                        </div>
-                      </button>
-                    )
-                  }
-
-                  return (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-                        isActive
-                          ? 'bg-white/20 text-white border-l-4 border-[#EA6A1E]'
-                          : 'text-white/80 hover:bg-white/10'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Icon className="w-4 h-4" />
-                        <span>{item.label}</span>
-                      </div>
-                      {item.badge !== undefined && (
-                        <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#EA6A1E] text-white">
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
-                  )
-                })}
-              </nav>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-1.5 text-white/70 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
+                aria-label="Fechar menu"
+              >
+                <X className="w-6 h-6" />
+              </button>
             </div>
 
-            <div className="pt-4 border-t border-white/15 space-y-3">
+            {/* Lista rolável de itens de navegação (overflow-y: auto com scroll suave por toque) */}
+            <nav className="flex-1 min-h-0 drawer-scroll-area p-4 space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon
+                const isActive =
+                  item.path === '/'
+                    ? location.pathname === '/'
+                    : item.path === '/portal#obras'
+                      ? location.pathname === '/portal' && location.hash === '#obras'
+                      : item.path === '/portal'
+                        ? location.pathname === '/portal' && !location.hash
+                        : location.pathname.startsWith(item.path)
+
+                if (item.acaoCustom) {
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false)
+                        item.acaoCustom?.()
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors text-white/80 hover:bg-white/10 text-left"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Icon className="w-4 h-4 text-[#F48024]" />
+                        <span>{item.label}</span>
+                      </div>
+                    </button>
+                  )
+                }
+
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                      isActive
+                        ? 'bg-white/20 text-white border-l-4 border-[#EA6A1E]'
+                        : 'text-white/80 hover:bg-white/10'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className="w-4 h-4" />
+                      <span>{item.label}</span>
+                    </div>
+                    {item.badge !== undefined && (
+                      <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#EA6A1E] text-white">
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                )
+              })}
+            </nav>
+
+            {/* Rodapé do Drawer - Usuário Logado, Instalar PWA, Alterar Senha e Sair (fixo na base) */}
+            <div className="shrink-0 p-4 border-t border-white/15 bg-[#001D33] space-y-2.5">
               {!isStandalone && (
                 <Button
                   variant="outline"
@@ -596,14 +600,14 @@ export default function Layout({ children }: LayoutProps) {
                     setMobileMenuOpen(false)
                     triggerPwaInstall()
                   }}
-                  className="w-full bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold text-xs h-10 flex items-center justify-center gap-2"
+                  className="w-full bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold text-xs h-9 flex items-center justify-center gap-2"
                 >
                   <ShieldCheck className="w-4 h-4 text-[#EA6A1E]" />
                   <span>Instalar no Celular</span>
                 </Button>
               )}
 
-              <div className="flex items-center justify-between text-xs text-white/80 px-1 pt-1">
+              <div className="flex items-center justify-between text-xs text-white/80 px-1 pt-0.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -624,6 +628,7 @@ export default function Layout({ children }: LayoutProps) {
                   </div>
                 </button>
                 <button
+                  type="button"
                   onClick={handleLogoutReal}
                   className="text-xs text-rose-300 hover:underline flex items-center gap-1 ml-2 shrink-0 font-semibold"
                 >
@@ -639,7 +644,7 @@ export default function Layout({ children }: LayoutProps) {
                   setMobileMenuOpen(false)
                   setModalAlterarSenhaAberto(true)
                 }}
-                className="w-full bg-white/5 hover:bg-white/15 text-white/90 border-white/20 font-bold text-xs h-9 flex items-center justify-center gap-2"
+                className="w-full bg-white/5 hover:bg-white/15 text-white/90 border-white/20 font-bold text-xs h-8 flex items-center justify-center gap-2"
               >
                 <KeyRound className="w-3.5 h-3.5 text-[#F48024]" />
                 <span>Alterar Senha</span>
