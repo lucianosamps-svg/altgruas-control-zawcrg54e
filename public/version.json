@@ -1,5 +1,5 @@
 {
-  "version": "0.0.104",
-  "buildTime": "2026-10-24T14:30:00.000Z",
-  "changelog": "Correção de loop de atualização e resiliência de cache PWA/Service Worker no AltGruas Control"
+  "version": "0.0.110",
+  "buildTime": "2026-04-18T18:00:00.000Z",
+  "changelog": "Suporte a proprietário do equipamento (AltGruas/Construtora/Locadora) e visibilidade de locações no portal do parceiro"
 }

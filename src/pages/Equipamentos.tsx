@@ -18,7 +18,15 @@ import {
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
-import { TipoEquipamento, StatusEquipamento, Equipamento, Fabricante } from '@/types/prontuario'
+import {
+  TipoEquipamento,
+  StatusEquipamento,
+  Equipamento,
+  Fabricante,
+  TipoProprietarioEquipamento,
+  Cliente,
+} from '@/types/prontuario'
+import { carregarClientes } from '@/services/clientesService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -106,6 +114,26 @@ export default function Equipamentos() {
   const [novoResponsavel, setNovoResponsavel] = useState(responsavelPadrao)
   const [novoHorimetro, setNovoHorimetro] = useState(0)
 
+  // Proprietário do equipamento (AltGruas / Construtora / Locadora)
+  const [listaClientesUnificada, setListaClientesUnificada] = useState<Cliente[]>([])
+  const [novoProprietarioTipo, setNovoProprietarioTipo] =
+    useState<TipoProprietarioEquipamento>('altgruas')
+  const [novoProprietarioClienteId, setNovoProprietarioClienteId] = useState<string>('')
+  const [novoProprietarioNome, setNovoProprietarioNome] = useState<string>('AltGruas')
+
+  // Carregar lista unificada de clientes (tabela clientes) para seleção de proprietário
+  React.useEffect(() => {
+    let montado = true
+    carregarClientes()
+      .then((cls) => {
+        if (montado) setListaClientesUnificada(cls)
+      })
+      .catch((err) => console.error('Erro ao buscar clientes unificados:', err))
+    return () => {
+      montado = false
+    }
+  }, [])
+
   // Atualiza responsável padrão se profile carregar
   React.useEffect(() => {
     if (profile?.nome) {
@@ -134,6 +162,10 @@ export default function Equipamentos() {
     setConstrutoraNovaObraId('')
     setClienteNovaObra('')
     setEnderecoNovaObra('')
+    // Proprietário
+    setNovoProprietarioTipo(eq.proprietarioTipo || 'altgruas')
+    setNovoProprietarioClienteId(eq.proprietarioClienteId || '')
+    setNovoProprietarioNome(eq.proprietarioNome || 'AltGruas')
     setModalNovoOpen(true)
   }
 
@@ -172,6 +204,9 @@ export default function Equipamentos() {
     setConstrutoraNovaObraId('')
     setClienteNovaObra('')
     setEnderecoNovaObra('')
+    setNovoProprietarioTipo('altgruas')
+    setNovoProprietarioClienteId('')
+    setNovoProprietarioNome('AltGruas')
     setModalNovoOpen(true)
   }
 
@@ -407,6 +442,13 @@ export default function Equipamentos() {
           obraId: finalObraId || '',
           responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
           horasUso: Number(novoHorimetro) || 0,
+          proprietarioTipo: novoProprietarioTipo,
+          proprietarioClienteId:
+            novoProprietarioTipo === 'altgruas'
+              ? undefined
+              : novoProprietarioClienteId || undefined,
+          proprietarioNome:
+            novoProprietarioTipo === 'altgruas' ? 'AltGruas' : novoProprietarioNome || 'AltGruas',
         }
 
         await atualizarEquipamento(equipamentoEmEdicao.id, atualizadoPayload)
@@ -429,6 +471,13 @@ export default function Equipamentos() {
           obraId: finalObraId || '',
           responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
           horasUso: Number(novoHorimetro) || 0,
+          proprietarioTipo: novoProprietarioTipo,
+          proprietarioClienteId:
+            novoProprietarioTipo === 'altgruas'
+              ? undefined
+              : novoProprietarioClienteId || undefined,
+          proprietarioNome:
+            novoProprietarioTipo === 'altgruas' ? 'AltGruas' : novoProprietarioNome || 'AltGruas',
         }
 
         await atualizarEquipamento(equipamentoCompletandoCadastro.id, atualizadoPayload)
@@ -472,6 +521,13 @@ export default function Equipamentos() {
           obraId: finalObraId || '',
           responsavelTecnico: novoResponsavel.trim() || responsavelPadrao || 'AltGruas Gestão',
           horasUso: Number(novoHorimetro) || 0,
+          proprietarioTipo: novoProprietarioTipo,
+          proprietarioClienteId:
+            novoProprietarioTipo === 'altgruas'
+              ? undefined
+              : novoProprietarioClienteId || undefined,
+          proprietarioNome:
+            novoProprietarioTipo === 'altgruas' ? 'AltGruas' : novoProprietarioNome || 'AltGruas',
         })
 
         toast.success('Equipamento cadastrado com sucesso!', {
@@ -494,6 +550,9 @@ export default function Equipamentos() {
       setConstrutoraNovaObraId('')
       setClienteNovaObra('')
       setEnderecoNovaObra('')
+      setNovoProprietarioTipo('altgruas')
+      setNovoProprietarioClienteId('')
+      setNovoProprietarioNome('AltGruas')
     } catch (err: any) {
       toast.error(err?.message || 'Erro ao salvar equipamento')
     } finally {
@@ -1265,6 +1324,91 @@ export default function Equipamentos() {
                   className="mt-1 text-xs"
                 />
               </div>
+            </div>
+
+            {/* Proprietário do Equipamento (AltGruas / Construtora / Locadora) */}
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+              <div>
+                <Label className="text-xs font-semibold text-slate-800">
+                  Proprietário do Equipamento *
+                </Label>
+                <p className="text-[11px] text-slate-500">
+                  Define a propriedade da máquina: AltGruas (próprio), Construtora ou Locadora
+                  parceira
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-[11px] font-semibold text-slate-700">
+                    Tipo de Proprietário
+                  </Label>
+                  <Select
+                    value={novoProprietarioTipo}
+                    onValueChange={(v: TipoProprietarioEquipamento) => {
+                      setNovoProprietarioTipo(v)
+                      if (v === 'altgruas') {
+                        setNovoProprietarioClienteId('')
+                        setNovoProprietarioNome('AltGruas')
+                      } else {
+                        // Reseta ou pré-seleciona
+                        setNovoProprietarioClienteId('')
+                        setNovoProprietarioNome('')
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="mt-1 text-xs bg-white">
+                      <SelectValue placeholder="Selecione o tipo..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="altgruas">AltGruas (Frota Própria)</SelectItem>
+                      <SelectItem value="construtora">Construtora</SelectItem>
+                      <SelectItem value="locadora">Locadora</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {novoProprietarioTipo !== 'altgruas' && (
+                  <div>
+                    <Label className="text-[11px] font-semibold text-slate-700">
+                      Empresa Proprietária (
+                      {novoProprietarioTipo === 'locadora' ? 'Locadora' : 'Construtora'}) *
+                    </Label>
+                    <select
+                      value={novoProprietarioClienteId}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        setNovoProprietarioClienteId(val)
+                        const c = listaClientesUnificada.find((item) => item.id === val)
+                        if (c) {
+                          setNovoProprietarioNome(c.nomeFantasia || c.razaoSocial)
+                        } else {
+                          setNovoProprietarioNome('')
+                        }
+                      }}
+                      className="mt-1 w-full h-9 rounded-md border border-slate-300 bg-white px-3 py-1 text-xs shadow-xs focus:border-[#0F4C5C] focus:ring-1 focus:ring-[#0F4C5C] focus:outline-none"
+                    >
+                      <option value="">
+                        Selecione{' '}
+                        {novoProprietarioTipo === 'locadora' ? 'a locadora...' : 'a construtora...'}
+                      </option>
+                      {listaClientesUnificada
+                        .filter((c) => c.tipo === novoProprietarioTipo)
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.nomeFantasia || c.razaoSocial} {c.cnpj ? `(${c.cnpj})` : ''}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              {novoProprietarioTipo !== 'altgruas' && novoProprietarioNome && (
+                <div className="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-200">
+                  <strong>Proprietário Selecionado:</strong> {novoProprietarioNome}
+                </div>
+              )}
             </div>
 
             {/* Obra Atual com opção de criar rápida */}

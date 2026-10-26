@@ -99,6 +99,9 @@ export interface EquipamentoSimples {
   fabricante: string
   modelo: string
   status?: string
+  proprietarioTipo?: string
+  proprietarioClienteId?: string | null
+  proprietarioNome?: string
 }
 
 export interface ClienteSimples {
@@ -119,7 +122,9 @@ export const carregarEquipamentosSimples = async (): Promise<EquipamentoSimples[
     const client = supabase as any
     const { data, error } = await client
       .from('equipamentos')
-      .select('id, numero_serie, fabricante, modelo, status')
+      .select(
+        'id, numero_serie, fabricante, modelo, status, proprietario_tipo, proprietario_cliente_id, proprietario_nome',
+      )
       .order('fabricante', { ascending: true })
     if (error) {
       console.error('Erro ao carregar equipamentos:', error.message)
@@ -131,6 +136,9 @@ export const carregarEquipamentosSimples = async (): Promise<EquipamentoSimples[
       fabricante: e.fabricante || '',
       modelo: e.modelo || '',
       status: e.status,
+      proprietarioTipo: e.proprietario_tipo || 'altgruas',
+      proprietarioClienteId: e.proprietario_cliente_id || null,
+      proprietarioNome: e.proprietario_nome || 'AltGruas',
     }))
   } catch (err) {
     console.error('Falha ao carregar equipamentos:', err)

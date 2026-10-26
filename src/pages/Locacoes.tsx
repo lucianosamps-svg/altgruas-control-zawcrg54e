@@ -84,8 +84,11 @@ export default function Locacoes() {
     carregar()
   }, [])
 
+  const getEquipamento = (id: string) => {
+    return equipamentos.find((e) => e.id === id)
+  }
   const nomeEquipamento = (id: string) => {
-    const eq = equipamentos.find((e) => e.id === id)
+    const eq = getEquipamento(id)
     return eq ? `${eq.fabricante} ${eq.modelo} · ${eq.numeroSerie}` : 'Equipamento'
   }
   const nomeLocatario = (id: string) => {
@@ -206,6 +209,9 @@ export default function Locacoes() {
                       {equipamentos.map((e) => (
                         <SelectItem key={e.id} value={e.id}>
                           {e.fabricante} {e.modelo} · {e.numeroSerie}
+                          {e.proprietarioTipo && e.proprietarioTipo !== 'altgruas'
+                            ? ` (${e.proprietarioNome || e.proprietarioTipo})`
+                            : ''}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -378,13 +384,46 @@ export default function Locacoes() {
                         <span className="font-semibold text-[#0F4C5C]">
                           {nomeEquipamento(l.equipamentoId)}
                         </span>
+                        {(() => {
+                          const eq = getEquipamento(l.equipamentoId)
+                          if (!eq) return null
+                          if (eq.proprietarioTipo === 'locadora') {
+                            return (
+                              <Badge
+                                variant="outline"
+                                className="text-purple-700 border-purple-200 bg-purple-50 text-[11px]"
+                              >
+                                Locadora: {eq.proprietarioNome || 'Parceira'}
+                              </Badge>
+                            )
+                          }
+                          if (eq.proprietarioTipo === 'construtora') {
+                            return (
+                              <Badge
+                                variant="outline"
+                                className="text-blue-700 border-blue-200 bg-blue-50 text-[11px]"
+                              >
+                                Construtora: {eq.proprietarioNome}
+                              </Badge>
+                            )
+                          }
+                          return (
+                            <Badge
+                              variant="outline"
+                              className="text-slate-600 border-slate-200 bg-slate-50 text-[11px]"
+                            >
+                              AltGruas Frota
+                            </Badge>
+                          )
+                        })()}
                         <Badge className={corStatus(l.status)}>
                           {STATUS_LOCACAO_LABEL[l.status]}
                         </Badge>
                       </div>
                       <div className="text-sm text-slate-600">
+                        <span className="font-medium text-slate-700">Locatária:</span>{' '}
                         {nomeLocatario(l.clienteLocatarioId)}
-                        {nomeObra(l.obraId) ? ` · ${nomeObra(l.obraId)}` : ''}
+                        {nomeObra(l.obraId) ? ` · Obra: ${nomeObra(l.obraId)}` : ''}
                       </div>
                       <div className="text-xs text-slate-400">
                         {l.dataInicio}
