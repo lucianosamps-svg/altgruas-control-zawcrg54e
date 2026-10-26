@@ -1,13 +1,11 @@
 // Service Worker para o PWA AltGruas Control
-// Fornece pre-cache dos assets da aplicação, navegação resiliente e cache seguro
+// Fornece pre-cache dos assets estáticos da aplicação, navegação resiliente e cache seguro
+// Versão do cache vinculada à release
+const CACHE_NAME = 'altgruas-v104-cache'
 
-const CACHE_NAME = 'altgruas-v36-path-invalidation'
-
-// Assets críticos pre-cacheados na instalação
+// Assets críticos pré-cacheados na instalação (apenas ícones e manifest imutáveis)
+// NOTA: NÃO pre-cacheamos index.html nem version.json para impedir que o navegador fique preso em versão defasada
 const PRECACHE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
   '/manifest.webmanifest?v=36',
   '/icones-v36/icon-192.png',
   '/icones-v36/icon-512.png',
@@ -22,18 +20,11 @@ const PRECACHE_ASSETS = [
 // Instalação do Service Worker
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => {
-        return cache.addAll(PRECACHE_ASSETS).catch((err) => {
-          console.warn('[SW] Falha parcial no precache:', err)
-        })
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(PRECACHE_ASSETS).catch((err) => {
+        console.warn('[SW] Falha parcial no precache de ícones:', err)
       })
-      .then(() => {
-        // Notifica clientes que a nova versão foi instalada
-        // Não chamamos skipWaiting() aqui para permitir que o usuário veja o CTA
-        // e decida recarregar quando for conveniente (skipWaiting será acionado via mensagem)
-      }),
+    }),
   )
 })
 
@@ -46,22 +37,23 @@ self.addEventListener('activate', (event) => {
         return Promise.all(
           cacheNames.map((name) => {
             if (name !== CACHE_NAME) {
-              console.log('[SW] Removendo cache antigo:', name)
+              console.log('[SW] Removendo cache legado:', name)
               return caches.delete(name)
             }
           }),
         )
       })
       .then(() => {
-        // Assume controle de todos os clientes abertos imediatamente
+        // Assume controle imediato de todos os clientes abertos
         return self.clients.claim()
       }),
   )
 })
 
-// Permite acionar skipWaiting via mensagem do app cliente
+// Permite acionar skipWaiting via mensagem do app cliente ou aplicar atualização
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  if (event.data && (event.data.type === 'SKIP_WAITING' || event.data === 'skipWaiting')) {
+    console.log('[SW] Mensagem SKIP_WAITING recebida, ativando imediatamente.')
     self.skipWaiting()
   }
 })
@@ -87,7 +79,6 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/api/')
 
   if (isApiRequest) {
-    // Pass-through direto para a rede
     return
   }
 
@@ -96,12 +87,27 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 4. Navegações de página (SPA - rotas como /equipamentos, /obras, /alertas, etc.)
-  // Estratégia: Network-First com fallback para /index.html (para a SPA rotear no cliente)
+  // 4. CRÍTICO: version.json SEMPRE passa direto para a rede (NO-CACHE)
+  // Nunca deve ser servido pelo cache do SW para que a detecção de versão seja fidedigna
+  if (url.pathname === '/version.json' || url.pathname.endsWith('/version.json')) {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' }).catch(() => {
+        return new Response(JSON.stringify({ version: '0.0.104' }), {
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }),
+    )
+    return
+  }
+
+  // 5. Navegações de página (SPA - rotas como /login, /equipamentos, /obras, /alertas, etc.)
+  // Estratégia: Network-First ESTRITO. Busca sempre a rede para obter o index.html mais recente
+  // que aponta para os novos hashes de bundle JS gerados pelo build.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((networkResponse) => {
+          // Se obteve com sucesso, armazena apenas como fallback offline
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone()
             caches.open(CACHE_NAME).then((cache) => {
@@ -111,7 +117,7 @@ self.addEventListener('fetch', (event) => {
           return networkResponse
         })
         .catch(async () => {
-          // Se estiver offline ou a rede falhar, serve a página do cache
+          // Falha na rede (offline) -> recorre ao cache local ou página amigável offline
           const cachedNavigate = await caches.match(request)
           if (cachedNavigate) return cachedNavigate
 
@@ -127,18 +133,18 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 5. Assets estáticos versionados (JS / CSS do Vite com hash / fontes / ícones)
-  // Estratégia: Stale-While-Revalidate para CSS/JS e Cache-First para imagens estáticas
+  // 6. Assets estáticos com hash gerados pelo Vite (/assets/*) ou imagens
+  // Para bundles imutáveis de build (/assets/*), Cache-First é seguro porque os nomes mudam a cada build.
+  // Para demais assets, Network-First com fallback para cache.
+  const isHashedAsset = url.pathname.includes('/assets/')
   const isStaticImage =
     url.pathname.endsWith('.svg') ||
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.jpg') ||
     url.pathname.endsWith('.ico') ||
-    url.pathname.endsWith('.webp') ||
-    url.pathname.includes('/assets/')
+    url.pathname.endsWith('.webp')
 
-  if (isStaticImage) {
-    // Cache-first com fallback para rede e gravação no cache
+  if (isHashedAsset || isStaticImage) {
     event.respondWith(
       caches.match(request).then((cachedResponse) => {
         if (cachedResponse) {
@@ -158,23 +164,18 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 6. Demais requisições de assets (JS, CSS, manifests, etc.)
-  // Stale-While-Revalidate: retorna rápido do cache se existir, e atualiza em segundo plano
+  // 7. Demais requisições (scripts sem hash, styles, fonts): Network-First
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const fetchPromise = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone()
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone)
-            })
-          }
-          return networkResponse
-        })
-        .catch(() => cachedResponse)
-
-      return cachedResponse || fetchPromise
-    }),
+    fetch(request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone()
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(request, responseClone)
+          })
+        }
+        return networkResponse
+      })
+      .catch(() => caches.match(request)),
   )
 })

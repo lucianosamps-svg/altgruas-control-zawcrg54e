@@ -1,5 +1,5 @@
 {
-  "version": "0.0.101",
-  "buildTime": "2026-10-24T12:00:00.000Z",
-  "changelog": "Fluxo de importação e leitura automática de relatórios de OS do Auvo em PDF para o histórico do equipamento"
+  "version": "0.0.104",
+  "buildTime": "2026-10-24T14:30:00.000Z",
+  "changelog": "Correção de loop de atualização e resiliência de cache PWA/Service Worker no AltGruas Control"
 }

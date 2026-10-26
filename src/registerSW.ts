@@ -1,4 +1,4 @@
-// Registro do Service Worker e gerenciamento de ciclo de vida do PWA
+// Registro do Service Worker e gerenciamento de ciclo de vida do PWA AltGruas Control
 
 export interface RegisterPWAOptions {
   onNeedRefresh?: () => void
@@ -15,12 +15,13 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
 
   // Registrar ao carregar a janela para não atrasar métricas de LCP/FCP
   window.addEventListener('load', () => {
-    const swUrl = '/sw.js?v=36'
+    // Incrementa versão da URL do SW para garantir detecção pelo navegador
+    const swUrl = '/sw.js?v=104'
 
     navigator.serviceWorker
       .register(swUrl)
       .then((registration) => {
-        console.log('[PWA] Service Worker registrado com sucesso. Escopo:', registration.scope)
+        console.log('[PWA] Service Worker registrado. Escopo:', registration.scope)
 
         // Se já houver um worker esperando ativação, avisa imediatamente
         if (registration.waiting && navigator.serviceWorker.controller) {
@@ -31,7 +32,7 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
           }
         }
 
-        // Verificar atualizações com mais frequência (a cada 15 min e ao focar a aba)
+        // Verificar atualizações do SW periodicamente (a cada 15 min e ao focar a aba)
         const checkUpdate = () => {
           registration.update().catch((err) => console.debug('[PWA] Checagem de update:', err))
         }
@@ -48,13 +49,13 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
             if (installingWorker.state === 'installed') {
               if (navigator.serviceWorker.controller) {
                 // Nova versão pronta para substituir a atual
-                console.log('[PWA] Nova versão disponível!')
+                console.log('[PWA] Nova versão instalada e aguardando ativação.')
                 notifyUpdateAvailable({ worker: installingWorker, reason: 'sw' })
                 if (options.onNeedRefresh) {
                   options.onNeedRefresh()
                 }
               } else {
-                // Conteúdo em cache para uso offline
+                // Conteúdo em cache para uso offline pela primeira vez
                 console.log('[PWA] Conteúdo disponível offline pela primeira vez.')
                 if (options.onOfflineReady) {
                   options.onOfflineReady()
@@ -68,11 +69,12 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
         console.warn('[PWA] Falha ao registrar Service Worker:', error)
       })
 
-    // Escuta mudanças de controlador
+    // Escuta mudanças de controlador (quando novo SW ativa com skipWaiting)
     let refreshing = false
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!refreshing) {
         refreshing = true
+        console.log('[PWA] Controller mudou: nova versão assumiu o controle.')
       }
     })
   })

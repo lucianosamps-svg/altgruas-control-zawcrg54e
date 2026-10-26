@@ -190,6 +190,9 @@ export type Database = {
           endereco: string | null
           id: string
           nome_fantasia: string | null
+          portal_brand_cor: string | null
+          portal_brand_logo_url: string | null
+          portal_brand_nome: string | null
           razao_social: string
           representante_legal: string | null
           status_comercial: string
@@ -206,6 +209,9 @@ export type Database = {
           endereco?: string | null
           id?: string
           nome_fantasia?: string | null
+          portal_brand_cor?: string | null
+          portal_brand_logo_url?: string | null
+          portal_brand_nome?: string | null
           razao_social: string
           representante_legal?: string | null
           status_comercial?: string
@@ -222,6 +228,9 @@ export type Database = {
           endereco?: string | null
           id?: string
           nome_fantasia?: string | null
+          portal_brand_cor?: string | null
+          portal_brand_logo_url?: string | null
+          portal_brand_nome?: string | null
           razao_social?: string
           representante_legal?: string | null
           status_comercial?: string
@@ -792,6 +801,73 @@ export type Database = {
             columns: ['evento_id']
             isOneToOne: false
             referencedRelation: 'eventos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      locacoes: {
+        Row: {
+          cliente_locatario_id: string
+          created_at: string
+          data_fim_prevista: string | null
+          data_fim_real: string | null
+          data_inicio: string
+          equipamento_id: string
+          id: string
+          obra_id: string | null
+          observacoes: string | null
+          responsavel_tecnico: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          cliente_locatario_id: string
+          created_at?: string
+          data_fim_prevista?: string | null
+          data_fim_real?: string | null
+          data_inicio?: string
+          equipamento_id: string
+          id?: string
+          obra_id?: string | null
+          observacoes?: string | null
+          responsavel_tecnico?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          cliente_locatario_id?: string
+          created_at?: string
+          data_fim_prevista?: string | null
+          data_fim_real?: string | null
+          data_inicio?: string
+          equipamento_id?: string
+          id?: string
+          obra_id?: string | null
+          observacoes?: string | null
+          responsavel_tecnico?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'locacoes_cliente_locatario_id_fkey'
+            columns: ['cliente_locatario_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'locacoes_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamentos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'locacoes_obra_id_fkey'
+            columns: ['obra_id']
+            isOneToOne: false
+            referencedRelation: 'obras'
             referencedColumns: ['id']
           },
         ]

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import {
   subscribeAppUpdate,
   aplicarAtualizacao,
+  markVersionDismissed,
   type AppUpdateState,
 } from '@/services/appUpdateService'
 import { APP_VERSION } from '@/config/version'
@@ -13,6 +14,7 @@ import { APP_VERSION } from '@/config/version'
  * - Funciona em TODAS as rotas, autenticado ou não (inclusive /login, /termos, /solicitar-acesso, /portal)
  * - Visual com as cores oficiais AltGruas (#002B49 e #EA6A1E), discreto mas de destaque imediato
  * - Permite atualização em 1 clique com limpeza de cache e recarregamento seguro
+ * - Protegido contra loop de repetição após o reload
  */
 export function BannerAtualizacaoApp() {
   const [updateState, setUpdateState] = useState<AppUpdateState | null>(null)
@@ -23,7 +25,6 @@ export function BannerAtualizacaoApp() {
     const unsubscribe = subscribeAppUpdate((state) => {
       if (state.hasUpdate) {
         setUpdateState(state)
-        // Se surgiu nova atualização, reseta dispensa para não ocultar novidades
         setDispensado(false)
       }
     })
@@ -37,7 +38,15 @@ export function BannerAtualizacaoApp() {
     return null
   }
 
+  const handleDispensar = () => {
+    setDispensado(true)
+    if (updateState?.latestVersion) {
+      markVersionDismissed(updateState.latestVersion)
+    }
+  }
+
   const handleAtualizar = async () => {
+    if (atualizando) return
     setAtualizando(true)
     await aplicarAtualizacao()
   }
@@ -70,7 +79,7 @@ export function BannerAtualizacaoApp() {
             </div>
           </div>
           <button
-            onClick={() => setDispensado(true)}
+            onClick={handleDispensar}
             aria-label="Lembrar mais tarde"
             title="Lembrar mais tarde"
             className="text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0"
@@ -86,7 +95,8 @@ export function BannerAtualizacaoApp() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setDispensado(true)}
+              onClick={handleDispensar}
+              disabled={atualizando}
               className="text-xs text-white/80 hover:text-white hover:bg-white/10 h-8 px-2.5"
             >
               Depois
