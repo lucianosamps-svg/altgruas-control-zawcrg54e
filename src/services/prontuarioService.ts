@@ -725,10 +725,6 @@ export async function salvarEvento(evento: Evento): Promise<Evento> {
     pops_associados: popsPayload ? JSON.stringify(popsPayload) : '[]',
     pops_versoes: popsPayload ? JSON.stringify(popsPayload) : '[]',
     tipo_registro_nero: evento.tipoRegistroNeRo || null,
-    elaboradoPor: evento.elaboradoPor || null,
-    revisadoPor: evento.revisadoPor || null,
-    validadoPor: evento.validadoPor || null,
-    aprovadoPor: evento.aprovadoPor || null,
     elaborado_por: evento.elaboradoPor || null,
     revisado_por: evento.revisadoPor || null,
     validado_por: evento.validadoPor || null,
@@ -747,6 +743,7 @@ export async function salvarEvento(evento: Evento): Promise<Evento> {
   const { error: evError } = await client.from('eventos').upsert(payload)
   if (evError) {
     console.error('Erro ao salvar evento:', evError)
+    throw new Error(evError.message || 'Erro ao persistir evento no banco de dados')
   }
 
   // Salvar fotos vinculadas se houver
@@ -757,10 +754,10 @@ export async function salvarEvento(evento: Evento): Promise<Evento> {
         evento_id: evento.id,
         arquivo_url: foto.url,
         legenda: foto.legenda || null,
-        data_hora: new Date().toISOString(),
-        latitude: foto.latitude,
-        longitude: foto.longitude,
-        local: foto.local,
+        data_hora: foto.dataHora || new Date().toISOString(),
+        latitude: typeof foto.latitude === 'number' ? foto.latitude : -23.55052,
+        longitude: typeof foto.longitude === 'number' ? foto.longitude : -46.633308,
+        local: foto.local || 'Registro de Campo',
       }
       const { error: ftError } = await client.from('fotos').upsert(fotoPayload)
       if (ftError) {
@@ -817,6 +814,7 @@ export async function salvarDocumento(doc: Documento): Promise<Documento> {
   const { error } = await client.from('documentos').upsert(payload)
   if (error) {
     console.error('Erro ao salvar documento:', error)
+    throw new Error(error.message || 'Erro ao persistir documento no banco de dados')
   }
   return doc
 }

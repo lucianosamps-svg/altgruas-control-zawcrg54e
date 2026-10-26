@@ -17,6 +17,8 @@ import {
   AuvoExtracaoDados,
 } from '@/services/auvoParserService'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
+import { extrairFotosDePdf, FotoExtraidaPdf } from '@/services/auvoImageExtractor'
+import { supabase } from '@/lib/supabase/client'
 import {
   Dialog,
   DialogContent,
@@ -47,12 +49,16 @@ export interface AuvoImportModalProps {
 }
 
 export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportModalProps) {
-  const { adicionarEvento, adicionarDocumento } = useApp()
+  const { adicionarEvento, adicionarDocumento, recarregarEventos } = useApp()
 
   const [arquivo, setArquivo] = useState<File | null>(null)
   const [extraindo, setExtraindo] = useState(false)
   const [salvando, setSalvando] = useState(false)
   const [erroExtracao, setErroExtracao] = useState<string | null>(null)
+
+  // Fotos extraídas do PDF
+  const [fotosExtraidas, setFotosExtraidas] = useState<FotoExtraidaPdf[]>([])
+  const [fotosSelecionadasIds, setFotosSelecionadasIds] = useState<string[]>([])
 
   // Formulário de conferência
   const [dadosExtracao, setDadosExtracao] = useState<AuvoExtracaoDados | null>(null)
@@ -83,6 +89,8 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
     setExtraindo(false)
     setSalvando(false)
     setErroExtracao(null)
+    setFotosExtraidas([])
+    setFotosSelecionadasIds([])
     setDadosExtracao(null)
     setNumeroOS('')
     setCliente('')
@@ -132,6 +140,17 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
 
       const dados = parseRelatorioAuvo(texto)
       setDadosExtracao(dados)
+
+      // Extração de fotos embutidas do PDF
+      try {
+        const fotos = await extrairFotosDePdf(file)
+        setFotosExtraidas(fotos)
+        setFotosSelecionadasIds(fotos.map((f) => f.id))
+      } catch (fotoErr) {
+        console.warn('Aviso na extração de fotos do PDF:', fotoErr)
+        setFotosExtraidas([])
+        setFotosSelecionadasIds([])
+      }
 
       setNumeroOS(dados.numeroOS || '')
       setCliente(dados.cliente || '')
@@ -222,6 +241,22 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
       return
     }
 
+    // Validação preventiva de sessão ativa no Supabase
+    try {
+      const { data: sessionData, error: sessionErr } = await supabase.auth.getSession()
+      if (sessionErr || !sessionData?.session) {
+        toast.error(
+          'Sua sessão de acesso expirou. Faça login novamente para salvar a importação.',
+          {
+            duration: 6000,
+          },
+        )
+        return
+      }
+    } catch {
+      // continua se offline ou erro de checagem
+    }
+
     setSalvando(true)
 
     try {
@@ -232,6 +267,48 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
         urlDocumento = uploadRes.url
       } catch (upErr) {
         console.warn('Aviso no upload do PDF para storage:', upErr)
+      }
+
+      // 1.1 Upload das fotos extraídas selecionadas para o Supabase Storage
+      const fotosParaSalvarNoEvento: {
+        id: string
+        url: string
+        legenda?: string
+        dataHora: string
+        latitude: number
+        longitude: number
+        local: string
+      }[] = []
+
+      const fotosAEnviar = fotosExtraidas.filter((f) => fotosSelecionadasIds.includes(f.id))
+
+      for (let i = 0; i < fotosAEnviar.length; i++) {
+        const f = fotosAEnviar[i]
+        const fotoFile = new File(
+          [f.blob],
+          `auvo_foto_${numeroOS || 'os'}_p${f.paginaOrigem}_${i + 1}.jpg`,
+          { type: 'image/jpeg' },
+        )
+
+        let fotoUrl = f.dataUrl
+        try {
+          const uploadFotoRes = await uploadArquivoSupabase(fotoFile, 'fotos')
+          if (uploadFotoRes.url) {
+            fotoUrl = uploadFotoRes.url
+          }
+        } catch (uploadFotoErr) {
+          console.warn(`Aviso no upload da foto ${i + 1} para storage:`, uploadFotoErr)
+        }
+
+        fotosParaSalvarNoEvento.push({
+          id: `foto-${Date.now()}-${i + 1}`,
+          url: fotoUrl,
+          legenda: f.legenda || `Foto OS Auvo ${numeroOS} (Pág. ${f.paginaOrigem})`,
+          dataHora: dataInicio || `${dataRegistro} 10:00:00`,
+          latitude: -23.55052,
+          longitude: -46.633308,
+          local: cliente || equipamento.modelo,
+        })
       }
 
       // 2. Concatenação dos blocos de texto extraídos/editados
@@ -281,7 +358,7 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
       const descricaoFinal = blocos.join('\n\n')
       const tituloFinal = `Relatório Auvo OS ${numeroOS || 'S/N'}`
 
-      // 3. Criação do evento no histórico do equipamento
+      // 3. Criação do evento no histórico do equipamento (COM as fotos vinculadas!)
       await adicionarEvento({
         equipamentoId: equipamento.id,
         tipo: tipoEvento,
@@ -294,6 +371,7 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
         problema: descricaoOcorrencia || undefined,
         solucao: servicosExecutados || undefined,
         providencias: recomendacaoTecnica || alertaTecnico || undefined,
+        fotos: fotosParaSalvarNoEvento.length > 0 ? fotosParaSalvarNoEvento : undefined,
       })
 
       // 4. Salvar como documento na ficha do equipamento
@@ -302,7 +380,7 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
         .toISOString()
         .split('T')[0]
 
-      adicionarDocumento({
+      await adicionarDocumento({
         equipamentoId: equipamento.id,
         tipo: 'laudo',
         nomeArquivo: arquivo.name.toLowerCase().endsWith('.pdf')
@@ -314,7 +392,14 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
         tamanho: `${(arquivo.size / (1024 * 1024)).toFixed(2)} MB`,
       })
 
-      toast.success('Relatório importado para o histórico!')
+      // Recarrega eventos do banco para garantir que todas as fotos e links estejam sincronizados
+      try {
+        await recarregarEventos()
+      } catch (recErr) {
+        console.warn('Aviso ao sincronizar eventos pós importação:', recErr)
+      }
+
+      toast.success('Relatório e fotos importados com sucesso para o histórico!')
       resetModal()
       onOpenChange(false)
     } catch (err: any) {
@@ -599,6 +684,88 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
                   />
                 </div>
               </div>
+
+              {/* SEÇÃO DE FOTOS EXTRAÍDAS DO PDF */}
+              {fotosExtraidas.length > 0 && (
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="font-extrabold text-[#0F4C5C] text-xs block">
+                        Fotos Extraídas do Relatório ({fotosExtraidas.length})
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        {fotosSelecionadasIds.length} foto(s) selecionada(s) para vincular ao evento
+                        e à galeria da máquina.
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setFotosSelecionadasIds(fotosExtraidas.map((f) => f.id))}
+                        className="text-[11px] h-7 px-2 text-[#0F4C5C] hover:bg-[#0F4C5C]/10"
+                      >
+                        Selecionar todas
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setFotosSelecionadasIds([])}
+                        className="text-[11px] h-7 px-2 text-slate-500 hover:bg-slate-200"
+                      >
+                        Desmarcar
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {fotosExtraidas.map((f, idx) => {
+                      const isSelected = fotosSelecionadasIds.includes(f.id)
+                      return (
+                        <div
+                          key={f.id}
+                          onClick={() => {
+                            setFotosSelecionadasIds((prev) =>
+                              prev.includes(f.id)
+                                ? prev.filter((id) => id !== f.id)
+                                : [...prev, f.id],
+                            )
+                          }}
+                          className={`relative rounded-xl overflow-hidden border-2 cursor-pointer transition-all bg-black group flex flex-col ${
+                            isSelected
+                              ? 'border-[#0F4C5C] ring-2 ring-[#0F4C5C]/30'
+                              : 'border-slate-300 opacity-60 hover:opacity-90'
+                          }`}
+                        >
+                          <div className="relative h-28 w-full">
+                            <img
+                              src={f.dataUrl}
+                              alt={`Foto ${idx + 1}`}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            />
+                            <div className="absolute top-1.5 left-1.5 bg-black/70 text-white rounded px-1.5 py-0.5 text-[9px] font-bold">
+                              Pág. {f.paginaOrigem}
+                            </div>
+                            <div className="absolute top-1.5 right-1.5">
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={() => {}} // controlado pelo onClick pai
+                                className="rounded text-[#0F4C5C] focus:ring-[#0F4C5C] w-4 h-4 cursor-pointer"
+                              />
+                            </div>
+                          </div>
+                          <div className="p-1.5 bg-white text-[10px] text-slate-700 truncate border-t border-slate-100">
+                            {f.largura}x{f.altura} • {(f.tamanhoBytes / 1024).toFixed(0)} KB
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* LINHA 3: DADOS TÉCNICOS IDENTIFICADOS NO RELATÓRIO */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-slate-50 border border-slate-200/80 rounded-xl">

@@ -84,6 +84,13 @@ export type Database = {
             foreignKeyName: 'agendamentos_equipamento_id_fkey'
             columns: ['equipamento_id']
             isOneToOne: false
+            referencedRelation: 'equipamento_publico_view'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'agendamentos_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
             referencedRelation: 'equipamentos'
             referencedColumns: ['id']
           },
@@ -386,6 +393,13 @@ export type Database = {
           validade?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: 'documentos_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamento_publico_view'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'documentos_equipamento_id_fkey'
             columns: ['equipamento_id']
@@ -735,6 +749,13 @@ export type Database = {
             foreignKeyName: 'eventos_equipamento_id_fkey'
             columns: ['equipamento_id']
             isOneToOne: false
+            referencedRelation: 'equipamento_publico_view'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'eventos_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
             referencedRelation: 'equipamentos'
             referencedColumns: ['id']
           },
@@ -854,6 +875,13 @@ export type Database = {
             columns: ['cliente_locatario_id']
             isOneToOne: false
             referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'locacoes_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamento_publico_view'
             referencedColumns: ['id']
           },
           {
@@ -1244,6 +1272,13 @@ export type Database = {
             foreignKeyName: 'relatorios_atendimento_equipamento_id_fkey'
             columns: ['equipamento_id']
             isOneToOne: false
+            referencedRelation: 'equipamento_publico_view'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'relatorios_atendimento_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
             referencedRelation: 'equipamentos'
             referencedColumns: ['id']
           },
@@ -1422,6 +1457,13 @@ export type Database = {
             columns: ['cliente_id']
             isOneToOne: false
             referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'solicitacoes_servico_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamento_publico_view'
             referencedColumns: ['id']
           },
           {
@@ -1640,7 +1682,33 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      equipamento_publico_view: {
+        Row: {
+          codigo: string | null
+          fabricante: string | null
+          id: string | null
+          manutencao_status: string | null
+          modelo: string | null
+          tipo: string | null
+        }
+        Insert: {
+          codigo?: string | null
+          fabricante?: string | null
+          id?: string | null
+          manutencao_status?: never
+          modelo?: string | null
+          tipo?: string | null
+        }
+        Update: {
+          codigo?: string | null
+          fabricante?: string | null
+          id?: string | null
+          manutencao_status?: never
+          modelo?: string | null
+          tipo?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_delete_user: { Args: { target_user_id: string }; Returns: Json }
@@ -1649,6 +1717,15 @@ export type Database = {
           p_cliente_base: boolean
           p_cliente_nero: boolean
           p_status_comercial: string
+        }
+        Returns: string
+      }
+      calcular_status_manutencao_equipamento: {
+        Args: {
+          p_data_aquisicao: string
+          p_equipamento_id: string
+          p_horas_uso: number
+          p_status: string
         }
         Returns: string
       }

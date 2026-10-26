@@ -150,7 +150,7 @@ interface AppContextType {
       local: string
     }[],
   ) => Promise<Evento>
-  adicionarDocumento: (doc: Omit<Documento, 'id'>) => Documento
+  adicionarDocumento: (doc: Omit<Documento, 'id'>) => Promise<Documento>
   removerDocumento: (id: string) => void
   resolverAlerta: (alertaId: string) => void
   atualizarAlertaConfig: (cfg: Partial<AlertaConfig>) => void
@@ -816,17 +816,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [])
 
-  const adicionarDocumento = useCallback((docData: Omit<Documento, 'id'>): Documento => {
-    const id =
-      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `doc-${Date.now()}`
-    const novo: Documento = {
-      ...docData,
-      id,
-    }
-    setDocumentos((prev) => [novo, ...prev])
-    salvarDocumento(novo).catch((err) => console.error('Erro ao persistir documento:', err))
-    return novo
-  }, [])
+  const adicionarDocumento = useCallback(
+    async (docData: Omit<Documento, 'id'>): Promise<Documento> => {
+      const id =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `doc-${Date.now()}`
+      const novo: Documento = {
+        ...docData,
+        id,
+      }
+      setDocumentos((prev) => [novo, ...prev])
+      try {
+        await salvarDocumento(novo)
+      } catch (err) {
+        console.error('Erro ao persistir documento no Supabase:', err)
+        throw err
+      }
+      return novo
+    },
+    [],
+  )
 
   const removerDocumento = useCallback((id: string) => {
     setDocumentos((prev) => prev.filter((d) => d.id !== id))
