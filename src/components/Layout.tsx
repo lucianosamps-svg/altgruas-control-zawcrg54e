@@ -42,7 +42,6 @@ import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import { ModalAlterarSenha } from '@/components/ModalAlterarSenha'
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { toast } from 'sonner'
-import { KeyRound } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
