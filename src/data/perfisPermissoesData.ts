@@ -32,6 +32,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Documentos e Contratos',
       'Equipamentos',
       'Locações',
+      'Marca no Portal',
       'Obras',
       'Clientes',
       'Alertas',

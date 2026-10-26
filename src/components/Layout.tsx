@@ -19,6 +19,7 @@ import {
   Users,
   Layers,
   KeyRound,
+  Palette,
   Wifi,
   WifiOff,
   ClipboardList,
@@ -175,6 +176,18 @@ export default function Layout({ children }: LayoutProps) {
       nomeMatriz: 'Locações',
       path: isConstrutora ? '/portal/locacoes' : '/locacoes',
       icon: KeyRound,
+    },
+    {
+      label: 'Relatório de Locações',
+      nomeMatriz: 'Locações',
+      path: '/locacoes/relatorio',
+      icon: FileText,
+    },
+    {
+      label: 'Marca no Portal',
+      nomeMatriz: 'Marca no Portal',
+      path: '/whitelabel',
+      icon: Palette,
     },
     {
       label: 'Clientes',

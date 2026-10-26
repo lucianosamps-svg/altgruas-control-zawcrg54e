@@ -22,6 +22,8 @@ import ObraDetalhe from '@/pages/ObraDetalhe'
 import Clientes from '@/pages/Clientes'
 import Locacoes from '@/pages/Locacoes'
 import PortalLocacoes from '@/pages/portal/PortalLocacoes'
+import WhitelabelConfig from '@/pages/WhitelabelConfig'
+import RelatorioLocacoes from '@/pages/RelatorioLocacoes'
 import Alertas from '@/pages/Alertas'
 import Relatorios from '@/pages/Relatorios'
 import Usuarios from '@/pages/Usuarios'
@@ -485,6 +487,22 @@ const App = () => (
                 <ConstrutoraPortalRoute modulo="Locações">
                   <PortalLocacoes />
                 </ConstrutoraPortalRoute>
+              }
+            />
+            <Route
+              path="/locacoes/relatorio"
+              element={
+                <InternoRoute modulo="Locações">
+                  <RelatorioLocacoes />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/whitelabel"
+              element={
+                <InternoRoute modulo="Marca no Portal">
+                  <WhitelabelConfig />
+                </InternoRoute>
               }
             />
             <Route
