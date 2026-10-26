@@ -18,6 +18,7 @@ import {
   RotateCcw,
   Users,
   Layers,
+  KeyRound,
   Wifi,
   WifiOff,
   ClipboardList,
@@ -171,6 +172,12 @@ export default function Layout({ children }: LayoutProps) {
       icon: Building2,
     },
     {
+      label: 'Locações',
+      nomeMatriz: 'Locações',
+      path: isConstrutora ? '/portal/locacoes' : '/locacoes',
+      icon: KeyRound,
+    },
+    {
       label: 'Clientes',
       nomeMatriz: 'Clientes',
       path: '/clientes',
@@ -242,6 +249,7 @@ export default function Layout({ children }: LayoutProps) {
     ) {
       return false
     }
+    // Locações: lado AltGruas usa /locacoes; lado cliente usa /portal/locacoes (path condicional já resolve)
 
     return (
       item.path === '#tutorial' || item.path === '/ajuda-faq' || canAcessarModulo(item.nomeMatriz)

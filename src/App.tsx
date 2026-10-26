@@ -20,6 +20,8 @@ import EquipamentoDetalhe from '@/pages/EquipamentoDetalhe'
 import Obras from '@/pages/Obras'
 import ObraDetalhe from '@/pages/ObraDetalhe'
 import Clientes from '@/pages/Clientes'
+import Locacoes from '@/pages/Locacoes'
+import PortalLocacoes from '@/pages/portal/PortalLocacoes'
 import Alertas from '@/pages/Alertas'
 import Relatorios from '@/pages/Relatorios'
 import Usuarios from '@/pages/Usuarios'
@@ -467,6 +469,22 @@ const App = () => (
                 <InternoRoute modulo="Clientes">
                   <Clientes />
                 </InternoRoute>
+              }
+            />
+            <Route
+              path="/locacoes"
+              element={
+                <InternoRoute modulo="Locações">
+                  <Locacoes />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/portal/locacoes"
+              element={
+                <ConstrutoraPortalRoute modulo="Locações">
+                  <PortalLocacoes />
+                </ConstrutoraPortalRoute>
               }
             />
             <Route
