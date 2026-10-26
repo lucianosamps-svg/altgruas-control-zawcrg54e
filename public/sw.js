@@ -1,7 +1,7 @@
 // Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets estáticos da aplicação, navegação resiliente e cache seguro
 // Versão do cache vinculada à release
-const CACHE_NAME = 'altgruas-v104-cache'
+const CACHE_NAME = 'altgruas-v111-cache'
 
 // Assets críticos pré-cacheados na instalação (apenas ícones e manifest imutáveis)
 // NOTA: NÃO pre-cacheamos index.html nem version.json para impedir que o navegador fique preso em versão defasada
@@ -92,7 +92,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/version.json' || url.pathname.endsWith('/version.json')) {
     event.respondWith(
       fetch(request, { cache: 'no-store' }).catch(() => {
-        return new Response(JSON.stringify({ version: '0.0.104' }), {
+        return new Response(JSON.stringify({ version: '0.0.111' }), {
           headers: { 'Content-Type': 'application/json' },
         })
       }),
@@ -134,8 +134,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 6. Assets estáticos com hash gerados pelo Vite (/assets/*) ou imagens
-  // Para bundles imutáveis de build (/assets/*), Cache-First é seguro porque os nomes mudam a cada build.
-  // Para demais assets, Network-First com fallback para cache.
+  // ATENÇÃO: Se um chunk foi substituído no servidor em uma nova release e o cliente tenta carregá-lo
+  // dinamicamente (ex: pdf.worker-*.mjs ou lazy routes), a estratégia Network-First com fallback para cache
+  // evita que o SW sirva 404 antigo do cache ou trave módulos dinâmicos não cacheados.
   const isHashedAsset = url.pathname.includes('/assets/')
   const isStaticImage =
     url.pathname.endsWith('.svg') ||
@@ -145,12 +146,11 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.webp')
 
   if (isHashedAsset || isStaticImage) {
+    // Para assets com hash e imagens: tenta a rede primeiro; se der erro (offline ou timeout), recorre ao cache.
+    // Isso garante que se houver deploy recente, o browser obtém o chunk novo imediatamente.
     event.respondWith(
-      caches.match(request).then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse
-        }
-        return fetch(request).then((networkResponse) => {
+      fetch(request)
+        .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone()
             caches.open(CACHE_NAME).then((cache) => {
@@ -159,7 +159,11 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse
         })
-      }),
+        .catch(async () => {
+          const cached = await caches.match(request)
+          if (cached) return cached
+          throw new Error('[SW] Asset não disponível offline: ' + request.url)
+        }),
     )
     return
   }

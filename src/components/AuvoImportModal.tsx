@@ -5,12 +5,9 @@ import {
   AlertTriangle,
   CheckCircle2,
   Loader2,
-  Calendar,
-  Building,
-  Wrench,
-  Hash,
   AlertCircle,
-  X,
+  RefreshCw,
+  RotateCcw,
 } from 'lucide-react'
 import { Equipamento } from '@/types/prontuario'
 import { useApp } from '@/context/AppContext'
@@ -108,15 +105,7 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
     setConfirmarDivergenciaSerie(false)
   }
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-      toast.error('Selecione um arquivo PDF válido do Auvo.')
-      return
-    }
-
+  const processarArquivoPdf = async (file: File) => {
     setArquivo(file)
     setErroExtracao(null)
     setExtraindo(true)
@@ -134,7 +123,7 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
 
       if (!ehAuvo || texto.trim().length < 50) {
         setErroExtracao(
-          'O arquivo enviado não foi reconhecido como um Relatório/OS do Auvo. Certifique-se de carregar o PDF original exportado pelo Auvo.',
+          'O arquivo enviado não foi reconhecido como um Relatório ou Ordem de Serviço do Auvo. Certifique-se de carregar o PDF original exportado pelo Auvo.',
         )
         setDadosExtracao(null)
         setExtraindo(false)
@@ -166,13 +155,49 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
       toast.success('Dados extraídos do relatório Auvo com sucesso!')
     } catch (err: any) {
       console.error('Erro ao processar PDF do Auvo:', err)
-      setErroExtracao(
-        err?.message ||
-          'Não foi possível extrair o texto deste PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
-      )
+      const rawMsg = String(err?.message || '')
+
+      let mensagemAmigavel =
+        'Não foi possível ler o PDF. Tente novamente; se persistir, recarregue a página.'
+
+      if (
+        rawMsg.includes('fake worker') ||
+        rawMsg.includes('dynamically imported module') ||
+        rawMsg.includes('Failed to fetch') ||
+        rawMsg.includes('leitor de PDF')
+      ) {
+        mensagemAmigavel =
+          'Ocorreu uma instabilidade ao inicializar o leitor de PDF no navegador. Clique em "Tentar novamente" abaixo; se persistir, recarregue a página (Ctrl+F5).'
+      } else if (rawMsg.includes('muito grande') || rawMsg.includes('limite')) {
+        mensagemAmigavel = rawMsg
+      } else if (rawMsg.includes('password') || rawMsg.includes('senha')) {
+        mensagemAmigavel = 'O PDF está protegido por senha. Remova a senha e envie novamente.'
+      } else if (rawMsg.includes('Invalid PDF') || rawMsg.includes('corrompido')) {
+        mensagemAmigavel = 'O arquivo PDF parece corrompido ou incompleto. Baixe novamente do Auvo.'
+      }
+
+      setErroExtracao(mensagemAmigavel)
       setDadosExtracao(null)
     } finally {
       setExtraindo(false)
+    }
+  }
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      toast.error('Selecione um arquivo PDF válido do Auvo.')
+      return
+    }
+
+    await processarArquivoPdf(file)
+  }
+
+  const handleTentarNovamente = async () => {
+    if (arquivo) {
+      await processarArquivoPdf(arquivo)
     }
   }
 
@@ -389,16 +414,45 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
             </div>
           )}
 
-          {/* ESTADO DE ERRO */}
+          {/* ESTADO DE ERRO COM AÇÃO DE RETRY */}
           {erroExtracao && (
             <Alert variant="destructive" className="border-rose-300 bg-rose-50 text-rose-900">
-              <AlertCircle className="w-4 h-4 text-rose-600" />
-              <AlertTitle className="text-xs font-bold text-rose-950">
-                Não foi possível reconhecer o relatório
-              </AlertTitle>
-              <AlertDescription className="text-xs text-rose-800 mt-1">
-                {erroExtracao}
-              </AlertDescription>
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <AlertTitle className="text-xs font-bold text-rose-950">
+                  Não foi possível ler o relatório
+                </AlertTitle>
+                <AlertDescription className="text-xs text-rose-800 mt-1 space-y-2">
+                  <p>{erroExtracao}</p>
+                  <div className="flex items-center gap-2 pt-1 flex-wrap">
+                    {arquivo && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={handleTentarNovamente}
+                        disabled={extraindo}
+                        className="h-7 text-[11px] bg-white hover:bg-rose-100 text-rose-950 border-rose-300 font-semibold flex items-center gap-1.5"
+                      >
+                        <RefreshCw className="w-3 h-3 text-rose-700" />
+                        Tentar novamente
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        window.location.reload()
+                      }}
+                      className="h-7 text-[11px] text-rose-900 hover:bg-rose-100/70 flex items-center gap-1.5"
+                    >
+                      <RotateCcw className="w-3 h-3 text-rose-700" />
+                      Recarregar página
+                    </Button>
+                  </div>
+                </AlertDescription>
+              </div>
             </Alert>
           )}
 

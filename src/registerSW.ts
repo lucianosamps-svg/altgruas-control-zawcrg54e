@@ -16,7 +16,7 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
   // Registrar ao carregar a janela para não atrasar métricas de LCP/FCP
   window.addEventListener('load', () => {
     // Incrementa versão da URL do SW para garantir detecção pelo navegador
-    const swUrl = '/sw.js?v=104'
+    const swUrl = '/sw.js?v=111'
 
     navigator.serviceWorker
       .register(swUrl)

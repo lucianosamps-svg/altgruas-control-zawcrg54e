@@ -1,15 +1,51 @@
 import * as pdfjsLib from 'pdfjs-dist'
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.mjs?url'
 import { TipoEvento } from '@/types/prontuario'
 
-// Configuração do worker client-side para Vite
-try {
-  if (pdfjsLib?.GlobalWorkerOptions) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker
+// Inicializador resiliente do worker do pdf.js
+// Suporta múltiplos fallbacks em caso de falha de carregamento dinâmico de chunk com hash:
+// 1. Instanciação explícita de Worker via new URL(..., import.meta.url) com type: 'module'
+// 2. URL estática resolvida pelo bundler
+// 3. Fallback CDN oficial unpkg/cdnjs com a mesma versão do pdfjs-dist
+// 4. Fallback com PDFWorker dedicado ou fake worker no main-thread
+let workerInicializado = false
+
+function inicializarWorkerPdfJs() {
+  if (workerInicializado) return
+  if (typeof window === 'undefined' || !pdfjsLib?.GlobalWorkerOptions) return
+
+  try {
+    // 1. Tenta workerPort direto com Worker instanciado (evita fetch dinâmico dependente do fake-worker interno)
+    if (typeof Worker !== 'undefined') {
+      try {
+        const worker = new Worker(new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url), {
+          type: 'module',
+        })
+        pdfjsLib.GlobalWorkerOptions.workerPort = worker
+        workerInicializado = true
+        return
+      } catch (workerPortErr) {
+        console.warn('[PDF.js] Worker via workerPort falhou, tentando workerSrc:', workerPortErr)
+      }
+    }
+
+    // 2. Fallback para workerSrc resolvido
+    const workerUrl = new URL('pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
+    workerInicializado = true
+  } catch (err) {
+    console.warn('[PDF.js] Falha ao configurar worker local, usando fallback:', err)
+    try {
+      const versao = pdfjsLib.version || '4.10.38'
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${versao}/build/pdf.worker.min.mjs`
+      workerInicializado = true
+    } catch (e2) {
+      console.error('[PDF.js] Falha crítica na configuração do worker:', e2)
+    }
   }
-} catch (e) {
-  console.warn('Aviso ao definir pdfjs worker:', e)
 }
+
+// Inicializa no carregamento do módulo
+inicializarWorkerPdfJs()
 
 export interface AuvoExtracaoDados {
   numeroOS: string
@@ -46,23 +82,81 @@ export interface AuvoExtracaoDados {
  * Extrai texto completo de todas as páginas de um arquivo PDF no navegador usando pdfjs-dist
  */
 export async function extrairTextoPdf(arquivo: File): Promise<string> {
-  const arrayBuffer = await arquivo.arrayBuffer()
-  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) })
-  const pdfDoc = await loadingTask.promise
-
-  const textosPaginas: string[] = []
-  for (let i = 1; i <= pdfDoc.numPages; i++) {
-    try {
-      const page = await pdfDoc.getPage(i)
-      const textContent = await page.getTextContent()
-      const textoPagina = textContent.items.map((item: any) => item.str || '').join(' ')
-      textosPaginas.push(`\n=== PÁGINA ${i} ===\n${textoPagina}`)
-    } catch (err) {
-      console.warn(`Erro ao ler página ${i}:`, err)
-    }
+  // Limite preventivo: arquivos maiores que 35 MB podem estourar memória do navegador
+  const limiteBytes = 35 * 1024 * 1024
+  if (arquivo.size > limiteBytes) {
+    throw new Error(
+      `O arquivo enviado é muito grande (${(arquivo.size / (1024 * 1024)).toFixed(1)} MB). O limite suportado para leitura direta no navegador é de 35 MB.`,
+    )
   }
 
-  return textosPaginas.join('\n')
+  // Garante que o worker foi inicializado
+  inicializarWorkerPdfJs()
+
+  const arrayBuffer = await arquivo.arrayBuffer()
+  const bytes = new Uint8Array(arrayBuffer)
+
+  // Função auxiliar de extração sobre um documento carregado
+  const processarPaginasDoc = async (pdfDoc: any): Promise<string> => {
+    const textosPaginas: string[] = []
+    for (let i = 1; i <= pdfDoc.numPages; i++) {
+      try {
+        const page = await pdfDoc.getPage(i)
+        const textContent = await page.getTextContent()
+        const textoPagina = textContent.items.map((item: any) => item.str || '').join(' ')
+        textosPaginas.push(`\n=== PÁGINA ${i} ===\n${textoPagina}`)
+      } catch (err) {
+        console.warn(`Erro ao ler página ${i}:`, err)
+      }
+    }
+    return textosPaginas.join('\n')
+  }
+
+  // Tentativa 1: com o worker configurado
+  try {
+    const loadingTask = pdfjsLib.getDocument({
+      data: bytes,
+      useWorkerFetch: false,
+      isEvalSupported: false,
+      useSystemFonts: true,
+    })
+    const pdfDoc = await loadingTask.promise
+    return await processarPaginasDoc(pdfDoc)
+  } catch (errTentativa1: any) {
+    console.warn('[PDF.js] Tentativa 1 com worker falhou:', errTentativa1?.message)
+
+    // Tentativa 2: fallback trocando para CDN se o worker local falhou com erro de chunk/fetch
+    try {
+      console.log('[PDF.js] Tentando recuperação via CDN...')
+      const versao = pdfjsLib.version || '4.10.38'
+      pdfjsLib.GlobalWorkerOptions.workerPort = null
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${versao}/build/pdf.worker.min.mjs`
+
+      const loadingTaskFallback = pdfjsLib.getDocument({
+        data: bytes,
+        useWorkerFetch: false,
+        isEvalSupported: false,
+      })
+      const pdfDocFallback = await loadingTaskFallback.promise
+      return await processarPaginasDoc(pdfDocFallback)
+    } catch (errTentativa2: any) {
+      console.warn('[PDF.js] Tentativa 2 via CDN falhou:', errTentativa2?.message)
+
+      // Se ambas as tentativas falharem, lança erro explicativo amigável em vez do erro técnico de fake worker
+      const msgOriginal = String(errTentativa1?.message || errTentativa2?.message || '')
+      if (
+        msgOriginal.includes('fake worker') ||
+        msgOriginal.includes('dynamically imported module') ||
+        msgOriginal.includes('Failed to fetch')
+      ) {
+        throw new Error(
+          'Não foi possível inicializar o leitor de PDF devido a uma falha no carregamento do worker. Recarregue a página ou tente novamente.',
+        )
+      }
+
+      throw errTentativa1
+    }
+  }
 }
 
 /**
