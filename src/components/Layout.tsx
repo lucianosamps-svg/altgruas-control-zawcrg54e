@@ -28,6 +28,7 @@ import {
   GraduationCap,
   FolderLock,
   UserCheck,
+  CalendarCheck,
 } from 'lucide-react'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { ModalTutorialOnboarding } from '@/components/ModalTutorialOnboarding'
@@ -170,6 +171,12 @@ export default function Layout({ children }: LayoutProps) {
       nomeMatriz: 'Obras',
       path: isConstrutora ? '/portal#obras' : '/obras',
       icon: Building2,
+    },
+    {
+      label: 'Atendimentos',
+      nomeMatriz: 'Atendimentos',
+      path: '/atendimentos',
+      icon: CalendarCheck,
     },
     {
       label: 'Locações',

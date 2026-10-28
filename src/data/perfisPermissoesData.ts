@@ -31,6 +31,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Solicitações',
       'Documentos e Contratos',
       'Equipamentos',
+      'Atendimentos',
       'Locações',
       'Marca no Portal',
       'Obras',
@@ -52,6 +53,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
+      'Atendimentos',
       'Meu Perfil Técnico',
       'Documentos e Contratos',
       'Equipamentos',
@@ -71,6 +73,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
+      'Atendimentos',
       'Meu Perfil Técnico',
       'Documentos e Contratos',
       'Equipamentos',
@@ -94,6 +97,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Solicitações',
       'Documentos & Contrato',
       'Equipamentos',
+      'Atendimentos',
       'Locações',
       'Obras',
       'Alertas',

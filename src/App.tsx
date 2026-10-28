@@ -21,6 +21,9 @@ import Obras from '@/pages/Obras'
 import ObraDetalhe from '@/pages/ObraDetalhe'
 import Clientes from '@/pages/Clientes'
 import Locacoes from '@/pages/Locacoes'
+import Atendimentos from '@/pages/Atendimentos'
+import AtendimentoDetalhe from '@/pages/AtendimentoDetalhe'
+import RelatorioAtendimento from '@/pages/RelatorioAtendimento'
 import PortalLocacoes from '@/pages/portal/PortalLocacoes'
 import WhitelabelConfig from '@/pages/WhitelabelConfig'
 import RelatorioLocacoes from '@/pages/RelatorioLocacoes'
@@ -478,6 +481,38 @@ const App = () => (
               element={
                 <InternoRoute modulo="Locações">
                   <Locacoes />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/atendimentos"
+              element={
+                <InternoRoute modulo="Atendimentos">
+                  <Atendimentos />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/atendimentos/:id"
+              element={
+                <InternoRoute modulo="Atendimentos">
+                  <AtendimentoDetalhe />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/atendimentos/:id/relatorio"
+              element={
+                <InternoRoute modulo="Atendimentos">
+                  <RelatorioAtendimento />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/minha-agenda"
+              element={
+                <InternoRoute modulo="Meus Atendimentos">
+                  <Atendimentos />
                 </InternoRoute>
               }
             />
