@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { carregarAgendamento, carregarRelatorio } from '@/services/atendimentoService'
+import { imprimirRelatorioAtendimento } from '@/services/relatorioAtendimentoPdfService'
 import type { Agendamento, RelatorioAtendimento } from '@/types/atendimento'
 import { formatarData, calcularDuracao } from '@/types/atendimento'
 import {
@@ -110,7 +111,11 @@ export default function RelatorioAtendimentoPage() {
             {rel.tipoServico} · {formatarData(rel.data)}
           </p>
         </div>
-        <Button onClick={() => window.print()} variant="outline" className="gap-2 shrink-0">
+        <Button
+          onClick={() => rel && imprimirRelatorioAtendimento(rel, ag)}
+          variant="outline"
+          className="gap-2 shrink-0"
+        >
           <Printer className="h-4 w-4" /> PDF
         </Button>
       </div>

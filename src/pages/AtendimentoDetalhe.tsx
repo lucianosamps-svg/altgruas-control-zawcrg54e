@@ -24,6 +24,7 @@ import {
   finalizarAtendimento,
 } from '@/services/atendimentoService'
 import { carregarEquipamentosSimples } from '@/services/locacoesService'
+import { escolherFotos, uploadFotoAtendimento } from '@/services/atendimentoFotosService'
 import {
   getChecklistTemplatePorTipo,
   instanciarChecklistInicial,
@@ -74,7 +75,7 @@ export default function AtendimentoDetalhe() {
   const [observacoes, setObservacoes] = useState('')
   const [responsavelObra, setResponsavelObra] = useState('')
   const [novaFotoLegenda, setNovaFotoLegenda] = useState('')
-  const [novaFotoUrl, setNovaFotoUrl] = useState('')
+  const [enviandoFoto, setEnviandoFoto] = useState(false)
   const [carregando, setCarregando] = useState(true)
   const [processando, setProcessando] = useState(false)
   const [tempoDecorrido, setTempoDecorrido] = useState('—')
@@ -212,24 +213,35 @@ export default function AtendimentoDetalhe() {
     }
   }
 
-  const adicionarFoto = () => {
-    if (!novaFotoUrl.trim()) {
-      toast.error('Cole o endereço da foto ou use o upload abaixo.')
-      return
+  const tirarFoto = async () => {
+    if (!ag) return
+    const arquivos = await escolherFotos(10)
+    if (arquivos.length === 0) return
+
+    setEnviandoFoto(true)
+    try {
+      const novas: EventoFoto[] = []
+      for (let i = 0; i < arquivos.length; i++) {
+        const { foto, aviso } = await uploadFotoAtendimento(arquivos[i], {
+          agendamentoId: ag.id,
+          legenda: arquivos.length === 1 ? novaFotoLegenda.trim() : '',
+          local: ag.obraNome || '',
+          latitude: ag.checkin?.latitude,
+          longitude: ag.checkin?.longitude,
+        })
+        novas.push(foto)
+        if (aviso) console.info(aviso)
+      }
+      setFotos((prev) => [...prev, ...novas])
+      setNovaFotoLegenda('')
+      toast.success(
+        novas.length === 1 ? 'Foto anexada ao atendimento.' : `${novas.length} fotos anexadas.`,
+      )
+    } catch (err: any) {
+      toast.error(err?.message || 'Não foi possível enviar a foto.')
+    } finally {
+      setEnviandoFoto(false)
     }
-    const nova: EventoFoto = {
-      id: `foto-${Date.now()}`,
-      url: novaFotoUrl.trim(),
-      legenda: novaFotoLegenda.trim(),
-      dataHora: new Date().toISOString(),
-      latitude: ag?.checkin?.latitude || 0,
-      longitude: ag?.checkin?.longitude || 0,
-      local: ag?.obraNome || '',
-    }
-    setFotos((prev) => [...prev, nova])
-    setNovaFotoUrl('')
-    setNovaFotoLegenda('')
-    toast.success('Foto anexada ao atendimento.')
   }
 
   const removerFoto = (fotoId: string) => {
@@ -509,21 +521,23 @@ export default function AtendimentoDetalhe() {
         <CardContent className="space-y-3">
           {emAtendimento && (
             <div className="space-y-2 p-3 bg-slate-50 rounded-lg">
-              <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
-                <Input
-                  placeholder="Endereço da foto (URL)"
-                  value={novaFotoUrl}
-                  onChange={(e) => setNovaFotoUrl(e.target.value)}
-                />
-                <Button onClick={adicionarFoto} variant="outline" className="gap-2">
-                  <Plus className="h-4 w-4" /> Anexar
-                </Button>
-              </div>
               <Input
-                placeholder="Legenda (ex.: cabo de aço com fios rompidos)"
+                placeholder="Legenda da próxima foto (opcional)"
                 value={novaFotoLegenda}
                 onChange={(e) => setNovaFotoLegenda(e.target.value)}
               />
+              <Button
+                onClick={tirarFoto}
+                disabled={enviandoFoto}
+                className="w-full gap-2"
+                size="lg"
+              >
+                <Camera className="h-5 w-5" />
+                {enviandoFoto ? 'Enviando foto...' : 'Tirar foto / escolher da galeria'}
+              </Button>
+              <p className="text-xs text-slate-500 text-center">
+                A foto é reduzida no celular antes do envio — funciona com sinal fraco na obra.
+              </p>
             </div>
           )}
 
