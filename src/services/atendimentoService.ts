@@ -1,0 +1,406 @@
+// Módulo ATENDIMENTO DE CAMPO — service
+// Regras centrais:
+//  - Check-in grava hora + geolocalização e muda o status para "Em atendimento".
+//  - Check-out só é permitido com o checklist respondido; gera o relatório.
+//  - A duração é calculada no servidor a partir do check-in (nunca digitada).
+//  - Tabelas ausentes no Supabase externo retornam vazio sem quebrar a tela.
+import { supabase } from '@/lib/supabase/client'
+import type { ItemChecklistPreenchido, EventoFoto } from '@/types/prontuario'
+import type {
+  Agendamento,
+  NovoAgendamentoPayload,
+  FinalizarAtendimentoPayload,
+  RelatorioAtendimento,
+  CheckinInfo,
+  CheckoutInfo,
+  StatusAgendamento,
+  PrioridadeAgendamento,
+} from '@/types/atendimento'
+import { calcularDuracao, horaAgora } from '@/types/atendimento'
+
+// ---------------------------------------------------------------- mapeadores
+
+const mapAgendamento = (row: any): Agendamento => ({
+  id: row.id,
+  codigo: row.codigo || '',
+  data: row.data || '',
+  horario: row.horario || '',
+  janelaInicio: row.janela_inicio || '',
+  janelaFim: row.janela_fim || '',
+  tipoServico: row.tipo_servico || '',
+  equipamentoId: row.equipamento_id ?? null,
+  equipamentoCodigo: row.equipamento_codigo || '',
+  obraId: row.obra_id ?? null,
+  obraNome: row.obra_nome || '',
+  obraEndereco: row.obra_endereco || '',
+  obraContato: row.obra_contato || '',
+  obraResponsavel: row.obra_responsavel || '',
+  tecnico: row.tecnico || '',
+  tecnicoId: row.tecnico_id ?? null,
+  status: (row.status as StatusAgendamento) || 'Agendado',
+  prioridade: (row.prioridade as PrioridadeAgendamento) || 'normal',
+  solicitacaoId: row.solicitacao_id ?? null,
+  observacoesIniciais: row.observacoes_iniciais || '',
+  checkin: (row.checkin as CheckinInfo) || null,
+  checkout: (row.checkout as CheckoutInfo) || null,
+  checklist: Array.isArray(row.checklist) ? (row.checklist as ItemChecklistPreenchido[]) : [],
+  fotos: Array.isArray(row.fotos) ? (row.fotos as EventoFoto[]) : [],
+  relatorioId: row.relatorio_id ?? null,
+  assinaturaResponsavel: row.assinatura_responsavel || '',
+  assinaturaResponsavelEm: row.assinatura_responsavel_em ?? null,
+  motivoNaoExecucao: row.motivo_nao_execucao || '',
+  iniciadoEm: row.iniciado_em ?? null,
+  finalizadoEm: row.finalizado_em ?? null,
+  criadoOffline: row.criado_offline ?? false,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+})
+
+const mapRelatorio = (row: any): RelatorioAtendimento => ({
+  id: row.id,
+  agendamentoId: row.agendamento_id ?? null,
+  equipamentoId: row.equipamento_id ?? null,
+  equipamentoCodigo: row.equipamento_codigo || '',
+  tipoServico: row.tipo_servico || '',
+  obraId: row.obra_id ?? null,
+  obraNome: row.obra_nome || '',
+  tecnico: row.tecnico || '',
+  tecnicoId: row.tecnico_id ?? null,
+  data: row.data || '',
+  checkinHora: row.checkin_hora || '',
+  checkoutHora: row.checkout_hora || '',
+  duracao: row.duracao || '',
+  localizacao: row.localizacao || '',
+  checklist: Array.isArray(row.checklist) ? (row.checklist as ItemChecklistPreenchido[]) : [],
+  resumoChecklist: row.resumo_checklist ?? null,
+  tipoChecklist: row.tipo_checklist || '',
+  fotos: Array.isArray(row.fotos) ? (row.fotos as EventoFoto[]) : [],
+  qtdFotos: row.qtd_fotos ?? 0,
+  observacoes: row.observacoes || '',
+  responsavelObra: row.responsavel_obra || '',
+  houveNaoConformidade: row.houve_nao_conformidade ?? false,
+  operacaoInterrompida: row.operacao_interrompida ?? false,
+  assinaturaResponsavelObra: row.assinatura_responsavel_obra || '',
+  assinaturaResponsavelObraEm: row.assinatura_responsavel_obra_em ?? null,
+  latitudeCheckin: row.latitude_checkin ?? null,
+  longitudeCheckin: row.longitude_checkin ?? null,
+  criadoOffline: row.criado_offline ?? false,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+})
+
+// ------------------------------------------------------------------ leitura
+
+/** Agenda de um dia (ou todos os dias se `data` for vazia). */
+export async function carregarAgenda(data?: string): Promise<Agendamento[]> {
+  try {
+    const client = supabase as any
+    let q = client.from('agendamentos').select('*').order('data', { ascending: true })
+    if (data) q = q.eq('data', data)
+    const { data: rows, error } = await q
+    if (error) {
+      console.error('Erro ao carregar agenda:', error.message)
+      return []
+    }
+    return (rows || []).map(mapAgendamento)
+  } catch (err) {
+    console.error('Falha ao carregar agenda:', err)
+    return []
+  }
+}
+
+/** Atendimentos do técnico logado (o RLS já filtra, mas o filtro ajuda a UI). */
+export async function carregarMinhaAgenda(tecnicoId?: string): Promise<Agendamento[]> {
+  try {
+    const client = supabase as any
+    let q = client.from('agendamentos').select('*').order('data', { ascending: true })
+    if (tecnicoId) q = q.eq('tecnico_id', tecnicoId)
+    const { data: rows, error } = await q
+    if (error) {
+      console.error('Erro ao carregar minha agenda:', error.message)
+      return []
+    }
+    return (rows || []).map(mapAgendamento)
+  } catch (err) {
+    console.error('Falha ao carregar minha agenda:', err)
+    return []
+  }
+}
+
+export async function carregarAgendamento(id: string): Promise<Agendamento | null> {
+  try {
+    const client = supabase as any
+    const { data, error } = await client.from('agendamentos').select('*').eq('id', id).maybeSingle()
+    if (error || !data) return null
+    return mapAgendamento(data)
+  } catch {
+    return null
+  }
+}
+
+export async function carregarRelatorio(id: string): Promise<RelatorioAtendimento | null> {
+  try {
+    const client = supabase as any
+    const { data, error } = await client
+      .from('relatorios_atendimento')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle()
+    if (error || !data) return null
+    return mapRelatorio(data)
+  } catch {
+    return null
+  }
+}
+
+export async function carregarRelatoriosDoTecnico(
+  tecnicoId?: string,
+): Promise<RelatorioAtendimento[]> {
+  try {
+    const client = supabase as any
+    let q = client.from('relatorios_atendimento').select('*').order('data', { ascending: false })
+    if (tecnicoId) q = q.eq('tecnico_id', tecnicoId)
+    const { data, error } = await q
+    if (error) {
+      console.error('Erro ao carregar relatórios:', error.message)
+      return []
+    }
+    return (data || []).map(mapRelatorio)
+  } catch {
+    return []
+  }
+}
+
+// ------------------------------------------------------------------ escrita
+
+export async function criarAgendamento(payload: NovoAgendamentoPayload): Promise<Agendamento> {
+  const client = supabase as any
+  const codigo = `AG-${Date.now().toString().slice(-8)}`
+  const { data, error } = await client
+    .from('agendamentos')
+    .insert({
+      codigo,
+      data: payload.data,
+      horario: payload.horario,
+      tipo_servico: payload.tipoServico,
+      equipamento_id: payload.equipamentoId || null,
+      equipamento_codigo: payload.equipamentoCodigo || '',
+      obra_id: payload.obraId || null,
+      obra_nome: payload.obraNome || '',
+      obra_endereco: payload.obraEndereco || '',
+      obra_contato: payload.obraContato || '',
+      obra_responsavel: payload.obraResponsavel || '',
+      tecnico: payload.tecnico || '',
+      tecnico_id: payload.tecnicoId || null,
+      prioridade: payload.prioridade || 'normal',
+      solicitacao_id: payload.solicitacaoId || null,
+      observacoes_iniciais: payload.observacoesIniciais || '',
+      status: 'Agendado',
+    })
+    .select()
+    .single()
+
+  if (error) throw new Error(error.message || 'Não foi possível criar o agendamento.')
+  return mapAgendamento(data)
+}
+
+/**
+ * CHECK-IN — registra a hora de chegada e a posição. Muda o status para
+ * "Em atendimento" e trava a hora de início (o técnico não digita hora).
+ */
+export async function iniciarAtendimento(
+  agendamentoId: string,
+  coords?: { latitude?: number; longitude?: number; local?: string },
+): Promise<Agendamento> {
+  const client = supabase as any
+  const agora = new Date()
+  const hora = horaAgora()
+  const checkin: CheckinInfo = {
+    hora,
+    em: agora.toISOString(),
+    latitude: coords?.latitude,
+    longitude: coords?.longitude,
+    local: coords?.local,
+  }
+
+  const { data, error } = await client
+    .from('agendamentos')
+    .update({
+      status: 'Em atendimento',
+      checkin,
+      iniciado_em: agora.toISOString(),
+    })
+    .eq('id', agendamentoId)
+    .select()
+    .single()
+
+  if (error) throw new Error(error.message || 'Não foi possível iniciar o atendimento.')
+  return mapAgendamento(data)
+}
+
+/** Marca que o técnico saiu para a obra (opcional, útil para o gestor). */
+export async function marcarEmDeslocamento(agendamentoId: string): Promise<void> {
+  const client = supabase as any
+  const { error } = await client
+    .from('agendamentos')
+    .update({ status: 'Em deslocamento' })
+    .eq('id', agendamentoId)
+  if (error) throw new Error(error.message)
+}
+
+/** Salva o progresso do checklist/fotos sem finalizar (evita perder trabalho). */
+export async function salvarRascunhoAtendimento(
+  agendamentoId: string,
+  checklist: ItemChecklistPreenchido[],
+  fotos: EventoFoto[],
+): Promise<void> {
+  const client = supabase as any
+  const { error } = await client
+    .from('agendamentos')
+    .update({ checklist, fotos })
+    .eq('id', agendamentoId)
+  if (error) console.warn('Não foi possível salvar o rascunho do atendimento:', error.message)
+}
+
+export async function cancelarAgendamento(id: string, motivo: string): Promise<void> {
+  const client = supabase as any
+  const { error } = await client
+    .from('agendamentos')
+    .update({ status: 'Cancelado', motivo_nao_execucao: motivo || '' })
+    .eq('id', id)
+  if (error) throw new Error(error.message)
+}
+
+/**
+ * FINALIZAR — check-out + geração do relatório.
+ * Bloqueia se o checklist estiver vazio (o fluxo não pode terminar sem ele).
+ */
+export async function finalizarAtendimento(
+  payload: FinalizarAtendimentoPayload,
+): Promise<RelatorioAtendimento> {
+  const client = supabase as any
+
+  if (!payload.checklist || payload.checklist.length === 0) {
+    throw new Error('Responda o checklist antes de finalizar o atendimento.')
+  }
+
+  const ag = await carregarAgendamento(payload.agendamentoId)
+  if (!ag) throw new Error('Agendamento não encontrado.')
+
+  const horaCheckout = horaAgora()
+  const horaCheckin = ag.checkin?.hora || horaCheckout
+  const duracao = calcularDuracao(horaCheckin, horaCheckout)
+  const agora = new Date()
+  const relatorioId = `REL-${Date.now()}`
+
+  const checkout: CheckoutInfo = { hora: horaCheckout, em: agora.toISOString() }
+
+  const { data: rel, error: errRel } = await client
+    .from('relatorios_atendimento')
+    .insert({
+      id: relatorioId,
+      agendamento_id: ag.id,
+      equipamento_id: ag.equipamentoId || null,
+      equipamento_codigo: ag.equipamentoCodigo || '',
+      tipo_servico: ag.tipoServico || '',
+      obra_id: ag.obraId || null,
+      obra_nome: ag.obraNome || '',
+      tecnico: ag.tecnico || '',
+      tecnico_id: ag.tecnicoId || null,
+      data: ag.data,
+      checkin_hora: horaCheckin,
+      checkout_hora: horaCheckout,
+      duracao,
+      localizacao: ag.checkin?.local || '',
+      latitude_checkin: ag.checkin?.latitude ?? null,
+      longitude_checkin: ag.checkin?.longitude ?? null,
+      checklist: payload.checklist,
+      resumo_checklist: payload.resumoChecklist,
+      tipo_checklist: payload.tipoChecklist || '',
+      fotos: payload.fotos || [],
+      qtd_fotos: (payload.fotos || []).length,
+      observacoes: payload.observacoes || '',
+      responsavel_obra: payload.responsavelObra || '',
+      houve_nao_conformidade: payload.houveNaoConformidade ?? false,
+      operacao_interrompida: payload.operacaoInterrompida ?? false,
+      assinatura_responsavel_obra: payload.assinaturaResponsavelObra || '',
+      assinatura_responsavel_obra_em: payload.assinaturaResponsavelObra
+        ? agora.toISOString()
+        : null,
+    })
+    .select()
+    .single()
+
+  if (errRel) throw new Error(errRel.message || 'Não foi possível gerar o relatório.')
+
+  const { error: errAg } = await client
+    .from('agendamentos')
+    .update({
+      status: 'Finalizado',
+      checkout,
+      checklist: payload.checklist,
+      fotos: payload.fotos || [],
+      relatorio_id: relatorioId,
+      finalizado_em: agora.toISOString(),
+      assinatura_responsavel: payload.assinaturaResponsavelObra || '',
+      assinatura_responsavel_em: payload.assinaturaResponsavelObra ? agora.toISOString() : null,
+    })
+    .eq('id', agendamentoId)
+
+  if (errAg) console.warn('Relatório gerado, mas o agendamento não foi fechado:', errAg.message)
+
+  return mapRelatorio(rel)
+}
+
+// ------------------------------------------------------------- listas apoio
+
+export interface ObraParaAgenda {
+  id: string
+  nome: string
+  endereco: string
+  contato: string
+  responsavel: string
+  clienteId?: string | null
+}
+
+export async function carregarObrasParaAgenda(): Promise<ObraParaAgenda[]> {
+  try {
+    const client = supabase as any
+    const { data, error } = await client
+      .from('obras')
+      .select('id, nome, endereco, contato, responsavel, responsavel_tecnico, cliente_id')
+      .order('nome', { ascending: true })
+    if (error) return []
+    return (data || []).map((o: any) => ({
+      id: o.id,
+      nome: o.nome || '',
+      endereco: o.endereco || '',
+      contato: o.contato || '',
+      responsavel: o.responsavel || o.responsavel_tecnico || '',
+      clienteId: o.cliente_id ?? null,
+    }))
+  } catch {
+    return []
+  }
+}
+
+export interface TecnicoParaAgenda {
+  id: string
+  nome: string
+  email: string
+}
+
+export async function carregarTecnicos(): Promise<TecnicoParaAgenda[]> {
+  try {
+    const client = supabase as any
+    const { data, error } = await client
+      .from('profiles')
+      .select('id, nome, email, papel')
+      .in('papel', ['tecnico', 'tecnico_manutencao', 'tecnico_diagnostico'])
+      .order('nome', { ascending: true })
+    if (error) return []
+    return (data || []).map((p: any) => ({ id: p.id, nome: p.nome || '', email: p.email || '' }))
+  } catch {
+    return []
+  }
+}
