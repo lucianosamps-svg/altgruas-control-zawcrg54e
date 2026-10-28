@@ -511,7 +511,7 @@ const App = () => (
             <Route
               path="/minha-agenda"
               element={
-                <InternoRoute modulo="Meus Atendimentos">
+                <InternoRoute modulo="Atendimentos">
                   <Atendimentos />
                 </InternoRoute>
               }
