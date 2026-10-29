@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
-  Wrench,
   Building2,
+  Wrench,
   Bell,
   FileText,
-  Search,
+  FileCheck,
   LogOut,
   Menu,
   X,
@@ -29,6 +29,7 @@ import {
   FolderLock,
   UserCheck,
   CalendarCheck,
+  CalendarDays,
   Compass,
 } from 'lucide-react'
 import { useOnboarding } from '@/context/OnboardingContext'
@@ -127,6 +128,8 @@ export default function Layout({ children }: LayoutProps) {
   // ITENS DO MENU FILTRADOS CONFORME MATRIZ DE PERMISSÕES DO PROMPT (Item 4)
   // Perfis do lado cliente (ex: representante legal, engenheiro, SST, mestre, operador, sinaleiro)
   // apontam para rotas do portal quando aplicável (/portal/solicitacoes, /portal/documentos, /portal/equipamentos, etc.)
+  // Ordem pedida para o perfil técnico:
+  // Dashboard → Cadastros (se tiver) → Solicitações → Agenda → Central de Documentos → Meu Perfil Técnico → Clientes → Atendimentos → demais
   const todosItensMenu = [
     {
       label: 'Dashboard',
@@ -151,6 +154,12 @@ export default function Layout({ children }: LayoutProps) {
           : undefined,
     },
     {
+      label: 'Agenda',
+      nomeMatriz: 'Agenda',
+      path: '/agenda',
+      icon: CalendarDays,
+    },
+    {
       label: 'Central de Documentos',
       nomeMatriz: 'Documentos e Contratos',
       path: '/documentos-contratos',
@@ -161,6 +170,18 @@ export default function Layout({ children }: LayoutProps) {
       nomeMatriz: 'Meu Perfil Técnico',
       path: '/meu-perfil-tecnico',
       icon: UserCheck,
+    },
+    {
+      label: 'Clientes',
+      nomeMatriz: 'Clientes',
+      path: '/clientes',
+      icon: Building2,
+    },
+    {
+      label: 'Atendimentos',
+      nomeMatriz: 'Atendimentos',
+      path: '/atendimentos',
+      icon: CalendarCheck,
     },
     {
       label: 'Documentos & Contrato',
@@ -181,12 +202,6 @@ export default function Layout({ children }: LayoutProps) {
       icon: Building2,
     },
     {
-      label: 'Atendimentos',
-      nomeMatriz: 'Atendimentos',
-      path: '/atendimentos',
-      icon: CalendarCheck,
-    },
-    {
       label: 'Locações',
       nomeMatriz: 'Locações',
       path: isLadoCliente ? '/portal/locacoes' : '/locacoes',
@@ -205,12 +220,6 @@ export default function Layout({ children }: LayoutProps) {
       nomeMatriz: 'Marca no Portal',
       path: '/whitelabel',
       icon: Palette,
-    },
-    {
-      label: 'Clientes',
-      nomeMatriz: 'Clientes',
-      path: '/clientes',
-      icon: Building2,
     },
     {
       label: 'Alertas',
@@ -249,20 +258,6 @@ export default function Layout({ children }: LayoutProps) {
       path: '/usuarios',
       icon: Users,
     },
-    // Módulo de Onboarding / Suporte (sempre acessíveis ao app)
-    {
-      label: 'Tutorial',
-      nomeMatriz: 'Tutorial',
-      path: '#tutorial',
-      icon: GraduationCap,
-      acaoCustom: () => abrirTutorial(),
-    },
-    {
-      label: 'Ajuda / FAQ',
-      nomeMatriz: 'Ajuda/FAQ',
-      path: '/ajuda-faq',
-      icon: HelpCircle,
-    },
     {
       label: 'Ver Capa',
       nomeMatriz: 'VerCapa',
@@ -280,18 +275,14 @@ export default function Layout({ children }: LayoutProps) {
       isLadoCliente &&
       (item.nomeMatriz === 'Documentos e Contratos' ||
         item.nomeMatriz === 'Meu Perfil Técnico' ||
-        item.nomeMatriz === 'Clientes')
+        item.nomeMatriz === 'Clientes' ||
+        item.nomeMatriz === 'Agenda')
     ) {
       return false
     }
     // Locações: lado AltGruas usa /locacoes; lado cliente usa /portal/locacoes (path condicional já resolve)
 
-    return (
-      item.path === '#tutorial' ||
-      item.path === '/ajuda-faq' ||
-      item.nomeMatriz === 'VerCapa' ||
-      canAcessarModulo(item.nomeMatriz)
-    )
+    return item.nomeMatriz === 'VerCapa' || canAcessarModulo(item.nomeMatriz)
   })
 
   // Se a rota atual deixar de ser permitida após trocar de perfil (ex: seletor de perfil no topo),
@@ -377,7 +368,8 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/documentos-contratos') return 'Central de Documentos & Fechamento de Contrato'
     if (path === '/meu-perfil-tecnico') return 'Meu Perfil Técnico AltGruas'
     if (path === '/portal/documentos') return 'Central de Documentos & Contrato Vigente'
-    if (path === '/clientes') return 'Clientes & Empresas'
+    if (path === '/agenda') return 'Agenda de Atendimentos'
+    if (path === '/clientes') return 'Clientes & Obras Atendidas'
     if (path === '/cadastros') return 'Central de Cadastros'
     if (path === '/') return isAdmin ? 'Dashboard do Administrador' : 'Dashboard Geral'
     if (path === '/equipamentos') return 'Equipamentos'

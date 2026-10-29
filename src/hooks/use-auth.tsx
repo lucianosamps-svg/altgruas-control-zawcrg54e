@@ -589,7 +589,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     isTecnicoSeguranca || isEngenheiro || isOperador || isSinaleiro || isAdmin
   const canAcessarMatrizPop = modulosPermitidos.includes('Matriz POP NeRo')
   const canAcessarPainelSolicitacoes = modulosPermitidos.includes('Solicitações')
-  const canAcessarDocumentosContratos = modulosPermitidos.includes('Documentos e Contratos')
+  const canAcessarDocumentosContratos =
+    modulosPermitidos.includes('Documentos e Contratos') ||
+    modulosPermitidos.includes('Central de Documentos')
   const canAcessarMeuPerfilTecnico = modulosPermitidos.includes('Meu Perfil Técnico')
   const canAcessarPortalDocumentos = modulosPermitidos.includes('Documentos & Contrato')
   const isAcessoApenasChecklist = isOperadorOuSinaleiro

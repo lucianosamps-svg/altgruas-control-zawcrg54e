@@ -27,6 +27,7 @@ import Obras from '@/pages/Obras'
 import ObraDetalhe from '@/pages/ObraDetalhe'
 import Clientes from '@/pages/Clientes'
 import Locacoes from '@/pages/Locacoes'
+import Agenda from '@/pages/Agenda'
 import Atendimentos from '@/pages/Atendimentos'
 import AtendimentoDetalhe from '@/pages/AtendimentoDetalhe'
 import RelatorioAtendimento from '@/pages/RelatorioAtendimento'
@@ -554,6 +555,14 @@ const App = () => (
               }
             />
             <Route
+              path="/agenda"
+              element={
+                <InternoRoute modulo="Agenda">
+                  <Agenda />
+                </InternoRoute>
+              }
+            />
+            <Route
               path="/atendimentos"
               element={
                 <InternoRoute modulo="Atendimentos">
@@ -580,8 +589,8 @@ const App = () => (
             <Route
               path="/minha-agenda"
               element={
-                <InternoRoute modulo="Atendimentos">
-                  <Atendimentos />
+                <InternoRoute modulo="Agenda">
+                  <Agenda />
                 </InternoRoute>
               }
             />
