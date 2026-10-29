@@ -1,4 +1,4 @@
 {
-  "version": "0.1.0",
-  "changelog": "1.0 — Orçamento de equipamentos no portal: nova tela /portal/orcamento com wizard de 4 etapas (equipamento, contato e obra, serviços, revisão), regra de amarração lança x capacidade, especificação técnica gravada em coluna própria e pedido entrando direto no sistema em vez de contato por WhatsApp/e-mail."
+  "version": "0.0.133",
+  "changelog": "v0.0.133 — Portal da construtora: orçamento de equipamentos em tela própria (/portal/orcamento) com wizard de 4 etapas, regra de amarração lança x capacidade e especificação técnica gravada em coluna própria. O pedido entra direto no sistema, sem depender de WhatsApp ou e-mail."
 }
