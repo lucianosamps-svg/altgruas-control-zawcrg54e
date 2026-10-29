@@ -1,5 +1,5 @@
 {
-  "version": "0.0.123",
-  "buildTime": "2026-10-29T03:40:00.000Z",
-  "changelog": "Perfis: lado cliente unificado (operador, sinaleiro, engenheiro, SST e mestre de obra deixam de ser tratados como equipe interna) e POPs NeRo liberados para operador e sinaleiro"
+  "version": "0.0.126",
+  "buildTime": "2026-10-29T03:55:00.000Z",
+  "changelog": "App instalado agora atualiza: service worker versionado por APP_VERSION (antes ficava preso na versao antiga ao abrir pelo icone). Inclui correcao da regra dos hooks no dashboard e o novo Hub Central de Cadastros."
 }
