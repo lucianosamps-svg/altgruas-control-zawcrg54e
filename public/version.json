@@ -1,5 +1,5 @@
 {
-  "version": "0.0.118",
-  "buildTime": "2026-10-29T02:30:00.000Z",
-  "changelog": "Melhorias de Atendimento de Campo: captura de foto pela câmera com compressão no aparelho e geração de PDF do relatório de atendimento em A4 com a identidade AltGruas"
+  "version": "0.0.120",
+  "buildTime": "2026-10-29T03:30:00.000Z",
+  "changelog": "Atendimento de Campo: foto pela câmera com compressão no aparelho, PDF do relatório A4 com a marca AltGruas e documentação das soluções gravada no repositório"
 }
