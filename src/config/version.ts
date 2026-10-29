@@ -8,7 +8,7 @@
 // Ao publicar uma nova versão, altere APENAS public/version.json (campo
 // "version"). Este arquivo não precisa mais ser editado.
 // Lembrete: package.json mantém a versão do pacote para o pipeline do Skip.
-// Versão 0.0.138 — Fluxo de solicitação de orçamento em etapas (wizard: grua ou elevador, dados, envio)
+// Versão 0.0.139 — Remoção de redundância de Solicitar Orçamento no login e alinhamento do CTA único
 import versionInfo from '../../public/version.json'
 
 export const APP_VERSION = versionInfo.version

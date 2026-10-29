@@ -1,4 +1,4 @@
 {
-  "version": "0.0.138",
-  "changelog": "v0.0.138 — Fluxo de Solicitação de Orçamento em etapas (wizard): escolha do equipamento (grua ou elevador), dados de contato e necessidade técnica, e envio direto para a fila oficial do portal com contatos fixos do Plantão AltGruas."
+  "version": "0.0.139",
+  "changelog": "v0.0.139 — Remoção da redundância de Solicitar Orçamento na tela de login; preservação do CTA único na capa e botão Solicitar Acesso para novos cadastros."
 }

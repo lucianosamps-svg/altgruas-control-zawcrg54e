@@ -13,7 +13,6 @@ import {
   Building2,
   CheckCircle2,
   UserPlus,
-  Calculator,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
@@ -513,12 +512,12 @@ export default function Login() {
                   </div>
                 </div>
 
-                {/* Linha com Botão Entrar + Tecla de Acesso ao Orçamento */}
-                <div className="flex flex-col sm:flex-row items-stretch gap-2.5 mt-2">
+                {/* Botão Entrar */}
+                <div className="mt-2">
                   <Button
                     type="submit"
                     disabled={submitting || authLoading}
-                    className="flex-1 h-12 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-sm rounded-xl shadow-md transition-all hover:shadow-lg flex items-center justify-center gap-2 min-h-[48px]"
+                    className="w-full h-12 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-sm rounded-xl shadow-md transition-all hover:shadow-lg flex items-center justify-center gap-2 min-h-[48px]"
                   >
                     {submitting ? (
                       <span>Processando...</span>
@@ -533,18 +532,6 @@ export default function Login() {
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
-                  </Button>
-
-                  {/* Tecla de Acesso ao Orçamento ao lado do botão Entrar */}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => navigate('/solicitar-acesso')}
-                    className="h-12 border-2 border-[#EA6A1E] bg-[#EA6A1E]/10 hover:bg-[#EA6A1E] text-[#EA6A1E] hover:text-white font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center gap-2 px-4 shrink-0 shadow-sm min-h-[48px]"
-                    title="Solicitar Orçamento / Cotação Comercial de Equipamentos"
-                  >
-                    <Calculator className="w-4 h-4" />
-                    <span>Solicitar Orçamento</span>
                   </Button>
                 </div>
 
@@ -584,22 +571,16 @@ export default function Login() {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                <div className="flex items-center shrink-0">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => setModalSolicitarAcessoOpen(true)}
-                    className="h-9 sm:h-8 px-3 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 shrink-0"
+                    className="w-full sm:w-auto h-9 sm:h-8 px-3.5 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 shrink-0"
                   >
                     Solicitar Acesso
                   </Button>
-                  <a
-                    href="/solicitar-acesso"
-                    className="h-9 sm:h-8 px-3 text-xs font-bold bg-[#EA6A1E] text-white hover:bg-[#d45d17] rounded-md inline-flex items-center justify-center transition-colors shadow-sm"
-                  >
-                    Solicitar Orçamento
-                  </a>
                 </div>
               </div>
 
