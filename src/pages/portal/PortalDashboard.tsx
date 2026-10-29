@@ -59,19 +59,20 @@ export default function PortalDashboard() {
     }
   }, [location.hash])
 
+  const empresaId = profile?.clienteId || profile?.construtoraId
+
   // Construtora vinculada ao perfil logado
   const construtoraVinculada = useMemo(() => {
-    if (!profile?.construtoraId) return null
-    return construtoras.find((c) => c.id === profile.construtoraId) || null
-  }, [construtoras, profile?.construtoraId])
+    if (!empresaId) return null
+    return construtoras.find((c) => c.id === empresaId) || null
+  }, [construtoras, empresaId])
 
   const construtoraNome =
     construtoraVinculada?.nome ||
     profile?.construtoraNome ||
-    (profile?.construtoraId ? 'Sua Construtora' : 'Construtora Parceira')
+    (empresaId ? 'Sua Construtora' : 'Construtora Parceira')
 
   // Obras da construtora
-  const empresaId = profile?.clienteId || profile?.construtoraId
   const minhasObras = useMemo(() => {
     if (!empresaId) return obras
     return obras.filter((o) => o.construtoraId === empresaId || o.clienteId === empresaId)

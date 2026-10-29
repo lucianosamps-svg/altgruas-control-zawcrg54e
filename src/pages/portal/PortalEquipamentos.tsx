@@ -32,19 +32,24 @@ export default function PortalEquipamentos() {
   const { equipamentos, obras, alertasAtivos, construtoras } = useApp()
   const { profile } = useAuth()
 
+  // Empresa da construtora/cliente logado
+  const empresaId = profile?.clienteId || profile?.construtoraId
+
   // Obras da construtora logada
   const minhasObras = useMemo(() => {
-    if (!profile?.construtoraId) return obras
-    return obras.filter((o) => o.construtoraId === profile.construtoraId)
-  }, [obras, profile?.construtoraId])
+    if (!empresaId) return obras
+    return obras.filter((o) => o.construtoraId === empresaId || o.clienteId === empresaId)
+  }, [obras, empresaId])
 
   const obrasIds = useMemo(() => new Set(minhasObras.map((o) => o.id)), [minhasObras])
   const obrasMap = useMemo(() => new Map(obras.map((o) => [o.id, o])), [obras])
 
-  // Equipamentos da construtora
+  // Equipamentos da construtora (alocados em obras dela ou de sua propriedade)
   const meusEquipamentos = useMemo(() => {
-    return equipamentos.filter((eq) => obrasIds.has(eq.obraId))
-  }, [equipamentos, obrasIds])
+    return equipamentos.filter(
+      (eq) => obrasIds.has(eq.obraId) || (empresaId && eq.proprietarioClienteId === empresaId),
+    )
+  }, [equipamentos, obrasIds, empresaId])
 
   const construtoraVinculada = useMemo(() => {
     if (!profile?.construtoraId) return null

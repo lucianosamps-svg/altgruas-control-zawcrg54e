@@ -32,11 +32,12 @@ export default function PortalObraDetalhe() {
   const obra = id ? getObraById(id) : undefined
 
   // Validação de acesso da construtora logada
+  const empresaId = profile?.clienteId || profile?.construtoraId
   const pertenceAEstaConstrutora = useMemo(() => {
-    if (!profile?.construtoraId) return true
+    if (!empresaId) return true
     if (!obra) return false
-    return obra.construtoraId === profile.construtoraId
-  }, [profile?.construtoraId, obra])
+    return obra.construtoraId === empresaId || obra.clienteId === empresaId
+  }, [empresaId, obra])
 
   // Equipamentos alocados nesta obra
   const equipamentosDaObra = useMemo(() => {

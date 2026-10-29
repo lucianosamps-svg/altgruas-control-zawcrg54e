@@ -62,10 +62,11 @@ export function PortalDocumentos() {
 
   // Identifica a construtora do usuário autenticado
   const construtoraUsuario = useMemo(() => {
-    if (profile?.construtoraId) {
-      return construtoras.find((c) => c.id === profile.construtoraId) || null
+    const empresaId = profile?.clienteId || profile?.construtoraId
+    if (empresaId) {
+      return construtoras.find((c) => c.id === empresaId) || null
     }
-    // Fallback para primeiro cliente ativo caso profile seja teste
+    // Se perfil for admin/interno de teste sem empresa vinculada
     return construtoras.find((c) => c.statusComercial === 'ativo') || construtoras[0] || null
   }, [profile, construtoras])
 

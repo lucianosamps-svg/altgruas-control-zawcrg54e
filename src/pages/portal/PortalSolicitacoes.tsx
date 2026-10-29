@@ -66,33 +66,37 @@ export default function PortalSolicitacoes() {
   } = useAuth()
   const podeCriarSolicitacao = canSolicitarAtendimento || canSolicitarServico || canSolicitarCotacao
 
+  const empresaId = profile?.clienteId || profile?.construtoraId
+
   // Construtora vinculada
   const construtoraVinculada = useMemo(() => {
-    if (!profile?.construtoraId) return null
-    return construtoras.find((c) => c.id === profile.construtoraId) || null
-  }, [construtoras, profile?.construtoraId])
+    if (!empresaId) return null
+    return construtoras.find((c) => c.id === empresaId) || null
+  }, [construtoras, empresaId])
 
   // Obras da construtora
   const minhasObras = useMemo(() => {
-    if (!profile?.construtoraId) return obras
-    return obras.filter((o) => o.construtoraId === profile.construtoraId)
-  }, [obras, profile?.construtoraId])
+    if (!empresaId) return obras
+    return obras.filter((o) => o.construtoraId === empresaId || o.clienteId === empresaId)
+  }, [obras, empresaId])
 
   const obrasIds = useMemo(() => new Set(minhasObras.map((o) => o.id)), [minhasObras])
 
   // Equipamentos da construtora (apenas daquela construtora / obras dela, do cadastro real)
   const meusEquipamentos = useMemo(() => {
-    return equipamentos.filter((eq) => obrasIds.has(eq.obraId))
-  }, [equipamentos, obrasIds])
+    return equipamentos.filter(
+      (eq) => obrasIds.has(eq.obraId) || (empresaId && eq.proprietarioClienteId === empresaId),
+    )
+  }, [equipamentos, obrasIds, empresaId])
 
-  // Minhas solicitações (filtradas por construtora_id ou solicitante_id)
+  // Minhas solicitações (filtradas por construtora_id, cliente_id ou solicitante_id)
   const minhasSolicitacoes = useMemo(() => {
     return solicitacoes.filter((s) => {
-      if (profile?.construtoraId && s.construtoraId === profile.construtoraId) return true
+      if (empresaId && (s.construtoraId === empresaId || s.clienteId === empresaId)) return true
       if (user?.id && s.solicitanteId === user.id) return true
       return false
     })
-  }, [solicitacoes, profile?.construtoraId, user?.id])
+  }, [solicitacoes, empresaId, user?.id])
 
   // Estados do formulário de chamado de serviço
   const [formularioAberto, setFormularioAberto] = useState(false)
