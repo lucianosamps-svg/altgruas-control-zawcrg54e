@@ -136,7 +136,7 @@ export function ModalTutorialOrcamento({
               }`}
             >
               <div className="text-[10px] uppercase tracking-wider opacity-80">Passo 3</div>
-              <div className="text-xs truncate font-semibold">3. Plantão AltGruas</div>
+              <div className="text-xs truncate font-semibold">3. Protocolo & Plantão</div>
             </button>
           </div>
         </div>
@@ -151,12 +151,12 @@ export function ModalTutorialOrcamento({
                 </div>
                 <div>
                   <h4 className="font-bold text-slate-900 text-base">
-                    1. O cliente solicita o serviço ou locação
+                    1. Escolha o equipamento e preencha os dados
                   </h4>
                   <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                    Você informa o equipamento pretendido (Grua de Torre Fixa, Ascensional ou
-                    Elevador de Cremalheira), a obra de destino e o tipo de intervenção necessária
-                    (locação, montagem, ascensão ou manutenção preventiva).
+                    No wizard nativo em 3 etapas, você escolhe se sua obra precisa de Grua de Torre
+                    ou Elevador de Cremalheira, informa o contato e os detalhes da demanda técnica
+                    sem precisar de login prévio.
                   </p>
                 </div>
               </div>
@@ -182,12 +182,12 @@ export function ModalTutorialOrcamento({
                 </div>
                 <div>
                   <h4 className="font-bold text-slate-900 text-base">
-                    2. Sem contrato ativo, a solicitação vira "Orçamento"
+                    2. Gravação imediata na fila de orçamentos
                   </h4>
                   <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                    Caso a sua empresa ainda não possua contrato vigente com a AltGruas ou o
-                    equipamento não esteja vinculado, o pedido é classificado automaticamente como{' '}
-                    <strong>Orçamento Técnico / Comercial</strong>.
+                    Ao confirmar o envio, sua solicitação é gravada diretamente na fila de
+                    Solicitações do AltGruas Control, classificada como <strong>Orçamento</strong> e
+                    pronta para análise comercial e de engenharia.
                   </p>
                 </div>
               </div>
@@ -213,11 +213,12 @@ export function ModalTutorialOrcamento({
                 </div>
                 <div>
                   <h4 className="font-bold text-slate-900 text-base">
-                    3. Acionamento do Plantão AltGruas e Contato Direto
+                    3. Número de protocolo e retorno rápido
                   </h4>
                   <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                    Assim que enviado, nossa equipe de plantão técnico recebe a notificação e entra
-                    em contato imediato para validação dos dados.
+                    Você recebe o número de protocolo do atendimento na tela de confirmação, com
+                    atalho direto para o WhatsApp do Plantão AltGruas e opção clara de voltar ao
+                    início ou painel.
                   </p>
                 </div>
               </div>
@@ -296,8 +297,8 @@ export function ModalTutorialOrcamento({
                 onClick={handleIrSolicitacao}
                 className="bg-[#EA6A1E] hover:bg-[#d45d17] text-white text-xs font-bold gap-1.5 shadow-sm"
               >
-                <span>Abrir Ferramenta de Orçamento</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Abrir Wizard de Orçamento</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             )}
           </div>

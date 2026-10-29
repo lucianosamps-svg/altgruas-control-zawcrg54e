@@ -143,17 +143,12 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
   }
 
   // Ação direta ao Orçamento:
-  // Se cliente logado do lado cliente, vai para /portal/orcamento como antes.
-  // Demais casos (visitantes ou usuários do app), navega para a ferramenta embutida em /orcamento.
+  // Redireciona sempre para o wizard nativo definitivo (/solicitar-acesso)
   const handleIrParaOrcamento = () => {
     if (user?.id) {
       marcarPularCapa(user.id, naoMostrarNovamente)
     }
-    if (isLadoCliente) {
-      navigate('/portal/orcamento')
-    } else {
-      navigate(ROTA_ORCAMENTO_INTERNA)
-    }
+    navigate(ROTA_ORCAMENTO_INTERNA)
   }
 
   // Ação compartilhar link
@@ -610,19 +605,9 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
 
           <div className="flex items-center gap-2">
             <Button
-              type="button"
-              onClick={handleIrParaOrcamento}
-              size="sm"
-              className="bg-[#F48024] hover:bg-[#E06F16] text-white font-bold text-xs h-8 px-3 rounded-xl shadow-md gap-1"
-            >
-              <Calculator className="w-3.5 h-3.5" />
-              <span>Solicitar Orçamento</span>
-            </Button>
-            <Button
               onClick={handleAvancar}
               size="sm"
-              variant="outline"
-              className="bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold text-xs h-8 px-4 rounded-xl shadow-md gap-1"
+              className="bg-white/15 hover:bg-white/25 text-white border border-white/20 font-bold text-xs h-8 px-4 rounded-xl shadow-md gap-1"
             >
               <span>Entrar no Sistema</span>
               <ArrowRight className="w-3.5 h-3.5" />

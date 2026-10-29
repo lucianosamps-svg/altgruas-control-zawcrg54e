@@ -92,6 +92,7 @@ export function SolicitarAcessoPublico() {
 
   const [enviando, setEnviando] = useState(false)
   const [sucesso, setSucesso] = useState(false)
+  const [protocoloGerado, setProtocoloGerado] = useState<string>('')
 
   // Pré-preenchimento caso usuário faça login durante a sessão
   React.useEffect(() => {
@@ -324,7 +325,11 @@ export function SolicitarAcessoPublico() {
       }
 
       // Gravamos direto na tabela via Supabase anon/auth (política RLS: solicitacoes_servico_insert ou solicitacoes_servico_insert_anon)
-      const { error } = await supabase.from('solicitacoes_servico').insert(payload)
+      const { data: insertedData, error } = await supabase
+        .from('solicitacoes_servico')
+        .insert(payload)
+        .select('id')
+        .single()
 
       if (error) {
         console.error('Erro ao gravar solicitação de orçamento:', error)
@@ -340,6 +345,11 @@ export function SolicitarAcessoPublico() {
       } catch {
         // ignora
       }
+
+      const idFormatado = insertedData?.id
+        ? `ORC-${new Date().getFullYear()}-${String(insertedData.id).slice(0, 8).toUpperCase()}`
+        : `ORC-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`
+      setProtocoloGerado(idFormatado)
 
       setSucesso(true)
       toast.success('Sua solicitação de orçamento foi registrada com sucesso!')
@@ -380,12 +390,27 @@ export function SolicitarAcessoPublico() {
     setAlturaOuLanca('')
     setCidadeObra('')
     setHoneypot('')
+    setProtocoloGerado('')
     setSucesso(false)
+  }
+
+  // Destino de saída clara após o sucesso
+  const handleSairDoWizard = () => {
+    if (user) {
+      if (profile?.construtoraId) {
+        navigate('/portal')
+      } else {
+        navigate('/')
+      }
+    } else {
+      navigate('/login')
+    }
   }
 
   // Mensagem pré-formatada para o WhatsApp como canal extra de agilidade
   const mensagemWhatsApp = encodeURIComponent(
     `Olá, equipe AltGruas! Acabei de enviar uma solicitação de orçamento pelo AltGruas Control.\n\n` +
+      (protocoloGerado ? `*Protocolo:* ${protocoloGerado}\n` : '') +
       `*Tipo:* ${nomeTipoEquipamento}\n` +
       `*Finalidade:* ${finalidadeLabel}\n` +
       `*Nome:* ${nome || 'Não informado'}\n` +
@@ -572,8 +597,13 @@ export function SolicitarAcessoPublico() {
                 {/* Resumo da solicitação */}
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
-                    <span>Protocolo de Registro do Orçamento</span>
-                    <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 font-bold">
+                    <div className="flex items-center gap-2">
+                      <span>Protocolo:</span>
+                      <strong className="font-mono text-xs sm:text-sm text-[#0F4C5C] bg-white px-2.5 py-1 rounded-lg border border-slate-300 shadow-xs">
+                        {protocoloGerado || `ORC-${new Date().getFullYear()}-000001`}
+                      </strong>
+                    </div>
+                    <span className="text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-bold">
                       Fila Oficial AltGruas
                     </span>
                   </div>
@@ -699,22 +729,36 @@ export function SolicitarAcessoPublico() {
                   </p>
                 </div>
 
-                {/* Ações inferiores */}
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                {/* Ações inferiores com botão de saída evidente */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
                   <Button
                     type="button"
                     variant="ghost"
                     onClick={handleReiniciarWizard}
-                    className="text-xs font-semibold text-slate-600 hover:text-slate-900 w-full sm:w-auto"
+                    className="text-xs font-semibold text-slate-600 hover:text-slate-900 order-2 sm:order-1 h-11"
                   >
                     Fazer nova solicitação de orçamento
                   </Button>
-                  <Link
-                    to="/login"
-                    className="w-full sm:w-auto inline-flex items-center justify-center text-xs font-bold text-white bg-[#002B49] hover:bg-[#072433] px-5 py-2.5 rounded-xl shadow transition-colors"
-                  >
-                    Ir para tela de login do app
-                  </Link>
+
+                  {user ? (
+                    <Button
+                      type="button"
+                      onClick={handleSairDoWizard}
+                      className="order-1 sm:order-2 inline-flex items-center justify-center text-xs sm:text-sm font-bold text-white bg-[#0F4C5C] hover:bg-[#09323c] px-6 h-11 rounded-xl shadow-md transition-all gap-2"
+                    >
+                      <span>Ir para o painel</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      onClick={handleSairDoWizard}
+                      className="order-1 sm:order-2 inline-flex items-center justify-center text-xs sm:text-sm font-bold text-white bg-[#002B49] hover:bg-[#072433] px-6 h-11 rounded-xl shadow-md transition-all gap-2"
+                    >
+                      <span>Voltar ao início</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  )}
                 </div>
               </div>
             ) : null}

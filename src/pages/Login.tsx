@@ -74,7 +74,7 @@ export default function Login() {
   const [nomeAdmin, setNomeAdmin] = useState('')
 
   // Ação para Solicitar Orçamento:
-  // Navega para a rota interna /orcamento (renderizando a ferramenta dentro do app em tela cheia)
+  // Abre o wizard nativo definitivo de orçamento (/solicitar-acesso)
   const handleIrParaOrcamento = (e?: React.MouseEvent) => {
     if (e) {
       e.preventDefault()
@@ -82,11 +82,7 @@ export default function Login() {
     }
     try {
       navigate(ROTA_ORCAMENTO_INTERNA)
-    } catch (err) {
-      console.warn(
-        '[Login] Falha ao navegar via React Router para /orcamento, usando fallback:',
-        err,
-      )
+    } catch {
       window.location.assign(ROTA_ORCAMENTO_INTERNA)
     }
   }
@@ -588,6 +584,7 @@ export default function Login() {
                   >
                     <Calculator className="w-4 h-4 text-white" />
                     <span>Solicitar Orçamento</span>
+                    <ArrowRight className="w-4 h-4 text-white/80" />
                   </Button>
                 </div>
 

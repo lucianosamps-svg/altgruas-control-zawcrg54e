@@ -15,7 +15,7 @@ import Termos from '@/pages/Termos'
 import Privacidade from '@/pages/Privacidade'
 import Lgpd from '@/pages/Lgpd'
 import DireitosAutorais from '@/pages/DireitosAutorais'
-import OrcamentoExterno from '@/pages/OrcamentoExterno'
+
 import CentralCadastros from '@/pages/CentralCadastros'
 import { CapaBoasVindas, devePularCapa } from '@/components/CapaBoasVindas'
 import SolicitarAcessoPublico from '@/pages/SolicitarAcessoPublico'
@@ -446,10 +446,10 @@ const App = () => (
           <Route path="/lgpd" element={<Lgpd />} />
           <Route path="/direitos-autorais" element={<DireitosAutorais />} />
 
-          {/* Rota pública da ferramenta externa de orçamento em tela cheia (sem menu lateral) */}
-          <Route path="/orcamento" element={<OrcamentoExterno />} />
+          {/* Redirecionamento da rota antiga de orçamento para o wizard nativo definitivo */}
+          <Route path="/orcamento" element={<Navigate to="/solicitar-acesso" replace />} />
 
-          {/* Rota pública de solicitação de acesso / orçamento (sem login, anon INSERT-only) */}
+          {/* Rota pública da ferramenta nativa de orçamento (sem login obrigatório, gerador de leads) */}
           <Route path="/solicitar-acesso" element={<SolicitarAcessoPublico />} />
 
           {/* Rota pública de leitura de tag QR afixada na máquina: https://app.altgruas.com.br/e/:codigo */}
@@ -708,14 +708,7 @@ const App = () => (
                 </ConstrutoraPortalRoute>
               }
             />
-            <Route
-              path="/portal/orcamento"
-              element={
-                <ConstrutoraPortalRoute modulo="Solicitações">
-                  <PortalOrcamento />
-                </ConstrutoraPortalRoute>
-              }
-            />
+            <Route path="/portal/orcamento" element={<Navigate to="/solicitar-acesso" replace />} />
             <Route
               path="/portal/obras/:id"
               element={

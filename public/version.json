@@ -1,4 +1,4 @@
 {
-  "version": "0.0.152",
-  "changelog": "v0.0.152 — Adição do botão de atalho 'Ir para o painel' na barra superior da ferramenta de orçamento (/orcamento), permitindo retorno rápido com navegação replace para o dashboard interno (/), portal do cliente (/portal) ou login conforme a sessão ativa."
+  "version": "0.0.153",
+  "changelog": "v0.0.153 — Unificação da ferramenta de orçamento: eliminação do iframe externo, adoção exclusiva do wizard nativo em etapas (/solicitar-acesso), número de protocolo formal, botão de saída clara (ir para o painel / voltar ao início) e limpeza total de redundâncias."
 }
