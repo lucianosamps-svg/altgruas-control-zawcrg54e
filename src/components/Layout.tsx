@@ -84,6 +84,7 @@ export default function Layout({ children }: LayoutProps) {
     isAdmin,
     isGestor,
     isConstrutora,
+    isLadoCliente,
     isOperadorOuSinaleiro,
     canRegistrarEventos,
     canRegistrarServicoEvento,
@@ -129,16 +130,16 @@ export default function Layout({ children }: LayoutProps) {
     {
       label: 'Dashboard',
       nomeMatriz: 'Dashboard',
-      path: isConstrutora ? '/portal' : '/',
+      path: isLadoCliente ? '/portal' : '/',
       icon: LayoutDashboard,
     },
     {
       label: 'Solicitações',
       nomeMatriz: 'Solicitações',
-      path: isConstrutora ? '/portal/solicitacoes' : '/solicitacoes',
+      path: isLadoCliente ? '/portal/solicitacoes' : '/solicitacoes',
       icon: ClipboardList,
       badge:
-        !isConstrutora && totalSolicitacoesNovas + totalAcessosPendentesBadge > 0
+        !isLadoCliente && totalSolicitacoesNovas + totalAcessosPendentesBadge > 0
           ? totalSolicitacoesNovas + totalAcessosPendentesBadge
           : undefined,
     },
@@ -163,13 +164,13 @@ export default function Layout({ children }: LayoutProps) {
     {
       label: 'Equipamentos',
       nomeMatriz: 'Equipamentos',
-      path: isConstrutora ? '/portal/equipamentos' : '/equipamentos',
+      path: isLadoCliente ? '/portal/equipamentos' : '/equipamentos',
       icon: Wrench,
     },
     {
       label: 'Obras',
       nomeMatriz: 'Obras',
-      path: isConstrutora ? '/portal#obras' : '/obras',
+      path: isLadoCliente ? '/portal#obras' : '/obras',
       icon: Building2,
     },
     {
@@ -181,12 +182,14 @@ export default function Layout({ children }: LayoutProps) {
     {
       label: 'Locações',
       nomeMatriz: 'Locações',
-      path: isConstrutora ? '/portal/locacoes' : '/locacoes',
+      path: isLadoCliente ? '/portal/locacoes' : '/locacoes',
       icon: KeyRound,
     },
     {
       label: 'Relatório de Locações',
-      nomeMatriz: 'Locações',
+      // Exclusivo do lado AltGruas: é gestão de contratos de locação da AltGruas.
+      // Não existe versão no portal, então não pode aparecer para o lado cliente.
+      nomeMatriz: 'Relatório de Locações',
       path: '/locacoes/relatorio',
       icon: FileText,
     },
@@ -205,7 +208,7 @@ export default function Layout({ children }: LayoutProps) {
     {
       label: 'Alertas',
       nomeMatriz: 'Alertas',
-      path: isConstrutora ? '/portal/alertas' : '/alertas',
+      path: isLadoCliente ? '/portal/alertas' : '/alertas',
       icon: Bell,
       badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
     },
@@ -218,7 +221,7 @@ export default function Layout({ children }: LayoutProps) {
     {
       label: 'Relatórios NR 18/35',
       nomeMatriz: 'Relatórios NR 18/35',
-      path: isConstrutora ? '/portal/relatorios' : '/relatorios',
+      path: isLadoCliente ? '/portal/relatorios' : '/relatorios',
       icon: FileText,
     },
     {
@@ -256,12 +259,12 @@ export default function Layout({ children }: LayoutProps) {
   ]
 
   const navItems = todosItensMenu.filter((item) => {
-    // Se for rota exclusiva da construtora, só mostra se isConstrutora
-    if (item.path.startsWith('/portal') && !isConstrutora) return false
+    // Se for rota exclusiva do portal, só mostra para o lado cliente
+    if (item.path.startsWith('/portal') && !isLadoCliente) return false
 
     // Se for item exclusivo AltGruas interno, não mostra para lado cliente
     if (
-      isConstrutora &&
+      isLadoCliente &&
       (item.nomeMatriz === 'Documentos e Contratos' ||
         item.nomeMatriz === 'Meu Perfil Técnico' ||
         item.nomeMatriz === 'Clientes')
@@ -288,10 +291,10 @@ export default function Layout({ children }: LayoutProps) {
       return
     }
 
-    const homePath = isConstrutora ? '/portal' : '/'
+    const homePath = isLadoCliente ? '/portal' : '/'
 
     // Se for rota da construtora tentando acessar interno ou vice-versa
-    if (isConstrutora && !currentPath.startsWith('/portal') && currentPath !== homePath) {
+    if (isLadoCliente && !currentPath.startsWith('/portal') && currentPath !== homePath) {
       if (currentPath === '/usuarios' && canAcessarModulo('Usuários')) {
         // Permitido para representante legal
         return
@@ -314,7 +317,7 @@ export default function Layout({ children }: LayoutProps) {
       // Rota não pertencente ao cliente -> redireciona
       navigate(homePath, { replace: true })
     }
-  }, [location.pathname, isConstrutora, canAcessarModulo, navigate])
+  }, [location.pathname, isLadoCliente, canAcessarModulo, navigate])
 
   // Resultados de busca rápida global
   const searchResults = searchQuery.trim()
@@ -841,7 +844,7 @@ export default function Layout({ children }: LayoutProps) {
                     Alertas da Frota ({alertasAtivos.length})
                   </DropdownMenuLabel>
                   <Link
-                    to={isConstrutora ? '/portal/alertas' : '/alertas'}
+                    to={isLadoCliente ? '/portal/alertas' : '/alertas'}
                     className="text-xs font-semibold text-[#EA6A1E] hover:underline flex items-center gap-1"
                   >
                     Ver central <ExternalLink className="w-3 h-3" />
@@ -849,7 +852,7 @@ export default function Layout({ children }: LayoutProps) {
                 </div>
 
                 {/* Notificação no Dropdown: se for Construtora, mostra link para suas solicitações ativas */}
-                {isConstrutora &&
+                {isLadoCliente &&
                   canAcessarPainelSolicitacoes &&
                   solicitacoes.filter((s) => s.status !== 'concluida').length > 0 && (
                     <div className="mx-2 mb-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs">
@@ -879,7 +882,7 @@ export default function Layout({ children }: LayoutProps) {
                   )}
 
                 {/* Notificação de novas solicitações de serviço para equipe interna (oculta para operador e sinaleiro) */}
-                {!isConstrutora && !isOperadorOuSinaleiro && totalSolicitacoesNovas > 0 && (
+                {!isLadoCliente && !isOperadorOuSinaleiro && totalSolicitacoesNovas > 0 && (
                   <div className="mx-2 mb-2 p-2.5 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <ClipboardList className="w-4 h-4 text-[#EA6A1E] shrink-0" />

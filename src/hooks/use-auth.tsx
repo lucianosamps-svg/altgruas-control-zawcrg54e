@@ -72,6 +72,11 @@ interface AuthContextType {
   isConstrutora: boolean
   isOperadorOuSinaleiro: boolean
   isSST: boolean
+  // Lado do sistema: true para TODO perfil do lado cliente (representante legal,
+  // engenheiro, SST, mestre de obra, operador, sinaleiro).
+  // isConstrutora só é true para representante legal — use isLadoCliente em
+  // guards de rota e no menu, senão os demais perfis de cliente caem no lado interno.
+  isLadoCliente: boolean
   // Matriz de visibilidade de módulos (Item 4)
   modulosPermitidos: string[]
   canAcessarModulo: (moduloNome: string) => boolean
@@ -544,6 +549,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Matriz de módulos visíveis no menu conforme Item 4 do prompt
   const definicaoPerfilAtual =
     PERFIS_SISTEMA.find((p) => p.id === perfilEfetivoId) || PERFIS_SISTEMA[0]
+
+  // Lado do sistema derivado da MESMA matriz de perfis (fonte única de verdade).
+  // Antes, guards e menu usavam isConstrutora (só representante legal) e por isso
+  // operador, sinaleiro, engenheiro, SST e mestre de obra eram tratados como lado
+  // interno — vazando telas internas e travando o portal em loop de redirecionamento.
+  const isLadoCliente = definicaoPerfilAtual.lado === 'cliente'
   const modulosPermitidos = definicaoPerfilAtual.modulosPermitidos
 
   const canAcessarModulo = useCallback(
@@ -625,6 +636,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isTecnico,
       isConstrutora,
       isOperadorOuSinaleiro,
+      isLadoCliente,
       isSST,
       modulosPermitidos,
       canAcessarModulo,
@@ -690,6 +702,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isTecnico,
       isConstrutora,
       isOperadorOuSinaleiro,
+      isLadoCliente,
       isSST,
       modulosPermitidos,
       canAcessarModulo,

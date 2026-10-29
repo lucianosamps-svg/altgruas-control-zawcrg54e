@@ -57,7 +57,7 @@ import { ShieldCheck, Loader2 } from 'lucide-react'
 // Se for conta sem perfil: bloqueado (ProtectedLayout já intercepta, mas defesa em profundidade)
 // Se for papel do lado cliente ou sem acesso ao módulo, exibe AcessoNegado (ou redireciona ao portal)
 function InternoRoute({ children, modulo }: { children: React.ReactElement; modulo?: string }) {
-  const { isConstrutora, hasProfile, loading, canAcessarModulo } = useAuth()
+  const { isLadoCliente, hasProfile, loading, canAcessarModulo } = useAuth()
 
   if (loading) return null
 
@@ -65,7 +65,9 @@ function InternoRoute({ children, modulo }: { children: React.ReactElement; modu
     return <TelaSemPerfil />
   }
 
-  if (isConstrutora) {
+  // Qualquer perfil do lado cliente (representante legal, engenheiro, SST,
+  // mestre de obra, operador, sinaleiro) é mandado para o portal.
+  if (isLadoCliente) {
     return <Navigate to="/portal" replace />
   }
 
@@ -80,11 +82,11 @@ function InternoRoute({ children, modulo }: { children: React.ReactElement; modu
 // Se conta sem perfil: bloqueado
 // Redireciona construtora para "/portal", e equipe interna para o Dashboard
 function IndexRoute() {
-  const { isConstrutora, hasProfile } = useAuth()
+  const { isLadoCliente, hasProfile } = useAuth()
   if (!hasProfile) {
     return <TelaSemPerfil />
   }
-  if (isConstrutora) {
+  if (isLadoCliente) {
     return <Navigate to="/portal" replace />
   }
   return <Index />
@@ -93,7 +95,7 @@ function IndexRoute() {
 // Guard para rota de usuários (apenas admin e gestor)
 // Conta sem perfil: NUNCA autorizada
 function AdminRoute({ children }: { children: React.ReactElement }) {
-  const { isAdmin, isGestor, isConstrutora, hasProfile, loading } = useAuth()
+  const { isAdmin, isGestor, isLadoCliente, hasProfile, loading } = useAuth()
 
   if (loading) return null
 
@@ -101,7 +103,7 @@ function AdminRoute({ children }: { children: React.ReactElement }) {
     return <TelaSemPerfil />
   }
 
-  if (isConstrutora) {
+  if (isLadoCliente) {
     return <Navigate to="/portal" replace />
   }
 
@@ -155,7 +157,7 @@ function AdminOnlyRoute({ children }: { children: React.ReactElement }) {
 
 // Guard para rota da Matriz POP NeRo (admin, gestor, técnico de diagnóstico, SST, engenheiro)
 function MatrizPopRoute({ children }: { children: React.ReactElement }) {
-  const { canAcessarMatrizPop, isConstrutora, hasProfile, loading } = useAuth()
+  const { canAcessarMatrizPop, isLadoCliente, hasProfile, loading } = useAuth()
 
   if (loading) return null
 
@@ -163,7 +165,7 @@ function MatrizPopRoute({ children }: { children: React.ReactElement }) {
     return <TelaSemPerfil />
   }
 
-  if (isConstrutora) {
+  if (isLadoCliente) {
     return <Navigate to="/portal" replace />
   }
 
@@ -176,7 +178,7 @@ function MatrizPopRoute({ children }: { children: React.ReactElement }) {
 
 // Guard para rota de POPs NeRo (/pops-nero)
 function PopsNeroRoute({ children }: { children: React.ReactElement }) {
-  const { canAcessarModulo, isConstrutora, hasProfile, loading } = useAuth()
+  const { canAcessarModulo, isLadoCliente, hasProfile, loading } = useAuth()
 
   if (loading) return null
 
@@ -184,7 +186,7 @@ function PopsNeroRoute({ children }: { children: React.ReactElement }) {
     return <TelaSemPerfil />
   }
 
-  if (isConstrutora) {
+  if (isLadoCliente) {
     return <Navigate to="/portal" replace />
   }
 
@@ -197,10 +199,10 @@ function PopsNeroRoute({ children }: { children: React.ReactElement }) {
 
 // Guard para Documentos & Contratos Admin
 function DocumentosAdminRoute({ children }: { children: React.ReactElement }) {
-  const { canAcessarDocumentosContratos, isConstrutora, hasProfile, loading } = useAuth()
+  const { canAcessarDocumentosContratos, isLadoCliente, hasProfile, loading } = useAuth()
   if (loading) return null
   if (!hasProfile) return <TelaSemPerfil />
-  if (isConstrutora) return <Navigate to="/portal" replace />
+  if (isLadoCliente) return <Navigate to="/portal" replace />
   if (!canAcessarDocumentosContratos) {
     return <AcessoNegado moduloNome="Documentos e Contratos" />
   }
@@ -209,10 +211,10 @@ function DocumentosAdminRoute({ children }: { children: React.ReactElement }) {
 
 // Guard para Meu Perfil Técnico (técnicos da AltGruas ou admin)
 function MeuPerfilTecnicoRoute({ children }: { children: React.ReactElement }) {
-  const { canAcessarMeuPerfilTecnico, isConstrutora, hasProfile, loading } = useAuth()
+  const { canAcessarMeuPerfilTecnico, isLadoCliente, hasProfile, loading } = useAuth()
   if (loading) return null
   if (!hasProfile) return <TelaSemPerfil />
-  if (isConstrutora) return <Navigate to="/portal" replace />
+  if (isLadoCliente) return <Navigate to="/portal" replace />
   if (!canAcessarMeuPerfilTecnico) {
     return <AcessoNegado moduloNome="Meu Perfil Técnico" />
   }
@@ -230,7 +232,7 @@ function SolicitacoesRoute({
   const {
     canAcessarPainelSolicitacoes,
     isOperadorOuSinaleiro,
-    isConstrutora,
+    isLadoCliente,
     hasProfile,
     loading,
   } = useAuth()
@@ -246,11 +248,11 @@ function SolicitacoesRoute({
   }
 
   if (tipoPortal) {
-    if (!isConstrutora) {
+    if (!isLadoCliente) {
       return <Navigate to="/solicitacoes" replace />
     }
   } else {
-    if (isConstrutora) {
+    if (isLadoCliente) {
       return <Navigate to="/portal/solicitacoes" replace />
     }
   }
@@ -266,7 +268,7 @@ function ConstrutoraPortalRoute({
   children: React.ReactElement
   modulo?: string
 }) {
-  const { isConstrutora, hasProfile, loading, canAcessarModulo } = useAuth()
+  const { isLadoCliente, hasProfile, loading, canAcessarModulo } = useAuth()
 
   if (loading) return null
 
@@ -274,7 +276,10 @@ function ConstrutoraPortalRoute({
     return <TelaSemPerfil />
   }
 
-  if (!isConstrutora) {
+  // Portal é do lado cliente inteiro — não só do representante legal.
+  // Operador e sinaleiro também são lado cliente e ficavam presos em loop
+  // de redirecionamento quando o guard exigia isConstrutora.
+  if (!isLadoCliente) {
     return <Navigate to="/" replace />
   }
 
