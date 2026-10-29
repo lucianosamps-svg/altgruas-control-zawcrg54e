@@ -529,15 +529,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   )
 
   // 9 Perfis V2
-  const isAdmin = perfilEfetivoId === 'admin'
-  const isTecnicoManutencao = perfilEfetivoId === 'tecnico_manutencao'
-  const isTecnicoDiagnostico = perfilEfetivoId === 'tecnico_diagnostico'
-  const isRepresentanteLegal = perfilEfetivoId === 'representante_legal'
-  const isEngenheiro = perfilEfetivoId === 'engenheiro'
-  const isTecnicoSeguranca = perfilEfetivoId === 'tecnico_seguranca'
-  const isMestreObra = perfilEfetivoId === 'mestre_obra'
-  const isOperador = perfilEfetivoId === 'operador'
-  const isSinaleiro = perfilEfetivoId === 'sinaleiro'
+  const isAdmin = Boolean(hasProfile && perfilEfetivoId === 'admin')
+  const isTecnicoManutencao = Boolean(hasProfile && perfilEfetivoId === 'tecnico_manutencao')
+  const isTecnicoDiagnostico = Boolean(hasProfile && perfilEfetivoId === 'tecnico_diagnostico')
+  const isRepresentanteLegal = Boolean(hasProfile && perfilEfetivoId === 'representante_legal')
+  const isEngenheiro = Boolean(hasProfile && perfilEfetivoId === 'engenheiro')
+  const isTecnicoSeguranca = Boolean(hasProfile && perfilEfetivoId === 'tecnico_seguranca')
+  const isMestreObra = Boolean(hasProfile && perfilEfetivoId === 'mestre_obra')
+  const isOperador = Boolean(hasProfile && perfilEfetivoId === 'operador')
+  const isSinaleiro = Boolean(hasProfile && perfilEfetivoId === 'sinaleiro')
 
   // Compatibilidade legada
   const isGestor = isRepresentanteLegal
@@ -551,11 +551,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     PERFIS_SISTEMA.find((p) => p.id === perfilEfetivoId) || PERFIS_SISTEMA[0]
 
   // Lado do sistema derivado da MESMA matriz de perfis (fonte única de verdade).
-  // Antes, guards e menu usavam isConstrutora (só representante legal) e por isso
-  // operador, sinaleiro, engenheiro, SST e mestre de obra eram tratados como lado
-  // interno — vazando telas internas e travando o portal em loop de redirecionamento.
-  const isLadoCliente = definicaoPerfilAtual.lado === 'cliente'
-  const modulosPermitidos = definicaoPerfilAtual.modulosPermitidos
+  // Se não houver perfil autenticado (visitante/deslogado), isLadoCliente é false.
+  const isLadoCliente = Boolean(hasProfile && definicaoPerfilAtual.lado === 'cliente')
+  const modulosPermitidos = hasProfile ? definicaoPerfilAtual.modulosPermitidos : []
 
   const canAcessarModulo = useCallback(
     (moduloNome: string): boolean => {

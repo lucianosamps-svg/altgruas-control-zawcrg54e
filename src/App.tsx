@@ -704,7 +704,14 @@ const App = () => (
                 </ConstrutoraPortalRoute>
               }
             />
-            <Route path="/portal/orcamento" element={<Navigate to="/solicitar-acesso" replace />} />
+            <Route
+              path="/portal/orcamento"
+              element={
+                <ConstrutoraPortalRoute modulo="Solicitações">
+                  <PortalOrcamento />
+                </ConstrutoraPortalRoute>
+              }
+            />
             <Route
               path="/portal/obras/:id"
               element={

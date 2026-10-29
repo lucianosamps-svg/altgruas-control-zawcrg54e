@@ -73,7 +73,13 @@ export default function Login() {
   const [nomeAdmin, setNomeAdmin] = useState('')
 
   // Ação para Solicitar Orçamento (mesmo comportamento inteligente da CapaBoasVindas)
-  const handleIrParaOrcamento = () => {
+  // Visitante não logado ou usuário sem perfil do lado cliente: vai ao wizard público na etapa 1 (/solicitar-acesso)
+  // Usuário com sessão ativa do lado cliente: vai para /portal/orcamento
+  const handleIrParaOrcamento = (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
     if (isLadoCliente) {
       navigate('/portal/orcamento')
       return
@@ -574,7 +580,7 @@ export default function Login() {
                   <Button
                     type="button"
                     onClick={handleIrParaOrcamento}
-                    className="w-full h-12 bg-[#F48024] hover:bg-[#E06F16] text-white font-black text-sm rounded-xl shadow-md transition-all hover:shadow-lg flex items-center justify-center gap-2 min-h-[48px] border-2 border-[#F48024]"
+                    className="w-full h-12 bg-[#F48024] hover:bg-[#E06F16] text-white font-black text-sm rounded-xl shadow-md transition-all hover:shadow-lg flex items-center justify-center gap-2 min-h-[48px] border-2 border-[#F48024] cursor-pointer"
                   >
                     <Calculator className="w-4 h-4 text-white" />
                     <span>Solicitar Orçamento</span>

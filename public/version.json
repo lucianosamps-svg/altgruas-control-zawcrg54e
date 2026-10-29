@@ -1,4 +1,4 @@
 {
-  "version": "0.0.146",
-  "changelog": "v0.0.146 — Botão 'Solicitar Orçamento' adicionado à tela de login (/login) em destaque laranja logo abaixo de Entrar; redirecionamento inteligente para /portal/orcamento (se cliente logado) ou /solicitar-acesso (wizard de 3 etapas)."
+  "version": "0.0.147",
+  "changelog": "v0.0.147 — Correção no botão 'Solicitar Orçamento' da tela de login: ajuste de isLadoCliente no useAuth para visitantes não autenticados, prevenção de submit no handler, e restauração do componente PortalOrcamento na rota protegida /portal/orcamento para clientes logados."
 }
