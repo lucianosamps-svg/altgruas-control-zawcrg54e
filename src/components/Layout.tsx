@@ -31,6 +31,7 @@ import {
   CalendarCheck,
   CalendarDays,
   Compass,
+  Search,
 } from 'lucide-react'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { ModalTutorialOnboarding } from '@/components/ModalTutorialOnboarding'

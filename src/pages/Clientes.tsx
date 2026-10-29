@@ -38,7 +38,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 
 export default function Clientes() {
-  const { isAdmin, isTecnico, user, perfil } = useAuth()
+  const { isAdmin, isTecnico, user, profile, perfilEfetivoId } = useAuth()
   const { obras, equipamentos } = useApp()
   const [clientes, setClientes] = useState<Cliente[]>([])
   const [loading, setLoading] = useState(true)
@@ -77,9 +77,7 @@ export default function Clientes() {
       if (isTecnico) {
         // Carrega agenda e atendimentos do técnico logado para descobrir obras atendidas
         const [minhaAgenda, vinculos] = await Promise.all([
-          carregarMinhaAgenda(user?.id, user?.user_metadata?.nome_completo || user?.email).catch(
-            () => [],
-          ),
+          carregarMinhaAgenda(user?.id).catch(() => []),
           carregarVinculosTecnicosObras().catch(() => []),
         ])
 
@@ -93,16 +91,17 @@ export default function Clientes() {
           if (ag.obraNome) obrasNomesSet.add(ag.obraNome.trim().toLowerCase())
 
           const chave = ag.obraId || ag.obraNome || 'outra'
+          const dataAtendimento = ag.data || ag.createdAt
           if (!atendimentosPorObra[chave]) {
-            atendimentosPorObra[chave] = { total: 0, ultimo: ag.dataInicio }
+            atendimentosPorObra[chave] = { total: 0, ultimo: dataAtendimento }
           }
           atendimentosPorObra[chave].total += 1
           if (
-            ag.dataInicio &&
+            dataAtendimento &&
             (!atendimentosPorObra[chave].ultimo ||
-              new Date(ag.dataInicio) > new Date(atendimentosPorObra[chave].ultimo!))
+              new Date(dataAtendimento) > new Date(atendimentosPorObra[chave].ultimo!))
           ) {
-            atendimentosPorObra[chave].ultimo = ag.dataInicio
+            atendimentosPorObra[chave].ultimo = dataAtendimento
           }
         })
 
@@ -153,14 +152,12 @@ export default function Clientes() {
             const novaObraStub: Obra = {
               id: ag.obraId || `agenda-${Date.now()}`,
               nome: ag.obraNome || 'Obra sem nome',
-              cliente: ag.construtoraNome || 'Construtora Cliente',
-              endereco: ag.endereco || '',
+              cliente: 'Construtora Cliente',
+              endereco: ag.obraEndereco || '',
               status: 'em_andamento',
-              responsavelTecnico: ag.tecnicoNome || '',
-              contato: '',
-              dataInicio: ag.dataInicio || new Date().toISOString(),
-              createdAt: ag.dataInicio || new Date().toISOString(),
-              updatedAt: ag.dataInicio || new Date().toISOString(),
+              responsavelTecnico: ag.obraResponsavel || ag.tecnico || '',
+              contato: ag.obraContato || '',
+              dataInicio: ag.data || new Date().toISOString(),
             }
             const eqsObra = equipamentos.filter(
               (eq) =>
@@ -168,10 +165,10 @@ export default function Clientes() {
                 (ag.equipamentoId && eq.id === ag.equipamentoId),
             )
             const dadosAtendimento = atendimentosPorObra[ag.obraId || ''] ||
-              atendimentosPorObra[ag.obraNome || ''] || { total: 1, ultimo: ag.dataInicio }
+              atendimentosPorObra[ag.obraNome || ''] || { total: 1, ultimo: ag.data }
             obrasMapeadas.push({
               obra: novaObraStub,
-              construtoraNome: ag.construtoraNome || 'Construtora Cliente',
+              construtoraNome: 'Construtora Cliente',
               equipamentosAlocados: eqsObra,
               totalAtendimentos: dadosAtendimento.total,
               ultimoAtendimento: dadosAtendimento.ultimo,
@@ -318,6 +315,216 @@ export default function Clientes() {
           </Badge>
         )
     }
+  }
+
+  // RENDERIZAÇÃO ESPECÍFICA DO PERFIL TÉCNICO:
+  // Mostra apenas as obras e construtoras em que ele atende, cada card com:
+  // Nome da construtora, endereço da obra, equipamentos alocados na obra, contato
+  // e botão que abre o Google Maps do endereço
+  if (isTecnico) {
+    return (
+      <div className="space-y-6">
+        {/* CABEÇALHO TÉCNICO */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <Building2 className="w-6 h-6 text-[#004A99]" />
+              <h1 className="text-xl md:text-2xl font-black uppercase text-[#1A1A1A] tracking-tight">
+                CLIENTES & OBRAS ATENDIDAS
+              </h1>
+            </div>
+            <p className="text-xs text-slate-600 mt-1">
+              Construtoras e canteiros vinculados aos seus atendimentos e agenda técnica AltGruas.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Badge className="bg-[#004A99] text-white font-bold text-xs px-3 py-1 border-none shadow-sm">
+              {obrasAtendidasTecnico.length} obra{obrasAtendidasTecnico.length !== 1 ? 's' : ''}{' '}
+              designada{obrasAtendidasTecnico.length !== 1 ? 's' : ''}
+            </Badge>
+          </div>
+        </div>
+
+        {/* CAMPO DE BUSCA */}
+        <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <div className="relative w-full sm:w-96">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar por obra, construtora, endereço ou equipamento..."
+              className="pl-9 h-10 text-xs bg-slate-50 border-slate-200 rounded-xl"
+            />
+          </div>
+          <span className="text-xs text-slate-500 font-medium">
+            Exibindo {obrasTecnicoFiltradas.length} de {obrasAtendidasTecnico.length} obras
+          </span>
+        </div>
+
+        {/* LISTAGEM DE CARDS DO TÉCNICO */}
+        {loading ? (
+          <div className="p-12 text-center text-xs text-slate-500 bg-white rounded-2xl border border-slate-200">
+            Carregando suas obras e atendimentos...
+          </div>
+        ) : obrasTecnicoFiltradas.length === 0 ? (
+          <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3">
+            <Building2 className="w-12 h-12 text-slate-300 mx-auto" />
+            <p className="font-bold text-slate-800 text-sm">
+              {busca
+                ? 'Nenhuma obra encontrada para esta busca'
+                : 'Nenhuma obra vinculada à sua agenda ainda'}
+            </p>
+            <p className="text-xs text-slate-500 max-w-md mx-auto">
+              {busca
+                ? 'Tente pesquisar por outro termo ou limpe o campo de busca.'
+                : 'Quando a gestão AltGruas agendar atendimentos ou vincular você a um canteiro de obras, a construtora, o endereço e os equipamentos aparecerão aqui automaticamente.'}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {obrasTecnicoFiltradas.map(
+              ({
+                obra,
+                construtoraNome,
+                equipamentosAlocados,
+                totalAtendimentos,
+                ultimoAtendimento,
+              }) => (
+                <Card
+                  key={obra.id}
+                  className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                >
+                  <div className="space-y-4">
+                    {/* Construtora e Nome da Obra */}
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge className="bg-[#004A99] text-white border-none text-[10px] font-bold uppercase tracking-wider">
+                          {construtoraNome}
+                        </Badge>
+                        {totalAtendimentos > 0 && (
+                          <span className="text-[11px] font-semibold text-[#EA6A1E] flex items-center gap-1">
+                            <Wrench className="w-3 h-3" />
+                            {totalAtendimentos} atendimento{totalAtendimentos > 1 ? 's' : ''}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-base font-black text-slate-900 mt-2 leading-snug">
+                        {obra.nome}
+                      </h3>
+                    </div>
+
+                    {/* Endereço da Obra + Botão Google Maps */}
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2 text-xs">
+                      <div className="flex items-start gap-2 text-slate-700">
+                        <MapPin className="w-4 h-4 text-[#EA6A1E] shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                            Endereço do Canteiro
+                          </span>
+                          <p className="text-xs text-slate-800 font-medium leading-relaxed">
+                            {obra.endereco || 'Endereço da obra não informado no cadastro'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {obra.endereco && (
+                        <div className="pt-1">
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                              obra.endereco,
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#004A99] hover:text-[#002B49] text-xs font-bold transition-colors border border-blue-200"
+                            title="Abrir localização da obra no Google Maps"
+                          >
+                            <Compass className="w-3.5 h-3.5 text-[#004A99]" />
+                            <span>Ver no mapa (Google Maps)</span>
+                            <ExternalLink className="w-3 h-3 opacity-70" />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Equipamentos Alocados na Obra */}
+                    <div className="space-y-1.5 text-xs">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                        Equipamentos Alocados ({equipamentosAlocados.length}):
+                      </span>
+                      {equipamentosAlocados.length === 0 ? (
+                        <p className="text-xs text-slate-400 italic">
+                          Nenhum equipamento cadastrado diretamente nesta obra no momento.
+                        </p>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {equipamentosAlocados.map((eq) => (
+                            <span
+                              key={eq.id}
+                              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1"
+                            >
+                              <Wrench className="w-3 h-3 text-[#EA6A1E]" />
+                              <span>
+                                {eq.fabricante} {eq.modelo}
+                              </span>
+                              <span className="text-[10px] text-slate-500 font-mono">
+                                ({eq.numeroSerie})
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Contato da Obra */}
+                    <div className="space-y-1.5 text-xs border-t border-slate-100 pt-3">
+                      <div className="flex items-center gap-2 text-slate-700">
+                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate">
+                          Contato Canteiro:{' '}
+                          <strong className="text-slate-900">
+                            {obra.contato || 'Não informado'}
+                          </strong>
+                        </span>
+                      </div>
+
+                      {obra.responsavelTecnico && (
+                        <div className="flex items-center gap-2 text-slate-700">
+                          <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span className="truncate">
+                            Resp. Técnico:{' '}
+                            <strong className="text-slate-900">{obra.responsavelTecnico}</strong>
+                          </span>
+                        </div>
+                      )}
+
+                      {ultimoAtendimento && (
+                        <div className="flex items-center gap-2 text-slate-500 text-[11px]">
+                          <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>
+                            Último atendimento:{' '}
+                            <strong className="text-slate-700">
+                              {new Date(ultimoAtendimento).toLocaleDateString('pt-BR')}
+                            </strong>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <span className="font-semibold text-emerald-700">
+                      Status: {obra.status ? obra.status.replace(/_/g, ' ') : 'Ativa'}
+                    </span>
+                    <span className="text-slate-400">Atendimento Técnico AltGruas</span>
+                  </div>
+                </Card>
+              ),
+            )}
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (

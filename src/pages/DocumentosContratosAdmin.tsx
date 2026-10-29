@@ -32,6 +32,7 @@ import {
   registrarAuditoriaAcesso,
 } from '@/services/documentosContratosService'
 import { carregarConstrutoras, carregarObras } from '@/services/prontuarioService'
+import { carregarMinhaAgenda } from '@/services/atendimentoService'
 import { useAuth } from '@/hooks/use-auth'
 import { ModalUploadDocumentoEmpresa } from '@/components/documentos/ModalUploadDocumentoEmpresa'
 import { ModalTecnicoPerfil } from '@/components/documentos/ModalTecnicoPerfil'
@@ -76,7 +77,7 @@ import {
 } from 'lucide-react'
 
 export function DocumentosContratosAdmin() {
-  const { user, profile, isAdmin, canManageFleet } = useAuth()
+  const { user, profile, isAdmin, isGestor, isTecnico, canManageFleet } = useAuth()
 
   // Estados principais
   const [documentos, setDocumentos] = useState<DocumentoEmpresa[]>([])
@@ -84,6 +85,7 @@ export function DocumentosContratosAdmin() {
   const [contratos, setContratos] = useState<Contrato[]>([])
   const [vinculos, setVinculos] = useState<VinculoTecnicoObra[]>([])
   const [auditorias, setAuditorias] = useState<AuditoriaAcesso[]>([])
+  const [minhaAgendaTecnico, setMinhaAgendaTecnico] = useState<any[]>([])
   const [pacotes, setPacotes] = useState<PacoteFechamento[]>([])
   const [envios, setEnvios] = useState<EnvioDocumento[]>([])
   const [alertas, setAlertas] = useState<AlertaVencimentoItem[]>([])
@@ -119,7 +121,7 @@ export function DocumentosContratosAdmin() {
   const [modalEnvioAberto, setModalEnvioAberto] = useState(false)
   const [pacoteParaEnviar, setPacoteParaEnviar] = useState<PacoteFechamento | null>(null)
 
-  const podeGerenciar = isAdmin || canManageFleet
+  const podeGerenciar = (isAdmin || isGestor) && !isTecnico
 
   // Carregar dados
   const carregarDadosCompletos = async () => {
@@ -135,6 +137,7 @@ export function DocumentosContratosAdmin() {
         enviosData,
         constData,
         obrasData,
+        agendaData,
       ] = await Promise.all([
         carregarDocumentosEmpresa(false),
         carregarTecnicosPerfis(),
@@ -145,6 +148,7 @@ export function DocumentosContratosAdmin() {
         carregarEnviosDocumentos(),
         carregarConstrutoras(),
         carregarObras(),
+        isTecnico ? carregarMinhaAgenda(user?.id).catch(() => []) : Promise.resolve([]),
       ])
 
       setDocumentos(docsData)
@@ -154,6 +158,7 @@ export function DocumentosContratosAdmin() {
       setAuditorias(auditoriasData)
       setPacotes(pacotesData)
       setEnvios(enviosData)
+      setMinhaAgendaTecnico(agendaData || [])
       setConstrutoras(constData.map((c) => ({ id: c.id, nome: c.nome })))
       setObras(obrasData.map((o) => ({ id: o.id, nome: o.nome, construtoraId: o.construtoraId })))
 
@@ -258,6 +263,50 @@ export function DocumentosContratosAdmin() {
   // Resumo Semanal de Auditoria
   const resumoSemanal = gerarResumoSemanal(auditorias)
 
+  // FILTRAGEM DE ACORDO COM O PERFIL:
+  // Se for Técnico logado: exibe apenas os documentos/certificados/pacotes DELE ou relacionados aos seus atendimentos/obras.
+  // Admin e Gestão continuam vendo tudo normalmente.
+  const userEmail = (user?.email || '').toLowerCase().trim()
+  const userName = (profile?.nome || user?.user_metadata?.nome_completo || '').toLowerCase().trim()
+
+  // IDs e nomes de técnicos que correspondem ao técnico logado
+  const idsTecnicoLogado = new Set<string>()
+  const nomesTecnicoLogado = new Set<string>()
+  if (isTecnico) {
+    if (user?.id) idsTecnicoLogado.add(user.id)
+    tecnicos.forEach((t) => {
+      const matchEmail = t.email && t.email.toLowerCase().trim() === userEmail
+      const matchUserId = t.userId && t.userId === user?.id
+      const matchNome = userName && t.nomeCompleto.toLowerCase().trim() === userName
+      if (matchEmail || matchUserId || matchNome) {
+        idsTecnicoLogado.add(t.id)
+        if (t.userId) idsTecnicoLogado.add(t.userId)
+        nomesTecnicoLogado.add(t.nomeCompleto.toLowerCase().trim())
+      }
+    })
+  }
+
+  // Obras atendidas pelo técnico
+  const obrasTecnicoSet = new Set<string>()
+  if (isTecnico) {
+    vinculos.forEach((v) => {
+      const isTec =
+        (v.tecnicoId && idsTecnicoLogado.has(v.tecnicoId)) ||
+        (v.tecnico?.userId && idsTecnicoLogado.has(v.tecnico.userId)) ||
+        (v.tecnico?.email && v.tecnico.email.toLowerCase().trim() === userEmail) ||
+        (v.tecnico?.nomeCompleto &&
+          nomesTecnicoLogado.has(v.tecnico.nomeCompleto.toLowerCase().trim()))
+      if (isTec) {
+        if (v.obraId) obrasTecnicoSet.add(v.obraId)
+        if (v.obraNome) obrasTecnicoSet.add(v.obraNome.toLowerCase().trim())
+      }
+    })
+    minhaAgendaTecnico.forEach((ag) => {
+      if (ag.obraId) obrasTecnicoSet.add(ag.obraId)
+      if (ag.obraNome) obrasTecnicoSet.add(ag.obraNome.toLowerCase().trim())
+    })
+  }
+
   // Filtragem de Documentos
   const documentosFiltrados = documentos.filter((d) => {
     if (apenasVersoesAtuais && d.versaoAtual === false) return false
@@ -268,8 +317,17 @@ export function DocumentosContratosAdmin() {
     return matchBusca && matchCat
   })
 
-  // Filtragem de Técnicos
+  // Filtragem de Técnicos (Se técnico logado, apenas o próprio perfil)
   const tecnicosFiltrados = tecnicos.filter((t) => {
+    if (isTecnico) {
+      const isMeuPerfil =
+        idsTecnicoLogado.has(t.id) ||
+        (t.userId && idsTecnicoLogado.has(t.userId)) ||
+        (t.email && t.email.toLowerCase().trim() === userEmail) ||
+        (userName && t.nomeCompleto.toLowerCase().trim() === userName)
+      if (!isMeuPerfil) return false
+    }
+
     const matchBusca =
       t.nomeCompleto.toLowerCase().includes(buscaTec.toLowerCase()) ||
       t.funcao.toLowerCase().includes(buscaTec.toLowerCase())
@@ -277,8 +335,23 @@ export function DocumentosContratosAdmin() {
     return matchBusca && matchFuncao
   })
 
-  // Filtragem de Pacotes
+  // Filtragem de Pacotes (Se técnico logado, apenas pacotes que contenham certificados dele ou de suas obras)
   const pacotesFiltrados = pacotes.filter((p) => {
+    if (isTecnico) {
+      const contemMeuCert =
+        p.tecnicosIds.some((tId) => idsTecnicoLogado.has(tId)) ||
+        p.itensManifesto.some((item) => {
+          if (item.tipo !== 'certificado_tecnico') return false
+          const ref = (item.referencia || '').toLowerCase().trim()
+          return nomesTecnicoLogado.has(ref) || (userName && ref === userName)
+        })
+      const ehMinhaObra =
+        (p.obraId && obrasTecnicoSet.has(p.obraId)) ||
+        (p.obraNome && obrasTecnicoSet.has(p.obraNome.toLowerCase().trim()))
+
+      if (!contemMeuCert && !ehMinhaObra) return false
+    }
+
     const termo = buscaPacote.toLowerCase()
     return (
       p.titulo.toLowerCase().includes(termo) ||
@@ -286,6 +359,38 @@ export function DocumentosContratosAdmin() {
       (p.construtoraNome && p.construtoraNome.toLowerCase().includes(termo)) ||
       (p.obraNome && p.obraNome.toLowerCase().includes(termo))
     )
+  })
+
+  // Filtragem de Vínculos de Escalação (Se técnico logado, apenas os vínculos dele)
+  const vinculosFiltrados = vinculos.filter((v) => {
+    if (!isTecnico) return true
+    return (
+      (v.tecnicoId && idsTecnicoLogado.has(v.tecnicoId)) ||
+      (v.tecnico?.userId && idsTecnicoLogado.has(v.tecnico.userId)) ||
+      (v.tecnico?.email && v.tecnico.email.toLowerCase().trim() === userEmail) ||
+      (v.tecnico?.nomeCompleto &&
+        nomesTecnicoLogado.has(v.tecnico.nomeCompleto.toLowerCase().trim())) ||
+      (userName &&
+        v.tecnico?.nomeCompleto &&
+        v.tecnico.nomeCompleto.toLowerCase().trim() === userName)
+    )
+  })
+
+  // Filtragem de Envios (Se técnico logado, apenas envios de obras atendidas por ele)
+  const enviosFiltrados = envios.filter((env) => {
+    if (!isTecnico) return true
+    return (
+      (env.obraId && obrasTecnicoSet.has(env.obraId)) ||
+      (env.obraNome && obrasTecnicoSet.has(env.obraNome.toLowerCase().trim()))
+    )
+  })
+
+  // Filtragem de Alertas de Vencimento (Se técnico logado, apenas alertas dos certificados dele ou docs corporativos)
+  const alertasFiltrados = alertas.filter((a) => {
+    if (!isTecnico) return true
+    if (a.origem === 'documento_empresa') return true
+    const ref = (a.referenciaNome || '').toLowerCase().trim()
+    return nomesTecnicoLogado.has(ref) || (userName && ref.includes(userName))
   })
 
   return (
@@ -347,17 +452,21 @@ export function DocumentosContratosAdmin() {
 
           <div className="bg-white/15 backdrop-blur-sm p-3 rounded-xl border border-white/15 shadow-sm">
             <span className="text-blue-100 block text-[11px] font-medium">
-              Técnicos Habilitados
+              {isTecnico ? 'Seus Certificados' : 'Técnicos Habilitados'}
             </span>
             <span className="text-xl sm:text-2xl font-black text-white mt-0.5 block">
-              {tecnicos.filter((t) => t.status === 'ativo').length}
+              {isTecnico
+                ? tecnicosFiltrados.reduce((acc, t) => acc + (t.certificados?.length || 0), 0)
+                : tecnicos.filter((t) => t.status === 'ativo').length}
             </span>
           </div>
 
           <div className="bg-white/15 backdrop-blur-sm p-3 rounded-xl border border-white/15 shadow-sm">
-            <span className="text-blue-100 block text-[11px] font-medium">Pacotes Criados</span>
+            <span className="text-blue-100 block text-[11px] font-medium">
+              {isTecnico ? 'Pacotes das Suas Obras' : 'Pacotes Criados'}
+            </span>
             <span className="text-xl sm:text-2xl font-black text-white mt-0.5 block">
-              {pacotes.length}
+              {pacotesFiltrados.length}
             </span>
           </div>
 
@@ -367,12 +476,12 @@ export function DocumentosContratosAdmin() {
             </span>
             <span
               className={`text-xl sm:text-2xl font-black mt-0.5 block ${
-                alertas.some((a) => a.gravidade === 'vencido')
+                alertasFiltrados.some((a) => a.gravidade === 'vencido')
                   ? 'text-amber-300'
                   : 'text-emerald-300'
               }`}
             >
-              {alertas.length}
+              {alertasFiltrados.length}
             </span>
           </div>
         </div>
@@ -396,42 +505,43 @@ export function DocumentosContratosAdmin() {
             className="data-[state=active]:bg-white data-[state=active]:text-slate-900 text-slate-700 text-xs font-semibold rounded-lg"
           >
             <Package className="w-3.5 h-3.5 mr-1.5 text-[#EA6A1E]" />
-            Pacotes de Fechamento ({pacotes.length})
+            Pacotes de Fechamento ({pacotesFiltrados.length})
           </TabsTrigger>
           <TabsTrigger
             value="empresa"
             className="data-[state=active]:bg-white data-[state=active]:text-slate-900 text-slate-700 text-xs font-semibold rounded-lg"
           >
             <FileText className="w-3.5 h-3.5 mr-1.5 text-[#002B49]" />
-            Biblioteca da Empresa ({documentos.length})
+            Biblioteca da Empresa ({documentosFiltrados.length})
           </TabsTrigger>
           <TabsTrigger
             value="tecnicos"
             className="data-[state=active]:bg-white data-[state=active]:text-slate-900 text-slate-700 text-xs font-semibold rounded-lg"
           >
             <Users className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
-            Biblioteca dos Técnicos ({tecnicos.length})
+            {isTecnico ? 'Meus Certificados' : 'Biblioteca dos Técnicos'} (
+            {tecnicosFiltrados.length})
           </TabsTrigger>
           <TabsTrigger
             value="escalacao"
             className="data-[state=active]:bg-white data-[state=active]:text-slate-900 text-slate-700 text-xs font-semibold rounded-lg"
           >
             <UserCheck className="w-3.5 h-3.5 mr-1.5 text-indigo-600" />
-            Escalação em Obras ({vinculos.length})
+            {isTecnico ? 'Minhas Escalações' : 'Escalação em Obras'} ({vinculosFiltrados.length})
           </TabsTrigger>
           <TabsTrigger
             value="envios"
             className="data-[state=active]:bg-white data-[state=active]:text-slate-900 text-slate-700 text-xs font-semibold rounded-lg"
           >
             <Send className="w-3.5 h-3.5 mr-1.5 text-sky-600" />
-            Histórico de Envios ({envios.length})
+            Histórico de Envios ({enviosFiltrados.length})
           </TabsTrigger>
           <TabsTrigger
             value="alertas"
             className="data-[state=active]:bg-white data-[state=active]:text-slate-900 text-slate-700 text-xs font-semibold rounded-lg"
           >
             <AlertTriangle className="w-3.5 h-3.5 mr-1.5 text-amber-600" />
-            Alertas de Vencimento ({alertas.length})
+            Alertas de Vencimento ({alertasFiltrados.length})
           </TabsTrigger>
           <TabsTrigger
             value="auditoria"
@@ -988,14 +1098,19 @@ export function DocumentosContratosAdmin() {
             )}
           </div>
 
-          {vinculos.length === 0 ? (
+          {vinculosFiltrados.length === 0 ? (
             <Card>
               <CardContent className="p-8 text-center text-slate-500">
                 <UserCheck className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                <p className="text-sm font-semibold">Nenhum técnico escalado em obra no momento</p>
+                <p className="text-sm font-semibold">
+                  {isTecnico
+                    ? 'Nenhuma escalação ativa registrada para o seu perfil no momento'
+                    : 'Nenhum técnico escalado em obra no momento'}
+                </p>
                 <p className="text-xs text-slate-400 mt-1">
-                  Vincule técnicos capacitados para liberar o acesso nos canteiros das construtoras
-                  parceiras.
+                  {isTecnico
+                    ? 'Suas escalações nos canteiros de obras aparecerão aqui assim que cadastradas pela gestão AltGruas.'
+                    : 'Vincule técnicos capacitados para liberar o acesso nos canteiros das construtoras parceiras.'}
                 </p>
               </CardContent>
             </Card>
@@ -1014,7 +1129,7 @@ export function DocumentosContratosAdmin() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {vinculos.map((v) => {
+                    {vinculosFiltrados.map((v) => {
                       const tec = v.tecnico
                       const validacao = validarEscalacaoTecnico(tec)
                       const bloqueado = !validacao.apto || v.statusEscalacao === 'bloqueado_vencido'
@@ -1107,14 +1222,19 @@ export function DocumentosContratosAdmin() {
             </div>
           </div>
 
-          {envios.length === 0 ? (
+          {enviosFiltrados.length === 0 ? (
             <Card>
               <CardContent className="p-8 text-center text-slate-500">
                 <Send className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                <p className="text-sm font-semibold">Nenhum envio registrado ainda</p>
+                <p className="text-sm font-semibold">
+                  {isTecnico
+                    ? 'Nenhum envio para as suas obras registrado ainda'
+                    : 'Nenhum envio registrado ainda'}
+                </p>
                 <p className="text-xs text-slate-400 mt-1">
-                  Monte um pacote de fechamento e clique em "Enviar ao Cliente" para registrar a
-                  primeira transmissão.
+                  {isTecnico
+                    ? 'Quando um pacote das obras que você atende for enviado à construtora, o registro de transmissão constará aqui.'
+                    : 'Monte um pacote de fechamento e clique em "Enviar ao Cliente" para registrar a primeira transmissão.'}
                 </p>
               </CardContent>
             </Card>
@@ -1134,7 +1254,7 @@ export function DocumentosContratosAdmin() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {envios.map((env) => (
+                    {enviosFiltrados.map((env) => (
                       <tr key={env.id} className="hover:bg-slate-50/60">
                         <td className="p-3 text-slate-500 font-mono text-[11px]">
                           {new Date(env.createdAt).toLocaleDateString('pt-BR')}{' '}
@@ -1205,7 +1325,7 @@ export function DocumentosContratosAdmin() {
             </div>
           </div>
 
-          {alertas.length === 0 ? (
+          {alertasFiltrados.length === 0 ? (
             <Card>
               <CardContent className="p-8 text-center text-emerald-700 bg-emerald-50/40 border-emerald-200">
                 <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2" />
@@ -1213,14 +1333,15 @@ export function DocumentosContratosAdmin() {
                   Nenhum documento ou certificado vencido ou a vencer nos próximos 60 dias!
                 </p>
                 <p className="text-xs text-emerald-600 mt-1">
-                  Todos os documentos da AltGruas e dos técnicos habilitados estão em conformidade
-                  de prazo.
+                  {isTecnico
+                    ? 'Seus certificados e os documentos corporativos vigentes estão dentro do prazo de validade.'
+                    : 'Todos os documentos da AltGruas e dos técnicos habilitados estão em conformidade de prazo.'}
                 </p>
               </CardContent>
             </Card>
           ) : (
             <div className="space-y-2">
-              {alertas.map((alerta) => {
+              {alertasFiltrados.map((alerta) => {
                 const vencido = alerta.gravidade === 'vencido'
                 const critico = alerta.gravidade === 'critico'
 
