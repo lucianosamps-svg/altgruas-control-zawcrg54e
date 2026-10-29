@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   UserPlus,
   ChevronDown,
+  Calculator,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
@@ -34,6 +35,7 @@ export default function Login() {
     loading: authLoading,
     resetPasswordForEmail,
     resendConfirmationEmail,
+    isLadoCliente,
   } = useAuth()
 
   const [email, setEmail] = useState('')
@@ -69,6 +71,15 @@ export default function Login() {
   // Modo bootstrap: se não houver nenhum usuário cadastrado no sistema
   const isBootstrapMode = hasAnyUser === false
   const [nomeAdmin, setNomeAdmin] = useState('')
+
+  // Ação para Solicitar Orçamento (mesmo comportamento inteligente da CapaBoasVindas)
+  const handleIrParaOrcamento = () => {
+    if (isLadoCliente) {
+      navigate('/portal/orcamento')
+      return
+    }
+    navigate('/solicitar-acesso')
+  }
 
   // Handler para redefinição de senha
   const handleEsqueciSenha = async (e: React.FormEvent) => {
@@ -538,8 +549,8 @@ export default function Login() {
                   </div>
                 </div>
 
-                {/* Botão Entrar */}
-                <div className="mt-2">
+                {/* Botão Entrar e Botão Solicitar Orçamento */}
+                <div className="mt-2 space-y-2">
                   <Button
                     type="submit"
                     disabled={submitting || authLoading}
@@ -558,6 +569,15 @@ export default function Login() {
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    onClick={handleIrParaOrcamento}
+                    className="w-full h-12 bg-[#F48024] hover:bg-[#E06F16] text-white font-black text-sm rounded-xl shadow-md transition-all hover:shadow-lg flex items-center justify-center gap-2 min-h-[48px] border-2 border-[#F48024]"
+                  >
+                    <Calculator className="w-4 h-4 text-white" />
+                    <span>Solicitar Orçamento</span>
                   </Button>
                 </div>
 

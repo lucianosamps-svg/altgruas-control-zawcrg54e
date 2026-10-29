@@ -1,4 +1,4 @@
 {
   "version": "0.0.146",
-  "changelog": "v0.0.146 — Botão 'Solicitar Orçamento' fixo e visível na capa ao lado de Entrar no Sistema; wizard de solicitação de acesso em 3 etapas estritas; listagem de obras padronizada com CardListagemPadrao e busca/filtros; remoção de 'Frota AltGruas' dos tipos de proprietário (restam Construtora, Locadora e Prestadora)."
+  "changelog": "v0.0.146 — Botão 'Solicitar Orçamento' adicionado à tela de login (/login) em destaque laranja logo abaixo de Entrar; redirecionamento inteligente para /portal/orcamento (se cliente logado) ou /solicitar-acesso (wizard de 3 etapas)."
 }
