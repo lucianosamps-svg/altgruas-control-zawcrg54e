@@ -193,7 +193,7 @@ export default function PortalSolicitacoes() {
       setUrgencia('normal')
       setTipo('manutencao_corretiva')
       setTipoFluxo('ordem_servico')
-      setMostrarFormulario(false)
+      setFormularioAberto(false)
     } catch (err: any) {
       toast.error('Falha ao processar solicitação.')
     } finally {
@@ -564,7 +564,7 @@ export default function PortalSolicitacoes() {
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => setMostrarFormulario(false)}
+                  onClick={() => setFormularioAberto(false)}
                   disabled={enviando}
                   className="text-xs font-semibold h-11 px-4 min-h-[48px]"
                 >

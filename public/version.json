@@ -1,4 +1,4 @@
 {
-  "version": "0.0.136",
-  "changelog": "v0.0.136 — Portal da construtora: orçamento de equipamentos em tela própria (/portal/orcamento) com wizard de 4 etapas, regra de amarração lança x capacidade e especificação técnica gravada em coluna própria. O pedido entra direto no sistema, sem depender de WhatsApp ou e-mail."
+  "version": "0.0.133",
+  "changelog": "v0.0.133 — Tutorial passo a passo do fluxo de orçamento (classificação automática com contrato vs. sem contrato, acionamento do Plantão AltGruas e contatos fixos) e tecla de acesso rápido ao orçamento na capa do app próxima ao botão entrar, disponível também no contexto de login e solicitação pública."
 }

@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
+import { ModalTutorialOrcamento } from '@/components/ModalTutorialOrcamento'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { CONTATO_FIXO_ALTGRUAS } from '@/data/contatoAltGruasData'
 import {
@@ -80,6 +81,7 @@ export default function PortalOrcamento() {
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
+  const [tutorialAberto, setTutorialAberto] = useState(false)
 
   // ---------------- Estado do formulário -------------------------------------
   const [equipamento, setEquipamento] = useState<EquipamentoCotacao>('grua')
@@ -373,13 +375,21 @@ export default function PortalOrcamento() {
             comercial da AltGruas.
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={() => navigate('/portal')}
-          className="self-start sm:self-auto"
-        >
-          <ArrowLeft className="w-4 h-4 mr-1.5" /> Voltar
-        </Button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setTutorialAberto(true)}
+            className="text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 gap-1.5"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-[#FF8C42]" />
+            <span>Como Funciona o Orçamento</span>
+          </Button>
+
+          <Button variant="outline" onClick={() => navigate('/portal')}>
+            <ArrowLeft className="w-4 h-4 mr-1.5" /> Voltar
+          </Button>
+        </div>
       </div>
 
       {/* Stepper */}
@@ -431,6 +441,9 @@ export default function PortalOrcamento() {
           {erro}
         </div>
       )}
+
+      {/* Modal Tutorial do Orçamento */}
+      <ModalTutorialOrcamento open={tutorialAberto} onOpenChange={setTutorialAberto} />
 
       {/* PASSO 1 — Equipamento */}
       {passo === 1 && (

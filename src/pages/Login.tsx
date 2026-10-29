@@ -20,6 +20,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { ModalSolicitarAcesso } from '@/components/ModalSolicitarAcesso'
+import { ModalTutorialOrcamento } from '@/components/ModalTutorialOrcamento'
+import { Calculator, HelpCircle } from 'lucide-react'
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { APP_VERSION } from '@/config/version'
 
@@ -41,6 +43,7 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [modalSolicitarAcessoOpen, setModalSolicitarAcessoOpen] = useState(false)
+  const [modalTutorialOrcamentoOpen, setModalTutorialOrcamentoOpen] = useState(false)
 
   // Mensagem de expiração de sessão passada via sessionStorage
   React.useEffect(() => {
@@ -511,25 +514,40 @@ export default function Login() {
                   </div>
                 </div>
 
-                <Button
-                  type="submit"
-                  disabled={submitting || authLoading}
-                  className="w-full h-12 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-sm rounded-xl shadow-md transition-all hover:shadow-lg mt-2 flex items-center justify-center gap-2 min-h-[48px]"
-                >
-                  {submitting ? (
-                    <span>Processando...</span>
-                  ) : isBootstrapMode ? (
-                    <>
-                      <span>Criar Administrador & Acessar</span>
-                      <Sparkles className="w-4 h-4 text-[#FF8C42]" />
-                    </>
-                  ) : (
-                    <>
-                      <span>Entrar</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </Button>
+                {/* Linha com Botão Entrar + Tecla de Acesso ao Orçamento */}
+                <div className="flex flex-col sm:flex-row items-stretch gap-2.5 mt-2">
+                  <Button
+                    type="submit"
+                    disabled={submitting || authLoading}
+                    className="flex-1 h-12 bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-sm rounded-xl shadow-md transition-all hover:shadow-lg flex items-center justify-center gap-2 min-h-[48px]"
+                  >
+                    {submitting ? (
+                      <span>Processando...</span>
+                    ) : isBootstrapMode ? (
+                      <>
+                        <span>Criar Administrador & Acessar</span>
+                        <Sparkles className="w-4 h-4 text-[#FF8C42]" />
+                      </>
+                    ) : (
+                      <>
+                        <span>Entrar</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </Button>
+
+                  {/* Tecla de Acesso ao Orçamento ao lado do botão Entrar */}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate('/solicitar-acesso')}
+                    className="h-12 border-2 border-[#EA6A1E] bg-[#EA6A1E]/10 hover:bg-[#EA6A1E] text-[#EA6A1E] hover:text-white font-bold text-xs sm:text-sm rounded-xl transition-all flex items-center justify-center gap-2 px-4 shrink-0 shadow-sm min-h-[48px]"
+                    title="Solicitar Orçamento / Cotação Comercial de Equipamentos"
+                  >
+                    <Calculator className="w-4 h-4" />
+                    <span>Solicitar Orçamento</span>
+                  </Button>
+                </div>
 
                 {!isBootstrapMode && (
                   <div className="text-center pt-1">
@@ -562,12 +580,23 @@ export default function Login() {
                       Ainda não tem acesso?
                     </span>
                     <span className="text-[11px] text-slate-600 block mt-0.5">
-                      Operadores, sinaleiros e equipes de obra.
+                      Orçamentos, solicitações e liberação de equipe.
                     </span>
                   </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setModalTutorialOrcamentoOpen(true)}
+                    className="h-9 sm:h-8 px-2.5 text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 shrink-0 gap-1"
+                    title="Ver como funciona o orçamento passo a passo"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5 text-[#EA6A1E]" />
+                    <span>Tutorial Orçamento</span>
+                  </Button>
                   <Button
                     type="button"
                     variant="outline"
@@ -581,7 +610,7 @@ export default function Login() {
                     href="/solicitar-acesso"
                     className="h-9 sm:h-8 px-3 text-xs font-bold bg-[#EA6A1E] text-white hover:bg-[#d45d17] rounded-md inline-flex items-center justify-center transition-colors shadow-sm"
                   >
-                    Página Pública
+                    Solicitar Orçamento
                   </a>
                 </div>
               </div>
@@ -635,6 +664,13 @@ export default function Login() {
       <ModalSolicitarAcesso
         open={modalSolicitarAcessoOpen}
         onOpenChange={setModalSolicitarAcessoOpen}
+      />
+
+      {/* Modal de Tutorial do Orçamento */}
+      <ModalTutorialOrcamento
+        open={modalTutorialOrcamentoOpen}
+        onOpenChange={setModalTutorialOrcamentoOpen}
+        onIrParaSolicitacao={() => navigate('/solicitar-acesso')}
       />
     </div>
   )

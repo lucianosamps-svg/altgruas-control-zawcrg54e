@@ -1430,6 +1430,7 @@ export type Database = {
           em_execucao_em: string | null
           empresa_solicitante: string | null
           equipamento_id: string | null
+          especificacao_tecnica: Json | null
           evento_id: string | null
           foto_url: string | null
           id: string
@@ -1465,6 +1466,7 @@ export type Database = {
           em_execucao_em?: string | null
           empresa_solicitante?: string | null
           equipamento_id?: string | null
+          especificacao_tecnica?: Json | null
           evento_id?: string | null
           foto_url?: string | null
           id?: string
@@ -1500,6 +1502,7 @@ export type Database = {
           em_execucao_em?: string | null
           empresa_solicitante?: string | null
           equipamento_id?: string | null
+          especificacao_tecnica?: Json | null
           evento_id?: string | null
           foto_url?: string | null
           id?: string

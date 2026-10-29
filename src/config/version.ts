@@ -8,9 +8,9 @@
 // Ao publicar uma nova versão, altere APENAS public/version.json (campo
 // "version"). Este arquivo não precisa mais ser editado.
 // Lembrete: package.json mantém a versão do pacote para o pipeline do Skip.
-// Versão 0.0.130 — Menu técnico reorganizado, obras atendidas pelo técnico na tela Clientes com mapa e filtro de documentos
+// Versão 0.0.133 — Tutorial do orçamento e tecla de acesso na capa próximo ao botão entrar
 import versionInfo from '../../public/version.json'
 
 export const APP_VERSION = versionInfo.version
-export const APP_BUILD_DATE = '29/10/2026'
+export const APP_BUILD_DATE = '30/10/2026'
 export const APP_TITLE = 'AltGruas Control'

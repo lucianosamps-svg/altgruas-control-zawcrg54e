@@ -23,6 +23,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { CONTATO_FIXO_ALTGRUAS } from '@/data/contatoAltGruasData'
+import { ModalTutorialOrcamento } from '@/components/ModalTutorialOrcamento'
 import { supabase } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 
@@ -50,6 +51,7 @@ export function SolicitarAcessoPublico() {
   const [enviando, setEnviando] = useState(false)
   const [sucesso, setSucesso] = useState(false)
   const [solicitacaoIdCriada, setSolicitacaoIdCriada] = useState<string | null>(null)
+  const [tutorialOrcamentoAberto, setTutorialOrcamentoAberto] = useState(false)
 
   const handleTelefoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setTelefone(formatarTelefone(e.target.value))
@@ -228,13 +230,26 @@ export function SolicitarAcessoPublico() {
           </div>
         </div>
 
-        <Link
-          to="/login"
-          className="text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 hover:border-white/30 transition-all bg-white/5"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Já tem acesso?</span> Login
-        </Link>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setTutorialOrcamentoAberto(true)}
+            className="text-xs font-semibold text-slate-200 hover:text-white border-white/20 bg-white/5 hover:bg-white/10 gap-1.5 h-8 px-3"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-[#EA6A1E]" />
+            <span className="hidden sm:inline">Tutorial do</span> Orçamento
+          </Button>
+
+          <Link
+            to="/login"
+            className="text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 hover:border-white/30 transition-all bg-white/5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Já tem acesso?</span> Login
+          </Link>
+        </div>
       </header>
 
       {/* Conteúdo Central */}
@@ -595,10 +610,17 @@ export function SolicitarAcessoPublico() {
       {/* Rodapé institucional */}
       <footer className="max-w-3xl w-full mx-auto text-center pt-6 pb-2 border-t border-white/10 text-[11px] text-slate-400">
         <p>
-          AltGruas Control &copy; {new Date().getFullYear()} · Sistema de Rastreabilidade e Apoio
-          Técnico às NRs 18 e 35.
+          AltGruas Control &copy; {new Date().getFullYear()} · Apoio à rastreabilidade e organização
+          de controles conforme NR-18 e NR-35. Liberação técnica depende de profissional legalmente
+          habilitado.
         </p>
       </footer>
+
+      {/* Modal Tutorial do Orçamento */}
+      <ModalTutorialOrcamento
+        open={tutorialOrcamentoAberto}
+        onOpenChange={setTutorialOrcamentoAberto}
+      />
     </div>
   )
 }
