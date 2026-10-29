@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, ExternalLink, RefreshCw, AlertCircle, Calculator, Loader2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  ExternalLink,
+  RefreshCw,
+  AlertCircle,
+  Calculator,
+  Loader2,
+  LayoutDashboard,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/use-auth'
 import { FERRAMENTA_ORCAMENTO_URL, abrirFerramentaOrcamento } from '@/config/links'
@@ -24,8 +32,8 @@ export default function OrcamentoExterno() {
     return () => clearTimeout(timer)
   }, [chaveRecarregar])
 
-  const handleVoltar = () => {
-    // Se o usuário NÃO está logado ou não tem perfil ativo, volta para a tela de login
+  const irParaPainel = () => {
+    // Se o usuário NÃO está logado ou não tem perfil ativo, vai para a tela de login
     if (!session || !hasProfile) {
       navigate('/login', { replace: true })
       return
@@ -37,6 +45,10 @@ export default function OrcamentoExterno() {
     } else {
       navigate('/', { replace: true })
     }
+  }
+
+  const handleVoltar = () => {
+    irParaPainel()
   }
 
   const handleRecarregar = () => {
@@ -84,8 +96,19 @@ export default function OrcamentoExterno() {
           </div>
         </div>
 
-        {/* Lado direito: Ações (Recarregar e Abrir em Nova Aba) */}
+        {/* Lado direito: Ações (Ir para o painel, Recarregar e Abrir em Nova Aba) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Button
+            type="button"
+            size="sm"
+            onClick={irParaPainel}
+            className="h-8 px-2.5 sm:px-3 text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/30 hover:border-white/50 rounded-lg shadow-sm gap-1.5 shrink-0 transition-colors"
+            title="Sair da ferramenta e ir para o painel"
+          >
+            <LayoutDashboard className="w-3.5 h-3.5 text-[#F48024]" />
+            <span className="font-medium">Ir para o painel</span>
+          </Button>
+
           <Button
             type="button"
             variant="ghost"
