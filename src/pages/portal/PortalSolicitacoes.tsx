@@ -270,7 +270,7 @@ export default function PortalSolicitacoes() {
             </div>
 
             <div className="shrink-0">
-              <Link to="/portal/orcamento">
+              <Link to="/solicitar-acesso">
                 <Button className="bg-[#FF8C42] hover:bg-[#E6782E] text-white shadow-sm font-bold text-xs sm:text-sm px-5 h-10 sm:h-11 flex items-center gap-2 group min-h-[44px]">
                   Solicitar orçamento
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />

@@ -8,7 +8,7 @@
 // Ao publicar uma nova versão, altere APENAS public/version.json (campo
 // "version"). Este arquivo não precisa mais ser editado.
 // Lembrete: package.json mantém a versão do pacote para o pipeline do Skip.
-// Versão 0.0.133 — Tutorial do orçamento e tecla de acesso na capa próximo ao botão entrar
+// Versão 0.0.138 — Fluxo de solicitação de orçamento em etapas (wizard: grua ou elevador, dados, envio)
 import versionInfo from '../../public/version.json'
 
 export const APP_VERSION = versionInfo.version

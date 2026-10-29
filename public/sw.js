@@ -14,9 +14,9 @@
 // O registro é feito em src/registerSW.ts usando APP_VERSION (0.0.130).
 const SW_VERSION = (() => {
   try {
-    return new URL(self.location.href).searchParams.get('v') || '0.0.133'
+    return new URL(self.location.href).searchParams.get('v') || '0.0.138'
   } catch {
-    return '0.0.133'
+    return '0.0.138'
   }
 })()
 

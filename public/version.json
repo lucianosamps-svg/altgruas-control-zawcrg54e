@@ -1,4 +1,4 @@
 {
-  "version": "0.0.133",
-  "changelog": "v0.0.133 — Tutorial passo a passo do fluxo de orçamento (classificação automática com contrato vs. sem contrato, acionamento do Plantão AltGruas e contatos fixos) e tecla de acesso rápido ao orçamento na capa do app próxima ao botão entrar, disponível também no contexto de login e solicitação pública."
+  "version": "0.0.138",
+  "changelog": "v0.0.138 — Fluxo de Solicitação de Orçamento em etapas (wizard): escolha do equipamento (grua ou elevador), dados de contato e necessidade técnica, e envio direto para a fila oficial do portal com contatos fixos do Plantão AltGruas."
 }

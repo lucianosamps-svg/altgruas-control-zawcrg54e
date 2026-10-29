@@ -66,7 +66,7 @@ export const BannerComercialPortal: React.FC<BannerComercialPortalProps> = ({ cl
           </div>
 
           <div className="shrink-0">
-            <Link to="/portal/orcamento">
+            <Link to="/solicitar-acesso">
               <Button className="bg-[#0D3B45] hover:bg-[#0D3B45]/90 text-white shadow-sm font-medium text-xs sm:text-sm px-4 h-9 sm:h-10 flex items-center gap-2 group">
                 Solicitar orçamento
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />

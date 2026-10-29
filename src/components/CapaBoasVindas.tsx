@@ -131,16 +131,12 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
     onContinuar()
   }
 
-  // Ação direta ao Orçamento: se logado como cliente/construtora vai para portal/orçamento; caso contrário /solicitar-acesso
+  // Ação direta ao Orçamento: todos os atalhos direcionam ao novo wizard em /solicitar-acesso
   const handleIrParaOrcamento = () => {
     if (user?.id) {
       marcarPularCapa(user.id, naoMostrarNovamente)
     }
-    if (isLadoCliente) {
-      navigate('/portal/orcamento')
-    } else {
-      navigate('/solicitar-acesso')
-    }
+    navigate('/solicitar-acesso')
   }
 
   // Ação compartilhar link
