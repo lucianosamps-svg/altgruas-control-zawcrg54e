@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, RefreshCw, AlertCircle, Calculator, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/hooks/use-auth'
 import { FERRAMENTA_ORCAMENTO_URL, abrirFerramentaOrcamento } from '@/config/links'
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 
 export default function OrcamentoExterno() {
   const navigate = useNavigate()
+  const { session, hasProfile, isLadoCliente } = useAuth()
   const [iframeCarregado, setIframeCarregado] = useState(false)
   const [mostrarAvisoNaoCarregou, setMostrarAvisoNaoCarregou] = useState(false)
   const [chaveRecarregar, setChaveRecarregar] = useState(0)
@@ -23,10 +25,17 @@ export default function OrcamentoExterno() {
   }, [chaveRecarregar])
 
   const handleVoltar = () => {
-    if (window.history.length > 1) {
-      navigate(-1)
+    // Se o usuário NÃO está logado ou não tem perfil ativo, volta para a tela de login
+    if (!session || !hasProfile) {
+      navigate('/login', { replace: true })
+      return
+    }
+
+    // Se está logado: se for perfil do lado cliente, vai para o portal; senão vai para o dashboard interno
+    if (isLadoCliente) {
+      navigate('/portal', { replace: true })
     } else {
-      navigate('/')
+      navigate('/', { replace: true })
     }
   }
 

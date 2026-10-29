@@ -1,4 +1,4 @@
 {
-  "version": "0.0.149",
-  "changelog": "v0.0.149 — Integração da ferramenta de orçamento (VendoGruas & AltGruas) em tela cheia na rota pública /orcamento com iframe responsivo (100dvh), barra superior com voltar e abrir em nova aba, aviso de fallback para carregamento e direcionamento dos botões de orçamento da tela de login e capa de boas-vindas para a nova rota interna."
+  "version": "0.0.150",
+  "changelog": "v0.0.150 — Ajuste de navegação do botão Voltar na ferramenta de orçamento (/orcamento) para redirecionar com substituição de histórico ao destino correto conforme a sessão: /login para visitantes, /portal para perfis do lado cliente e / (dashboard interno) para equipe administrativa e técnica AltGruas."
 }
