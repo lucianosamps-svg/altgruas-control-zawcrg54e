@@ -8,15 +8,15 @@
 // um service worker novo. No app instalado (aberto pelo ícone) isso significava
 // ficar preso na versão antiga indefinidamente.
 //
-// SOLUÇÃO: a versão vem na própria URL de registro (/sw.js?v=0.0.129). Assim
+// SOLUÇÃO: a versão vem na própria URL de registro (/sw.js?v=0.0.130). Assim
 // 1) a URL muda a cada release → o navegador trata como script novo;
 // 2) o nome do cache muda junto → o activate limpa os caches das versões antigas.
-// O registro é feito em src/registerSW.ts usando APP_VERSION (0.0.129).
+// O registro é feito em src/registerSW.ts usando APP_VERSION (0.0.130).
 const SW_VERSION = (() => {
   try {
-    return new URL(self.location.href).searchParams.get('v') || '0.0.129'
+    return new URL(self.location.href).searchParams.get('v') || '0.0.130'
   } catch {
-    return '0.0.129'
+    return '0.0.130'
   }
 })()
 

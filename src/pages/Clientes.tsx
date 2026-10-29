@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import {
   Building2,
   Plus,
@@ -7,22 +7,26 @@ import {
   Users,
   HardHat,
   Truck,
-  ShieldCheck,
-  CheckCircle,
+  Compass,
   ExternalLink,
   Phone,
   Mail,
   MapPin,
   Edit2,
   Trash2,
-  FileSpreadsheet,
+  Calendar,
+  Wrench,
 } from 'lucide-react'
-import { Cliente, TipoCliente } from '@/types/prontuario'
+import { Cliente, TipoCliente, Obra, Equipamento } from '@/types/prontuario'
 import { carregarClientes, salvarCliente, excluirCliente } from '@/services/clientesService'
+import { carregarMinhaAgenda, carregarAgenda } from '@/services/atendimentoService'
+import { carregarVinculosTecnicosObras } from '@/services/documentosContratosService'
+import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -34,11 +38,23 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 
 export default function Clientes() {
-  const { isAdmin, isRepresentanteLegal } = useAuth()
+  const { isAdmin, isTecnico, user, perfil } = useAuth()
+  const { obras, equipamentos } = useApp()
   const [clientes, setClientes] = useState<Cliente[]>([])
   const [loading, setLoading] = useState(true)
   const [busca, setBusca] = useState('')
   const [filtroTipo, setFiltroTipo] = useState<string>('todos')
+
+  // Estado técnico: obras atendidas por ele
+  const [obrasAtendidasTecnico, setObrasAtendidasTecnico] = useState<
+    Array<{
+      obra: Obra
+      construtoraNome: string
+      equipamentosAlocados: Equipamento[]
+      totalAtendimentos: number
+      ultimoAtendimento?: string
+    }>
+  >([])
 
   // Modal Novo/Editar Cliente
   const [modalAberto, setModalAberto] = useState(false)
@@ -58,8 +74,119 @@ export default function Clientes() {
   const recarregar = async () => {
     setLoading(true)
     try {
-      const data = await carregarClientes()
-      setClientes(data)
+      if (isTecnico) {
+        // Carrega agenda e atendimentos do técnico logado para descobrir obras atendidas
+        const [minhaAgenda, vinculos] = await Promise.all([
+          carregarMinhaAgenda(user?.id, user?.user_metadata?.nome_completo || user?.email).catch(
+            () => [],
+          ),
+          carregarVinculosTecnicosObras().catch(() => []),
+        ])
+
+        // IDs e nomes de obras encontradas nos agendamentos do técnico
+        const obrasIdsSet = new Set<string>()
+        const obrasNomesSet = new Set<string>()
+        const atendimentosPorObra: Record<string, { total: number; ultimo?: string }> = {}
+
+        minhaAgenda.forEach((ag) => {
+          if (ag.obraId) obrasIdsSet.add(ag.obraId)
+          if (ag.obraNome) obrasNomesSet.add(ag.obraNome.trim().toLowerCase())
+
+          const chave = ag.obraId || ag.obraNome || 'outra'
+          if (!atendimentosPorObra[chave]) {
+            atendimentosPorObra[chave] = { total: 0, ultimo: ag.dataInicio }
+          }
+          atendimentosPorObra[chave].total += 1
+          if (
+            ag.dataInicio &&
+            (!atendimentosPorObra[chave].ultimo ||
+              new Date(ag.dataInicio) > new Date(atendimentosPorObra[chave].ultimo!))
+          ) {
+            atendimentosPorObra[chave].ultimo = ag.dataInicio
+          }
+        })
+
+        // Vínculos formais do técnico com obras (vinculos_tecnicos_obras)
+        const userEmail = (user?.email || '').toLowerCase()
+        const userName = (user?.user_metadata?.nome_completo || '').toLowerCase()
+        vinculos.forEach((v) => {
+          const matchTec =
+            (v.tecnico?.userId && v.tecnico.userId === user?.id) ||
+            (v.tecnico?.email && v.tecnico.email.toLowerCase() === userEmail) ||
+            (v.tecnico?.nomeCompleto &&
+              userName &&
+              v.tecnico.nomeCompleto.toLowerCase() === userName)
+
+          if (matchTec) {
+            if (v.obraId) obrasIdsSet.add(v.obraId)
+            if (v.obraNome) obrasNomesSet.add(v.obraNome.trim().toLowerCase())
+          }
+        })
+
+        // Cruza com a lista de obras do contexto/App
+        const obrasFiltradas = obras.filter(
+          (o) => obrasIdsSet.has(o.id) || obrasNomesSet.has(o.nome.trim().toLowerCase()),
+        )
+
+        // Se o técnico ainda não tem atendimentos em obras cadastradas, mas há agendamentos sem obra no AppContext, cria stubs visuais
+        const obrasMapeadas = obrasFiltradas.map((ob) => {
+          const eqsObra = equipamentos.filter((eq) => eq.obraId === ob.id)
+          const dadosAtendimento = atendimentosPorObra[ob.id] ||
+            atendimentosPorObra[ob.nome.trim().toLowerCase()] || { total: 0 }
+          return {
+            obra: ob,
+            construtoraNome: ob.cliente || 'Construtora Cliente',
+            equipamentosAlocados: eqsObra,
+            totalAtendimentos: dadosAtendimento.total,
+            ultimoAtendimento: dadosAtendimento.ultimo,
+          }
+        })
+
+        // Também inclui obras que só aparecem na agenda (caso ainda não estejam em AppContext.obras)
+        minhaAgenda.forEach((ag) => {
+          const jaExiste = obrasMapeadas.some(
+            (item) =>
+              (ag.obraId && item.obra.id === ag.obraId) ||
+              item.obra.nome.toLowerCase() === (ag.obraNome || '').toLowerCase(),
+          )
+          if (!jaExiste && (ag.obraNome || ag.obraId)) {
+            const novaObraStub: Obra = {
+              id: ag.obraId || `agenda-${Date.now()}`,
+              nome: ag.obraNome || 'Obra sem nome',
+              cliente: ag.construtoraNome || 'Construtora Cliente',
+              endereco: ag.endereco || '',
+              status: 'em_andamento',
+              responsavelTecnico: ag.tecnicoNome || '',
+              contato: '',
+              dataInicio: ag.dataInicio || new Date().toISOString(),
+              createdAt: ag.dataInicio || new Date().toISOString(),
+              updatedAt: ag.dataInicio || new Date().toISOString(),
+            }
+            const eqsObra = equipamentos.filter(
+              (eq) =>
+                (ag.obraId && eq.obraId === ag.obraId) ||
+                (ag.equipamentoId && eq.id === ag.equipamentoId),
+            )
+            const dadosAtendimento = atendimentosPorObra[ag.obraId || ''] ||
+              atendimentosPorObra[ag.obraNome || ''] || { total: 1, ultimo: ag.dataInicio }
+            obrasMapeadas.push({
+              obra: novaObraStub,
+              construtoraNome: ag.construtoraNome || 'Construtora Cliente',
+              equipamentosAlocados: eqsObra,
+              totalAtendimentos: dadosAtendimento.total,
+              ultimoAtendimento: dadosAtendimento.ultimo,
+            })
+          }
+        })
+
+        setObrasAtendidasTecnico(obrasMapeadas)
+      } else {
+        // Visão Administrador / Gestor: carrega empresas clientes
+        const data = await carregarClientes()
+        setClientes(data)
+      }
+    } catch (err) {
+      console.error('Erro ao carregar clientes/obras:', err)
     } finally {
       setLoading(false)
     }
@@ -67,7 +194,7 @@ export default function Clientes() {
 
   useEffect(() => {
     recarregar()
-  }, [])
+  }, [isTecnico, obras, equipamentos, user?.id])
 
   const abrirModalCriacao = () => {
     setClienteEditando(null)
@@ -150,6 +277,25 @@ export default function Clientes() {
     const matchTipo = filtroTipo === 'todos' || c.tipo === filtroTipo
     return matchBusca && matchTipo
   })
+
+  // Filtro de busca na visão do técnico
+  const obrasTecnicoFiltradas = useMemo(() => {
+    if (!busca.trim()) return obrasAtendidasTecnico
+    const termo = busca.toLowerCase().trim()
+    return obrasAtendidasTecnico.filter(
+      (item) =>
+        item.obra.nome.toLowerCase().includes(termo) ||
+        item.construtoraNome.toLowerCase().includes(termo) ||
+        (item.obra.endereco && item.obra.endereco.toLowerCase().includes(termo)) ||
+        (item.obra.contato && item.obra.contato.toLowerCase().includes(termo)) ||
+        item.equipamentosAlocados.some(
+          (eq) =>
+            eq.modelo.toLowerCase().includes(termo) ||
+            eq.fabricante.toLowerCase().includes(termo) ||
+            eq.numeroSerie.toLowerCase().includes(termo),
+        ),
+    )
+  }, [obrasAtendidasTecnico, busca])
 
   const getBadgeTipo = (tipo: TipoCliente) => {
     switch (tipo) {

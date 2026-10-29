@@ -1,5 +1,5 @@
 {
-  "version": "0.0.129",
-  "buildTime": "2026-10-29T06:00:00.000Z",
-  "changelog": "Capa de boas-vindas para todos os perfis (admin, técnico e construtora); Calendário e agenda dia/semana/mês para técnicos; Painel da construtora com endereço, equipamentos, contato e link Google Maps para cada obra."
+  "version": "0.0.130",
+  "buildTime": "2026-10-29T12:00:00.000Z",
+  "changelog": "Ajuste do menu do técnico (Solicitações → Agenda → Central de Documentos → Meu Perfil Técnico → Clientes → Atendimentos); Tela Clientes filtrada para obras atendidas pelo técnico com mapa; Central de Documentos com filtro do técnico."
 }

@@ -8,7 +8,7 @@
 // Ao publicar uma nova versão, altere APENAS public/version.json (campo
 // "version"). Este arquivo não precisa mais ser editado.
 // Lembrete: package.json mantém a versão do pacote para o pipeline do Skip.
-// Versão 0.0.129 — Capa para todos os perfis, agenda do técnico (dia/semana/mês) e obras do cliente com mapa
+// Versão 0.0.130 — Menu técnico reorganizado, obras atendidas pelo técnico na tela Clientes com mapa e filtro de documentos
 import versionInfo from '../../public/version.json'
 
 export const APP_VERSION = versionInfo.version

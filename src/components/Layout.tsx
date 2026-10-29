@@ -130,7 +130,16 @@ export default function Layout({ children }: LayoutProps) {
   // apontam para rotas do portal quando aplicável (/portal/solicitacoes, /portal/documentos, /portal/equipamentos, etc.)
   // Ordem pedida para o perfil técnico:
   // Dashboard → Cadastros (se tiver) → Solicitações → Agenda → Central de Documentos → Meu Perfil Técnico → Clientes → Atendimentos → demais
-  const todosItensMenu = [
+  type NavMenuItem = {
+    label: string
+    nomeMatriz: string
+    path: string
+    icon: React.ComponentType<{ className?: string }>
+    badge?: number
+    acaoCustom?: () => void
+  }
+
+  const todosItensMenu: NavMenuItem[] = [
     {
       label: 'Dashboard',
       nomeMatriz: 'Dashboard',
