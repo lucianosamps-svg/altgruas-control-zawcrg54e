@@ -44,12 +44,6 @@ export default function Index() {
     useAuth()
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
 
-  // SE FOR ADMIN (OU GESTOR ALTGRUAS): Renderiza o Dashboard Admin específico
-  // com contagem de clientes por categoria, quem são eles, faturamento e atalhos rápidos
-  if (isAdmin || isGestor) {
-    return <DashboardAdmin onAbrirCadastro={() => navigate('/cadastros')} />
-  }
-
   // Nome do usuário logado para saudação
   const primeiroNome = profile?.nome?.split(' ')[0] || 'Gestão'
 
@@ -261,6 +255,13 @@ export default function Index() {
       tempoMedioRespostaHoras: totalCorretivasOuDesvios > 0 ? '4.2h' : '0h',
     }
   }, [eventos])
+
+  // SE FOR ADMIN (OU GESTOR ALTGRUAS): Renderiza o Dashboard Admin específico
+  // com contagem de clientes por categoria, quem são eles, faturamento e atalhos rápidos.
+  // IMPORTANTE: este return fica DEPOIS de todos os hooks (regra dos hooks do React).
+  if (isAdmin || isGestor) {
+    return <DashboardAdmin onAbrirCadastro={() => navigate('/cadastros')} />
+  }
 
   return (
     <div className="space-y-8 animate-fade-in">

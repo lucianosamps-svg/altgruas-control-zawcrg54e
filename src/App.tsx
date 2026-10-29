@@ -11,6 +11,11 @@ import { BannerAtualizacaoApp } from '@/components/BannerAtualizacaoApp'
 
 import Login from '@/pages/Login'
 import Termos from '@/pages/Termos'
+import Privacidade from '@/pages/Privacidade'
+import Lgpd from '@/pages/Lgpd'
+import DireitosAutorais from '@/pages/DireitosAutorais'
+import CentralCadastros from '@/pages/CentralCadastros'
+import { CapaBoasVindas, devePularCapa } from '@/components/CapaBoasVindas'
 import SolicitarAcessoPublico from '@/pages/SolicitarAcessoPublico'
 import Index from '@/pages/Index'
 import { TelaSemPerfil } from '@/components/TelaSemPerfil'
@@ -80,12 +85,31 @@ function InternoRoute({ children, modulo }: { children: React.ReactElement; modu
 
 // Guard para a rota raiz "/"
 // Se conta sem perfil: bloqueado
-// Redireciona construtora para "/portal", e equipe interna para o Dashboard
+// Exibe a Capa de Boas-Vindas antes do Dashboard (a menos que o usuário tenha marcado "não mostrar novamente" e não tenha ?verCapa=true)
 function IndexRoute() {
-  const { isLadoCliente, hasProfile } = useAuth()
+  const { isLadoCliente, hasProfile, user } = useAuth()
+  const [mostrarCapa, setMostrarCapa] = useState(() => !devePularCapa(user?.id))
+
+  // Escuta alteração da rota ou query params
+  useEffect(() => {
+    setMostrarCapa(!devePularCapa(user?.id))
+  }, [user?.id])
+
   if (!hasProfile) {
     return <TelaSemPerfil />
   }
+
+  // Se o usuário ainda não avançou da Capa nesta sessão e não está marcado para pular
+  if (mostrarCapa) {
+    return (
+      <CapaBoasVindas
+        onContinuar={() => {
+          setMostrarCapa(false)
+        }}
+      />
+    )
+  }
+
   if (isLadoCliente) {
     return <Navigate to="/portal" replace />
   }
@@ -388,6 +412,9 @@ const App = () => (
         <Routes>
           <Route path="/login" element={<PublicLoginRoute />} />
           <Route path="/termos" element={<TermosRoute />} />
+          <Route path="/privacidade" element={<Privacidade />} />
+          <Route path="/lgpd" element={<Lgpd />} />
+          <Route path="/direitos-autorais" element={<DireitosAutorais />} />
 
           {/* Rota pública de solicitação de acesso / orçamento (sem login, anon INSERT-only) */}
           <Route path="/solicitar-acesso" element={<SolicitarAcessoPublico />} />
@@ -409,6 +436,16 @@ const App = () => (
           <Route element={<ProtectedLayout />}>
             {/* Raiz dinâmica */}
             <Route path="/" element={<IndexRoute />} />
+
+            {/* Central de Cadastros unificada (Admin / Gestor) */}
+            <Route
+              path="/cadastros"
+              element={
+                <InternoRoute modulo="Cadastros">
+                  <CentralCadastros />
+                </InternoRoute>
+              }
+            />
 
             {/* Rotas operacionais internas (AltGruas) */}
             <Route
