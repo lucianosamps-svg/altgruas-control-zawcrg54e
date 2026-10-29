@@ -69,61 +69,68 @@ export default function Relatorios() {
     [equipamentoSelecionado, getObraById],
   )
 
-  // Eventos filtrados pelo período e equipamento
+  // Eventos filtrados pelo período e equipamento com acesso seguro a arrays
   const eventosPeriodo = useMemo(() => {
-    if (!equipamentoId) return []
+    if (!equipamentoId || !Array.isArray(eventos)) return []
     return eventos
       .filter((evt) => {
-        if (evt.equipamentoId !== equipamentoId) return false
-        const d = evt.data
+        if (!evt || evt.equipamentoId !== equipamentoId) return false
+        const d = evt.data || ''
         return d >= dataInicio && d <= dataFim
       })
-      .sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime())
+      .sort((a, b) => {
+        const timeA = a?.data ? new Date(a.data).getTime() : 0
+        const timeB = b?.data ? new Date(b.data).getTime() : 0
+        return (Number.isNaN(timeB) ? 0 : timeB) - (Number.isNaN(timeA) ? 0 : timeA)
+      })
   }, [eventos, equipamentoId, dataInicio, dataFim])
 
-  // Documentos vinculados
+  // Documentos vinculados com acesso seguro a arrays
   const docsEquipamento = useMemo(() => {
-    if (!equipamentoId) return []
-    return documentos.filter((d) => d.equipamentoId === equipamentoId)
+    if (!equipamentoId || !Array.isArray(documentos)) return []
+    return documentos.filter((d) => d && d.equipamentoId === equipamentoId)
   }, [documentos, equipamentoId])
 
   // Checklist de Conformidade NR-18 e NR-35 consolidado dos eventos e documentos reais
   const checklistNR = useMemo(() => {
     // 1. Verificar se existe inspeção recente com checklist preenchido pelo técnico
-    const ultimoEventoComChecklist = eventosPeriodo.find(
-      (e) => e.checklist && e.checklist.length > 0,
+    const ultimoEventoComChecklist = (eventosPeriodo || []).find(
+      (e) => e && Array.isArray(e.checklist) && e.checklist.length > 0,
     )
 
-    if (ultimoEventoComChecklist && ultimoEventoComChecklist.checklist) {
+    if (ultimoEventoComChecklist && Array.isArray(ultimoEventoComChecklist.checklist)) {
       return ultimoEventoComChecklist.checklist.map((item) => ({
-        norma: item.norma,
-        item: item.item,
-        status: item.status === 'conforme' ? 'cumprido' : 'pendente',
+        norma: item?.norma || 'NR-18',
+        item: item?.item || 'Item verificado',
+        status: item?.status === 'conforme' ? 'cumprido' : 'pendente',
         detalhe:
-          item.status === 'conforme'
+          item?.status === 'conforme'
             ? 'Inspecionado conforme norma técnica pelo técnico'
-            : item.observacao || 'Não conformidade apontada na inspeção técnica de campo',
+            : item?.observacao || 'Não conformidade apontada na inspeção técnica de campo',
       }))
     }
 
     const hoje = new Date()
     hoje.setHours(0, 0, 0, 0)
 
-    const temManual = docsEquipamento.some((d) => d.tipo === 'manual')
-    const temART = docsEquipamento.some((d) => {
-      if (d.tipo !== 'art') return false
-      return new Date(d.validade).getTime() >= hoje.getTime()
+    const temManual = (docsEquipamento || []).some((d) => d?.tipo === 'manual')
+    const temART = (docsEquipamento || []).some((d) => {
+      if (!d || d.tipo !== 'art' || !d.validade) return false
+      const val = new Date(d.validade).getTime()
+      return !Number.isNaN(val) && val >= hoje.getTime()
     })
-    const temLaudoValido = docsEquipamento.some((d) => {
-      if (d.tipo !== 'laudo') return false
-      return new Date(d.validade).getTime() >= hoje.getTime()
+    const temLaudoValido = (docsEquipamento || []).some((d) => {
+      if (!d || d.tipo !== 'laudo' || !d.validade) return false
+      const val = new Date(d.validade).getTime()
+      return !Number.isNaN(val) && val >= hoje.getTime()
     })
-    const temCertificadoEnsaio = docsEquipamento.some((d) => {
-      if (d.tipo !== 'certificado_ensaio') return false
-      return new Date(d.validade).getTime() >= hoje.getTime()
+    const temCertificadoEnsaio = (docsEquipamento || []).some((d) => {
+      if (!d || d.tipo !== 'certificado_ensaio' || !d.validade) return false
+      const val = new Date(d.validade).getTime()
+      return !Number.isNaN(val) && val >= hoje.getTime()
     })
-    const temManutencaoRecente = eventosPeriodo.some(
-      (e) => e.tipo === 'preventiva' || e.tipo === 'inspecao',
+    const temManutencaoRecente = (eventosPeriodo || []).some(
+      (e) => e && (e.tipo === 'preventiva' || e.tipo === 'inspecao'),
     )
 
     return [
@@ -177,10 +184,10 @@ export default function Relatorios() {
   // Fotos agregadas dos eventos do período
   const fotosPeriodo = useMemo(() => {
     const list: any[] = []
-    eventosPeriodo.forEach((evt) => {
-      if (evt.fotos && evt.fotos.length > 0) {
+    ;(eventosPeriodo || []).forEach((evt) => {
+      if (evt && Array.isArray(evt.fotos) && evt.fotos.length > 0) {
         evt.fotos.forEach((f) => {
-          list.push({ ...f, eventoTitulo: evt.titulo })
+          if (f) list.push({ ...f, eventoTitulo: evt.titulo || 'Registro' })
         })
       }
     })

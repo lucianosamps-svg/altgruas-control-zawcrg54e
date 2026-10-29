@@ -84,7 +84,7 @@ export function ModalNovoEquipamentoRapido({
         `Equipamento ${criado.fabricante} ${criado.modelo} (${criado.numeroSerie}) cadastrado com sucesso!`,
       )
 
-      // Limpar
+      // Limpar formulário
       setNumeroSerie('')
       setFabricante('')
       setModelo('')
@@ -96,7 +96,9 @@ export function ModalNovoEquipamentoRapido({
       onOpenChange(false)
       if (onSucesso) onSucesso(criado)
     } catch (err: any) {
-      toast.error(err?.message || 'Erro ao cadastrar equipamento')
+      const msg = err?.message || 'Erro ao salvar equipamento'
+      toast.error(`Erro ao salvar: ${msg}`)
+      // Não fecha o modal nem limpa o formulário para permitir correção
     } finally {
       setSalvando(false)
     }

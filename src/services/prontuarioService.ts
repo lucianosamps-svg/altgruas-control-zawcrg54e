@@ -430,20 +430,48 @@ export async function carregarEquipamentos(): Promise<Equipamento[]> {
 }
 
 export async function salvarEquipamento(eq: Equipamento): Promise<Equipamento> {
+  // Checar sessão antes de salvar
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+  if (sessionError || !sessionData?.session) {
+    throw new Error('Sessão expirada — entre novamente')
+  }
+
   const client = supabase as any
-  const payload = {
+
+  // Parser seguro para valores numéricos opcionais (capacidade_kg e altura_maxima_m)
+  let capacidadeKgNum: number | null = null
+  if (eq.capacidadeCarga) {
+    const limpo = eq.capacidadeCarga.replace(/\./g, '').replace(/,/g, '.')
+    const match = limpo.match(/\d+(\.\d+)?/)
+    if (match) {
+      const parsed = parseFloat(match[0])
+      if (!Number.isNaN(parsed)) capacidadeKgNum = parsed
+    }
+  }
+
+  let alturaMaximaNum: number | null = null
+  if (eq.alturaMaxima) {
+    const limpo = eq.alturaMaxima.replace(/\./g, '').replace(/,/g, '.')
+    const match = limpo.match(/\d+(\.\d+)?/)
+    if (match) {
+      const parsed = parseFloat(match[0])
+      if (!Number.isNaN(parsed)) alturaMaximaNum = parsed
+    }
+  }
+
+  const payload: Record<string, any> = {
     id: eq.id,
-    numero_serie: eq.numeroSerie,
-    fabricante: eq.fabricante,
-    modelo: eq.modelo,
+    numero_serie: eq.numeroSerie.trim().toUpperCase(),
+    fabricante: eq.fabricante.trim(),
+    modelo: eq.modelo.trim(),
     tipo: eq.tipo,
-    capacidade_carga: eq.capacidadeCarga,
-    altura_maxima: eq.alturaMaxima,
-    ano_fabricacao: eq.anoFabricacao,
-    status: eq.status,
+    capacidade_carga: eq.capacidadeCarga || '',
+    altura_maxima: eq.alturaMaxima || '',
+    ano_fabricacao: eq.anoFabricacao ? Number(eq.anoFabricacao) : null,
+    status: eq.status || 'em_obra',
     obra_atual_id: eq.obraId ? eq.obraId : null,
-    responsavel_tecnico: eq.responsavelTecnico,
-    horas_uso: eq.horasUso,
+    responsavel_tecnico: eq.responsavelTecnico || '',
+    horas_uso: Number(eq.horasUso) || 0,
     data_aquisicao: eq.dataAquisicao || null,
     proprietario_tipo: eq.proprietarioTipo || 'altgruas',
     proprietario_cliente_id: eq.proprietarioClienteId || null,
@@ -453,10 +481,44 @@ export async function salvarEquipamento(eq: Equipamento): Promise<Equipamento> {
     updated_at: new Date().toISOString(),
   }
 
-  const { error } = await client.from('equipamentos').upsert(payload)
+  if (capacidadeKgNum !== null) {
+    payload.capacidade_kg = capacidadeKgNum
+  }
+  if (alturaMaximaNum !== null) {
+    payload.altura_maxima_m = alturaMaximaNum
+  }
+
+  const { data, error } = await client.from('equipamentos').upsert(payload).select('*').single()
+
   if (error) {
     console.error('Erro ao salvar equipamento no Supabase:', error)
+    throw new Error(error.message || 'Erro ao persistir equipamento no banco de dados')
   }
+
+  if (data) {
+    return {
+      id: data.id,
+      numeroSerie: data.numero_serie,
+      fabricante: data.fabricante,
+      modelo: data.modelo,
+      tipo: data.tipo,
+      capacidadeCarga:
+        data.capacidade_carga || (data.capacidade_kg ? `${data.capacidade_kg} kg` : ''),
+      alturaMaxima: data.altura_maxima || (data.altura_maxima_m ? `${data.altura_maxima_m} m` : ''),
+      anoFabricacao: Number(data.ano_fabricacao) || new Date().getFullYear(),
+      status: data.status,
+      obraId: data.obra_atual_id || '',
+      responsavelTecnico: data.responsavel_tecnico || '',
+      horasUso: Number(data.horas_uso) || 0,
+      dataAquisicao: data.data_aquisicao || undefined,
+      proprietarioTipo: data.proprietario_tipo || 'altgruas',
+      proprietarioClienteId: data.proprietario_cliente_id || undefined,
+      proprietarioNome: data.proprietario_nome || 'AltGruas',
+      localizacaoTipo: data.localizacao_tipo || 'obra',
+      localizacaoDetalhe: data.localizacao_detalhe || '',
+    }
+  }
+
   return eq
 }
 

@@ -1,4 +1,4 @@
 {
-  "version": "0.0.156",
-  "changelog": "v0.0.156 — Conversão da listagem de Obras do Administrador para grade de cards grandes CardListagemPadrao idêntica a Clientes e Equipamentos."
+  "version": "0.0.157",
+  "changelog": "v0.0.157 — Persistência segura de equipamentos com validação de sessão (getSession), exibição de erro na tela sem fechar modal, e blindagem de relatórios/detalhes de equipamentos recém-cadastrados sem eventos."
 }

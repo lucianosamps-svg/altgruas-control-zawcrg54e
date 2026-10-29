@@ -120,20 +120,28 @@ export default function EquipamentoDetalhe() {
   const [docRegistro, setDocRegistro] = useState('')
   const [arquivoUpload, setArquivoUpload] = useState<File | null>(null)
 
+  // Lista segura de eventos, documentos e fotos (blindagem contra undefined/null)
+  const listaEventos = useMemo(() => (Array.isArray(eventos) ? eventos : []), [eventos])
+  const listaDocumentos = useMemo(() => (Array.isArray(documentos) ? documentos : []), [documentos])
+  const listaFotos = useMemo(() => (Array.isArray(fotos) ? fotos : []), [fotos])
+
   // Custo acumulado do equipamento
   const custoTotal = useMemo(() => {
-    return eventos.reduce((acc, evt) => acc + (evt.custo || 0), 0)
-  }, [eventos])
+    return listaEventos.reduce((acc, evt) => acc + (Number(evt?.custo) || 0), 0)
+  }, [listaEventos])
 
   // Dias desde a última manutenção
   const diasDesdeUltimaManutencao = useMemo(() => {
-    const manutencoes = eventos.filter((e) => e.tipo === 'preventiva' || e.tipo === 'corretiva')
-    if (manutencoes.length === 0) return '—'
-    const ultimaData = new Date(manutencoes[0].data)
+    const manutencoes = listaEventos.filter(
+      (e) => e && (e.tipo === 'preventiva' || e.tipo === 'corretiva'),
+    )
+    if (!manutencoes || manutencoes.length === 0 || !manutencoes[0]?.data) return '—'
+    const dataValida = new Date(manutencoes[0].data)
+    if (Number.isNaN(dataValida.getTime())) return '—'
     const hoje = new Date()
-    const diff = Math.floor((hoje.getTime() - ultimaData.getTime()) / (1000 * 60 * 60 * 24))
+    const diff = Math.floor((hoje.getTime() - dataValida.getTime()) / (1000 * 60 * 60 * 24))
     return `${diff} dias`
-  }, [eventos])
+  }, [listaEventos])
 
   if (!equipamento) {
     return (
@@ -468,19 +476,19 @@ export default function EquipamentoDetalhe() {
             value="historico"
             className="data-[state=active]:bg-[#0F4C5C] data-[state=active]:text-white text-xs font-bold px-4 py-2 rounded-lg"
           >
-            <History className="w-4 h-4 mr-1.5" /> Histórico Técnico ({eventos.length})
+            <History className="w-4 h-4 mr-1.5" /> Histórico Técnico ({listaEventos.length})
           </TabsTrigger>
           <TabsTrigger
             value="documentos"
             className="data-[state=active]:bg-[#0F4C5C] data-[state=active]:text-white text-xs font-bold px-4 py-2 rounded-lg"
           >
-            <FileText className="w-4 h-4 mr-1.5" /> Documentos & ARTs ({documentos.length})
+            <FileText className="w-4 h-4 mr-1.5" /> Documentos & ARTs ({listaDocumentos.length})
           </TabsTrigger>
           <TabsTrigger
             value="fotos"
             className="data-[state=active]:bg-[#0F4C5C] data-[state=active]:text-white text-xs font-bold px-4 py-2 rounded-lg"
           >
-            <Camera className="w-4 h-4 mr-1.5" /> Galeria de Fotos ({fotos.length})
+            <Camera className="w-4 h-4 mr-1.5" /> Galeria de Fotos ({listaFotos.length})
           </TabsTrigger>
         </TabsList>
 
@@ -502,13 +510,13 @@ export default function EquipamentoDetalhe() {
             )}
           </div>
 
-          {eventos.length === 0 ? (
+          {listaEventos.length === 0 ? (
             <div className="bg-white p-12 text-center rounded-2xl border border-slate-200 text-slate-400">
               Nenhum evento registrado ainda para este equipamento.
             </div>
           ) : (
             <div className="relative border-l-2 border-slate-200 ml-4 md:ml-6 space-y-6 pl-6 pt-2 pb-6">
-              {eventos.map((evt) => {
+              {listaEventos.map((evt) => {
                 const isExpanded = itemExpandidoId === evt.id
                 return (
                   <div key={evt.id} className="relative group">
@@ -886,14 +894,14 @@ export default function EquipamentoDetalhe() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {documentos.length === 0 ? (
+                  {listaDocumentos.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-10 text-center text-slate-400">
                         Nenhum documento cadastrado.
                       </td>
                     </tr>
                   ) : (
-                    documentos.map((doc) => (
+                    listaDocumentos.map((doc) => (
                       <tr key={doc.id} className="hover:bg-slate-50/80 transition-colors">
                         <td className="py-3.5 px-6">
                           <span className="font-bold text-slate-800 capitalize">
@@ -967,13 +975,13 @@ export default function EquipamentoDetalhe() {
             </p>
           </div>
 
-          {fotos.length === 0 ? (
+          {listaFotos.length === 0 ? (
             <div className="bg-white p-12 text-center rounded-2xl border border-slate-200 text-slate-400">
               Nenhuma evidência fotográfica registrada nos eventos deste equipamento.
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {fotos.map((f) => (
+              {listaFotos.map((f) => (
                 <div
                   key={f.id}
                   onClick={() => setFotoLightbox(f)}

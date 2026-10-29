@@ -430,38 +430,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ...eqData,
         id,
       }
-      setEquipamentos((prev) => [novo, ...prev])
-      try {
-        await salvarEquipamento(novo)
-      } catch (err) {
-        console.error('Erro ao persistir equipamento no Supabase:', err)
-      }
-      return novo
+      // Persiste no Supabase primeiro; se falhar lança exceção para a UI tratar sem inserção otimista enganosa
+      const persistido = await salvarEquipamento(novo)
+      const equipamentoFinal = persistido || novo
+      setEquipamentos((prev) => [equipamentoFinal, ...prev])
+      salvarCacheLeitura('equipamentos', [equipamentoFinal, ...equipamentos])
+      return equipamentoFinal
     },
-    [],
+    [equipamentos],
   )
 
-  const atualizarEquipamento = useCallback(async (id: string, eqData: Partial<Equipamento>) => {
-    let eqParaSalvar: Equipamento | null = null
-    setEquipamentos((prev) => {
-      const atualizados = prev.map((eq) => {
-        if (eq.id === id) {
-          const modificado = { ...eq, ...eqData }
-          eqParaSalvar = modificado
-          return modificado
-        }
-        return eq
+  const atualizarEquipamento = useCallback(
+    async (id: string, eqData: Partial<Equipamento>) => {
+      const atual = equipamentos.find((eq) => eq.id === id)
+      if (!atual) return
+      const modificado = { ...atual, ...eqData }
+      // Persiste no Supabase primeiro; se falhar lança exceção
+      const salvo = await salvarEquipamento(modificado)
+      const eqFinal = salvo || modificado
+      setEquipamentos((prev) => {
+        const atualizados = prev.map((eq) => (eq.id === id ? eqFinal : eq))
+        salvarCacheLeitura('equipamentos', atualizados)
+        return atualizados
       })
-      return atualizados
-    })
-    if (eqParaSalvar) {
-      try {
-        await salvarEquipamento(eqParaSalvar)
-      } catch (err) {
-        console.error('Erro ao atualizar equipamento:', err)
-      }
-    }
-  }, [])
+    },
+    [equipamentos],
+  )
 
   const recarregarEquipamentos = useCallback(async () => {
     const lista = await carregarEquipamentos()

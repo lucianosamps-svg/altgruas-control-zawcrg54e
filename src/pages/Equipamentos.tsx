@@ -552,7 +552,7 @@ export default function Equipamentos() {
       }
 
       setModalNovoOpen(false)
-      // Limpar formulário
+      // Limpar formulário apenas após sucesso
       setNovoNumeroSerie('')
       setNovoFabricante('')
       setNovoModelo('')
@@ -570,7 +570,9 @@ export default function Equipamentos() {
       setNovoProprietarioClienteId('')
       setNovoProprietarioNome('')
     } catch (err: any) {
-      toast.error(err?.message || 'Erro ao salvar equipamento')
+      const msg = err?.message || 'Erro ao salvar equipamento'
+      toast.error(`Erro ao salvar: ${msg}`)
+      // Não fecha o modal nem limpa os campos para o usuário não perder os dados digitados
     } finally {
       setSalvandoEquipamento(false)
     }
