@@ -11,6 +11,8 @@ export type Database = {
     Tables: {
       agendamentos: {
         Row: {
+          assinatura_responsavel: string
+          assinatura_responsavel_em: string | null
           checkin: Json | null
           checklist: Json | null
           checkout: Json | null
@@ -20,13 +22,23 @@ export type Database = {
           data: string
           equipamento_codigo: string
           equipamento_id: string | null
+          finalizado_em: string | null
           fotos: Json | null
           horario: string
           id: string
+          iniciado_em: string | null
+          janela_fim: string
+          janela_inicio: string
+          motivo_nao_execucao: string
+          obra_contato: string
+          obra_endereco: string
           obra_id: string | null
           obra_nome: string
+          obra_responsavel: string
           observacoes_iniciais: string | null
+          prioridade: string
           relatorio_id: string | null
+          solicitacao_id: string | null
           status: string
           tecnico: string
           tecnico_id: string | null
@@ -34,6 +46,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          assinatura_responsavel?: string
+          assinatura_responsavel_em?: string | null
           checkin?: Json | null
           checklist?: Json | null
           checkout?: Json | null
@@ -43,13 +57,23 @@ export type Database = {
           data?: string
           equipamento_codigo?: string
           equipamento_id?: string | null
+          finalizado_em?: string | null
           fotos?: Json | null
           horario?: string
           id?: string
+          iniciado_em?: string | null
+          janela_fim?: string
+          janela_inicio?: string
+          motivo_nao_execucao?: string
+          obra_contato?: string
+          obra_endereco?: string
           obra_id?: string | null
           obra_nome?: string
+          obra_responsavel?: string
           observacoes_iniciais?: string | null
+          prioridade?: string
           relatorio_id?: string | null
+          solicitacao_id?: string | null
           status?: string
           tecnico?: string
           tecnico_id?: string | null
@@ -57,6 +81,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          assinatura_responsavel?: string
+          assinatura_responsavel_em?: string | null
           checkin?: Json | null
           checklist?: Json | null
           checkout?: Json | null
@@ -66,13 +92,23 @@ export type Database = {
           data?: string
           equipamento_codigo?: string
           equipamento_id?: string | null
+          finalizado_em?: string | null
           fotos?: Json | null
           horario?: string
           id?: string
+          iniciado_em?: string | null
+          janela_fim?: string
+          janela_inicio?: string
+          motivo_nao_execucao?: string
+          obra_contato?: string
+          obra_endereco?: string
           obra_id?: string | null
           obra_nome?: string
+          obra_responsavel?: string
           observacoes_iniciais?: string | null
+          prioridade?: string
           relatorio_id?: string | null
+          solicitacao_id?: string | null
           status?: string
           tecnico?: string
           tecnico_id?: string | null
@@ -99,6 +135,13 @@ export type Database = {
             columns: ['obra_id']
             isOneToOne: false
             referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'agendamentos_solicitacao_id_fkey'
+            columns: ['solicitacao_id']
+            isOneToOne: false
+            referencedRelation: 'solicitacoes_servico'
             referencedColumns: ['id']
           },
         ]
@@ -1154,6 +1197,8 @@ export type Database = {
       relatorios_atendimento: {
         Row: {
           agendamento_id: string | null
+          assinatura_responsavel_obra: string
+          assinatura_responsavel_obra_em: string | null
           assinatura_tecnico_em: string | null
           assinatura_tecnico_nome: string | null
           checkin_hora: string
@@ -1170,26 +1215,34 @@ export type Database = {
           equipamento_codigo: string
           equipamento_id: string | null
           fotos: Json | null
+          houve_nao_conformidade: boolean
           id: string
+          latitude_checkin: number | null
           localizacao: string
+          longitude_checkin: number | null
           mestre_obra_assinado_em: string | null
           mestre_obra_nome: string | null
           obra_id: string | null
           obra_nome: string
           observacoes: string
+          operacao_interrompida: boolean
           qtd_fotos: number
           responsavel_obra: string
+          resumo_checklist: Json | null
           sst_acompanhado_em: string | null
           sst_acompanhante_nome: string | null
           sst_registro: string | null
           status_cadeia_assinatura: string | null
           tecnico: string
           tecnico_id: string | null
+          tipo_checklist: string
           tipo_servico: string
           updated_at: string
         }
         Insert: {
           agendamento_id?: string | null
+          assinatura_responsavel_obra?: string
+          assinatura_responsavel_obra_em?: string | null
           assinatura_tecnico_em?: string | null
           assinatura_tecnico_nome?: string | null
           checkin_hora?: string
@@ -1206,26 +1259,34 @@ export type Database = {
           equipamento_codigo?: string
           equipamento_id?: string | null
           fotos?: Json | null
+          houve_nao_conformidade?: boolean
           id: string
+          latitude_checkin?: number | null
           localizacao?: string
+          longitude_checkin?: number | null
           mestre_obra_assinado_em?: string | null
           mestre_obra_nome?: string | null
           obra_id?: string | null
           obra_nome?: string
           observacoes?: string
+          operacao_interrompida?: boolean
           qtd_fotos?: number
           responsavel_obra?: string
+          resumo_checklist?: Json | null
           sst_acompanhado_em?: string | null
           sst_acompanhante_nome?: string | null
           sst_registro?: string | null
           status_cadeia_assinatura?: string | null
           tecnico?: string
           tecnico_id?: string | null
+          tipo_checklist?: string
           tipo_servico: string
           updated_at?: string
         }
         Update: {
           agendamento_id?: string | null
+          assinatura_responsavel_obra?: string
+          assinatura_responsavel_obra_em?: string | null
           assinatura_tecnico_em?: string | null
           assinatura_tecnico_nome?: string | null
           checkin_hora?: string
@@ -1242,21 +1303,27 @@ export type Database = {
           equipamento_codigo?: string
           equipamento_id?: string | null
           fotos?: Json | null
+          houve_nao_conformidade?: boolean
           id?: string
+          latitude_checkin?: number | null
           localizacao?: string
+          longitude_checkin?: number | null
           mestre_obra_assinado_em?: string | null
           mestre_obra_nome?: string | null
           obra_id?: string | null
           obra_nome?: string
           observacoes?: string
+          operacao_interrompida?: boolean
           qtd_fotos?: number
           responsavel_obra?: string
+          resumo_checklist?: Json | null
           sst_acompanhado_em?: string | null
           sst_acompanhante_nome?: string | null
           sst_registro?: string | null
           status_cadeia_assinatura?: string | null
           tecnico?: string
           tecnico_id?: string | null
+          tipo_checklist?: string
           tipo_servico?: string
           updated_at?: string
         }
