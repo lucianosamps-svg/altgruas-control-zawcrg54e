@@ -218,7 +218,7 @@ export function ModalTutorialOrcamento({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <a
-                    href={`https://wa.me/55${CONTATO_FIXO_ALTGRUAS.whatsapp.replace(/\D/g, '')}?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento%20t%C3%A9cnico.`}
+                    href={`https://wa.me/${CONTATO_FIXO_ALTGRUAS.whatsappRaw}?text=${encodeURIComponent('Olá, gostaria de solicitar um orçamento técnico.')}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1.5 p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold transition-colors"
@@ -227,14 +227,14 @@ export function ModalTutorialOrcamento({
                     <span className="truncate">WhatsApp</span>
                   </a>
                   <a
-                    href={`tel:${CONTATO_FIXO_ALTGRUAS.telefone}`}
+                    href={`tel:${CONTATO_FIXO_ALTGRUAS.telefoneRaw}`}
                     className="flex items-center gap-1.5 p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold transition-colors"
                   >
                     <Phone className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                    <span className="truncate">{CONTATO_FIXO_ALTGRUAS.telefone}</span>
+                    <span className="truncate">{CONTATO_FIXO_ALTGRUAS.telefoneFormatado}</span>
                   </a>
                   <a
-                    href={`mailto:${CONTATO_FIXO_ALTGRUAS.emailComercial}?subject=Solicita%C3%A7%C3%A3o%20de%20Or%C3%A7amento`}
+                    href={`mailto:${CONTATO_FIXO_ALTGRUAS.email}?subject=Solicita%C3%A7%C3%A3o%20de%20Or%C3%A7amento`}
                     className="flex items-center gap-1.5 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5 text-slate-600 shrink-0" />

@@ -1803,6 +1803,7 @@ export type Database = {
       current_user_role: { Args: never; Returns: string }
       has_any_user: { Args: never; Returns: boolean }
       is_altgruas_team: { Args: never; Returns: boolean }
+      is_user_lado_cliente: { Args: never; Returns: boolean }
       listar_usuarios_com_status: {
         Args: never
         Returns: {
