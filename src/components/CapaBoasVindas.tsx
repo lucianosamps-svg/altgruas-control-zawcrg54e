@@ -568,8 +568,7 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
           <div className="text-center md:text-left">
             <p className="font-bold text-white">© {new Date().getFullYear()} AltGruas Control</p>
             <p className="text-[11px] text-white/50">
-              Gestão de Frota, Gruas e Elevadores de Cremalheira · Blumenau / Balneário Camboriú —
-              SC
+              Gestão de Frota, Gruas e Elevadores de Cremalheira
             </p>
           </div>
 

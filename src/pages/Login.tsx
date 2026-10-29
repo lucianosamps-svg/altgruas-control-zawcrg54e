@@ -260,14 +260,13 @@ export default function Login() {
       {/* Cabeçalho Superior da tela /login: concentra identidade, tagline, links legais e botão de acesso */}
       <header className="relative z-20 w-full bg-[#001726]/90 backdrop-blur-md border-b border-white/10 px-3 sm:px-6 py-3 sm:py-3.5 shadow-lg">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2.5 sm:gap-4 text-xs text-white/80">
-          {/* Identidade AltGruas Control + Tagline das cidades */}
+          {/* Identidade AltGruas Control + Tagline institucional */}
           <div className="text-center md:text-left min-w-0">
             <p className="font-bold text-white text-xs sm:text-sm tracking-tight flex items-center justify-center md:justify-start gap-1.5">
               <span>© {new Date().getFullYear()} AltGruas Control</span>
             </p>
             <p className="text-[10px] sm:text-[11px] text-white/60 leading-tight mt-0.5 truncate max-w-xl">
-              Gestão de Frota, Gruas e Elevadores de Cremalheira · Blumenau / Balneário Camboriú —
-              SC
+              Gestão de Frota, Gruas e Elevadores de Cremalheira
             </p>
           </div>
 
