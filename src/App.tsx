@@ -1,5 +1,6 @@
 /* Main App Component - Handles routing (using react-router-dom), query client and other providers - use this file to add all routes */
-import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -88,12 +89,13 @@ function InternoRoute({ children, modulo }: { children: React.ReactElement; modu
 // Exibe a Capa de Boas-Vindas antes do Dashboard (a menos que o usuário tenha marcado "não mostrar novamente" e não tenha ?verCapa=true)
 function IndexRoute() {
   const { isLadoCliente, hasProfile, user } = useAuth()
+  const location = useLocation()
   const [mostrarCapa, setMostrarCapa] = useState(() => !devePularCapa(user?.id))
 
-  // Escuta alteração da rota ou query params
+  // Escuta alteração da rota ou query params (?verCapa=true)
   useEffect(() => {
     setMostrarCapa(!devePularCapa(user?.id))
-  }, [user?.id])
+  }, [user?.id, location.search])
 
   if (!hasProfile) {
     return <TelaSemPerfil />

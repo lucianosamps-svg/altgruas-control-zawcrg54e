@@ -1,5 +1,5 @@
 {
-  "version": "0.0.126",
-  "buildTime": "2026-10-29T03:55:00.000Z",
-  "changelog": "App instalado agora atualiza: service worker versionado por APP_VERSION (antes ficava preso na versao antiga ao abrir pelo icone). Inclui correcao da regra dos hooks no dashboard e o novo Hub Central de Cadastros."
+  "version": "0.0.127",
+  "buildTime": "2026-10-29T04:20:00.000Z",
+  "changelog": "Capa de boas-vindas com status online/offline e links legais; Dashboard do Administrador com visão de clientes por categoria e estimativa de faturamento; Central de Cadastros unificada e menu dinâmico por perfil."
 }

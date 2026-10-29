@@ -22,14 +22,14 @@ import { useApp } from '@/context/AppContext'
 import { ModalNovoUsuario } from '@/components/ModalNovoUsuario'
 import { ModalNovoClienteEmpresa } from '@/components/ModalNovoClienteEmpresa'
 import { ModalNovoEquipamentoRapido } from '@/components/ModalNovoEquipamentoRapido'
-import { ModalFichaObra } from '@/components/ModalFichaObra'
+import { ModalNovaObraRapida } from '@/components/ModalNovaObraRapida'
 import { TipoCliente } from '@/types/prontuario'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { Link } from 'react-router-dom'
 
 export default function CentralCadastros() {
   const { isAdmin, isGestor } = useAuth()
-  const { equipamentos, obras } = useApp()
+  const { equipamentos, obras, construtoras } = useApp()
 
   // Estados dos modais
   const [modalUsuarioAberto, setModalUsuarioAberto] = useState(false)
@@ -302,6 +302,8 @@ export default function CentralCadastros() {
       {/* MODAL 1: USUÁRIO */}
       <ModalNovoUsuario
         open={modalUsuarioAberto}
+        construtoras={construtoras}
+        isAdmin={Boolean(isAdmin)}
         onOpenChange={setModalUsuarioAberto}
         onUsuarioCriado={() => {}}
       />
@@ -320,7 +322,7 @@ export default function CentralCadastros() {
       />
 
       {/* MODAL 4: OBRA */}
-      <ModalFichaObra open={modalObraAberto} onOpenChange={setModalObraAberto} />
+      <ModalNovaObraRapida open={modalObraAberto} onOpenChange={setModalObraAberto} />
 
       {/* DISCLAIMER NERO */}
       <DisclaimerConformidade variant="footer" />
