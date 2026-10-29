@@ -1,4 +1,4 @@
 {
-  "version": "0.0.157",
-  "changelog": "v0.0.157 — Persistência segura de equipamentos com validação de sessão (getSession), exibição de erro na tela sem fechar modal, e blindagem de relatórios/detalhes de equipamentos recém-cadastrados sem eventos."
+  "version": "0.0.158",
+  "changelog": "v0.0.158 — Reposicionamento das informações institucionais para o topo da tela de login (/login): cabeçalho com marca, tagline regional, links legais (Privacidade, Termos de Uso, LGPD, Direitos Autorais) e botão Entrar no Sistema; rodapé enxuto apenas com copyright, eliminando duplicações."
 }

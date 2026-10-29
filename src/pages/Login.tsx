@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   ShieldCheck,
   Lock,
@@ -236,17 +236,97 @@ export default function Login() {
     }
   }
 
+  const rolarParaFormulario = () => {
+    const el = document.getElementById('card-login-formulario')
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+    const inputEmail = document.getElementById('login-input-email')
+    if (inputEmail) {
+      setTimeout(() => {
+        inputEmail.focus()
+      }, 350)
+    }
+  }
+
   return (
-    <div className="min-h-screen w-full bg-[#072433] bg-radial-[at_top] from-[#0d3f57] via-[#072433] to-[#041620] flex flex-col justify-center items-center px-3 py-6 sm:p-6 text-[#1D2A32] font-sans antialiased selection:bg-[#FF8C42]/30 overflow-x-hidden">
+    <div className="min-h-screen w-full bg-[#072433] bg-radial-[at_top] from-[#0d3f57] via-[#072433] to-[#041620] flex flex-col justify-between items-center text-[#1D2A32] font-sans antialiased selection:bg-[#FF8C42]/30 overflow-x-hidden">
       {/* Background Decorativo sutil */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-[#00529B]/20 blur-3xl" />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-[#FF8C42]/15 blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-md mx-auto">
+      {/* Cabeçalho Superior da tela /login: concentra identidade, tagline, links legais e botão de acesso */}
+      <header className="relative z-20 w-full bg-[#001726]/90 backdrop-blur-md border-b border-white/10 px-3 sm:px-6 py-3 sm:py-3.5 shadow-lg">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2.5 sm:gap-4 text-xs text-white/80">
+          {/* Identidade AltGruas Control + Tagline das cidades */}
+          <div className="text-center md:text-left min-w-0">
+            <p className="font-bold text-white text-xs sm:text-sm tracking-tight flex items-center justify-center md:justify-start gap-1.5">
+              <span>© {new Date().getFullYear()} AltGruas Control</span>
+            </p>
+            <p className="text-[10px] sm:text-[11px] text-white/60 leading-tight mt-0.5 truncate max-w-xl">
+              Gestão de Frota, Gruas e Elevadores de Cremalheira · Blumenau / Balneário Camboriú —
+              SC
+            </p>
+          </div>
+
+          {/* Links legais institucionais */}
+          <nav
+            aria-label="Links institucionais e legais"
+            className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] sm:text-xs font-semibold text-white/75"
+          >
+            <Link
+              to="/privacidade"
+              className="text-white/80 hover:text-[#FF8C42] hover:underline transition-colors py-0.5 px-1 rounded"
+            >
+              Privacidade
+            </Link>
+            <span className="text-white/30 select-none">•</span>
+            <Link
+              to="/termos?modo=leitura"
+              className="text-white/80 hover:text-[#FF8C42] hover:underline transition-colors py-0.5 px-1 rounded"
+            >
+              Termos de Uso
+            </Link>
+            <span className="text-white/30 select-none">•</span>
+            <Link
+              to="/lgpd"
+              className="text-white/80 hover:text-[#FF8C42] hover:underline transition-colors py-0.5 px-1 rounded"
+            >
+              LGPD
+            </Link>
+            <span className="text-white/30 select-none">•</span>
+            <Link
+              to="/direitos-autorais"
+              className="text-white/80 hover:text-[#FF8C42] hover:underline transition-colors py-0.5 px-1 rounded"
+            >
+              Direitos Autorais
+            </Link>
+          </nav>
+
+          {/* Botão Entrar no Sistema -> scroll suave / foco no formulário */}
+          <div className="flex items-center shrink-0">
+            <Button
+              type="button"
+              onClick={rolarParaFormulario}
+              size="sm"
+              className="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white border border-white/20 font-bold text-xs h-8 sm:h-8.5 px-3.5 sm:px-4 rounded-xl shadow-md gap-1.5 transition-all hover:scale-[1.02]"
+            >
+              <span>Entrar no Sistema</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Conteúdo Central: Card do Formulário */}
+      <main className="relative z-10 w-full max-w-md mx-auto px-3 py-6 sm:py-8 my-auto">
         {/* Card Principal */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden w-full">
+        <div
+          id="card-login-formulario"
+          className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden w-full scroll-mt-20"
+        >
           {/* Topo Brand AltGruas com Logomarca Oficial em Capa Harmonizada */}
           <div className="bg-[#002B49] text-white p-3.5 sm:p-6 text-center relative overflow-hidden border-b border-white/10">
             {/* Padrão de brilho sutil */}
@@ -387,6 +467,7 @@ export default function Login() {
                   <div className="relative mt-1">
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <Input
+                      id="login-input-email"
                       type="email"
                       required
                       value={email}
@@ -678,24 +759,12 @@ export default function Login() {
             </div>
           </div>
         </div>
+      </main>
 
-        {/* Rodapé externo discreto com versão */}
-        <div className="text-center text-xs text-slate-300/80 mt-6 space-y-1 px-2">
-          <p>© {new Date().getFullYear()} AltGruas Control · Gruas e Elevadores de Cremalheira</p>
-          <p className="flex items-center justify-center gap-2 flex-wrap">
-            <a
-              href="/termos?modo=leitura"
-              className="text-slate-300 hover:text-[#FF8C42] underline transition-colors"
-            >
-              Termos de Uso & Confidencialidade
-            </a>
-            <span className="text-slate-400">&bull;</span>
-            <span className="text-slate-300 font-mono text-[11px] font-semibold">
-              v{APP_VERSION}
-            </span>
-          </p>
-        </div>
-      </div>
+      {/* Rodapé da tela /login enxuto: apenas copyright (sem links ou botões duplicados) */}
+      <footer className="relative z-10 w-full text-center text-xs text-slate-400/80 py-4 px-3 border-t border-white/5">
+        <p>© {new Date().getFullYear()} AltGruas Control</p>
+      </footer>
 
       {/* Modal Público de Solicitação de Acesso ao App */}
       <ModalSolicitarAcesso
