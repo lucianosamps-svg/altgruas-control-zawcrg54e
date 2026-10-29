@@ -1,4 +1,4 @@
 {
-  "version": "0.0.147",
-  "changelog": "v0.0.147 — Correção no botão 'Solicitar Orçamento' da tela de login: ajuste de isLadoCliente no useAuth para visitantes não autenticados, prevenção de submit no handler, e restauração do componente PortalOrcamento na rota protegida /portal/orcamento para clientes logados."
+  "version": "0.0.148",
+  "changelog": "v0.0.148 — Direcionamento dos botões 'Solicitar Orçamento' (Capa de Boas-Vindas e Login) para a ferramenta externa de orçamento e propostas em https://projeto-adapta-e5b59.goskip.app em nova aba segura. Rota pública /solicitar-acesso e wizard do portal /portal/orcamento preservados."
 }

@@ -18,8 +18,10 @@ import {
   Phone,
   Mail,
   MessageCircle,
+  ExternalLink,
 } from 'lucide-react'
 import { CONTATO_FIXO_ALTGRUAS } from '@/data/contatoAltGruasData'
+import { abrirFerramentaOrcamento } from '@/config/links'
 
 export interface ModalTutorialOrcamentoProps {
   open: boolean
@@ -49,6 +51,8 @@ export function ModalTutorialOrcamento({
     handleFechar()
     if (onIrParaSolicitacao) {
       onIrParaSolicitacao()
+    } else {
+      abrirFerramentaOrcamento()
     }
   }
 
@@ -284,10 +288,10 @@ export function ModalTutorialOrcamento({
                 type="button"
                 size="sm"
                 onClick={handleIrSolicitacao}
-                className="bg-[#EA6A1E] hover:bg-[#d45d17] text-white text-xs font-bold gap-1 shadow-sm"
+                className="bg-[#EA6A1E] hover:bg-[#d45d17] text-white text-xs font-bold gap-1.5 shadow-sm"
               >
-                <span>Solicitar Orçamento</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Abrir Ferramenta de Orçamento</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </Button>
             )}
           </div>

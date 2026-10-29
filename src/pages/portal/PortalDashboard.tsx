@@ -186,7 +186,7 @@ export default function PortalDashboard() {
                 variant="outline"
                 className="bg-white/10 hover:bg-white/20 text-white border-white/30 font-bold text-xs h-10 shadow-md"
               >
-                <Link to="/solicitar-acesso">
+                <Link to="/portal/orcamento">
                   <Sparkles className="w-4 h-4 mr-1.5 text-[#FF8C42]" />
                   Solicitar Orçamento
                 </Link>

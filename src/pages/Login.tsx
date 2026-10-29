@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { ModalSolicitarAcesso } from '@/components/ModalSolicitarAcesso'
+import { abrirFerramentaOrcamento } from '@/config/links'
 
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { APP_VERSION } from '@/config/version'
@@ -72,19 +73,15 @@ export default function Login() {
   const isBootstrapMode = hasAnyUser === false
   const [nomeAdmin, setNomeAdmin] = useState('')
 
-  // Ação para Solicitar Orçamento (mesmo comportamento inteligente da CapaBoasVindas)
-  // Visitante não logado ou usuário sem perfil do lado cliente: vai ao wizard público na etapa 1 (/solicitar-acesso)
-  // Usuário com sessão ativa do lado cliente: vai para /portal/orcamento
+  // Ação para Solicitar Orçamento:
+  // Abre diretamente a ferramenta externa de orçamento e propostas ("Orçamento e Propostas — VendoGruas & AltGruas")
+  // hospedada em https://projeto-adapta-e5b59.goskip.app em nova aba segura.
   const handleIrParaOrcamento = (e?: React.MouseEvent) => {
     if (e) {
       e.preventDefault()
       e.stopPropagation()
     }
-    if (isLadoCliente) {
-      navigate('/portal/orcamento')
-      return
-    }
-    navigate('/solicitar-acesso')
+    abrirFerramentaOrcamento()
   }
 
   // Handler para redefinição de senha

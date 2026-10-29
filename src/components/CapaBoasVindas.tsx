@@ -40,6 +40,7 @@ import { Calculator } from 'lucide-react'
 import { toast } from 'sonner'
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { APP_VERSION } from '@/config/version'
+import { abrirFerramentaOrcamento } from '@/config/links'
 
 const STORAGE_KEY_PREFIX = 'altgruas_ignorar_capa_v1_'
 
@@ -141,16 +142,14 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
     onContinuar()
   }
 
-  // Ação direta ao Orçamento: se cliente logado vai direto ao orçamento do portal (/portal/orcamento), visitante/outro perfil vai ao wizard /solicitar-acesso
+  // Ação direta ao Orçamento:
+  // Abre a ferramenta externa de orçamento e propostas ("Orçamento e Propostas — VendoGruas & AltGruas")
+  // hospedada em https://projeto-adapta-e5b59.goskip.app em nova aba segura.
   const handleIrParaOrcamento = () => {
     if (user?.id) {
       marcarPularCapa(user.id, naoMostrarNovamente)
     }
-    if (isLadoCliente) {
-      navigate('/portal/orcamento')
-      return
-    }
-    navigate('/solicitar-acesso')
+    abrirFerramentaOrcamento()
   }
 
   // Ação compartilhar link
