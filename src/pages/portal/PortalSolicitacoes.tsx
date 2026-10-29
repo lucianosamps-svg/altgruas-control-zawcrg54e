@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ClipboardList,
   PlusCircle,
@@ -19,6 +20,8 @@ import {
   Filter,
   Loader2,
   Info,
+  Sparkles,
+  ArrowRight,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -34,7 +37,7 @@ import {
   URGENCIA_MAP,
 } from '@/data/contatoAltGruasData'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
-import { CardContatoFixoAltGruas } from '@/components/CardContatoFixoAltGruas'
+import { CONTATO_FIXO_ALTGRUAS } from '@/data/contatoAltGruasData'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -91,8 +94,8 @@ export default function PortalSolicitacoes() {
     })
   }, [solicitacoes, profile?.construtoraId, user?.id])
 
-  // Estados do formulário
-  const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  // Estados do formulário de chamado de serviço
+  const [formularioAberto, setFormularioAberto] = useState(false)
   const [tipo, setTipo] = useState<TipoSolicitacaoServico>('manutencao_corretiva')
   const [equipamentoId, setEquipamentoId] = useState<string>('')
   const [urgencia, setUrgencia] = useState<UrgenciaSolicitacao>('normal')
@@ -211,34 +214,87 @@ export default function PortalSolicitacoes() {
             Solicitações de Serviço & Atendimento
           </h2>
           <p className="text-xs md:text-sm text-slate-500">
-            Abra ordens de serviço ou solicite orçamentos para os equipamentos da sua obra, com
-            acompanhamento de status em tempo real.
+            Acompanhe aqui as ordens de serviço e as solicitações de orçamento das suas obras, com
+            status em tempo real.
           </p>
         </div>
 
         {podeCriarSolicitacao && (
-          <Button
-            onClick={() => setMostrarFormulario(!mostrarFormulario)}
-            className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-10 px-4 rounded-xl shadow-md flex items-center gap-2 self-start sm:self-auto min-h-[48px]"
-          >
-            {mostrarFormulario ? (
-              <>
-                <X className="w-4 h-4" /> Cancelar Formulário
-              </>
-            ) : (
-              <>
-                <PlusCircle className="w-4 h-4" /> Nova Solicitação
-              </>
-            )}
-          </Button>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 self-start sm:self-auto">
+            <Link to="/portal/orcamento">
+              <Button className="bg-[#FF8C42] hover:bg-[#E6782E] text-white font-bold text-xs h-10 px-4 rounded-xl shadow-md flex items-center gap-2 w-full min-h-[44px]">
+                <Sparkles className="w-4 h-4" /> Solicitar orçamento
+              </Button>
+            </Link>
+            <Button
+              variant="outline"
+              onClick={() => setFormularioAberto(!formularioAberto)}
+              className="text-xs h-10 px-4 rounded-xl flex items-center gap-2 w-full min-h-[44px]"
+            >
+              {formularioAberto ? (
+                <>
+                  <X className="w-4 h-4" /> Fechar
+                </>
+              ) : (
+                <>
+                  <PlusCircle className="w-4 h-4" /> Abrir chamado de serviço
+                </>
+              )}
+            </Button>
+          </div>
         )}
       </div>
 
-      {/* BLOCO DE CONTATO FIXO ALTGRUAS (DECISÃO 3 DO USUÁRIO) */}
-      <CardContatoFixoAltGruas />
+      {/* ACESSO AO ORÇAMENTO DE EQUIPAMENTOS (wizard) — substitui o bloco de
+          opções de contato: o pedido do cliente entra direto no sistema. */}
+      <Card className="border-2 border-[#FF8C42]/40 bg-gradient-to-r from-orange-50/90 via-amber-50/50 to-white shadow-sm rounded-3xl overflow-hidden">
+        <CardContent className="p-5 sm:p-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge
+                  variant="outline"
+                  className="bg-orange-100/80 text-orange-800 border-orange-300 font-semibold text-[11px] px-2 py-0.5 flex items-center gap-1"
+                >
+                  <Sparkles className="w-3 h-3 text-orange-600" />
+                  Área Comercial AltGruas
+                </Badge>
+              </div>
+              <h3 className="text-base sm:text-lg font-bold text-[#0D3B45] tracking-tight leading-snug">
+                Precisa comprar, ampliar ou renovar frota de gruas e elevadores?
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Monte a solicitação de orçamento pelo próprio portal, informando as características
+                da sua obra. O pedido vai direto para o time comercial e a resposta aparece aqui.
+              </p>
+            </div>
 
-      {/* FORMULÁRIO DE NOVA SOLICITAÇÃO (QUANDO ABERTO E PERMITIDO) */}
-      {podeCriarSolicitacao && mostrarFormulario && (
+            <div className="shrink-0">
+              <Link to="/portal/orcamento">
+                <Button className="bg-[#FF8C42] hover:bg-[#E6782E] text-white shadow-sm font-bold text-xs sm:text-sm px-5 h-10 sm:h-11 flex items-center gap-2 group min-h-[44px]">
+                  Solicitar orçamento
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-orange-200/60 text-[11px] text-slate-600 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-slate-400" />
+              Retorno do comercial: {CONTATO_FIXO_ALTGRUAS.horarioAtendimento}
+            </span>
+            <span className="flex items-center gap-1.5 font-semibold text-[#0D3B45]">
+              <AlertTriangle className="w-3.5 h-3.5 text-[#EA6A1E]" />
+              Urgência ou quebra em canteiro? Ligue: {CONTATO_FIXO_ALTGRUAS.telefoneFormatado}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* FORMULÁRIO DE CHAMADO DE SERVIÇO (QUANDO ABERTO E PERMITIDO)
+          A cotação comercial saiu daqui: agora tem tela própria em /portal/orcamento. */}
+      {podeCriarSolicitacao && formularioAberto && (
         <Card className="border-2 border-[#FF8C42]/40 shadow-xl rounded-3xl overflow-hidden bg-white animate-in fade-in slide-in-from-top-4 duration-300">
           <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50 border-b border-orange-100 p-6">
             <div className="flex items-center justify-between">

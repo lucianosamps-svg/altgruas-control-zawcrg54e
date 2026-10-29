@@ -1,5 +1,4 @@
 {
-  "version": "0.0.132",
-  "buildTime": "2026-10-29T13:30:00.000Z",
-  "changelog": "v0.0.132 - Correção do bug na rota home (/), tela Clientes completa para técnico com mapa, e Central de Documentos filtrada pelo técnico logado."
+  "version": "0.1.0",
+  "changelog": "1.0 — Orçamento de equipamentos no portal: nova tela /portal/orcamento com wizard de 4 etapas (equipamento, contato e obra, serviços, revisão), regra de amarração lança x capacidade, especificação técnica gravada em coluna própria e pedido entrando direto no sistema em vez de contato por WhatsApp/e-mail."
 }

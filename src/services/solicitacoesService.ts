@@ -6,6 +6,7 @@ import {
   UrgenciaSolicitacao,
   TipoFluxoSolicitacao,
 } from '@/types/prontuario'
+import type { EspecificacaoTecnicaCotacao } from '@/types/cotacao'
 
 export interface CriarSolicitacaoParams {
   construtoraId?: string
@@ -18,6 +19,8 @@ export interface CriarSolicitacaoParams {
   origem?: string
   contatoTelefone?: string
   interesseComercial?: string
+  /** Especificação técnica estruturada (wizard de orçamento). */
+  especificacaoTecnica?: EspecificacaoTecnicaCotacao
   solicitanteNome?: string
   solicitanteEmail?: string
 }
@@ -87,6 +90,8 @@ export async function carregarSolicitacoesServico(): Promise<SolicitacaoServico[
         origem: row.origem || undefined,
         contatoTelefone: row.contato_telefone || undefined,
         interesseComercial: row.interesse_comercial || undefined,
+        especificacaoTecnica:
+          (row.especificacao_tecnica as EspecificacaoTecnicaCotacao) || undefined,
         respostaOrcamento: row.resposta_orcamento || undefined,
         valorOrcamento:
           row.valor_orcamento !== null && row.valor_orcamento !== undefined
@@ -139,6 +144,7 @@ export async function criarSolicitacaoServico(
       origem: params.origem || 'portal_servicos',
       contato_telefone: params.contatoTelefone || null,
       interesse_comercial: params.interesseComercial || null,
+      especificacao_tecnica: params.especificacaoTecnica || null,
       recebida_em: new Date().toISOString(),
       solicitante_id: currentUser?.id || null,
       solicitante_nome:
@@ -188,6 +194,8 @@ export async function criarSolicitacaoServico(
       origem: data.origem || undefined,
       contatoTelefone: data.contato_telefone || undefined,
       interesseComercial: data.interesse_comercial || undefined,
+      especificacaoTecnica:
+        (data.especificacao_tecnica as EspecificacaoTecnicaCotacao) || undefined,
       respostaOrcamento: data.resposta_orcamento || undefined,
       valorOrcamento: data.valor_orcamento !== null ? Number(data.valor_orcamento) : undefined,
       eventoId: data.evento_id || undefined,
@@ -289,6 +297,8 @@ export async function atualizarStatusSolicitacao(
       origem: data.origem || undefined,
       contatoTelefone: data.contato_telefone || undefined,
       interesseComercial: data.interesse_comercial || undefined,
+      especificacaoTecnica:
+        (data.especificacao_tecnica as EspecificacaoTecnicaCotacao) || undefined,
       respostaOrcamento: data.resposta_orcamento || undefined,
       valorOrcamento: data.valor_orcamento !== null ? Number(data.valor_orcamento) : undefined,
       eventoId: data.evento_id || undefined,

@@ -1,3 +1,5 @@
+import type { EspecificacaoTecnicaCotacao } from '@/types/cotacao'
+
 export type TipoEquipamento = 'grua_torre_fixa' | 'grua_ascensional' | 'elevador_cremalheira'
 
 export type StatusEquipamento = 'em_obra' | 'em_manutencao' | 'parado' | 'desmobilizado'
@@ -422,6 +424,12 @@ export interface SolicitacaoServico {
   origem?: string
   contatoTelefone?: string
   interesseComercial?: string
+  /**
+   * Especificação técnica estruturada da cotação comercial (wizard de
+   * orçamento). Nula em cotações antigas criadas pelo modal simples e em
+   * solicitações de serviço comuns.
+   */
+  especificacaoTecnica?: EspecificacaoTecnicaCotacao
   respostaOrcamento?: string
   valorOrcamento?: number
   justificativaDecisao?: string
