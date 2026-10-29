@@ -16,8 +16,9 @@ import {
   Trash2,
   Calendar,
   Wrench,
+  ChevronRight,
 } from 'lucide-react'
-import { Cliente, TipoCliente, Obra, Equipamento } from '@/types/prontuario'
+import { Cliente, TipoCliente, Obra, Equipamento, Construtora } from '@/types/prontuario'
 import { carregarClientes, salvarCliente, excluirCliente } from '@/services/clientesService'
 import { carregarMinhaAgenda, carregarAgenda } from '@/services/atendimentoService'
 import { carregarVinculosTecnicosObras } from '@/services/documentosContratosService'
@@ -27,6 +28,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
+import { CardListagemPadrao, CorBadgeCard } from '@/components/CardListagemPadrao'
+
 import {
   Dialog,
   DialogContent,
@@ -294,26 +297,25 @@ export default function Clientes() {
     )
   }, [obrasAtendidasTecnico, busca])
 
-  const getBadgeTipo = (tipo: TipoCliente) => {
+  const getClienteBadgeInfo = (tipo: TipoCliente): { label: string; cor: CorBadgeCard } => {
     switch (tipo) {
       case 'construtora':
-        return (
-          <Badge className="bg-[#004A99] text-white border-none gap-1 font-bold text-[10px]">
-            <Building2 className="w-3 h-3" /> CONSTRUTORA
-          </Badge>
-        )
+        return { label: 'CLIENTE', cor: 'azul' }
       case 'locadora':
-        return (
-          <Badge className="bg-[#F48024] text-white border-none gap-1 font-bold text-[10px]">
-            <Truck className="w-3 h-3" /> LOCADORA
-          </Badge>
-        )
+        return { label: 'PARCEIRA', cor: 'laranja' }
       case 'prestadora_servico':
-        return (
-          <Badge className="bg-emerald-600 text-white border-none gap-1 font-bold text-[10px]">
-            <HardHat className="w-3 h-3" /> PRESTADORA
-          </Badge>
-        )
+        return { label: 'OPERACIONAL', cor: 'verde' }
+    }
+  }
+
+  const getClienteIcone = (tipo: TipoCliente) => {
+    switch (tipo) {
+      case 'construtora':
+        return <Building2 className="w-6 h-6 stroke-[2.2]" />
+      case 'locadora':
+        return <Truck className="w-6 h-6 stroke-[2.2]" />
+      case 'prestadora_servico':
+        return <HardHat className="w-6 h-6 stroke-[2.2]" />
     }
   }
 
@@ -382,7 +384,7 @@ export default function Clientes() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {obrasTecnicoFiltradas.map(
               ({
                 obra,
@@ -390,136 +392,97 @@ export default function Clientes() {
                 equipamentosAlocados,
                 totalAtendimentos,
                 ultimoAtendimento,
-              }) => (
-                <Card
-                  key={obra.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
-                >
-                  <div className="space-y-4">
-                    {/* Construtora e Nome da Obra */}
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge className="bg-[#004A99] text-white border-none text-[10px] font-bold uppercase tracking-wider">
-                          {construtoraNome}
-                        </Badge>
-                        {totalAtendimentos > 0 && (
-                          <span className="text-[11px] font-semibold text-[#EA6A1E] flex items-center gap-1">
-                            <Wrench className="w-3 h-3" />
-                            {totalAtendimentos} atendimento{totalAtendimentos > 1 ? 's' : ''}
+              }) => {
+                const abrirMaps = () => {
+                  if (obra.endereco) {
+                    window.open(
+                      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(obra.endereco)}`,
+                      '_blank',
+                      'noopener,noreferrer',
+                    )
+                  }
+                }
+
+                return (
+                  <CardListagemPadrao
+                    key={obra.id}
+                    icone={<Building2 className="w-6 h-6 stroke-[2.2]" />}
+                    varianteCor="azul"
+                    badgeTexto={construtoraNome}
+                    titulo={obra.nome}
+                    subtitulo={obra.cliente ? `CLIENTE: ${obra.cliente}` : undefined}
+                    descricao={
+                      <span className="block text-xs text-slate-600 space-y-1">
+                        <span className="flex items-start gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#004A99] shrink-0 mt-0.5" />
+                          <span className="line-clamp-2">
+                            {obra.endereco || 'Endereço não informado'}
+                          </span>
+                        </span>
+                        {obra.contato && (
+                          <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                            <Phone className="w-3 h-3 text-slate-400 shrink-0" />
+                            <span>Contato: {obra.contato}</span>
                           </span>
                         )}
-                      </div>
-                      <h3 className="text-base font-black text-slate-900 mt-2 leading-snug">
-                        {obra.nome}
-                      </h3>
-                    </div>
-
-                    {/* Endereço da Obra + Botão Google Maps */}
-                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2 text-xs">
-                      <div className="flex items-start gap-2 text-slate-700">
-                        <MapPin className="w-4 h-4 text-[#EA6A1E] shrink-0 mt-0.5" />
-                        <div className="flex-1 min-w-0">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                            Endereço do Canteiro
+                        {obra.responsavelTecnico && (
+                          <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                            <Users className="w-3 h-3 text-slate-400 shrink-0" />
+                            <span className="truncate">RT: {obra.responsavelTecnico}</span>
                           </span>
-                          <p className="text-xs text-slate-800 font-medium leading-relaxed">
-                            {obra.endereco || 'Endereço da obra não informado no cadastro'}
-                          </p>
-                        </div>
-                      </div>
-
-                      {obra.endereco && (
-                        <div className="pt-1">
-                          <a
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                              obra.endereco,
-                            )}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#004A99] hover:text-[#002B49] text-xs font-bold transition-colors border border-blue-200"
-                            title="Abrir localização da obra no Google Maps"
-                          >
-                            <Compass className="w-3.5 h-3.5 text-[#004A99]" />
-                            <span>Ver no mapa (Google Maps)</span>
-                            <ExternalLink className="w-3 h-3 opacity-70" />
-                          </a>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Equipamentos Alocados na Obra */}
-                    <div className="space-y-1.5 text-xs">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Equipamentos Alocados ({equipamentosAlocados.length}):
+                        )}
                       </span>
-                      {equipamentosAlocados.length === 0 ? (
-                        <p className="text-xs text-slate-400 italic">
-                          Nenhum equipamento cadastrado diretamente nesta obra no momento.
-                        </p>
-                      ) : (
-                        <div className="flex flex-wrap gap-1.5">
-                          {equipamentosAlocados.map((eq) => (
-                            <span
-                              key={eq.id}
-                              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1"
-                            >
-                              <Wrench className="w-3 h-3 text-[#EA6A1E]" />
-                              <span>
-                                {eq.fabricante} {eq.modelo}
-                              </span>
-                              <span className="text-[10px] text-slate-500 font-mono">
-                                ({eq.numeroSerie})
-                              </span>
+                    }
+                    conteudoExtra={
+                      <div className="space-y-2 pt-1">
+                        <div>
+                          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                            <span className="font-bold uppercase tracking-wider text-[10px]">
+                              Equipamentos ({equipamentosAlocados.length}):
                             </span>
-                          ))}
+                            {totalAtendimentos > 0 && (
+                              <span className="font-semibold text-[#004A99] flex items-center gap-1">
+                                <Wrench className="w-3 h-3" />
+                                {totalAtendimentos} atendimento{totalAtendimentos > 1 ? 's' : ''}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            {equipamentosAlocados.length === 0 ? (
+                              <span className="text-xs text-slate-400 italic">
+                                Nenhum equipamento alocado
+                              </span>
+                            ) : (
+                              equipamentosAlocados.map((eq) => (
+                                <span
+                                  key={eq.id}
+                                  className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 truncate max-w-[170px]"
+                                >
+                                  {eq.modelo} ({eq.numeroSerie})
+                                </span>
+                              ))
+                            )}
+                          </div>
                         </div>
-                      )}
-                    </div>
 
-                    {/* Contato da Obra */}
-                    <div className="space-y-1.5 text-xs border-t border-slate-100 pt-3">
-                      <div className="flex items-center gap-2 text-slate-700">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="truncate">
-                          Contato Canteiro:{' '}
-                          <strong className="text-slate-900">
-                            {obra.contato || 'Não informado'}
-                          </strong>
-                        </span>
-                      </div>
-
-                      {obra.responsavelTecnico && (
-                        <div className="flex items-center gap-2 text-slate-700">
-                          <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span className="truncate">
-                            Resp. Técnico:{' '}
-                            <strong className="text-slate-900">{obra.responsavelTecnico}</strong>
-                          </span>
-                        </div>
-                      )}
-
-                      {ultimoAtendimento && (
-                        <div className="flex items-center gap-2 text-slate-500 text-[11px]">
-                          <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span>
-                            Último atendimento:{' '}
-                            <strong className="text-slate-700">
+                        {ultimoAtendimento && (
+                          <div className="flex items-center gap-1.5 text-[10px] text-slate-500 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/60">
+                            <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
+                            <span>
+                              Último atendimento:{' '}
                               {new Date(ultimoAtendimento).toLocaleDateString('pt-BR')}
-                            </strong>
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                    <span className="font-semibold text-emerald-700">
-                      Status: {obra.status ? obra.status.replace(/_/g, ' ') : 'Ativa'}
-                    </span>
-                    <span className="text-slate-400">Atendimento Técnico AltGruas</span>
-                  </div>
-                </Card>
-              ),
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    }
+                    botaoRotulo="Ver no Mapa (Google Maps)"
+                    botaoIcone={<Compass className="w-4 h-4" />}
+                    onAcaoPrincipal={abrirMaps}
+                    onClickCard={abrirMaps}
+                  />
+                )
+              },
             )}
           </div>
         )}
@@ -678,110 +641,112 @@ export default function Clientes() {
         </div>
       </div>
 
-      {/* LISTA / GRID DE CLIENTES */}
+      {/* LISTA / GRID DE CLIENTES NO ESTILO CENTRAL DE CADASTROS */}
       {loading ? (
-        <div className="p-12 text-center text-xs text-slate-500 bg-white rounded-2xl border border-slate-200">
+        <div className="p-12 text-center text-xs text-slate-500 bg-white rounded-3xl border border-slate-200">
           Carregando clientes cadastrados...
         </div>
       ) : filtrados.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-2xl border border-slate-200">
-          <Building2 className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="font-bold text-slate-800 text-sm">Nenhum cliente encontrado</p>
-          <p className="text-xs text-slate-500 mt-1">
-            Ajuste os filtros de busca ou cadastre uma nova empresa cliente.
+        <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 space-y-2">
+          <Building2 className="w-10 h-10 text-slate-300 mx-auto" />
+          <p className="font-bold text-slate-800 text-sm">Nenhum cliente ou empresa encontrada</p>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Ajuste os filtros de busca por nome ou cadastre uma nova empresa parceira.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtrados.map((cli) => (
-            <div
-              key={cli.id}
-              className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1">
-                    {getBadgeTipo(cli.tipo)}
-                    <h3 className="font-black text-sm text-[#1A1A1A] mt-2 leading-snug">
-                      {cli.razaoSocial}
-                    </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filtrados.map((cli) => {
+            const badgeInfo = getClienteBadgeInfo(cli.tipo)
+            const icone = getClienteIcone(cli.tipo)
+
+            // Contabiliza obras e equipamentos vinculados
+            const obrasEmpresa = obras.filter(
+              (o) =>
+                o.cliente?.toLowerCase() === cli.razaoSocial.toLowerCase() ||
+                (cli.nomeFantasia && o.cliente?.toLowerCase() === cli.nomeFantasia.toLowerCase()),
+            )
+            const idsObrasEmpresa = new Set(obrasEmpresa.map((o) => o.id))
+            const eqsEmpresa = equipamentos.filter((e) => idsObrasEmpresa.has(e.obraId))
+
+            return (
+              <CardListagemPadrao
+                key={cli.id}
+                icone={icone}
+                varianteCor={badgeInfo.cor}
+                badgeTexto={badgeInfo.label}
+                titulo={cli.razaoSocial}
+                subtitulo={cli.cnpj ? `CNPJ: ${cli.cnpj}` : undefined}
+                descricao={
+                  <span className="block text-xs text-slate-600 space-y-1">
                     {cli.nomeFantasia && cli.nomeFantasia !== cli.razaoSocial && (
-                      <p className="text-xs font-semibold text-slate-500">{cli.nomeFantasia}</p>
+                      <span className="block font-medium text-slate-700">
+                        Nome fantasia: {cli.nomeFantasia}
+                      </span>
                     )}
+                    <span className="flex items-center gap-1.5 text-slate-600">
+                      <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span className="truncate">
+                        Resp.: {cli.representanteLegal || 'Não informado'}
+                      </span>
+                    </span>
+                    {(cli.telefone || cli.email) && (
+                      <span className="flex items-center gap-1.5 text-[11px] text-slate-500 truncate">
+                        <Phone className="w-3 h-3 text-slate-400 shrink-0" />
+                        <span className="truncate">{cli.telefone || cli.email}</span>
+                      </span>
+                    )}
+                  </span>
+                }
+                conteudoExtra={
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[11px] text-slate-500 font-medium">
+                        {obrasEmpresa.length} {obrasEmpresa.length === 1 ? 'obra' : 'obras'} ·{' '}
+                        {eqsEmpresa.length}{' '}
+                        {eqsEmpresa.length === 1 ? 'equipamento' : 'equipamentos'}
+                      </span>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                        {cli.statusComercial || 'Ativo'}
+                      </span>
+                    </div>
                   </div>
-                  {isAdmin && (
+                }
+                acoesTopo={
+                  isAdmin ? (
                     <div className="flex items-center gap-1">
                       <button
-                        onClick={() => abrirModalEdicao(cli)}
-                        className="p-1.5 text-slate-400 hover:text-[#004A99] hover:bg-slate-100 rounded-lg"
-                        title="Editar cliente"
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          abrirModalEdicao(cli)
+                        }}
+                        className="p-1.5 text-slate-400 hover:text-[#004A99] hover:bg-slate-100 rounded-lg transition-colors"
+                        title="Editar empresa"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        onClick={() => handleExcluir(cli.id, cli.razaoSocial)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-slate-100 rounded-lg"
-                        title="Excluir cliente"
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleExcluir(cli.id, cli.razaoSocial)
+                        }}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-slate-100 rounded-lg transition-colors"
+                        title="Excluir empresa"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  )}
-                </div>
-
-                {cli.cnpj && (
-                  <p className="text-[11px] font-mono text-slate-500 mt-2">
-                    CNPJ: <span className="font-bold text-slate-700">{cli.cnpj}</span>
-                  </p>
-                )}
-
-                <div className="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
-                  <div className="flex items-center gap-2 text-slate-700">
-                    <Users className="w-3.5 h-3.5 text-[#004A99] shrink-0" />
-                    <span className="truncate">
-                      Resp. Legal:{' '}
-                      <strong className="text-slate-900">
-                        {cli.representanteLegal || 'Não informado'}
-                      </strong>
-                    </span>
-                  </div>
-
-                  {cli.telefone && (
-                    <div className="flex items-center gap-2 text-slate-600">
-                      <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{cli.telefone}</span>
-                    </div>
-                  )}
-
-                  {cli.email && (
-                    <div className="flex items-center gap-2 text-slate-600">
-                      <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{cli.email}</span>
-                    </div>
-                  )}
-
-                  {cli.endereco && (
-                    <div className="flex items-start gap-2 text-slate-600 text-[11px]">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                      <span className="line-clamp-2">{cli.endereco}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-slate-400">
-                  Status:{' '}
-                  <strong className="text-emerald-700 uppercase">
-                    {cli.statusComercial || 'Ativo'}
-                  </strong>
-                </span>
-                <span className="text-slate-400 font-mono">
-                  {cli.clienteNero ? 'Ecossistema NeRo' : 'Cliente Base'}
-                </span>
-              </div>
-            </div>
-          ))}
+                  ) : null
+                }
+                botaoRotulo="Ver Empresa"
+                botaoIcone={<ChevronRight className="w-4 h-4" />}
+                onAcaoPrincipal={() => abrirModalEdicao(cli)}
+                onClickCard={() => abrirModalEdicao(cli)}
+              />
+            )
+          })}
         </div>
       )}
 

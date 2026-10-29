@@ -1,4 +1,4 @@
 {
-  "version": "0.0.139",
-  "changelog": "v0.0.139 — Remoção da redundância de Solicitar Orçamento na tela de login; preservação do CTA único na capa e botão Solicitar Acesso para novos cadastros."
+  "version": "0.0.143",
+  "changelog": "v0.0.143 — Padronização das telas de Equipamentos, Obras e Construtoras no formato visual de cards da Central de Cadastros (desktop e mobile)."
 }

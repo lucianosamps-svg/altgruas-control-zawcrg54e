@@ -42,6 +42,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { BadgePerfilConstrutora } from '@/components/BadgePerfilConstrutora'
+import { CardListagemPadrao } from '@/components/CardListagemPadrao'
 import { avaliarStatusConstrutora } from '@/services/politicaUsoService'
 import {
   Dialog,
@@ -1617,227 +1618,138 @@ export default function Usuarios() {
                   const estadoDemo = avaliarStatusConstrutora(c, equipamentosDesta.length)
 
                   return (
-                    <div
+                    <CardListagemPadrao
                       key={c.id}
-                      className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5 hover:shadow-md transition-all flex flex-col justify-between"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-2.5">
-                            <button
-                              type="button"
-                              onClick={() => handleAbrirDetalhesConstrutora(c)}
-                              className="w-10 h-10 rounded-xl bg-[#0F4C5C]/10 hover:bg-[#0F4C5C]/20 text-[#0F4C5C] flex items-center justify-center font-bold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
-                              title={`Ver dados completos de ${c.nome}`}
-                            >
-                              <Building className="w-5 h-5" />
-                            </button>
-                            <div>
-                              <button
-                                type="button"
-                                onClick={() => handleAbrirDetalhesConstrutora(c)}
-                                className="font-bold text-sm text-slate-900 hover:text-[#0F4C5C] hover:underline leading-tight text-left block cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C] rounded"
-                                title={`Abrir dados e resumo de ${c.nome}`}
-                              >
-                                {c.nome}
-                              </button>
-                              {c.cnpj && (
-                                <span className="text-[11px] text-slate-500 font-mono block">
-                                  CNPJ: {c.cnpj}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          <BadgePerfilConstrutora
-                            perfil={c.perfilAcesso}
-                            clienteBase={c.clienteBase}
-                            clienteNero={c.clienteNero}
-                            statusComercial={c.statusComercial}
-                            tamanho="sm"
-                          />
-                        </div>
-
-                        {/* Se for demonstração, exibe aviso dos dias restantes ou consulta permanente */}
-                        {estadoDemo.isDemo && (
-                          <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between">
-                            <span className="font-semibold flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5 text-amber-600" />
-                              {estadoDemo.isConsultaPermanente || estadoDemo.isSomenteLeitura
-                                ? 'Consulta Permanente'
-                                : `${estadoDemo.diasAtivaRestantes} dias ativos`}
-                            </span>
-                            <span className="font-mono text-[10px] text-amber-800">
-                              Frota: {equipamentosDesta.length}/1 eq.
-                            </span>
-                          </div>
-                        )}
-
-                        {/* Resumo de Obras e Equipamentos */}
-                        <div className="grid grid-cols-2 gap-2 pt-1">
-                          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
-                            <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
-                              Obras Vinculadas
-                            </span>
-                            <span className="text-base font-black text-[#0F4C5C]">
-                              {obrasDesta.length}
-                            </span>
-                          </div>
-                          <div className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/60">
-                            <span className="text-[10px] uppercase font-bold text-amber-700 block tracking-wider">
-                              Equipamentos
-                            </span>
-                            <span className="text-base font-black text-[#FF8C42]">
-                              {equipamentosDesta.length}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="space-y-1 text-xs text-slate-600 border-t border-slate-100 pt-2">
+                      icone={<Building className="w-6 h-6 stroke-[2.2]" />}
+                      varianteCor="azul"
+                      badgeTexto={
+                        c.clienteNero ? 'ECOSSISTEMA NERO' : c.clienteBase ? 'CLIENTE BASE' : 'DEMO'
+                      }
+                      titulo={c.nome}
+                      subtitulo={c.cnpj ? `CNPJ: ${c.cnpj}` : undefined}
+                      descricao={
+                        <span className="block text-xs text-slate-600 space-y-1">
                           {c.contato && (
-                            <p>
+                            <span className="block truncate">
                               Contato: <strong>{c.contato}</strong>
-                            </p>
+                            </span>
                           )}
-                          {c.email && (
-                            <p>
-                              E-mail: <span className="font-mono">{c.email}</span>
-                            </p>
-                          )}
-                          {c.telefone && (
-                            <p>
-                              Telefone: <span>{c.telefone}</span>
-                            </p>
+                          {(c.email || c.telefone) && (
+                            <span className="block text-[11px] text-slate-500 truncate">
+                              {c.email || c.telefone}
+                            </span>
                           )}
                           {c.endereco && (
-                            <p className="text-slate-500 text-[11px] line-clamp-1">{c.endereco}</p>
+                            <span className="block text-[11px] text-slate-500 line-clamp-1">
+                              {c.endereco}
+                            </span>
                           )}
-                        </div>
-                      </div>
-
-                      {/* Lista interativa dos usuários vinculados a esta construtora */}
-                      <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                            <Users className="w-3 h-3 text-[#FF8C42]" />
-                            Usuários do Portal ({usuariosDesta.length})
-                          </span>
-                          {canManageFleet && (
-                            <button
-                              type="button"
-                              onClick={() => handleAbrirModalNovoParaConstrutora(c)}
-                              className="text-[10px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline"
-                              title={`Cadastrar novo usuário para ${c.nome}`}
-                            >
-                              + Adicionar
-                            </button>
+                        </span>
+                      }
+                      conteudoExtra={
+                        <div className="space-y-2.5 pt-1">
+                          {/* Se for demonstração, exibe aviso dos dias restantes ou consulta permanente */}
+                          {estadoDemo.isDemo && (
+                            <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between">
+                              <span className="font-semibold flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5 text-amber-600" />
+                                {estadoDemo.isConsultaPermanente || estadoDemo.isSomenteLeitura
+                                  ? 'Consulta Permanente'
+                                  : `${estadoDemo.diasAtivaRestantes} dias ativos`}
+                              </span>
+                              <span className="font-mono text-[10px] text-amber-800">
+                                Frota: {equipamentosDesta.length}/1 eq.
+                              </span>
+                            </div>
                           )}
-                        </div>
 
-                        {usuariosDesta.length === 0 ? (
-                          <p className="text-[11px] text-slate-400 italic">
-                            Nenhum usuário cadastrado para esta construtora.
-                          </p>
-                        ) : (
-                          <div className="flex flex-wrap gap-1.5">
-                            {usuariosDesta.map((u) =>
-                              canManageUsers || isGestor ? (
-                                <button
-                                  key={u.id}
-                                  type="button"
-                                  onClick={() => handleAbrirDetalhesUsuario(u)}
-                                  className="group inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100/90 border border-amber-200/80 text-amber-950 text-[11px] font-semibold transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
-                                  title={`Abrir dados de ${u.nome} (${u.email}) — ${
-                                    u.isConfirmed ? 'Confirmado' : 'Confirmação pendente'
-                                  }`}
-                                >
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF8C42] group-hover:scale-125 transition-transform" />
-                                  <span className="underline decoration-amber-300 group-hover:decoration-amber-600 underline-offset-2 truncate max-w-[140px]">
-                                    {u.nome}
-                                  </span>
-                                  {u.isConfirmed === false && (
-                                    <span
-                                      className="w-1.5 h-1.5 rounded-full bg-amber-500"
-                                      title="Pendente de confirmação"
-                                    />
-                                  )}
-                                </button>
-                              ) : (
-                                <span
-                                  key={u.id}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px]"
-                                >
-                                  {u.nome}
-                                </span>
-                              ),
-                            )}
+                          {/* Resumo de Obras e Equipamentos */}
+                          <div className="flex items-center justify-between text-xs bg-slate-50 p-2 rounded-xl border border-slate-200/60">
+                            <span className="font-bold text-[#004A99]">
+                              {obrasDesta.length} {obrasDesta.length === 1 ? 'obra' : 'obras'}
+                            </span>
+                            <span className="text-slate-300">·</span>
+                            <span className="font-bold text-[#F48024]">
+                              {equipamentosDesta.length}{' '}
+                              {equipamentosDesta.length === 1 ? 'equipamento' : 'equipamentos'}
+                            </span>
+                            <span className="text-slate-300">·</span>
+                            <span className="font-bold text-slate-700">
+                              {usuariosDesta.length}{' '}
+                              {usuariosDesta.length === 1 ? 'usuário' : 'usuários'}
+                            </span>
                           </div>
-                        )}
-                      </div>
 
-                      <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleAbrirDetalhesConstrutora(c)}
-                          className="text-[11px] font-bold text-[#0F4C5C] hover:text-[#0C3E4B] hover:bg-[#0F4C5C]/10 h-7 px-2 -ml-1 gap-1"
-                          title="Ver todos os detalhes da construtora"
-                        >
-                          <ExternalLink className="w-3 h-3 text-[#FF8C42]" />
-                          <span>Ver Ficha Completa</span>
-                        </Button>
-
-                        {canManageFleet && (
-                          <div className="flex items-center gap-1.5 self-end sm:self-auto flex-wrap justify-end">
-                            {/* Botão Novo Usuário vinculado diretamente a esta construtora (Apenas Admin/Gestor com permissão de usuários) */}
-                            {canManageUsers && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleAbrirModalNovoParaConstrutora(c)}
-                                className="border-emerald-300 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-400 font-bold text-xs h-8 px-2.5 gap-1"
-                                title={`Cadastrar novo usuário vinculado à construtora ${c.nome}`}
-                              >
-                                <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>Novo Usuário</span>
-                              </Button>
-                            )}
-
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleAbrirEditarConstrutora(c)}
-                              className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 font-bold text-xs h-8 px-2.5"
-                              title={`Editar dados de ${c.nome}`}
-                            >
-                              <Pencil className="w-3.5 h-3.5 mr-1 text-[#FF8C42]" />
-                              Editar
-                            </Button>
-                            <Button
-                              onClick={() => handleAbrirGerenciadorObras(c)}
-                              size="sm"
-                              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-8 shadow-sm px-3"
-                            >
-                              Gerenciar Obras ({obrasDesta.length})
-                            </Button>
-
-                            {/* Botão Excluir Construtora (Exclusivo Administrador) */}
-                            {isAdmin && (
+                          {/* Ações secundárias de gestão da construtora */}
+                          {canManageFleet && (
+                            <div className="flex items-center justify-between gap-1 pt-1 flex-wrap">
                               <Button
                                 type="button"
-                                variant="ghost"
+                                variant="outline"
                                 size="sm"
-                                onClick={() => handleAbrirConfirmacaoExclusaoConstrutora(c)}
-                                className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 h-8 w-8"
-                                title={`Excluir construtora "${c.nome}" (exclusivo admin)`}
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleAbrirGerenciadorObras(c)
+                                }}
+                                className="h-7 px-2 text-[11px] font-bold border-slate-300 text-slate-700 hover:bg-slate-50"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                Obras ({obrasDesta.length})
                               </Button>
+
+                              {canManageUsers && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    handleAbrirModalNovoParaConstrutora(c)
+                                  }}
+                                  className="h-7 px-2 text-[11px] font-bold border-emerald-300 text-emerald-800 hover:bg-emerald-50 gap-1"
+                                >
+                                  <UserPlus className="w-3 h-3 text-emerald-600" />
+                                  <span>+ Usuário</span>
+                                </Button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      }
+                      acoesTopo={
+                        canManageFleet ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                handleAbrirEditarConstrutora(c)
+                              }}
+                              className="p-1.5 text-slate-400 hover:text-[#004A99] hover:bg-slate-100 rounded-lg transition-colors"
+                              title={`Editar ${c.nome}`}
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            {isAdmin && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleAbrirConfirmacaoExclusaoConstrutora(c)
+                                }}
+                                className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                title={`Excluir construtora "${c.nome}"`}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             )}
                           </div>
-                        )}
-                      </div>
-                    </div>
+                        ) : null
+                      }
+                      botaoRotulo="Ver Empresa"
+                      botaoIcone={<ExternalLink className="w-4 h-4" />}
+                      onAcaoPrincipal={() => handleAbrirDetalhesConstrutora(c)}
+                      onClickCard={() => handleAbrirDetalhesConstrutora(c)}
+                    />
                   )
                 })
             )}

@@ -49,6 +49,7 @@ import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { ArrowUpDown, ChevronLeft, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
+import { CardListagemPadrao, CorBadgeCard } from '@/components/CardListagemPadrao'
 
 export default function Equipamentos() {
   const navigate = useNavigate()
@@ -342,23 +343,45 @@ export default function Equipamentos() {
   }
 
   // Helpers de badges e estilo
+  const getTipoLabel = (tipo: TipoEquipamento): string => {
+    switch (tipo) {
+      case 'grua_torre_fixa':
+        return 'Grua Torre Fixa'
+      case 'grua_ascensional':
+        return 'Grua Ascensional'
+      case 'elevador_cremalheira':
+        return 'Elevador Cremalheira'
+    }
+  }
+
+  const getTipoCor = (tipo: TipoEquipamento): CorBadgeCard => {
+    switch (tipo) {
+      case 'grua_torre_fixa':
+        return 'azul'
+      case 'grua_ascensional':
+        return 'verde'
+      case 'elevador_cremalheira':
+        return 'laranja'
+    }
+  }
+
   const getTipoBadge = (tipo: TipoEquipamento) => {
     switch (tipo) {
       case 'grua_torre_fixa':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0F4C5C]/15 text-[#0F4C5C] border border-[#0F4C5C]/30">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#004A99]/10 text-[#004A99] border border-[#004A99]/20">
             Grua Torre Fixa
           </span>
         )
       case 'grua_ascensional':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2A9D8F]/15 text-[#2A9D8F] border border-[#2A9D8F]/30">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
             Grua Ascensional
           </span>
         )
       case 'elevador_cremalheira':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F4A261]/20 text-[#C46A25] border border-[#F4A261]/40">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F48024]/10 text-[#C46A25] border border-[#F48024]/30">
             Elevador Cremalheira
           </span>
         )
@@ -686,465 +709,214 @@ export default function Equipamentos() {
         )}
       </div>
 
-      {/* VISUALIZAÇÃO: TABELA DESKTOP / CARDS NO MOBILE */}
-
-      {/* Desktop (≥641px) — Com Ordenação por Colunas, Tooltips e Paginação (Itens 4, 5, 9, 13) */}
+      {/* VISUALIZAÇÃO: GRADE DE CARDS NO ESTILO CENTRAL DE CADASTROS (DESKTOP E MOBILE - SEM TABELA) */}
       <TooltipProvider>
-        <div className="hidden sm:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
-                <tr>
-                  <th
-                    onClick={() => toggleSort('numeroSerie')}
-                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[140px]"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>Nº de Série</span>
-                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
-                    </div>
-                  </th>
-                  <th
-                    onClick={() => toggleSort('modelo')}
-                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[180px]"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>Fabricante / Modelo</span>
-                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
-                    </div>
-                  </th>
-                  <th
-                    onClick={() => toggleSort('tipo')}
-                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[140px]"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>Tipo</span>
-                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
-                    </div>
-                  </th>
-                  <th
-                    onClick={() => toggleSort('status')}
-                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[120px]"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>Status</span>
-                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
-                    </div>
-                  </th>
-                  <th className="py-3.5 px-6 min-w-[180px]">Obra Atual</th>
-                  <th
-                    onClick={() => toggleSort('horasUso')}
-                    className="py-3.5 px-6 cursor-pointer hover:bg-slate-100 transition-colors select-none min-w-[120px]"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>Horímetro</span>
-                      <ArrowUpDown className="w-3 h-3 text-slate-400" />
-                    </div>
-                  </th>
-                  <th className="py-3.5 px-6 min-w-[170px]">Próxima Pendência</th>
-                  <th className="py-3.5 px-6 text-right min-w-[110px]">Ficha</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {equipamentos.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="py-16 text-center">
-                      <div className="max-w-sm mx-auto space-y-3">
-                        <div className="w-12 h-12 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
-                          <Wrench className="w-6 h-6" />
-                        </div>
-                        <h4 className="text-base font-bold text-slate-800">
-                          {canManageFleet
-                            ? 'Nenhum equipamento ainda. Cadastre o primeiro para gerar o QR Code.'
-                            : 'Nenhum equipamento cadastrado na frota'}
-                        </h4>
-                        <p className="text-xs text-slate-500 leading-relaxed">
-                          {canManageFleet
-                            ? 'Sua frota está atualmente vazia. Comece cadastrando seu primeiro equipamento.'
-                            : 'A frota está vazia ou os equipamentos ainda estão sendo disponibilizados pela administração.'}
-                        </p>
-                        {canManageFleet && (
-                          <Button
-                            onClick={abrirModalNovoEquipamento}
-                            className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs"
-                          >
-                            <Plus className="w-4 h-4 mr-1.5" /> Cadastro de equipamento
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ) : equipamentosFiltrados.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="py-12 text-center text-slate-400">
-                      Nenhum equipamento encontrado com os filtros aplicados.
-                    </td>
-                  </tr>
-                ) : (
-                  equipamentosPaginados.map((eq) => {
-                    const obra = obrasMap.get(eq.obraId)
-                    const alerta = getAlertaEquipamento(eq.id)
-                    const temSerieIncompleta = isSerieIncompleta(eq.numeroSerie)
-                    const horimetroZerado = !eq.horasUso || eq.horasUso === 0
-
-                    return (
-                      <tr
-                        key={eq.id}
-                        onClick={() => navigate(`/equipamentos/${eq.id}`)}
-                        className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
-                      >
-                        {/* Nº DE SÉRIE — Item 5: VERIFICAR vira badge Cadastro Incompleto com ação direta (apenas quem gerencia frota pode completar) */}
-                        <td className="py-3.5 px-6">
-                          {temSerieIncompleta ? (
-                            <div
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                if (!canManageFleet) return
-                                setEquipamentoEmEdicao(null)
-                                setEquipamentoCompletandoCadastro(eq)
-                                setNovoNumeroSerie('')
-                                setNovoFabricante(eq.fabricante)
-                                setNovoModelo(eq.modelo)
-                                setNovoTipo(eq.tipo)
-                                setNovaCapacidade(eq.capacidadeCarga)
-                                setNovaAltura(eq.alturaMaxima)
-                                setNovoAno(eq.anoFabricacao || new Date().getFullYear())
-                                setNovoHorimetro(eq.horasUso)
-                                setNovoStatus(eq.status)
-                                setNovaObraId(eq.obraId || '')
-                                setBuscaObraSelect('')
-                                setNovoResponsavel(
-                                  eq.responsavelTecnico || profile?.nome || responsavelPadrao,
-                                )
-                                setMostrarCriarObraRapida(false)
-                                setModalNovoOpen(true)
-                              }}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 ${
-                                canManageFleet
-                                  ? 'hover:bg-amber-200 cursor-pointer'
-                                  : 'cursor-default'
-                              } text-amber-900 border border-amber-300 font-bold text-[11px] transition-colors`}
-                              title={
-                                canManageFleet
-                                  ? 'Clique para completar o número de série deste equipamento'
-                                  : 'Cadastro incompleto'
-                              }
-                            >
-                              <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                              <span>Cadastro incompleto</span>
-                            </div>
-                          ) : (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <span className="font-mono font-bold text-slate-900 group-hover:text-[#0F4C5C] truncate max-w-[130px] block">
-                                  {eq.numeroSerie}
-                                </span>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="font-mono text-xs">{eq.numeroSerie}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          )}
-                        </td>
-
-                        {/* FABRICANTE / MODELO — Item 4: Tooltip no hover */}
-                        <td className="py-3.5 px-6 max-w-[220px]">
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <div className="truncate">
-                                <span className="font-bold text-slate-900 block truncate">
-                                  {eq.modelo}
-                                </span>
-                                <span className="text-[11px] text-slate-500 truncate block">
-                                  {eq.fabricante}
-                                </span>
-                              </div>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p className="text-xs font-semibold">
-                                {eq.fabricante} — {eq.modelo}
-                              </p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </td>
-
-                        <td className="py-3.5 px-6">{getTipoBadge(eq.tipo)}</td>
-                        <td className="py-3.5 px-6">{getStatusBadge(eq.status)}</td>
-
-                        {/* OBRA ATUAL — Item 4: Tooltip para textos longos de cliente/obra */}
-                        <td className="py-3.5 px-6 max-w-[200px]">
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <span className="font-medium text-slate-800 truncate block">
-                                {obra ? `${obra.nome} (${obra.cliente})` : 'Pátio AltGruas'}
-                              </span>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p className="text-xs">
-                                Obra: {obra?.nome || 'Pátio AltGruas'}
-                                <br />
-                                Cliente: {obra?.cliente || 'Interno'}
-                              </p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </td>
-
-                        {/* HORÍMETRO — Item 9: 0h sinalizado como pendência com badge amarelo */}
-                        <td className="py-3.5 px-6">
-                          {horimetroZerado ? (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <span className="inline-flex items-center gap-1 font-bold text-[11px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
-                                  <Clock className="w-3 h-3 text-amber-700" />
-                                  0h (pendente)
-                                </span>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="text-xs">Horímetro ainda não informado no sistema.</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          ) : (
-                            <span className="font-semibold text-slate-800">{eq.horasUso}h</span>
-                          )}
-                        </td>
-
-                        <td className="py-3.5 px-6">
-                          {alerta ? (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <div className="flex items-center gap-1.5 truncate max-w-[170px]">
-                                  <span
-                                    className={`w-2 h-2 rounded-full shrink-0 ${
-                                      alerta.gravidade === 'critico'
-                                        ? 'bg-[#E76F51] animate-ping'
-                                        : alerta.gravidade === 'atencao'
-                                          ? 'bg-[#F4A261]'
-                                          : 'bg-blue-400'
-                                    }`}
-                                  />
-                                  <span className="text-[11px] font-semibold text-slate-700 truncate">
-                                    {alerta.titulo}
-                                  </span>
-                                </div>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="text-xs font-semibold">{alerta.titulo}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          ) : (
-                            <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-                              ✓ Regular
-                            </span>
-                          )}
-                        </td>
-
-                        <td className="py-3.5 px-6 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            {canManageFleet && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  abrirModalEditarEquipamento(eq)
-                                }}
-                                className="h-8 px-2 text-slate-600 hover:text-[#004A99] hover:bg-slate-100 text-xs font-semibold"
-                                title="Editar dados do equipamento"
-                              >
-                                <Pencil className="w-3.5 h-3.5 mr-1" />
-                                <span>Editar</span>
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                navigate(`/equipamentos/${eq.id}`)
-                              }}
-                              className="h-8 text-[#0F4C5C] hover:bg-slate-200 text-xs font-semibold"
-                            >
-                              Ficha técnica <ChevronRight className="w-4 h-4 ml-0.5" />
-                            </Button>
-                            {podeExcluirEquipamento && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  setEquipamentoParaExcluir(eq)
-                                  setConfirmacaoTextoLista('')
-                                  setModalExcluirListaOpen(true)
-                                }}
-                                className="h-8 w-8 p-0 text-slate-400 hover:text-rose-600 hover:bg-rose-50"
-                                title="Excluir equipamento (Apenas Administrador)"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Paginação Desktop (Item 13 - Teste de Escala) */}
-          {equipamentosFiltrados.length > itensPorPagina && (
-            <div className="p-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
-              <span>
-                Exibindo {(paginaAtual - 1) * itensPorPagina + 1} a{' '}
-                {Math.min(paginaAtual * itensPorPagina, equipamentosFiltrados.length)} de{' '}
-                {equipamentosFiltrados.length} equipamentos
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPaginaAtual((p) => Math.max(1, p - 1))}
-                  disabled={paginaAtual === 1}
-                  className="h-8 px-2 text-xs"
-                >
-                  <ChevronLeft className="w-4 h-4 mr-1" /> Anterior
-                </Button>
-                <span className="text-xs font-semibold px-2">
-                  Página {paginaAtual} de {totalPaginas}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPaginaAtual((p) => Math.min(totalPaginas, p + 1))}
-                  disabled={paginaAtual === totalPaginas}
-                  className="h-8 px-2 text-xs"
-                >
-                  Próxima <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      </TooltipProvider>
-
-      {/* Mobile Cards (≤640px) */}
-      <div className="sm:hidden space-y-3">
         {equipamentos.length === 0 ? (
-          <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-3 shadow-sm">
-            <div className="w-10 h-10 rounded-full bg-[#004A99]/10 text-[#004A99] flex items-center justify-center mx-auto">
-              <Wrench className="w-5 h-5" />
+          <div className="bg-white p-12 text-center rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 text-[#004A99] flex items-center justify-center mx-auto shadow-sm">
+              <Wrench className="w-7 h-7" />
             </div>
-            <h4 className="text-sm font-bold text-slate-800">
-              {canManageFleet
-                ? 'Nenhum equipamento ainda. Cadastre o primeiro para gerar o QR Code.'
-                : 'Nenhum equipamento cadastrado na frota'}
-            </h4>
-            <p className="text-xs text-slate-500">
-              {canManageFleet
-                ? 'Sua frota está atualmente vazia. Cadastre seu primeiro equipamento para gerar a etiqueta.'
-                : 'A frota está vazia ou os equipamentos ainda estão sendo disponibilizados pela administração.'}
-            </p>
+            <div className="max-w-md mx-auto space-y-2">
+              <h4 className="text-base font-bold text-slate-800">
+                {canManageFleet
+                  ? 'Nenhum equipamento ainda. Cadastre o primeiro para gerar a ficha técnica e QR Code.'
+                  : 'Nenhum equipamento cadastrado na frota'}
+              </h4>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                {canManageFleet
+                  ? 'Sua frota está atualmente vazia. Comece cadastrando seu primeiro equipamento.'
+                  : 'A frota está vazia ou os equipamentos ainda estão sendo disponibilizados pela administração.'}
+              </p>
+            </div>
             {canManageFleet && (
               <Button
-                onClick={() => setModalNovoOpen(true)}
-                size="sm"
-                className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs w-full"
+                onClick={abrirModalNovoEquipamento}
+                className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm gap-2"
               >
-                <Plus className="w-4 h-4 mr-1.5" /> Cadastro de equipamento
+                <Plus className="w-4 h-4" /> Cadastrar Primeiro Equipamento
               </Button>
             )}
           </div>
         ) : equipamentosFiltrados.length === 0 ? (
-          <div className="bg-white p-8 rounded-xl text-center text-slate-400 text-xs">
-            Nenhum equipamento encontrado com os filtros aplicados.
+          <div className="bg-white p-12 text-center rounded-3xl border border-slate-200/80 shadow-sm space-y-2">
+            <Wrench className="w-8 h-8 text-slate-300 mx-auto" />
+            <p className="text-sm font-bold text-slate-700">
+              Nenhum equipamento encontrado com os filtros aplicados
+            </p>
+            <p className="text-xs text-slate-400">
+              Tente redefinir a busca ou limpar os filtros de tipo, status ou fabricante.
+            </p>
           </div>
         ) : (
-          equipamentosFiltrados.map((eq) => {
-            const obra = obrasMap.get(eq.obraId)
-            const alerta = getAlertaEquipamento(eq.id)
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {equipamentosPaginados.map((eq) => {
+                const obra = obrasMap.get(eq.obraId)
+                const alerta = getAlertaEquipamento(eq.id)
+                const temSerieIncompleta = isSerieIncompleta(eq.numeroSerie)
+                const horimetroZerado = !eq.horasUso || eq.horasUso === 0
+                const varianteCor = getTipoCor(eq.tipo)
 
-            return (
-              <div
-                key={eq.id}
-                onClick={() => navigate(`/equipamentos/${eq.id}`)}
-                className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm active:bg-slate-50 transition-colors space-y-3"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="font-mono text-xs font-bold text-[#0F4C5C] bg-[#0F4C5C]/10 px-2 py-0.5 rounded">
-                      {eq.numeroSerie}
-                    </span>
-                    <h3 className="font-bold text-slate-900 text-sm mt-1">
-                      {eq.fabricante} {eq.modelo}
-                    </h3>
-                  </div>
-                  {getStatusBadge(eq.status)}
-                </div>
+                return (
+                  <CardListagemPadrao
+                    key={eq.id}
+                    icone={<Wrench className="w-6 h-6 stroke-[2.2]" />}
+                    varianteCor={varianteCor}
+                    badgeTexto={getTipoLabel(eq.tipo)}
+                    titulo={`${eq.fabricante} ${eq.modelo}`}
+                    subtitulo={
+                      temSerieIncompleta ? (
+                        <span
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            if (!canManageFleet) return
+                            setEquipamentoEmEdicao(null)
+                            setEquipamentoCompletandoCadastro(eq)
+                            setNovoNumeroSerie('')
+                            setNovoFabricante(eq.fabricante)
+                            setNovoModelo(eq.modelo)
+                            setNovoTipo(eq.tipo)
+                            setNovaCapacidade(eq.capacidadeCarga)
+                            setNovaAltura(eq.alturaMaxima)
+                            setNovoAno(eq.anoFabricacao || new Date().getFullYear())
+                            setNovoHorimetro(eq.horasUso)
+                            setNovoStatus(eq.status)
+                            setNovaObraId(eq.obraId || '')
+                            setBuscaObraSelect('')
+                            setNovoResponsavel(
+                              eq.responsavelTecnico || profile?.nome || responsavelPadrao,
+                            )
+                            setMostrarCriarObraRapida(false)
+                            setModalNovoOpen(true)
+                          }}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 ${
+                            canManageFleet ? 'hover:bg-amber-200 cursor-pointer' : ''
+                          } text-amber-900 border border-amber-300 font-bold text-[10px]`}
+                        >
+                          <AlertTriangle className="w-3 h-3 text-amber-700" />
+                          Cadastro incompleto
+                        </span>
+                      ) : (
+                        <span>SÉRIE: {eq.numeroSerie}</span>
+                      )
+                    }
+                    descricao={
+                      <span className="block text-xs text-slate-600 space-y-1">
+                        <span className="block">
+                          📍 <strong>Obra:</strong>{' '}
+                          {obra ? `${obra.nome} (${obra.cliente})` : 'Pátio AltGruas'}
+                        </span>
+                        <span className="block text-[11px] text-slate-500">
+                          Horímetro:{' '}
+                          {horimetroZerado ? (
+                            <span className="text-amber-700 font-bold">0h (pendente)</span>
+                          ) : (
+                            <strong className="text-slate-800">{eq.horasUso}h</strong>
+                          )}
+                          {eq.capacidadeCarga && ` · Cap.: ${eq.capacidadeCarga}`}
+                        </span>
+                      </span>
+                    }
+                    conteudoExtra={
+                      <div className="space-y-2 pt-1">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          {getStatusBadge(eq.status)}
+                          <span className="text-[10px] text-slate-400 font-medium">
+                            {eq.proprietarioNome || 'AltGruas'}
+                          </span>
+                        </div>
 
-                <div className="flex flex-wrap gap-2 text-xs">
-                  {getTipoBadge(eq.tipo)}
-                  <span className="text-slate-600 font-semibold bg-slate-100 px-2 py-0.5 rounded-full text-[11px]">
-                    {eq.horasUso} horas
+                        {alerta ? (
+                          <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-[#E76F51] shrink-0" />
+                            <span className="truncate text-[11px] font-semibold">
+                              {alerta.titulo}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200/60">
+                            ✓ Controles NR-18 e histórico em dia
+                          </div>
+                        )}
+                      </div>
+                    }
+                    acoesTopo={
+                      canManageFleet ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              abrirModalEditarEquipamento(eq)
+                            }}
+                            className="p-1.5 text-slate-400 hover:text-[#004A99] hover:bg-blue-50 rounded-lg transition-colors"
+                            title="Editar equipamento"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          {podeExcluirEquipamento && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setEquipamentoParaExcluir(eq)
+                                setConfirmacaoTextoLista('')
+                                setModalExcluirListaOpen(true)
+                              }}
+                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                              title="Excluir equipamento"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      ) : null
+                    }
+                    botaoRotulo="Abrir Ficha"
+                    botaoIcone={<ChevronRight className="w-4 h-4" />}
+                    onAcaoPrincipal={() => navigate(`/equipamentos/${eq.id}`)}
+                    onClickCard={() => navigate(`/equipamentos/${eq.id}`)}
+                  />
+                )
+              })}
+            </div>
+
+            {/* Paginação da Grade de Cards */}
+            {equipamentosFiltrados.length > itensPorPagina && (
+              <div className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+                <span>
+                  Exibindo {(paginaAtual - 1) * itensPorPagina + 1} a{' '}
+                  {Math.min(paginaAtual * itensPorPagina, equipamentosFiltrados.length)} de{' '}
+                  {equipamentosFiltrados.length} equipamentos
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPaginaAtual((p) => Math.max(1, p - 1))}
+                    disabled={paginaAtual === 1}
+                    className="h-8 px-2.5 text-xs rounded-xl"
+                  >
+                    <ChevronLeft className="w-4 h-4 mr-1" /> Anterior
+                  </Button>
+                  <span className="text-xs font-semibold px-2">
+                    Página {paginaAtual} de {totalPaginas}
                   </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPaginaAtual((p) => Math.min(totalPaginas, p + 1))}
+                    disabled={paginaAtual === totalPaginas}
+                    className="h-8 px-2.5 text-xs rounded-xl"
+                  >
+                    Próxima <ChevronRight className="w-4 h-4 ml-1" />
+                  </Button>
                 </div>
-
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-                  <span className="truncate max-w-[180px]">
-                    📍 {obra ? obra.nome : 'Pátio Central'}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {canManageFleet && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          abrirModalEditarEquipamento(eq)
-                        }}
-                        className="text-xs text-[#004A99] hover:text-[#003875] font-bold flex items-center gap-1 p-1 rounded hover:bg-blue-50"
-                        title="Editar equipamento"
-                      >
-                        <Pencil className="w-3.5 h-3.5" /> Editar
-                      </button>
-                    )}
-                    {podeExcluirEquipamento && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setEquipamentoParaExcluir(eq)
-                          setConfirmacaoTextoLista('')
-                          setModalExcluirListaOpen(true)
-                        }}
-                        className="text-xs text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1 p-1 rounded hover:bg-rose-50"
-                        title="Excluir equipamento"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> Excluir
-                      </button>
-                    )}
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        navigate(`/equipamentos/${eq.id}`)
-                      }}
-                      className="text-[#FF8C42] font-bold flex items-center cursor-pointer"
-                    >
-                      Ver ficha <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </div>
-
-                {alerta && (
-                  <div className="bg-amber-50 border border-amber-200 text-amber-900 p-2 rounded-lg text-xs font-medium flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#E76F51] shrink-0" />
-                    <span className="truncate">{alerta.titulo}</span>
-                  </div>
-                )}
               </div>
-            )
-          })
+            )}
+          </div>
         )}
-      </div>
+      </TooltipProvider>
 
       {/* MODAL NOVO / EDITAR EQUIPAMENTO */}
       <Dialog
