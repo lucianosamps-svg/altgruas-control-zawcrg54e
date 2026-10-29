@@ -29,6 +29,7 @@ import {
   FolderLock,
   UserCheck,
   CalendarCheck,
+  Compass,
 } from 'lucide-react'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { ModalTutorialOnboarding } from '@/components/ModalTutorialOnboarding'
@@ -132,6 +133,12 @@ export default function Layout({ children }: LayoutProps) {
       nomeMatriz: 'Dashboard',
       path: isLadoCliente ? '/portal' : '/',
       icon: LayoutDashboard,
+    },
+    {
+      label: 'Cadastros',
+      nomeMatriz: 'Cadastros',
+      path: '/cadastros',
+      icon: PlusCircle,
     },
     {
       label: 'Solicitações',
@@ -256,6 +263,12 @@ export default function Layout({ children }: LayoutProps) {
       path: '/ajuda-faq',
       icon: HelpCircle,
     },
+    {
+      label: 'Ver Capa',
+      nomeMatriz: 'VerCapa',
+      path: '/?verCapa=true',
+      icon: Compass,
+    },
   ]
 
   const navItems = todosItensMenu.filter((item) => {
@@ -274,7 +287,10 @@ export default function Layout({ children }: LayoutProps) {
     // Locações: lado AltGruas usa /locacoes; lado cliente usa /portal/locacoes (path condicional já resolve)
 
     return (
-      item.path === '#tutorial' || item.path === '/ajuda-faq' || canAcessarModulo(item.nomeMatriz)
+      item.path === '#tutorial' ||
+      item.path === '/ajuda-faq' ||
+      item.path === '/?verCapa=true' ||
+      canAcessarModulo(item.nomeMatriz)
     )
   })
 
@@ -311,7 +327,13 @@ export default function Layout({ children }: LayoutProps) {
       if (currentPath === '/rastreabilidade' && canAcessarModulo('Rastreabilidade QR')) {
         return
       }
-      if (currentPath === '/ajuda-faq') {
+      if (
+        currentPath === '/ajuda-faq' ||
+        currentPath === '/privacidade' ||
+        currentPath === '/termos' ||
+        currentPath === '/lgpd' ||
+        currentPath === '/direitos-autorais'
+      ) {
         return
       }
       // Rota não pertencente ao cliente -> redireciona
@@ -356,7 +378,8 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/meu-perfil-tecnico') return 'Meu Perfil Técnico AltGruas'
     if (path === '/portal/documentos') return 'Central de Documentos & Contrato Vigente'
     if (path === '/clientes') return 'Clientes & Empresas'
-    if (path === '/') return 'Dashboard Geral'
+    if (path === '/cadastros') return 'Central de Cadastros'
+    if (path === '/') return isAdmin ? 'Dashboard do Administrador' : 'Dashboard Geral'
     if (path === '/equipamentos') return 'Equipamentos'
     if (path.startsWith('/equipamentos/')) return 'Ficha Técnica do Equipamento'
     if (path === '/obras') return 'Obras'

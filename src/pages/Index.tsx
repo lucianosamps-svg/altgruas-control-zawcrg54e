@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
+import { DashboardAdmin } from '@/components/DashboardAdmin'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { CompartilharAppCard } from '@/components/CompartilharAppCard'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
@@ -42,6 +43,12 @@ export default function Index() {
   const { profile, isAdmin, isGestor, canRegistrarEventos, canAcessarMatrizPop, canManageFleet } =
     useAuth()
   const [modalEventoOpen, setModalEventoOpen] = useState(false)
+
+  // SE FOR ADMIN (OU GESTOR ALTGRUAS): Renderiza o Dashboard Admin específico
+  // com contagem de clientes por categoria, quem são eles, faturamento e atalhos rápidos
+  if (isAdmin || isGestor) {
+    return <DashboardAdmin onAbrirCadastro={() => navigate('/cadastros')} />
+  }
 
   // Nome do usuário logado para saudação
   const primeiroNome = profile?.nome?.split(' ')[0] || 'Gestão'

@@ -1,7 +1,26 @@
 // Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets estáticos da aplicação, navegação resiliente e cache seguro
-// Versão do cache vinculada à release
-const CACHE_NAME = 'altgruas-v118-cache'
+//
+// ── VERSIONAMENTO DO CACHE (corrigido em 29/10/2026) ──────────────────────────
+// PROBLEMA ANTIGO: o nome do cache era fixo ('altgruas-v118-cache'). Como o
+// arquivo sw.js era sempre idêntico entre releases, o navegador fazia a checagem
+// de atualização, comparava os bytes, não encontrava diferença e NUNCA instalava
+// um service worker novo. No app instalado (aberto pelo ícone) isso significava
+// ficar preso na versão antiga indefinidamente.
+//
+// SOLUÇÃO: a versão vem na própria URL de registro (/sw.js?v=0.0.123). Assim
+// 1) a URL muda a cada release → o navegador trata como script novo;
+// 2) o nome do cache muda junto → o activate limpa os caches das versões antigas.
+// O registro é feito em src/registerSW.ts usando APP_VERSION.
+const SW_VERSION = (() => {
+  try {
+    return new URL(self.location.href).searchParams.get('v') || 'dev'
+  } catch {
+    return 'dev'
+  }
+})()
+
+const CACHE_NAME = `altgruas-${SW_VERSION}-cache`
 
 // Assets críticos pré-cacheados na instalação (apenas ícones e manifest imutáveis)
 // NOTA: NÃO pre-cacheamos index.html nem version.json para impedir que o navegador fique preso em versão defasada
@@ -46,6 +65,15 @@ self.addEventListener('activate', (event) => {
       .then(() => {
         // Assume controle imediato de todos os clientes abertos
         return self.clients.claim()
+      })
+      .then(() => {
+        // Avisa todas as janelas abertas que esta versão assumiu o controle.
+        // A página escuta e recarrega uma única vez (ver registerSW.ts).
+        return self.clients.matchAll({ type: 'window' }).then((clients) => {
+          clients.forEach((client) => {
+            client.postMessage({ type: 'SW_ACTIVATED', version: SW_VERSION })
+          })
+        })
       }),
   )
 })
@@ -92,7 +120,9 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/version.json' || url.pathname.endsWith('/version.json')) {
     event.respondWith(
       fetch(request, { cache: 'no-store' }).catch(() => {
-        return new Response(JSON.stringify({ version: '0.0.118' }), {
+        // Offline: não mentimos a versão. Devolvemos vazio para o app não
+        // interpretar como "existe versão nova" nem como "está atualizado".
+        return new Response(JSON.stringify({ version: '', offline: true }), {
           headers: { 'Content-Type': 'application/json' },
         })
       }),

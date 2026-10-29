@@ -28,6 +28,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Acesso global a tudo, incluindo todas as funções ocultas e solicitações de todos os clientes.',
     modulosPermitidos: [
       'Dashboard',
+      'Cadastros',
       'Solicitações',
       'Documentos e Contratos',
       'Equipamentos',
