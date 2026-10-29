@@ -26,6 +26,7 @@ import { DialogDescription } from '@/components/ui/dialog'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { Badge } from '@/components/ui/badge'
+import { BadgeProprietarioEquipamento } from '@/components/BadgeProprietarioEquipamento'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -194,6 +195,12 @@ export default function PortalEquipamentoDetalhe() {
               >
                 {equipamento.status.replace('_', ' ')}
               </Badge>
+              {/* Badge destacado de identificação do dono/proprietário do equipamento */}
+              <BadgeProprietarioEquipamento
+                tipo={equipamento.proprietarioTipo}
+                nome={equipamento.proprietarioNome}
+                tamanho="md"
+              />
             </div>
 
             <h1 className="text-2xl md:text-3xl font-black text-[#0F4C5C] tracking-tight">
@@ -236,8 +243,14 @@ export default function PortalEquipamentoDetalhe() {
           </div>
         </div>
 
-        {/* DADOS TÉCNICOS EM GRADE */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-100 text-xs">
+        {/* DADOS TÉCNICOS EM GRADE COM LINHA DO PROPRIETÁRIO */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-4 border-t border-slate-100 text-xs">
+          <div>
+            <span className="text-slate-400 block text-[11px]">Dono / Proprietário</span>
+            <strong className="text-[#004A99] block truncate">
+              {equipamento.proprietarioNome || 'AltGruas'}
+            </strong>
+          </div>
           <div>
             <span className="text-slate-400 block text-[11px]">Capacidade Nominal</span>
             <strong className="text-slate-800">{equipamento.capacidadeCarga || '—'}</strong>

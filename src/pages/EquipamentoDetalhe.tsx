@@ -37,6 +37,7 @@ import { QrCode } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { BadgeProprietarioEquipamento } from '@/components/BadgeProprietarioEquipamento'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Dialog,
@@ -355,6 +356,12 @@ export default function EquipamentoDetalhe() {
               >
                 {equipamento.status.replace('_', ' ')}
               </Badge>
+              {/* Badge destacado de identificação do dono/proprietário do equipamento */}
+              <BadgeProprietarioEquipamento
+                tipo={equipamento.proprietarioTipo}
+                nome={equipamento.proprietarioNome}
+                tamanho="md"
+              />
             </div>
             <h2 className="text-2xl md:text-3xl font-extrabold text-[#0F4C5C] mt-2 tracking-tight">
               {equipamento.fabricante} {equipamento.modelo}
@@ -390,6 +397,15 @@ export default function EquipamentoDetalhe() {
           </div>
 
           <div className="text-right text-xs space-y-1">
+            <p className="text-slate-700 font-semibold bg-slate-50 px-2 py-1 rounded-md border border-slate-200/80 inline-block">
+              Proprietário:{' '}
+              <strong className="text-[#004A99]">
+                {equipamento.proprietarioNome || 'AltGruas'}
+              </strong>{' '}
+              <span className="text-[10px] text-slate-500 uppercase font-mono">
+                ({equipamento.proprietarioTipo || 'altgruas'})
+              </span>
+            </p>
             <p className="text-slate-500">
               Responsável Técnico:{' '}
               <strong className="text-slate-800">{equipamento.responsavelTecnico}</strong>

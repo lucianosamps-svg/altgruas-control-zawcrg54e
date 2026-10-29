@@ -16,6 +16,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { CardListagemPadrao, CorBadgeCard } from '@/components/CardListagemPadrao'
+import { BadgeProprietarioEquipamento } from '@/components/BadgeProprietarioEquipamento'
 import { Badge } from '@/components/ui/badge'
 import {
   Select,
@@ -215,7 +216,18 @@ export default function PortalEquipamentos() {
                 varianteCor={varianteCor}
                 badgeTexto={getTipoLabelPortal(eq.tipo)}
                 titulo={`${eq.fabricante} ${eq.modelo}`}
-                subtitulo={`SÉRIE: ${eq.numeroSerie}`}
+                subtitulo={
+                  <div className="space-y-1">
+                    <div>SÉRIE: {eq.numeroSerie}</div>
+                    <div className="pt-0.5">
+                      <BadgeProprietarioEquipamento
+                        tipo={eq.proprietarioTipo}
+                        nome={eq.proprietarioNome}
+                        tamanho="sm"
+                      />
+                    </div>
+                  </div>
+                }
                 descricao={
                   <span className="block text-xs text-slate-600 space-y-1">
                     <span className="block">

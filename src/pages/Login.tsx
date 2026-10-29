@@ -13,6 +13,7 @@ import {
   Building2,
   CheckCircle2,
   UserPlus,
+  ChevronDown,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
@@ -42,6 +43,7 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [modalSolicitarAcessoOpen, setModalSolicitarAcessoOpen] = useState(false)
+  const [beneficiosAbertos, setBeneficiosAbertos] = useState(false)
 
   // Mensagem de expiração de sessão passada via sessionStorage
   React.useEffect(() => {
@@ -210,6 +212,13 @@ export default function Login() {
     }
   }
 
+  const rolarParaSolicitacao = () => {
+    const el = document.getElementById('secao-solicitar-acesso-login')
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
   return (
     <div className="min-h-screen w-full bg-[#072433] bg-radial-[at_top] from-[#0d3f57] via-[#072433] to-[#041620] flex flex-col justify-center items-center px-3 py-6 sm:p-6 text-[#1D2A32] font-sans antialiased selection:bg-[#FF8C42]/30 overflow-x-hidden">
       {/* Background Decorativo sutil */}
@@ -222,24 +231,24 @@ export default function Login() {
         {/* Card Principal */}
         <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden w-full">
           {/* Topo Brand AltGruas com Logomarca Oficial em Capa Harmonizada */}
-          <div className="bg-[#002B49] text-white p-4 sm:p-7 text-center relative overflow-hidden border-b border-white/10">
+          <div className="bg-[#002B49] text-white p-3.5 sm:p-6 text-center relative overflow-hidden border-b border-white/10">
             {/* Padrão de brilho sutil */}
             <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/30 pointer-events-none" />
 
             <div className="relative z-10 flex flex-col items-center">
               {/* Bloco de Capa da Logomarca Oficial com cantos arredondados e sombra */}
-              <div className="relative mb-2 sm:mb-3 flex items-center justify-center p-1 rounded-2xl bg-[#002642] ring-1 ring-white/15 shadow-xl transition-transform hover:scale-[1.02] max-w-[220px] sm:max-w-none">
+              <div className="relative mb-1.5 sm:mb-2.5 flex items-center justify-center p-1 rounded-2xl bg-[#002642] ring-1 ring-white/15 shadow-xl transition-transform hover:scale-[1.02] max-w-[190px] sm:max-w-[240px]">
                 <img
                   src={logoAltGruasControl}
                   alt="AltGruas Control - Gestão de Gruas e Elevadores"
-                  className="w-40 sm:w-56 h-auto object-contain rounded-xl max-h-36 sm:max-h-48 drop-shadow-md select-none"
+                  className="w-32 sm:w-48 h-auto object-contain rounded-xl max-h-24 sm:max-h-36 drop-shadow-md select-none"
                   loading="eager"
                 />
               </div>
 
-              <p className="text-[11px] sm:text-xs text-white/85 mt-1 font-medium max-w-sm leading-relaxed px-1">
+              <p className="text-[11px] sm:text-xs text-white/85 font-medium max-w-sm leading-relaxed px-1">
                 Gestão de frota, gruas e elevadores de cremalheira. Rastreabilidade, controles,
-                compliance, diagnóstico de risco e implantação de POPs.
+                diagnóstico de risco e implantação de POPs.
               </p>
             </div>
           </div>
@@ -262,7 +271,7 @@ export default function Login() {
 
           {/* Formulário de Autenticação */}
           <div className="p-4 sm:p-7 md:p-8">
-            <div className="mb-6">
+            <div className="mb-4 sm:mb-5">
               <h2 className="text-lg font-bold text-slate-900">
                 {isBootstrapMode
                   ? 'Criar Conta de Administrador'
@@ -272,7 +281,7 @@ export default function Login() {
                       ? 'Reenviar E-mail de Confirmação'
                       : 'Entrar'}
               </h2>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 mt-0.5">
                 {isBootstrapMode
                   ? 'Defina o e-mail e senha para configurar a conta mestre da sua empresa.'
                   : modoAuth === 'esqueci'
@@ -283,26 +292,43 @@ export default function Login() {
               </p>
             </div>
 
-            {/* 3 Bullets de Valor e Prévia do que o App faz (Item 2 da análise de UX) */}
+            {/* Faixa compacta/colapsável de benefícios do AltGruas (não empurra o formulário) */}
             {modoAuth === 'login' && !isBootstrapMode && (
-              <div className="mb-6 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F4C5C] block">
-                  O que você faz no AltGruas:
-                </span>
-                <div className="space-y-1.5 text-xs text-slate-700">
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
-                    <span>Ficha técnica e histórico completo por equipamento</span>
+              <div className="mb-4 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden text-xs transition-all">
+                <button
+                  type="button"
+                  onClick={() => setBeneficiosAbertos((v) => !v)}
+                  className="w-full p-2.5 flex items-center justify-between text-left hover:bg-slate-100/60 transition-colors"
+                >
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C5C] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#FF8C42]" />
+                    <span>O que você faz no AltGruas</span>
+                  </span>
+                  <span className="text-[11px] text-slate-500 flex items-center gap-1 font-medium">
+                    <span>{beneficiosAbertos ? 'Ocultar' : 'Conhecer'}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[#0F4C5C] transition-transform duration-200 ${
+                        beneficiosAbertos ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </span>
+                </button>
+                {beneficiosAbertos && (
+                  <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-slate-200/60 bg-white/70 text-slate-700 animate-fade-in">
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0 mt-0.5" />
+                      <span>Ficha técnica e histórico completo por equipamento</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 mt-0.5" />
+                      <span>Registros offline em campo (funciona mesmo sem internet)</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#2A9D8F] shrink-0 mt-0.5" />
+                      <span>Apoio à rastreabilidade com ART, laudo e organização NR-18/35</span>
+                    </div>
                   </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 mt-0.5" />
-                    <span>Registros offline em campo (funciona mesmo sem internet)</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#2A9D8F] shrink-0 mt-0.5" />
-                    <span>Apoio à rastreabilidade com ART, laudo e conformidade NR-18/35</span>
-                  </div>
-                </div>
+                )}
               </div>
             )}
 
@@ -554,11 +580,26 @@ export default function Login() {
               </form>
             )}
 
+            {/* Affordance visual de rolagem: sinaliza claramente que há mais conteúdo abaixo */}
+            <div className="mt-4 pt-3 flex flex-col items-center justify-center text-center">
+              <button
+                type="button"
+                onClick={rolarParaSolicitacao}
+                className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-[#FF8C42]/10 text-slate-600 hover:text-[#FF8C42] text-[11px] font-bold transition-all border border-slate-200/70 hover:border-[#FF8C42]/40"
+              >
+                <span>Ainda não tem acesso? Role para ver</span>
+                <ChevronDown className="w-3.5 h-3.5 text-[#FF8C42] animate-bounce" />
+              </button>
+            </div>
+
             {/* Solicitação de Acesso ao App e Apoio Suporte */}
-            <div className="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs">
+            <div
+              id="secao-solicitar-acesso-login"
+              className="mt-5 pt-4 border-t border-slate-100 space-y-2.5 scroll-mt-6"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-amber-50/80 border border-amber-300/80 text-xs shadow-sm ring-1 ring-amber-200/50">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-amber-100 text-[#0F4C5C] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-amber-100 text-[#0F4C5C] flex items-center justify-center shrink-0 shadow-xs">
                     <UserPlus className="w-4 h-4 text-[#FF8C42]" />
                   </div>
                   <div className="min-w-0">
@@ -566,7 +607,7 @@ export default function Login() {
                       Ainda não tem acesso?
                     </span>
                     <span className="text-[11px] text-slate-600 block mt-0.5">
-                      Orçamentos, solicitações e liberação de equipe.
+                      Orçamentos, solicitações e liberação de equipe técnica.
                     </span>
                   </div>
                 </div>
@@ -574,12 +615,12 @@ export default function Login() {
                 <div className="flex items-center shrink-0">
                   <Button
                     type="button"
-                    variant="outline"
                     size="sm"
                     onClick={() => setModalSolicitarAcessoOpen(true)}
-                    className="w-full sm:w-auto h-9 sm:h-8 px-3.5 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 shrink-0"
+                    className="w-full sm:w-auto h-9 sm:h-8 px-4 text-xs font-bold bg-[#FF8C42] hover:bg-[#E67831] text-white shadow-sm shrink-0 gap-1.5"
                   >
-                    Solicitar Acesso
+                    <span>Solicitar Acesso</span>
+                    <ArrowRight className="w-3 h-3" />
                   </Button>
                 </div>
               </div>

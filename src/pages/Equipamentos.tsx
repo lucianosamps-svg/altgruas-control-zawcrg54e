@@ -50,6 +50,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { ArrowUpDown, ChevronLeft, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { CardListagemPadrao, CorBadgeCard } from '@/components/CardListagemPadrao'
+import { BadgeProprietarioEquipamento } from '@/components/BadgeProprietarioEquipamento'
 
 export default function Equipamentos() {
   const navigate = useNavigate()
@@ -766,38 +767,56 @@ export default function Equipamentos() {
                     titulo={`${eq.fabricante} ${eq.modelo}`}
                     subtitulo={
                       temSerieIncompleta ? (
-                        <span
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            if (!canManageFleet) return
-                            setEquipamentoEmEdicao(null)
-                            setEquipamentoCompletandoCadastro(eq)
-                            setNovoNumeroSerie('')
-                            setNovoFabricante(eq.fabricante)
-                            setNovoModelo(eq.modelo)
-                            setNovoTipo(eq.tipo)
-                            setNovaCapacidade(eq.capacidadeCarga)
-                            setNovaAltura(eq.alturaMaxima)
-                            setNovoAno(eq.anoFabricacao || new Date().getFullYear())
-                            setNovoHorimetro(eq.horasUso)
-                            setNovoStatus(eq.status)
-                            setNovaObraId(eq.obraId || '')
-                            setBuscaObraSelect('')
-                            setNovoResponsavel(
-                              eq.responsavelTecnico || profile?.nome || responsavelPadrao,
-                            )
-                            setMostrarCriarObraRapida(false)
-                            setModalNovoOpen(true)
-                          }}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 ${
-                            canManageFleet ? 'hover:bg-amber-200 cursor-pointer' : ''
-                          } text-amber-900 border border-amber-300 font-bold text-[10px]`}
-                        >
-                          <AlertTriangle className="w-3 h-3 text-amber-700" />
-                          Cadastro incompleto
-                        </span>
+                        <div className="space-y-1">
+                          <span
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              if (!canManageFleet) return
+                              setEquipamentoEmEdicao(null)
+                              setEquipamentoCompletandoCadastro(eq)
+                              setNovoNumeroSerie('')
+                              setNovoFabricante(eq.fabricante)
+                              setNovoModelo(eq.modelo)
+                              setNovoTipo(eq.tipo)
+                              setNovaCapacidade(eq.capacidadeCarga)
+                              setNovaAltura(eq.alturaMaxima)
+                              setNovoAno(eq.anoFabricacao || new Date().getFullYear())
+                              setNovoHorimetro(eq.horasUso)
+                              setNovoStatus(eq.status)
+                              setNovaObraId(eq.obraId || '')
+                              setBuscaObraSelect('')
+                              setNovoResponsavel(
+                                eq.responsavelTecnico || profile?.nome || responsavelPadrao,
+                              )
+                              setMostrarCriarObraRapida(false)
+                              setModalNovoOpen(true)
+                            }}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 ${
+                              canManageFleet ? 'hover:bg-amber-200 cursor-pointer' : ''
+                            } text-amber-900 border border-amber-300 font-bold text-[10px]`}
+                          >
+                            <AlertTriangle className="w-3 h-3 text-amber-700" />
+                            Cadastro incompleto
+                          </span>
+                          <div className="pt-0.5">
+                            <BadgeProprietarioEquipamento
+                              tipo={eq.proprietarioTipo}
+                              nome={eq.proprietarioNome}
+                              tamanho="sm"
+                            />
+                          </div>
+                        </div>
                       ) : (
-                        <span>SÉRIE: {eq.numeroSerie}</span>
+                        <div className="space-y-1">
+                          <div>SÉRIE: {eq.numeroSerie}</div>
+                          <div className="pt-0.5">
+                            <BadgeProprietarioEquipamento
+                              tipo={eq.proprietarioTipo}
+                              nome={eq.proprietarioNome}
+                              tamanho="sm"
+                            />
+                          </div>
+                        </div>
                       )
                     }
                     descricao={
@@ -821,8 +840,8 @@ export default function Equipamentos() {
                       <div className="space-y-2 pt-1">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           {getStatusBadge(eq.status)}
-                          <span className="text-[10px] text-slate-400 font-medium">
-                            {eq.proprietarioNome || 'AltGruas'}
+                          <span className="text-[10px] text-slate-500 font-semibold">
+                            {eq.anoFabricacao ? `Ano ${eq.anoFabricacao}` : ''}
                           </span>
                         </div>
 

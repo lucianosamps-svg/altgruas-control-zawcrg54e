@@ -141,10 +141,14 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
     onContinuar()
   }
 
-  // Ação direta ao Orçamento: todos os atalhos direcionam ao novo wizard em /solicitar-acesso
+  // Ação direta ao Orçamento: se cliente logado vai direto ao orçamento do portal, visitante/outro perfil vai ao wizard /solicitar-acesso
   const handleIrParaOrcamento = () => {
     if (user?.id) {
       marcarPularCapa(user.id, naoMostrarNovamente)
+    }
+    if (isLadoCliente) {
+      navigate('/portal/solicitacoes?tipo=orcamento')
+      return
     }
     navigate('/solicitar-acesso')
   }
@@ -340,8 +344,21 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
                 </Button>
               </div>
             </div>
+
+            {/* Affordance de rolagem da capa: indica que há atalhos, indicadores e termos abaixo */}
+            <div className="pt-2 flex justify-center">
+              <a
+                href="#secao-atalhos-capa"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-white/60 hover:text-[#F48024] transition-colors py-1 px-3 rounded-full hover:bg-white/5"
+              >
+                <span>Mais recursos e indicadores abaixo</span>
+                <ArrowRight className="w-3 h-3 rotate-90 text-[#F48024] animate-bounce" />
+              </a>
+            </div>
           </div>
         </section>
+
+        <div id="secao-atalhos-capa" className="scroll-mt-20" />
 
         {/* Grade de Ações Rápidas: Convite, Tutorial, FAQ, Compartilhar */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -1,4 +1,4 @@
 {
-  "version": "0.0.143",
-  "changelog": "v0.0.143 — Padronização das telas de Equipamentos, Obras e Construtoras no formato visual de cards da Central de Cadastros (desktop e mobile)."
+  "version": "0.0.144",
+  "changelog": "v0.0.144 — Affordance visual de rolagem no login e capa, restauração inteligente de 'Solicitar Orçamento' na capa e destaque visual ao proprietário nos cards de equipamentos e fichas técnicas."
 }
