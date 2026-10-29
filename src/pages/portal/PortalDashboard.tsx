@@ -29,6 +29,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { CardListagemPadrao } from '@/components/CardListagemPadrao'
 import { BannerComercialPortal } from '@/components/portal/BannerComercialPortal'
 import { BannerModoDemoPortal } from '@/components/portal/BannerModoDemoPortal'
 import { avaliarStatusConstrutora, CONTATO_PLANTAO_ALTGRUAS } from '@/services/politicaUsoService'
@@ -566,137 +567,89 @@ export default function PortalDashboard() {
               const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
               const eqsIds = new Set(eqsObra.map((e) => e.id))
               const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
+              const proximaPendencia = pendenciasObra[0]
 
               return (
-                <Card
+                <CardListagemPadrao
                   key={obra.id}
-                  onClick={() => navigate(`/portal/obras/${obra.id}`)}
-                  className="border border-slate-200/80 shadow-sm hover:shadow-md transition-all rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between bg-white"
-                >
-                  <CardContent className="p-6 space-y-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8C42] truncate">
-                        {obra.cliente || construtoraNome}
+                  icone={<Building2 className="w-6 h-6 stroke-[2.2]" />}
+                  varianteCor="azul"
+                  badgeTexto={obra.cliente || construtoraNome}
+                  titulo={obra.nome}
+                  subtitulo={
+                    obra.cliente ? `CLIENTE: ${obra.cliente}` : `CONSTRUTORA: ${construtoraNome}`
+                  }
+                  descricao={
+                    <span className="block text-xs text-slate-600 space-y-1">
+                      <span className="flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#004A99] shrink-0 mt-0.5" />
+                        <span className="line-clamp-1">
+                          {obra.endereco || 'Endereço não informado'}
+                        </span>
                       </span>
-                      <Badge
-                        variant="outline"
-                        className="text-[10px] bg-slate-50 text-slate-700 font-semibold shrink-0"
-                      >
-                        {eqsObra.length} eq. alocado{eqsObra.length !== 1 ? 's' : ''}
-                      </Badge>
-                    </div>
-
-                    <div>
-                      <h4 className="text-base md:text-lg font-bold text-slate-900 group-hover:text-[#0F4C5C] transition-colors line-clamp-1">
-                        {obra.nome}
-                      </h4>
-                      <div className="text-xs text-slate-500 mt-1 space-y-1.5">
-                        <p className="flex items-start gap-1.5 line-clamp-2">
-                          <MapPin className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 mt-0.5" />
-                          <span>{obra.endereco || 'Endereço não informado'}</span>
-                        </p>
-                        {obra.endereco && (
-                          <div className="pt-0.5">
-                            <a
-                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                                obra.endereco,
-                              )}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#004A99] hover:text-[#002B49] text-[11px] font-bold transition-colors border border-blue-200"
-                              title="Abrir localização no Google Maps"
-                            >
-                              <Compass className="w-3.5 h-3.5 text-[#004A99]" />
-                              <span>Ver no mapa (Google Maps)</span>
-                              <ExternalLink className="w-3 h-3 opacity-70" />
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
-                      <p className="flex items-center gap-1.5 truncate">
-                        <Building2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
+                      <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                        <HardHat className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <span className="truncate">
-                          Construtora:{' '}
-                          <strong className="text-slate-800">
-                            {obra.cliente || construtoraNome}
-                          </strong>
+                          RT: {obra.responsavelTecnico || 'Não atribuído'}
                         </span>
-                      </p>
-                      <p className="flex items-center gap-1.5 truncate">
-                        <HardHat className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
-                        <span className="truncate">
-                          Responsável Técnico: <strong>{obra.responsavelTecnico || '—'}</strong>
-                        </span>
-                      </p>
-                      <p className="flex items-center gap-1.5 truncate">
-                        <Phone className="w-3.5 h-3.5 text-[#FF8C42] shrink-0" />
-                        <span className="truncate">
-                          Contato (Tel/WhatsApp):{' '}
-                          <strong className="text-slate-900">{obra.contato || '—'}</strong>
-                        </span>
-                      </p>
-                      {obra.dataInicio && (
-                        <p className="flex items-center gap-1.5 text-slate-500 text-[11px]">
-                          <Calendar className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
-                          <span>
-                            Início da Obra:{' '}
-                            <strong>{new Date(obra.dataInicio).toLocaleDateString('pt-BR')}</strong>
+                        {obra.contato && <span>· Tel: {obra.contato}</span>}
+                      </span>
+                    </span>
+                  }
+                  conteudoExtra={
+                    <div className="space-y-2 pt-1">
+                      {/* Equipamentos Alocados */}
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            Equipamentos no Canteiro:
                           </span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Resumo de equipamentos */}
-                    <div className="pt-2 border-t border-slate-100">
-                      <span className="text-[11px] font-semibold text-slate-500 block mb-1.5">
-                        Equipamentos alocados:
-                      </span>
-                      {eqsObra.length === 0 ? (
-                        <span className="text-xs text-slate-400 italic">
-                          Nenhum equipamento alocado
-                        </span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1.5">
-                          {eqsObra.slice(0, 3).map((eq) => (
-                            <span
-                              key={eq.id}
-                              className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700"
-                            >
-                              {eq.fabricante} {eq.modelo}
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] bg-white font-bold text-slate-700"
+                          >
+                            {eqsObra.length} eq.
+                          </Badge>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {eqsObra.length === 0 ? (
+                            <span className="text-xs text-slate-400 italic">
+                              Nenhum equipamento mobilizado
                             </span>
-                          ))}
-                          {eqsObra.length > 3 && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-600">
-                              +{eqsObra.length - 3}
-                            </span>
+                          ) : (
+                            eqsObra.map((eq) => (
+                              <span
+                                key={eq.id}
+                                className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 truncate max-w-[170px]"
+                                title={`${eq.fabricante} ${eq.modelo} (${eq.numeroSerie})`}
+                              >
+                                {eq.modelo} ({eq.numeroSerie})
+                              </span>
+                            ))
                           )}
+                        </div>
+                      </div>
+
+                      {/* Status de Pendência / Conformidade */}
+                      {proximaPendencia ? (
+                        <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-1.5">
+                          <AlertTriangle className="w-3.5 h-3.5 text-[#F48024] shrink-0" />
+                          <span className="truncate text-[11px] font-semibold">
+                            {proximaPendencia.titulo}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="p-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-[10px] font-semibold text-center border border-emerald-200/60">
+                          ✓ Equipamentos e controles NR-18 em dia
                         </div>
                       )}
                     </div>
-
-                    {pendenciasObra.length > 0 ? (
-                      <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
-                        <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
-                        <span className="truncate font-medium">{pendenciasObra[0].titulo}</span>
-                      </div>
-                    ) : (
-                      <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-semibold text-center">
-                        ✓ Controles NR-18 em dia
-                      </div>
-                    )}
-                  </CardContent>
-
-                  <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0F4C5C] group-hover:bg-slate-100 transition-colors">
-                    <span className="flex items-center gap-1.5">
-                      <Eye className="w-3.5 h-3.5 text-[#FF8C42]" /> Acessar Ficha da Obra
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-[#FF8C42] group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </Card>
+                  }
+                  botaoRotulo="Ver Obra"
+                  botaoIcone={<ChevronRight className="w-4 h-4" />}
+                  onAcaoPrincipal={() => navigate(`/portal/obras/${obra.id}`)}
+                  onClickCard={() => navigate(`/portal/obras/${obra.id}`)}
+                />
               )
             })}
           </div>

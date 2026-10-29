@@ -1,4 +1,4 @@
 {
-  "version": "0.0.154",
-  "changelog": "v0.0.154 — Simplificação do wizard nativo de orçamento (/solicitar-acesso): fluxo enxuto em 3 passos (1. tipo grua ou elevador, 2. dados de contato e observação livre simples, 3. confirmação, protocolo e saída clara), preservando gravação como orçamento na fila e contatos do plantão."
+  "version": "0.0.155",
+  "changelog": "v0.0.155 — Padronização da listagem de obras no portal do cliente com CardListagemPadrao alinhado à grade de Clientes e Equipamentos."
 }
