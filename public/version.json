@@ -1,5 +1,5 @@
 {
-  "version": "0.0.120",
-  "buildTime": "2026-10-29T03:30:00.000Z",
-  "changelog": "Atendimento de Campo: foto pela câmera com compressão no aparelho, PDF do relatório A4 com a marca AltGruas e documentação das soluções gravada no repositório"
+  "version": "0.0.123",
+  "buildTime": "2026-10-29T03:40:00.000Z",
+  "changelog": "Perfis: lado cliente unificado (operador, sinaleiro, engenheiro, SST e mestre de obra deixam de ser tratados como equipe interna) e POPs NeRo liberados para operador e sinaleiro"
 }
