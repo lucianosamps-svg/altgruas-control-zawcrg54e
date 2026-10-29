@@ -29,7 +29,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { CONTATO_FIXO_ALTGRUAS } from '@/data/contatoAltGruasData'
-import { ModalTutorialOrcamento } from '@/components/ModalTutorialOrcamento'
+
 import { CardContatoFixoAltGruas } from '@/components/CardContatoFixoAltGruas'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
@@ -92,7 +92,6 @@ export function SolicitarAcessoPublico() {
 
   const [enviando, setEnviando] = useState(false)
   const [sucesso, setSucesso] = useState(false)
-  const [tutorialOrcamentoAberto, setTutorialOrcamentoAberto] = useState(false)
 
   // Pré-preenchimento caso usuário faça login durante a sessão
   React.useEffect(() => {
@@ -378,17 +377,6 @@ export function SolicitarAcessoPublico() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setTutorialOrcamentoAberto(true)}
-            className="text-xs font-semibold text-slate-200 hover:text-white border-white/20 bg-white/5 hover:bg-white/10 gap-1.5 h-8 px-2.5 sm:px-3"
-          >
-            <HelpCircle className="w-3.5 h-3.5 text-[#EA6A1E]" />
-            <span className="hidden sm:inline">Como Funciona</span>
-          </Button>
-
           {user ? (
             <Button
               type="button"
@@ -1237,12 +1225,6 @@ export function SolicitarAcessoPublico() {
           habilitado.
         </p>
       </footer>
-
-      {/* Modal Tutorial do Orçamento */}
-      <ModalTutorialOrcamento
-        open={tutorialOrcamentoAberto}
-        onOpenChange={setTutorialOrcamentoAberto}
-      />
     </div>
   )
 }

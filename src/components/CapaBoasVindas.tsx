@@ -26,7 +26,10 @@ import {
 import { useAuth } from '@/hooks/use-auth'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { formatarPapelParaConvite, ModalConviteUsuario } from '@/components/ModalConviteUsuario'
-import { ModalTutorialOrcamento } from '@/components/ModalTutorialOrcamento'
+import {
+  ModalTutorialOrcamento,
+  CHAVE_STORAGE_TUTORIAL_ORCAMENTO,
+} from '@/components/ModalTutorialOrcamento'
 import { APP_PUBLIC_URL } from '@/components/CompartilharAppCard'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { Button } from '@/components/ui/button'
@@ -103,7 +106,14 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
 
   // Modal Convite e Tutorial de Orçamento
   const [modalConviteAberto, setModalConviteAberto] = useState(false)
-  const [modalOrcamentoTutorialAberto, setModalOrcamentoTutorialAberto] = useState(false)
+  const [modalOrcamentoTutorialAberto, setModalOrcamentoTutorialAberto] = useState(() => {
+    try {
+      const jaViu = localStorage.getItem(CHAVE_STORAGE_TUTORIAL_ORCAMENTO)
+      return jaViu !== 'true'
+    } catch {
+      return false
+    }
+  })
   const [copiadoLink, setCopiadoLink] = useState(false)
 
   // Data atual por extenso em português
@@ -206,19 +216,6 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
                 <span>Modo Offline</span>
               </span>
             )}
-
-            {/* Botão de Solicitar Orçamento no topo (ao lado do botão de avançar ao painel) */}
-            <Button
-              type="button"
-              onClick={handleIrParaOrcamento}
-              variant="outline"
-              className="border-white/25 hover:border-[#F48024] bg-white/10 hover:bg-white/20 text-white font-bold text-xs h-9 px-3 sm:px-3.5 rounded-xl gap-1.5 shrink-0 transition-all"
-              title="Solicitar Orçamento / Cotação de Equipamentos"
-            >
-              <Calculator className="w-3.5 h-3.5 text-[#F48024]" />
-              <span className="hidden xs:inline sm:inline">Solicitar Orçamento</span>
-              <span className="xs:hidden sm:hidden">Orçamento</span>
-            </Button>
 
             <Button
               onClick={handleAvancar}
@@ -343,52 +340,6 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
                 </Button>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Banner Informativo / Atalho para o Tutorial do Orçamento */}
-        <section className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-white/10 via-white/5 to-white/10 border border-white/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 backdrop-blur-md shadow-lg">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F48024] text-white flex items-center justify-center font-bold shrink-0 shadow-md">
-              <Calculator className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-black text-sm text-white">
-                  Dúvidas sobre o fluxo de Orçamento & Cotação?
-                </span>
-                <Badge className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] uppercase font-bold">
-                  Passo a Passo
-                </Badge>
-              </div>
-              <p className="text-xs text-white/75 max-w-2xl leading-relaxed">
-                Veja como clientes solicitam, quando a demanda vira Orçamento (sem contrato) vs.
-                solicitação direta (com contrato), o acionamento do Plantão AltGruas e os contatos
-                diretos.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 self-stretch sm:self-auto justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setModalOrcamentoTutorialAberto(true)}
-              className="border-white/20 hover:border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold text-xs h-9 px-3.5 rounded-xl gap-1.5"
-            >
-              <HelpCircle className="w-3.5 h-3.5 text-[#F48024]" />
-              <span>Ver Tutorial do Orçamento</span>
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleIrParaOrcamento}
-              className="bg-[#F48024] hover:bg-[#E06F16] text-white font-bold text-xs h-9 px-3.5 rounded-xl gap-1.5 shadow-md"
-            >
-              <span>Abrir Orçamento</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Button>
           </div>
         </section>
 
@@ -638,17 +589,6 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              onClick={handleIrParaOrcamento}
-              size="sm"
-              variant="outline"
-              className="border-white/20 hover:border-[#F48024] bg-white/5 hover:bg-white/15 text-white font-bold text-xs h-8 px-3 rounded-xl gap-1"
-            >
-              <Calculator className="w-3 h-3 text-[#F48024]" />
-              <span>Solicitar Orçamento</span>
-            </Button>
-
             <Button
               onClick={handleAvancar}
               size="sm"

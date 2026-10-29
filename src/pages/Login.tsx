@@ -20,8 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { ModalSolicitarAcesso } from '@/components/ModalSolicitarAcesso'
-import { ModalTutorialOrcamento } from '@/components/ModalTutorialOrcamento'
-import { Calculator, HelpCircle } from 'lucide-react'
+
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { APP_VERSION } from '@/config/version'
 
@@ -43,7 +42,6 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [modalSolicitarAcessoOpen, setModalSolicitarAcessoOpen] = useState(false)
-  const [modalTutorialOrcamentoOpen, setModalTutorialOrcamentoOpen] = useState(false)
 
   // Mensagem de expiração de sessão passada via sessionStorage
   React.useEffect(() => {
@@ -590,17 +588,6 @@ export default function Login() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setModalTutorialOrcamentoOpen(true)}
-                    className="h-9 sm:h-8 px-2.5 text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 shrink-0 gap-1"
-                    title="Ver como funciona o orçamento passo a passo"
-                  >
-                    <HelpCircle className="w-3.5 h-3.5 text-[#EA6A1E]" />
-                    <span>Tutorial Orçamento</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
                     onClick={() => setModalSolicitarAcessoOpen(true)}
                     className="h-9 sm:h-8 px-3 text-xs font-bold border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 shrink-0"
                   >
@@ -664,13 +651,6 @@ export default function Login() {
       <ModalSolicitarAcesso
         open={modalSolicitarAcessoOpen}
         onOpenChange={setModalSolicitarAcessoOpen}
-      />
-
-      {/* Modal de Tutorial do Orçamento */}
-      <ModalTutorialOrcamento
-        open={modalTutorialOrcamentoOpen}
-        onOpenChange={setModalTutorialOrcamentoOpen}
-        onIrParaSolicitacao={() => navigate('/solicitar-acesso')}
       />
     </div>
   )
