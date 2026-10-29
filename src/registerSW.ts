@@ -99,6 +99,7 @@ export function registerServiceWorker(options: RegisterPWAOptions = {}) {
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'SW_ACTIVATED') {
         const versaoAtiva = String(event.data.version || '')
+        // Se a versão ativada é diferente da versão atualmente executada pelo bundle carregado
         if (!versaoAtiva || versaoAtiva === APP_VERSION) return
 
         const jaRecarregou = sessionStorage.getItem('altgruas_sw_reloaded_for')

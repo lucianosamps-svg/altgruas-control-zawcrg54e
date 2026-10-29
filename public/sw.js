@@ -14,9 +14,9 @@
 // O registro é feito em src/registerSW.ts usando APP_VERSION (0.0.130).
 const SW_VERSION = (() => {
   try {
-    return new URL(self.location.href).searchParams.get('v') || '0.0.138'
+    return new URL(self.location.href).searchParams.get('v') || '0.0.151'
   } catch {
-    return '0.0.138'
+    return '0.0.151'
   }
 })()
 
@@ -38,6 +38,9 @@ const PRECACHE_ASSETS = [
 
 // Instalação do Service Worker
 self.addEventListener('install', (event) => {
+  // Ativação imediata sem esperar o fechamento de abas antigas
+  self.skipWaiting()
+
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(PRECACHE_ASSETS).catch((err) => {

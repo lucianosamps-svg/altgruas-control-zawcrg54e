@@ -80,7 +80,15 @@ export default function Login() {
       e.preventDefault()
       e.stopPropagation()
     }
-    navigate(ROTA_ORCAMENTO_INTERNA)
+    try {
+      navigate(ROTA_ORCAMENTO_INTERNA)
+    } catch (err) {
+      console.warn(
+        '[Login] Falha ao navegar via React Router para /orcamento, usando fallback:',
+        err,
+      )
+      window.location.assign(ROTA_ORCAMENTO_INTERNA)
+    }
   }
 
   // Handler para redefinição de senha

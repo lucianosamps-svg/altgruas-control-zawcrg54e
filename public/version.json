@@ -1,4 +1,4 @@
 {
-  "version": "0.0.150",
-  "changelog": "v0.0.150 — Ajuste de navegação do botão Voltar na ferramenta de orçamento (/orcamento) para redirecionar com substituição de histórico ao destino correto conforme a sessão: /login para visitantes, /portal para perfis do lado cliente e / (dashboard interno) para equipe administrativa e técnica AltGruas."
+  "version": "0.0.151",
+  "changelog": "v0.0.151 — Garantia de ativação imediata do Service Worker (self.skipWaiting no install e clients.claim no activate), adição de fallback defensivo de navegação no botão Solicitar Orçamento na tela de login (/login -> /orcamento) e atualização da versão do cache PWA para entrega automática do bundle atualizado sem retenção de cache antigo."
 }
