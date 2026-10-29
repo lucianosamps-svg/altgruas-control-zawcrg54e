@@ -345,7 +345,7 @@ export async function finalizarAtendimento(
       assinatura_responsavel: payload.assinaturaResponsavelObra || '',
       assinatura_responsavel_em: payload.assinaturaResponsavelObra ? agora.toISOString() : null,
     })
-    .eq('id', agendamentoId)
+    .eq('id', payload.agendamentoId)
 
   if (errAg) console.warn('Relatório gerado, mas o agendamento não foi fechado:', errAg.message)
 

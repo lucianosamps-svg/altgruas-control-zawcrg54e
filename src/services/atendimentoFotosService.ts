@@ -135,7 +135,13 @@ export async function uploadFotoAtendimento(
 /** Upload em lote — usado ao finalizar o atendimento com várias fotos. */
 export async function uploadFotosEmLote(
   files: File[],
-  ctx: { agendamentoId: string; local?: string; latitude?: number; longitude?: number },
+  ctx: {
+    agendamentoId: string
+    legenda?: string
+    local?: string
+    latitude?: number
+    longitude?: number
+  },
   onProgresso?: (feitas: number, total: number) => void,
 ): Promise<EventoFoto[]> {
   const resultado: EventoFoto[] = []
@@ -143,6 +149,7 @@ export async function uploadFotosEmLote(
     try {
       const { foto } = await uploadFotoAtendimento(files[i], {
         agendamentoId: ctx.agendamentoId,
+        legenda: ctx.legenda,
         local: ctx.local,
         latitude: ctx.latitude,
         longitude: ctx.longitude,

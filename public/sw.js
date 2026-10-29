@@ -1,7 +1,7 @@
 // Service Worker para o PWA AltGruas Control
 // Fornece pre-cache dos assets estáticos da aplicação, navegação resiliente e cache seguro
 // Versão do cache vinculada à release
-const CACHE_NAME = 'altgruas-v111-cache'
+const CACHE_NAME = 'altgruas-v118-cache'
 
 // Assets críticos pré-cacheados na instalação (apenas ícones e manifest imutáveis)
 // NOTA: NÃO pre-cacheamos index.html nem version.json para impedir que o navegador fique preso em versão defasada
@@ -92,7 +92,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/version.json' || url.pathname.endsWith('/version.json')) {
     event.respondWith(
       fetch(request, { cache: 'no-store' }).catch(() => {
-        return new Response(JSON.stringify({ version: '0.0.111' }), {
+        return new Response(JSON.stringify({ version: '0.0.118' }), {
           headers: { 'Content-Type': 'application/json' },
         })
       }),
