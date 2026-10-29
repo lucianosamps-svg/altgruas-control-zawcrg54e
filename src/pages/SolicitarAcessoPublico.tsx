@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,20 +13,15 @@ import {
   Mail,
   Building,
   User,
-  Briefcase,
   Send,
   Loader2,
   ExternalLink,
   MessageSquare,
-  HelpCircle,
   ArrowLeft,
   ArrowRight,
   Sparkles,
   Check,
-  Clock,
   Layers,
-  Wrench,
-  ChevronRight,
 } from 'lucide-react'
 import { CONTATO_FIXO_ALTGRUAS } from '@/data/contatoAltGruasData'
 
@@ -44,16 +39,11 @@ export interface DadosWizardOrcamento {
   tipoEquipamento: TipoEquipamentoWizard
   // Dados de contato
   nome: string
-  email: string
-  telefone: string
   empresa: string
-  cargo: string
-  cidadeObra: string
-  // Dados da necessidade
-  finalidade: string // locacao, compra, manutencao, montagem/desmontagem, outro
-  modeloReferencia: string // opcional: marca, modelo ou nº de série
-  alturaOuLanca: string // opcional: ex: "30m de lança" ou "60m de torre"
-  necessidade: string // descrição da demanda
+  telefone: string
+  email: string
+  // Observação livre
+  observacao: string
 }
 
 function formatarTelefone(valor: string): string {
@@ -76,16 +66,10 @@ export function SolicitarAcessoPublico() {
 
   // Dados do formulário
   const [nome, setNome] = useState(profile?.nome || '')
-  const [email, setEmail] = useState(user?.email || '')
-  const [telefone, setTelefone] = useState('')
   const [empresa, setEmpresa] = useState(profile?.construtoraNome || profile?.clienteNome || '')
-  const [cargo, setCargo] = useState(profile?.cargoFuncao || '')
-  const [cidadeObra, setCidadeObra] = useState('')
-
-  const [finalidade, setFinalidade] = useState<string>('locacao')
-  const [modeloReferencia, setModeloReferencia] = useState('')
-  const [alturaOuLanca, setAlturaOuLanca] = useState('')
-  const [necessidade, setNecessidade] = useState('')
+  const [telefone, setTelefone] = useState('')
+  const [email, setEmail] = useState(user?.email || '')
+  const [observacao, setObservacao] = useState('')
 
   // Honeypot anti-bot
   const [honeypot, setHoneypot] = useState('')
@@ -101,7 +85,6 @@ export function SolicitarAcessoPublico() {
     if ((profile?.construtoraNome || profile?.clienteNome) && !empresa) {
       setEmpresa(profile.construtoraNome || profile.clienteNome || '')
     }
-    if (profile?.cargoFuncao && !cargo) setCargo(profile.cargoFuncao)
   }, [profile, user])
 
   const handleTelefoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -111,13 +94,20 @@ export function SolicitarAcessoPublico() {
   // Validação da Etapa 2
   const validarEtapa2 = (): boolean => {
     const nomeLimpo = nome.trim()
-    const emailLimpo = email.trim().toLowerCase()
-    const telLimpo = telefone.trim().replace(/\D/g, '')
     const empresaLimpa = empresa.trim()
-    const necessidadeLimpa = necessidade.trim()
+    const telLimpo = telefone.trim().replace(/\D/g, '')
+    const emailLimpo = email.trim().toLowerCase()
 
     if (!nomeLimpo) {
       toast.error('Informe seu nome completo.')
+      return false
+    }
+    if (!empresaLimpa) {
+      toast.error('Informe o nome da construtora ou empresa.')
+      return false
+    }
+    if (telLimpo.length < 10) {
+      toast.error('Informe um telefone/WhatsApp com DDD válido (ao menos 10 dígitos).')
       return false
     }
     if (!emailLimpo) {
@@ -127,18 +117,6 @@ export function SolicitarAcessoPublico() {
     const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
     if (!emailRegex.test(emailLimpo)) {
       toast.error('Informe um e-mail profissional válido.')
-      return false
-    }
-    if (telLimpo.length < 10) {
-      toast.error('Informe um telefone com DDD válido (ao menos 10 dígitos).')
-      return false
-    }
-    if (!empresaLimpa) {
-      toast.error('Informe o nome da construtora ou empresa.')
-      return false
-    }
-    if (!necessidadeLimpa) {
-      toast.error('Descreva brevemente a necessidade da sua obra.')
       return false
     }
     return true
@@ -197,40 +175,17 @@ export function SolicitarAcessoPublico() {
   const nomeTipoEquipamento =
     tipoEquipamento === 'grua' ? 'Grua de torre' : 'Elevador de cremalheira'
 
-  const finalidadeLabel = useMemo(() => {
-    switch (finalidade) {
-      case 'locacao':
-        return 'Locação para Obra'
-      case 'manutencao':
-        return 'Manutenção Técnica / Preventiva / Corretiva'
-      case 'montagem_desmontagem':
-        return 'Montagem / Ascensão / Desmontagem'
-      case 'compra':
-        return 'Aquisição de Equipamento'
-      default:
-        return 'Outro Serviço Especializado'
-    }
-  }, [finalidade])
-
   // Montagem da descrição legível estruturada
   const montarDescricaoFinal = (): string => {
+    const obsLimpa = observacao.trim()
     const linhas = [
-      `[SOLICITAÇÃO DE ORÇAMENTO — WIZARD]`,
+      `[SOLICITAÇÃO DE ORÇAMENTO]`,
       `Tipo de equipamento: ${nomeTipoEquipamento}`,
-      `Finalidade: ${finalidadeLabel}`,
       empresa.trim() ? `Empresa / Construtora: ${empresa.trim()}` : null,
-      cidadeObra.trim() ? `Cidade / Local da Obra: ${cidadeObra.trim()}` : null,
-      cargo.trim() ? `Cargo / Função do Solicitante: ${cargo.trim()}` : null,
-      `Contato: ${telefone.trim()} | ${email.trim()}`,
-      modeloReferencia.trim()
-        ? `Referência / Modelo / Marca / Série: ${modeloReferencia.trim()}`
-        : null,
-      alturaOuLanca.trim()
-        ? `${tipoEquipamento === 'grua' ? 'Comprimento de lança / Altura' : 'Altura da torre / Paradas'}: ${alturaOuLanca.trim()}`
-        : null,
+      `Contato: ${nome.trim()} | ${telefone.trim()} | ${email.trim()}`,
       ``,
-      `Necessidade descrita:`,
-      necessidade.trim(),
+      `Observação / Detalhes:`,
+      obsLimpa || 'Nenhuma observação informada.',
     ].filter(Boolean)
 
     return linhas.join('\n')
@@ -285,9 +240,9 @@ export function SolicitarAcessoPublico() {
     const emailLimpo = email.trim().toLowerCase()
     const telLimpo = telefone.trim()
     const empresaLimpa = empresa.trim()
-    const cargoLimpo = cargo.trim()
+    const obsLimpa = observacao.trim()
     const descricaoFinal = montarDescricaoFinal()
-    const interesse = `${nomeTipoEquipamento} — ${finalidadeLabel} (${empresaLimpa})`
+    const interesse = `${nomeTipoEquipamento} (${empresaLimpa})`
 
     try {
       // Payload para solicitacoes_servico.
@@ -299,7 +254,7 @@ export function SolicitarAcessoPublico() {
         urgencia: 'normal',
         origem: user ? 'wizard_portal_orcamento' : 'pagina_publica',
         empresa_solicitante: empresaLimpa,
-        cargo_solicitante: cargoLimpo || null,
+        cargo_solicitante: null,
         solicitante_nome: nomeLimpo,
         solicitante_email: emailLimpo,
         contato_telefone: telLimpo,
@@ -308,10 +263,7 @@ export function SolicitarAcessoPublico() {
         recebida_em: new Date().toISOString(),
         especificacao_tecnica: {
           equipamento: tipoEquipamento,
-          finalidade,
-          cidadeObra: cidadeObra.trim() || undefined,
-          modeloReferencia: modeloReferencia.trim() || undefined,
-          alturaOuLanca: alturaOuLanca.trim() || undefined,
+          observacao: obsLimpa || undefined,
           resumo: descricaoFinal,
         },
       }
@@ -385,10 +337,7 @@ export function SolicitarAcessoPublico() {
   const handleReiniciarWizard = () => {
     setEtapa(1)
     setTipoEquipamento('grua')
-    setNecessidade('')
-    setModeloReferencia('')
-    setAlturaOuLanca('')
-    setCidadeObra('')
+    setObservacao('')
     setHoneypot('')
     setProtocoloGerado('')
     setSucesso(false)
@@ -412,12 +361,11 @@ export function SolicitarAcessoPublico() {
     `Olá, equipe AltGruas! Acabei de enviar uma solicitação de orçamento pelo AltGruas Control.\n\n` +
       (protocoloGerado ? `*Protocolo:* ${protocoloGerado}\n` : '') +
       `*Tipo:* ${nomeTipoEquipamento}\n` +
-      `*Finalidade:* ${finalidadeLabel}\n` +
       `*Nome:* ${nome || 'Não informado'}\n` +
       `*Empresa:* ${empresa || 'Não informada'}\n` +
       `*Telefone:* ${telefone || 'Não informado'}\n` +
       `*E-mail:* ${email || 'Não informado'}\n\n` +
-      `*Necessidade:* ${necessidade || 'Solicito contato para proposta técnica e comercial.'}`,
+      `*Observação:* ${observacao.trim() || 'Solicito contato para orçamento.'}`,
   )
   const linkWhatsApp = `https://wa.me/${CONTATO_FIXO_ALTGRUAS.whatsappRaw}?text=${mensagemWhatsApp}`
 
@@ -485,17 +433,17 @@ export function SolicitarAcessoPublico() {
                   : etapa === 1
                     ? '1. Escolha o Tipo de Equipamento'
                     : etapa === 2
-                      ? '2. Dados do Contato e da Necessidade'
-                      : '3. Revisão e Envio da Solicitação'}
+                      ? '2. Seus Dados e Observação'
+                      : '3. Confirmação e Envio'}
               </CardTitle>
               <CardDescription className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-xl">
                 {sucesso
                   ? 'Sua solicitação foi gravada na fila de orçamentos da AltGruas. Nossa coordenação entrará em contato.'
                   : etapa === 1
-                    ? 'Selecione qual equipamento atende a necessidade da sua obra (grua de torre ou elevador de cremalheira).'
+                    ? 'Selecione se deseja orçamento de grua de torre ou elevador de cremalheira.'
                     : etapa === 2
-                      ? 'Preencha as informações de contato da sua construtora e os detalhes da demanda técnica.'
-                      : 'Confira os dados preenchidos antes do envio direto à equipe comercial e técnica da AltGruas.'}
+                      ? 'Informe seus dados de contato e faça uma observação sobre o que você precisa.'
+                      : 'Confira os dados preenchidos antes do envio direto à equipe da AltGruas.'}
               </CardDescription>
 
               {/* Indicador de passos (Stepper) */}
@@ -545,7 +493,7 @@ export function SolicitarAcessoPublico() {
                         </span>
                         {etapa > 2 && <Check className="w-3.5 h-3.5 text-emerald-400" />}
                       </div>
-                      <p className="text-xs font-bold truncate">Dados & Obra</p>
+                      <p className="text-xs font-bold truncate">Dados & Obs</p>
                     </div>
 
                     {/* Passo 3 */}
@@ -560,7 +508,7 @@ export function SolicitarAcessoPublico() {
                       }`}
                       role="button"
                       tabIndex={0}
-                      title="Passo 3: Resumo e Envio"
+                      title="Passo 3: Confirmação e Envio"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider">
@@ -614,7 +562,6 @@ export function SolicitarAcessoPublico() {
                         Equipamento Escolhido:
                       </span>
                       <strong className="text-slate-900 text-sm">{nomeTipoEquipamento}</strong>
-                      <span className="text-slate-500 block text-[11px]">{finalidadeLabel}</span>
                     </div>
 
                     <div>
@@ -622,15 +569,11 @@ export function SolicitarAcessoPublico() {
                         Empresa / Construtora:
                       </span>
                       <strong className="text-slate-900">{empresa}</strong>
-                      {cidadeObra && (
-                        <span className="text-slate-500 block text-[11px]">{cidadeObra}</span>
-                      )}
                     </div>
 
                     <div>
-                      <span className="text-slate-400 block text-[11px]">Solicitante:</span>
+                      <span className="text-slate-400 block text-[11px]">Nome do Solicitante:</span>
                       <strong className="text-slate-900">{nome}</strong>
-                      {cargo && <span className="text-slate-500 block text-[11px]">{cargo}</span>}
                     </div>
 
                     <div>
@@ -644,13 +587,13 @@ export function SolicitarAcessoPublico() {
                     </div>
                   </div>
 
-                  {necessidade && (
+                  {observacao.trim() && (
                     <div className="pt-2 border-t border-slate-200">
                       <span className="text-slate-400 block text-[11px] mb-1">
-                        Necessidade informada:
+                        Observação informada:
                       </span>
                       <p className="bg-white p-3 rounded-xl border border-slate-200 text-slate-800 whitespace-pre-wrap italic">
-                        "{necessidade}"
+                        "{observacao.trim()}"
                       </p>
                     </div>
                   )}
@@ -893,7 +836,7 @@ export function SolicitarAcessoPublico() {
                     onClick={avancarParaEtapa2}
                     className="w-full bg-[#EA6A1E] hover:bg-[#d45d17] text-white font-bold text-sm h-12 rounded-xl shadow-lg shadow-[#EA6A1E]/30 flex items-center justify-center gap-2 transition-all min-h-[48px]"
                   >
-                    <span>Avançar para Dados do Contato & Obra</span>
+                    <span>Avançar para Dados & Observação</span>
                     <ArrowRight className="w-4 h-4" />
                   </Button>
                 </div>
@@ -909,7 +852,7 @@ export function SolicitarAcessoPublico() {
               </div>
             )}
 
-            {/* ETAPA 2 — DADOS DO LEAD E DA NECESSIDADE */}
+            {/* ETAPA 2 — DADOS DO LEAD E DA OBSERVAÇÃO */}
             {!sucesso && etapa === 2 && (
               <form
                 onSubmit={(e) => {
@@ -957,11 +900,11 @@ export function SolicitarAcessoPublico() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-1.5 font-bold text-slate-900 text-xs pb-1 border-b border-slate-200">
                     <User className="w-4 h-4 text-[#EA6A1E]" />
-                    <span>Dados do Responsável pelo Contato</span>
+                    <span>Seus Dados de Contato</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="sm:col-span-2 space-y-1">
+                    <div className="space-y-1">
                       <Label htmlFor="nome" className="text-xs font-bold text-slate-700">
                         Nome Completo *
                       </Label>
@@ -977,18 +920,17 @@ export function SolicitarAcessoPublico() {
                     </div>
 
                     <div className="space-y-1">
-                      <Label htmlFor="email" className="text-xs font-bold text-slate-700">
-                        E-mail Profissional *
+                      <Label htmlFor="empresa" className="text-xs font-bold text-slate-700">
+                        Empresa / Construtora *
                       </Label>
                       <Input
-                        id="email"
+                        id="empresa"
                         required
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="carlos@construtora.com.br"
+                        value={empresa}
+                        onChange={(e) => setEmpresa(e.target.value)}
+                        placeholder="Ex: Construtora Horizonte Ltda"
                         className="h-10 text-xs rounded-xl"
-                        maxLength={120}
+                        maxLength={100}
                       />
                     </div>
 
@@ -1009,136 +951,46 @@ export function SolicitarAcessoPublico() {
                     </div>
 
                     <div className="space-y-1">
-                      <Label htmlFor="empresa" className="text-xs font-bold text-slate-700">
-                        Empresa / Construtora *
+                      <Label htmlFor="email" className="text-xs font-bold text-slate-700">
+                        E-mail *
                       </Label>
                       <Input
-                        id="empresa"
+                        id="email"
                         required
-                        value={empresa}
-                        onChange={(e) => setEmpresa(e.target.value)}
-                        placeholder="Ex: Construtora Horizonte Ltda"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="carlos@empresa.com.br"
                         className="h-10 text-xs rounded-xl"
-                        maxLength={100}
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <Label htmlFor="cargo" className="text-xs font-bold text-slate-700">
-                        Cargo / Função (opcional)
-                      </Label>
-                      <Input
-                        id="cargo"
-                        value={cargo}
-                        onChange={(e) => setCargo(e.target.value)}
-                        placeholder="Ex: Engenheiro de Obra, Gestor, Suprimentos"
-                        className="h-10 text-xs rounded-xl"
-                        maxLength={80}
+                        maxLength={120}
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* Subseção: Informações do Serviço / Obra */}
-                <div className="space-y-3 pt-2">
+                {/* Subseção: Observação / Nota Livre */}
+                <div className="space-y-2 pt-1">
                   <div className="flex items-center gap-1.5 font-bold text-slate-900 text-xs pb-1 border-b border-slate-200">
-                    <Building className="w-4 h-4 text-[#EA6A1E]" />
-                    <span>Detalhes da Demanda Técnica</span>
+                    <MessageSquare className="w-4 h-4 text-[#EA6A1E]" />
+                    <span>Observação / O que você precisa</span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="space-y-1">
-                      <Label htmlFor="finalidade" className="text-xs font-bold text-slate-700">
-                        Finalidade Principal *
-                      </Label>
-                      <select
-                        id="finalidade"
-                        value={finalidade}
-                        onChange={(e) => setFinalidade(e.target.value)}
-                        className="w-full h-10 px-3 text-xs rounded-xl border border-input bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA6A1E]"
-                      >
-                        <option value="locacao">Locação para Obra</option>
-                        <option value="manutencao">
-                          Manutenção Técnica (Preventiva / Corretiva)
-                        </option>
-                        <option value="montagem_desmontagem">
-                          Montagem / Ascensão / Desmontagem
-                        </option>
-                        <option value="compra">Aquisição de Equipamento</option>
-                        <option value="outro">Outro Serviço Especializado</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-1">
-                      <Label htmlFor="cidadeObra" className="text-xs font-bold text-slate-700">
-                        Cidade / Canteiro da Obra (opcional)
-                      </Label>
-                      <Input
-                        id="cidadeObra"
-                        value={cidadeObra}
-                        onChange={(e) => setCidadeObra(e.target.value)}
-                        placeholder="Ex: Balneário Camboriú / SC"
-                        className="h-10 text-xs rounded-xl"
-                        maxLength={80}
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <Label htmlFor="modeloRef" className="text-xs font-bold text-slate-700">
-                        Modelo, Marca ou Nº de Série (opcional)
-                      </Label>
-                      <Input
-                        id="modeloRef"
-                        value={modeloReferencia}
-                        onChange={(e) => setModeloReferencia(e.target.value)}
-                        placeholder={
-                          tipoEquipamento === 'grua'
-                            ? 'Ex: Soima SGT 3610 ou Liebhner 35K'
-                            : 'Ex: Alimak Scando ou Cremalheira 1500kg'
-                        }
-                        className="h-10 text-xs rounded-xl"
-                        maxLength={80}
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <Label htmlFor="alturaLanca" className="text-xs font-bold text-slate-700">
-                        {tipoEquipamento === 'grua'
-                          ? 'Comprimento de Lança / Altura (opcional)'
-                          : 'Altura da Torre / Nº de Paradas (opcional)'}
-                      </Label>
-                      <Input
-                        id="alturaLanca"
-                        value={alturaOuLanca}
-                        onChange={(e) => setAlturaOuLanca(e.target.value)}
-                        placeholder={
-                          tipoEquipamento === 'grua'
-                            ? 'Ex: Lança de 30m / Altura sob gancho 45m'
-                            : 'Ex: Torre de 60m / 20 paradas'
-                        }
-                        className="h-10 text-xs rounded-xl"
-                        maxLength={80}
-                      />
-                    </div>
-
-                    <div className="sm:col-span-2 space-y-1">
-                      <Label htmlFor="necessidade" className="text-xs font-bold text-slate-700">
-                        Descrição da Necessidade / Escopo da Obra *
-                      </Label>
-                      <Textarea
-                        id="necessidade"
-                        required
-                        rows={3}
-                        value={necessidade}
-                        onChange={(e) => setNecessidade(e.target.value)}
-                        placeholder="Descreva detalhes como prazo previsto de mobilização, tempo de locação estimado, se precisa de operador ou se é atendimento técnico urgente."
-                        className="text-xs rounded-xl resize-none"
-                        maxLength={1000}
-                      />
-                      <div className="flex justify-between text-[10px] text-slate-400 pt-0.5">
-                        <span>Quanto mais detalhes, mais precisa será a proposta</span>
-                        <span>{necessidade.length}/1000</span>
-                      </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="observacao" className="text-xs font-bold text-slate-700">
+                      Escreva livremente o que você precisa
+                    </Label>
+                    <Textarea
+                      id="observacao"
+                      rows={4}
+                      value={observacao}
+                      onChange={(e) => setObservacao(e.target.value)}
+                      placeholder="Ex: Preciso de orçamento de grua para obra de 20 pavimentos em Balneário Camboriú, início previsto para o próximo mês."
+                      className="text-xs rounded-xl resize-none"
+                      maxLength={1000}
+                    />
+                    <div className="flex justify-between text-[10px] text-slate-400 pt-0.5">
+                      <span>Campo livre para detalhar prazos, local, altura ou dúvidas</span>
+                      <span>{observacao.length}/1000</span>
                     </div>
                   </div>
                 </div>
@@ -1192,9 +1044,6 @@ export function SolicitarAcessoPublico() {
                       <p className="font-black text-base text-[#002B49] mt-0.5">
                         {nomeTipoEquipamento}
                       </p>
-                      <Badge className="bg-[#EA6A1E] text-white font-bold text-[10px] mt-1">
-                        {finalidadeLabel}
-                      </Badge>
                     </div>
                     <Button
                       type="button"
@@ -1212,7 +1061,6 @@ export function SolicitarAcessoPublico() {
                     <div>
                       <span className="text-slate-400 block text-[11px]">Solicitante:</span>
                       <strong className="text-slate-900">{nome}</strong>
-                      {cargo && <span className="text-slate-500 block text-[11px]">{cargo}</span>}
                     </div>
 
                     <div>
@@ -1220,9 +1068,6 @@ export function SolicitarAcessoPublico() {
                         Empresa / Construtora:
                       </span>
                       <strong className="text-slate-900">{empresa}</strong>
-                      {cidadeObra && (
-                        <span className="text-slate-500 block text-[11px]">Obra: {cidadeObra}</span>
-                      )}
                     </div>
 
                     <div>
@@ -1236,33 +1081,13 @@ export function SolicitarAcessoPublico() {
                     </div>
                   </div>
 
-                  {/* Detalhes do Equipamento */}
-                  {(modeloReferencia || alturaOuLanca) && (
-                    <div className="pt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
-                      {modeloReferencia && (
-                        <div>
-                          <span className="text-slate-400 block text-[11px]">Modelo / Série:</span>
-                          <span className="font-semibold text-slate-900">{modeloReferencia}</span>
-                        </div>
-                      )}
-                      {alturaOuLanca && (
-                        <div>
-                          <span className="text-slate-400 block text-[11px]">
-                            {tipoEquipamento === 'grua' ? 'Lança / Altura:' : 'Torre / Paradas:'}
-                          </span>
-                          <span className="font-semibold text-slate-900">{alturaOuLanca}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Necessidade */}
+                  {/* Observação */}
                   <div className="pt-2 border-t border-slate-200">
                     <span className="text-slate-400 block text-[11px] mb-1">
-                      Necessidade Informada:
+                      Observação Informada:
                     </span>
                     <p className="bg-white p-3 rounded-xl border border-slate-200 text-slate-800 whitespace-pre-wrap">
-                      {necessidade}
+                      {observacao.trim() || 'Nenhuma observação informada.'}
                     </p>
                   </div>
                 </div>

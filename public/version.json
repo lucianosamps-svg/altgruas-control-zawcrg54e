@@ -1,4 +1,4 @@
 {
-  "version": "0.0.153",
-  "changelog": "v0.0.153 — Unificação da ferramenta de orçamento: eliminação do iframe externo, adoção exclusiva do wizard nativo em etapas (/solicitar-acesso), número de protocolo formal, botão de saída clara (ir para o painel / voltar ao início) e limpeza total de redundâncias."
+  "version": "0.0.154",
+  "changelog": "v0.0.154 — Simplificação do wizard nativo de orçamento (/solicitar-acesso): fluxo enxuto em 3 passos (1. tipo grua ou elevador, 2. dados de contato e observação livre simples, 3. confirmação, protocolo e saída clara), preservando gravação como orçamento na fila e contatos do plantão."
 }
