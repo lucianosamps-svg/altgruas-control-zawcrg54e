@@ -20,6 +20,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { DashboardAdmin } from '@/components/DashboardAdmin'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { CompartilharAppCard } from '@/components/CompartilharAppCard'
+import { CalendarioAgendaTecnico } from '@/components/CalendarioAgendaTecnico'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import {
   BarChart,
@@ -292,6 +293,9 @@ export default function Index() {
 
       {/* CARD DE COMPARTILHAMENTO DO APP (VISÍVEL PARA GESTOR/ADMIN) */}
       {(isAdmin || isGestor) && <CompartilharAppCard />}
+
+      {/* COMPONENTE DE CALENDÁRIO / AGENDA DE ATENDIMENTOS (ESPECIAL PARA TÉCNICOS DA ALTGRUAS E VISÃO OPERACIONAL) */}
+      <CalendarioAgendaTecnico />
 
       {/* SEÇÃO RÁPIDA DE CAMPO (ITEM 8: EQUIPAMENTOS, ALERTAS CRÍTICOS E OCORRÊNCIAS NA PRIMEIRA TELA) */}
       <div className="bg-gradient-to-br from-[#002B49]/5 via-white to-slate-50 border border-[#002B49]/20 rounded-3xl p-5 md:p-6 shadow-sm space-y-4">

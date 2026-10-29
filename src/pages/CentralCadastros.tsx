@@ -7,12 +7,7 @@ import {
   Wrench,
   Building,
   Plus,
-  ArrowRight,
   ShieldCheck,
-  CheckCircle2,
-  Users,
-  Layers,
-  Sparkles,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -25,11 +20,10 @@ import { ModalNovoEquipamentoRapido } from '@/components/ModalNovoEquipamentoRap
 import { ModalNovaObraRapida } from '@/components/ModalNovaObraRapida'
 import { TipoCliente } from '@/types/prontuario'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
-import { Link } from 'react-router-dom'
 
 export default function CentralCadastros() {
-  const { isAdmin, isGestor } = useAuth()
-  const { equipamentos, obras, construtoras } = useApp()
+  const { isAdmin } = useAuth()
+  const { construtoras } = useApp()
 
   // Estados dos modais
   const [modalUsuarioAberto, setModalUsuarioAberto] = useState(false)

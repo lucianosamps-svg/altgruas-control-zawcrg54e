@@ -18,6 +18,8 @@ import {
   Phone,
   MapPin,
   Calendar,
+  Compass,
+  ExternalLink,
   HardHat,
   Info,
 } from 'lucide-react'
@@ -587,30 +589,60 @@ export default function PortalDashboard() {
                       <h4 className="text-base md:text-lg font-bold text-slate-900 group-hover:text-[#0F4C5C] transition-colors line-clamp-1">
                         {obra.nome}
                       </h4>
-                      <p className="text-xs text-slate-500 mt-1 flex items-start gap-1.5 line-clamp-2">
-                        <MapPin className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 mt-0.5" />
-                        <span>{obra.endereco || '—'}</span>
-                      </p>
+                      <div className="text-xs text-slate-500 mt-1 space-y-1.5">
+                        <p className="flex items-start gap-1.5 line-clamp-2">
+                          <MapPin className="w-3.5 h-3.5 text-[#FF8C42] shrink-0 mt-0.5" />
+                          <span>{obra.endereco || 'Endereço não informado'}</span>
+                        </p>
+                        {obra.endereco && (
+                          <div className="pt-0.5">
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                obra.endereco,
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#004A99] hover:text-[#002B49] text-[11px] font-bold transition-colors border border-blue-200"
+                              title="Abrir localização no Google Maps"
+                            >
+                              <Compass className="w-3.5 h-3.5 text-[#004A99]" />
+                              <span>Ver no mapa (Google Maps)</span>
+                              <ExternalLink className="w-3 h-3 opacity-70" />
+                            </a>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     <div className="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
                       <p className="flex items-center gap-1.5 truncate">
-                        <HardHat className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
+                        <Building2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
                         <span className="truncate">
-                          RT: <strong>{obra.responsavelTecnico || '—'}</strong>
+                          Construtora:{' '}
+                          <strong className="text-slate-800">
+                            {obra.cliente || construtoraNome}
+                          </strong>
                         </span>
                       </p>
                       <p className="flex items-center gap-1.5 truncate">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <HardHat className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
                         <span className="truncate">
-                          Contato: <strong>{obra.contato || '—'}</strong>
+                          Responsável Técnico: <strong>{obra.responsavelTecnico || '—'}</strong>
+                        </span>
+                      </p>
+                      <p className="flex items-center gap-1.5 truncate">
+                        <Phone className="w-3.5 h-3.5 text-[#FF8C42] shrink-0" />
+                        <span className="truncate">
+                          Contato (Tel/WhatsApp):{' '}
+                          <strong className="text-slate-900">{obra.contato || '—'}</strong>
                         </span>
                       </p>
                       {obra.dataInicio && (
                         <p className="flex items-center gap-1.5 text-slate-500 text-[11px]">
                           <Calendar className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
                           <span>
-                            Início:{' '}
+                            Início da Obra:{' '}
                             <strong>{new Date(obra.dataInicio).toLocaleDateString('pt-BR')}</strong>
                           </span>
                         </p>

@@ -62,7 +62,17 @@ interface CapaBoasVindasProps {
 
 export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
   const navigate = useNavigate()
-  const { profile, user, perfilEfetivoId, isConstrutora, isAdmin, isGestor } = useAuth()
+  const {
+    profile,
+    user,
+    perfilEfetivoId,
+    isConstrutora,
+    isAdmin,
+    isGestor,
+    isLadoCliente,
+    canSolicitarCotacao,
+    canManageUsers,
+  } = useAuth()
   const { abrirTutorial } = useOnboarding()
 
   // Conectividade
@@ -233,12 +243,40 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
             <p className="text-sm sm:text-base text-white/80 max-w-3xl leading-relaxed pt-2">
               Bem-vindo ao <strong>AltGruas Control</strong>, plataforma digital para gestão
               técnica, manutenção preventiva e{' '}
-              <em>
-                apoio à rastreabilidade e organização de controles operacionais conforme NR-18 e
-                NR-35
-              </em>{' '}
+              <em>apoio à rastreabilidade e organização de controles conforme NR-18 e NR-35</em>{' '}
               para gruas e elevadores de cremalheira.
             </p>
+
+            {/* Destaque Comercial consultivo (visível estritamente para gestor/admin ou gestor cliente com canSolicitarCotacao) */}
+            {canSolicitarCotacao && (
+              <div className="mt-3 p-3.5 rounded-2xl bg-white/10 border border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-[#F48024] text-white flex items-center justify-center font-bold shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <span className="text-white/90">
+                    {isAdmin
+                      ? 'Administração AltGruas: apresentação comercial e governança de contratos.'
+                      : 'Precisa de novo equipamento, montagem ou ascensão? Solicite cotação diretamente com o Plantão AltGruas.'}
+                  </span>
+                </div>
+                {isAdmin ? (
+                  <Link
+                    to="/apresentacao-comercial"
+                    className="shrink-0 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] transition-colors"
+                  >
+                    Ver Apresentação Comercial &rarr;
+                  </Link>
+                ) : (
+                  <Link
+                    to="/portal/solicitacoes?tipo=orcamento"
+                    className="shrink-0 px-3 py-1.5 rounded-xl bg-[#F48024] hover:bg-[#E06F16] text-white font-bold text-[11px] transition-colors"
+                  >
+                    Solicitar Cotação &rarr;
+                  </Link>
+                )}
+              </div>
+            )}
 
             {/* Botão de prosseguir com destaque */}
             <div className="pt-4 flex flex-col sm:flex-row sm:items-center gap-4 justify-between border-t border-white/10">
@@ -272,31 +310,58 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
 
         {/* Grade de Ações Rápidas: Convite, Tutorial, FAQ, Compartilhar */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card Convite */}
-          <div
-            onClick={() => setModalConviteAberto(true)}
-            className="p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-[#F48024] hover:bg-white/10 transition-all cursor-pointer group flex flex-col justify-between space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-xl bg-[#F48024]/20 text-[#F48024] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <UserPlus className="w-5 h-5" />
+          {/* Card Convite: apenas admin e representantes legais autorizados a gerenciar acessos */}
+          {canManageUsers ? (
+            <div
+              onClick={() => setModalConviteAberto(true)}
+              className="p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-[#F48024] hover:bg-white/10 transition-all cursor-pointer group flex flex-col justify-between space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <div className="w-10 h-10 rounded-xl bg-[#F48024]/20 text-[#F48024] flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <UserPlus className="w-5 h-5" />
+                </div>
+                <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
+                  Acesso
+                </span>
               </div>
-              <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
-                Acesso
+              <div>
+                <h3 className="font-bold text-sm text-white group-hover:text-[#F48024] transition-colors">
+                  Convidar / Gerar Convite
+                </h3>
+                <p className="text-xs text-white/70 mt-1">
+                  Gere mensagem personalizada com instruções de primeiro acesso e link oficial.
+                </p>
+              </div>
+              <span className="text-xs font-bold text-[#F48024] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                Abrir convite &rarr;
               </span>
             </div>
-            <div>
-              <h3 className="font-bold text-sm text-white group-hover:text-[#F48024] transition-colors">
-                Convidar / Gerar Convite
-              </h3>
-              <p className="text-xs text-white/70 mt-1">
-                Gere mensagem personalizada com instruções de primeiro acesso e link oficial.
-              </p>
-            </div>
-            <span className="text-xs font-bold text-[#F48024] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-              Abrir convite &rarr;
-            </span>
-          </div>
+          ) : (
+            <Link
+              to={isLadoCliente ? '/portal/solicitacoes' : '/solicitacoes'}
+              className="p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-[#F48024] hover:bg-white/10 transition-all cursor-pointer group flex flex-col justify-between space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <div className="w-10 h-10 rounded-xl bg-[#F48024]/20 text-[#F48024] flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <HardHat className="w-5 h-5" />
+                </div>
+                <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
+                  Atendimento
+                </span>
+              </div>
+              <div>
+                <h3 className="font-bold text-sm text-white group-hover:text-[#F48024] transition-colors">
+                  Solicitações & Chamados
+                </h3>
+                <p className="text-xs text-white/70 mt-1">
+                  Acompanhe ordens de serviço, manutenções preventivas e corretivas em tempo real.
+                </p>
+              </div>
+              <span className="text-xs font-bold text-[#F48024] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                Ver chamados &rarr;
+              </span>
+            </Link>
+          )}
 
           {/* Card Tutorial */}
           <div

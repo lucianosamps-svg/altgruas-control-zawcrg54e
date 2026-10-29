@@ -86,7 +86,8 @@ function InternoRoute({ children, modulo }: { children: React.ReactElement; modu
 
 // Guard para a rota raiz "/"
 // Se conta sem perfil: bloqueado
-// Exibe a Capa de Boas-Vindas antes do Dashboard (a menos que o usuário tenha marcado "não mostrar novamente" e não tenha ?verCapa=true)
+// Exibe a Capa de Boas-Vindas antes do Dashboard para TODOS os perfis (admin, técnicos, cliente)
+// a menos que o usuário tenha marcado "não mostrar novamente" e não tenha ?verCapa=true
 function IndexRoute() {
   const { isLadoCliente, hasProfile, user } = useAuth()
   const location = useLocation()
@@ -116,6 +117,30 @@ function IndexRoute() {
     return <Navigate to="/portal" replace />
   }
   return <Index />
+}
+
+// Rota do Portal da Construtora (lado cliente)
+// Exibe também a Capa de Boas-Vindas antes do Portal caso o usuário acesse direto /portal
+function PortalHomeRoute() {
+  const { user } = useAuth()
+  const location = useLocation()
+  const [mostrarCapa, setMostrarCapa] = useState(() => !devePularCapa(user?.id))
+
+  useEffect(() => {
+    setMostrarCapa(!devePularCapa(user?.id))
+  }, [user?.id, location.search])
+
+  if (mostrarCapa) {
+    return (
+      <CapaBoasVindas
+        onContinuar={() => {
+          setMostrarCapa(false)
+        }}
+      />
+    )
+  }
+
+  return <PortalDashboard />
 }
 
 // Guard para rota de usuários (apenas admin e gestor)
@@ -655,7 +680,7 @@ const App = () => (
               path="/portal"
               element={
                 <ConstrutoraPortalRoute modulo="Dashboard">
-                  <PortalDashboard />
+                  <PortalHomeRoute />
                 </ConstrutoraPortalRoute>
               }
             />

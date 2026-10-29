@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/use-auth'
 import { TecnicoPerfil, TecnicoCertificado } from '@/types/documentosContratos'
+import { CalendarioAgendaTecnico } from '@/components/CalendarioAgendaTecnico'
 import {
   carregarTecnicosPerfis,
   registrarAuditoriaAcesso,
@@ -178,6 +179,8 @@ export default function MeuPerfilTecnico() {
           </p>
         </Card>
       </div>
+      {/* AGENDA PESSOAL DO TÉCNICO (DIA / SEMANA / MÊS) */}
+      <CalendarioAgendaTecnico />
       {/* CERTIFICADOS E TREINAMENTOS NR */}
       <Card className="border border-slate-200/80 rounded-2xl bg-white shadow-sm overflow-hidden">
         <CardHeader className="p-5 pb-3 border-b border-slate-100 flex flex-row items-center justify-between">

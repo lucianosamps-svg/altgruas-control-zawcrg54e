@@ -266,7 +266,7 @@ export default function Layout({ children }: LayoutProps) {
     {
       label: 'Ver Capa',
       nomeMatriz: 'VerCapa',
-      path: '/?verCapa=true',
+      path: isLadoCliente ? '/portal?verCapa=true' : '/?verCapa=true',
       icon: Compass,
     },
   ]
@@ -289,7 +289,7 @@ export default function Layout({ children }: LayoutProps) {
     return (
       item.path === '#tutorial' ||
       item.path === '/ajuda-faq' ||
-      item.path === '/?verCapa=true' ||
+      item.nomeMatriz === 'VerCapa' ||
       canAcessarModulo(item.nomeMatriz)
     )
   })
