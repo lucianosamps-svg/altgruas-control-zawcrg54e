@@ -1,4 +1,4 @@
 {
-  "version": "0.0.148",
-  "changelog": "v0.0.148 — Direcionamento dos botões 'Solicitar Orçamento' (Capa de Boas-Vindas e Login) para a ferramenta externa de orçamento e propostas em https://projeto-adapta-e5b59.goskip.app em nova aba segura. Rota pública /solicitar-acesso e wizard do portal /portal/orcamento preservados."
+  "version": "0.0.149",
+  "changelog": "v0.0.149 — Integração da ferramenta de orçamento (VendoGruas & AltGruas) em tela cheia na rota pública /orcamento com iframe responsivo (100dvh), barra superior com voltar e abrir em nova aba, aviso de fallback para carregamento e direcionamento dos botões de orçamento da tela de login e capa de boas-vindas para a nova rota interna."
 }

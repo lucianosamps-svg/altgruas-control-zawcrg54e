@@ -15,6 +15,7 @@ import Termos from '@/pages/Termos'
 import Privacidade from '@/pages/Privacidade'
 import Lgpd from '@/pages/Lgpd'
 import DireitosAutorais from '@/pages/DireitosAutorais'
+import OrcamentoExterno from '@/pages/OrcamentoExterno'
 import CentralCadastros from '@/pages/CentralCadastros'
 import { CapaBoasVindas, devePularCapa } from '@/components/CapaBoasVindas'
 import SolicitarAcessoPublico from '@/pages/SolicitarAcessoPublico'
@@ -444,6 +445,9 @@ const App = () => (
           <Route path="/privacidade" element={<Privacidade />} />
           <Route path="/lgpd" element={<Lgpd />} />
           <Route path="/direitos-autorais" element={<DireitosAutorais />} />
+
+          {/* Rota pública da ferramenta externa de orçamento em tela cheia (sem menu lateral) */}
+          <Route path="/orcamento" element={<OrcamentoExterno />} />
 
           {/* Rota pública de solicitação de acesso / orçamento (sem login, anon INSERT-only) */}
           <Route path="/solicitar-acesso" element={<SolicitarAcessoPublico />} />

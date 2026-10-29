@@ -20,8 +20,9 @@ import {
   MessageCircle,
   ExternalLink,
 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { CONTATO_FIXO_ALTGRUAS } from '@/data/contatoAltGruasData'
-import { abrirFerramentaOrcamento } from '@/config/links'
+import { abrirFerramentaOrcamento, ROTA_ORCAMENTO_INTERNA } from '@/config/links'
 
 export interface ModalTutorialOrcamentoProps {
   open: boolean
@@ -36,6 +37,7 @@ export function ModalTutorialOrcamento({
   onOpenChange,
   onIrParaSolicitacao,
 }: ModalTutorialOrcamentoProps) {
+  const navigate = useNavigate()
   const [passoAtivo, setPassoAtivo] = React.useState<number>(1)
 
   const handleFechar = () => {
@@ -52,7 +54,11 @@ export function ModalTutorialOrcamento({
     if (onIrParaSolicitacao) {
       onIrParaSolicitacao()
     } else {
-      abrirFerramentaOrcamento()
+      try {
+        navigate(ROTA_ORCAMENTO_INTERNA)
+      } catch {
+        abrirFerramentaOrcamento()
+      }
     }
   }
 

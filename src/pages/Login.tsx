@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { ModalSolicitarAcesso } from '@/components/ModalSolicitarAcesso'
-import { abrirFerramentaOrcamento } from '@/config/links'
+import { ROTA_ORCAMENTO_INTERNA } from '@/config/links'
 
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { APP_VERSION } from '@/config/version'
@@ -74,14 +74,13 @@ export default function Login() {
   const [nomeAdmin, setNomeAdmin] = useState('')
 
   // Ação para Solicitar Orçamento:
-  // Abre diretamente a ferramenta externa de orçamento e propostas ("Orçamento e Propostas — VendoGruas & AltGruas")
-  // hospedada em https://projeto-adapta-e5b59.goskip.app em nova aba segura.
+  // Navega para a rota interna /orcamento (renderizando a ferramenta dentro do app em tela cheia)
   const handleIrParaOrcamento = (e?: React.MouseEvent) => {
     if (e) {
       e.preventDefault()
       e.stopPropagation()
     }
-    abrirFerramentaOrcamento()
+    navigate(ROTA_ORCAMENTO_INTERNA)
   }
 
   // Handler para redefinição de senha

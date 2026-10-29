@@ -11,6 +11,11 @@
 export const FERRAMENTA_ORCAMENTO_URL = 'https://projeto-adapta-e5b59.goskip.app'
 
 /**
+ * Rota interna do app para renderização da ferramenta em tela cheia com iframe
+ */
+export const ROTA_ORCAMENTO_INTERNA = '/orcamento'
+
+/**
  * Abre a ferramenta externa de orçamento em uma nova aba segura (target="_blank" com noopener,noreferrer),
  * preservando a sessão atual do app e do PWA.
  */
