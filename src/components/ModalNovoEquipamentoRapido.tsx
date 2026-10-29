@@ -47,7 +47,7 @@ export function ModalNovoEquipamentoRapido({
   const [obraId, setObraId] = useState<string>('')
   const [horimetro, setHorimetro] = useState<number>(0)
   const [proprietarioTipo, setNovoProprietarioTipo] =
-    useState<TipoProprietarioEquipamento>('altgruas')
+    useState<TipoProprietarioEquipamento>('construtora')
   const [salvando, setSalvando] = useState(false)
 
   const handleSalvar = async (e: React.FormEvent) => {
@@ -72,7 +72,12 @@ export function ModalNovoEquipamentoRapido({
         responsavelTecnico: profile?.nome || 'AltGruas Gestão',
         horasUso: Number(horimetro) || 0,
         proprietarioTipo,
-        proprietarioNome: proprietarioTipo === 'altgruas' ? 'AltGruas' : 'Cliente/Locadora',
+        proprietarioNome:
+          proprietarioTipo === 'construtora'
+            ? 'Construtora'
+            : proprietarioTipo === 'locadora'
+              ? 'Locadora'
+              : 'Prestadora',
       })
 
       toast.success(
@@ -279,9 +284,9 @@ export function ModalNovoEquipamentoRapido({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-white">
-                  <SelectItem value="altgruas">Frota Própria AltGruas</SelectItem>
-                  <SelectItem value="cliente">Cliente / Construtora</SelectItem>
-                  <SelectItem value="locadora">Locadora Parceira</SelectItem>
+                  <SelectItem value="construtora">Construtora</SelectItem>
+                  <SelectItem value="locadora">Locadora</SelectItem>
+                  <SelectItem value="prestadora">Prestadora</SelectItem>
                 </SelectContent>
               </Select>
             </div>

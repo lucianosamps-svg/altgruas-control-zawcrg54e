@@ -141,13 +141,13 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
     onContinuar()
   }
 
-  // Ação direta ao Orçamento: se cliente logado vai direto ao orçamento do portal, visitante/outro perfil vai ao wizard /solicitar-acesso
+  // Ação direta ao Orçamento: se cliente logado vai direto ao orçamento do portal (/portal/orcamento), visitante/outro perfil vai ao wizard /solicitar-acesso
   const handleIrParaOrcamento = () => {
     if (user?.id) {
       marcarPularCapa(user.id, naoMostrarNovamente)
     }
     if (isLadoCliente) {
-      navigate('/portal/solicitacoes?tipo=orcamento')
+      navigate('/portal/orcamento')
       return
     }
     navigate('/solicitar-acesso')
@@ -322,22 +322,22 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
               </div>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-                {/* Tecla de acesso ao orçamento posicionada diretamente ao lado do botão Entrar/Continuar */}
+                {/* Botão Solicitar Orçamento com destaque laranja fixo e visível sempre ao lado de Entrar no Sistema */}
                 <Button
                   type="button"
                   onClick={handleIrParaOrcamento}
                   size="lg"
-                  variant="outline"
-                  className="border-2 border-[#F48024] bg-white/10 hover:bg-[#F48024]/20 text-white font-black text-sm h-11 px-5 rounded-2xl shadow-md gap-2 transition-transform active:scale-95"
+                  className="bg-[#F48024] hover:bg-[#E06F16] text-white font-black text-sm h-11 px-6 rounded-2xl shadow-xl gap-2 transition-transform active:scale-95 border-2 border-[#F48024] shrink-0"
                 >
-                  <Calculator className="w-4 h-4 text-[#F48024]" />
+                  <Calculator className="w-4 h-4 text-white" />
                   <span>Solicitar Orçamento</span>
                 </Button>
 
                 <Button
                   onClick={handleAvancar}
                   size="lg"
-                  className="bg-[#F48024] hover:bg-[#E06F16] text-white font-extrabold text-sm h-11 px-7 rounded-2xl shadow-xl gap-2 transition-transform active:scale-95 shrink-0"
+                  variant="outline"
+                  className="bg-white/15 hover:bg-white/25 text-white border-2 border-white/30 font-extrabold text-sm h-11 px-7 rounded-2xl shadow-xl gap-2 transition-transform active:scale-95 shrink-0"
                 >
                   <span>Entrar no Sistema</span>
                   <ArrowRight className="w-4 h-4" />
@@ -607,9 +607,19 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
 
           <div className="flex items-center gap-2">
             <Button
+              type="button"
+              onClick={handleIrParaOrcamento}
+              size="sm"
+              className="bg-[#F48024] hover:bg-[#E06F16] text-white font-bold text-xs h-8 px-3 rounded-xl shadow-md gap-1"
+            >
+              <Calculator className="w-3.5 h-3.5" />
+              <span>Solicitar Orçamento</span>
+            </Button>
+            <Button
               onClick={handleAvancar}
               size="sm"
-              className="bg-[#F48024] hover:bg-[#E06F16] text-white font-bold text-xs h-8 px-4 rounded-xl shadow-md gap-1"
+              variant="outline"
+              className="bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold text-xs h-8 px-4 rounded-xl shadow-md gap-1"
             >
               <span>Entrar no Sistema</span>
               <ArrowRight className="w-3.5 h-3.5" />

@@ -72,7 +72,7 @@ export function SolicitarAcessoPublico() {
 
   // Etapa atual: 1 (tipo de equipamento), 2 (dados), 3 (revisão e envio)
   const [etapa, setEtapa] = useState<1 | 2 | 3>(1)
-  const [tipoEquipamento, setTipoEquipamento] = useState<TipoEquipamentoWizard>('grua')
+  const [tipoEquipamento, setTipoEquipamento] = useState<TipoEquipamentoWizard | null>('grua')
 
   // Dados do formulário
   const [nome, setNome] = useState(profile?.nome || '')
@@ -144,11 +144,20 @@ export function SolicitarAcessoPublico() {
   }
 
   const avancarParaEtapa2 = () => {
+    if (!tipoEquipamento) {
+      toast.error('Selecione se sua obra precisa de Grua de Torre ou Elevador de Cremalheira.')
+      return
+    }
     setEtapa(2)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const avancarParaEtapa3 = () => {
+    if (!tipoEquipamento) {
+      toast.error('Escolha o tipo de equipamento antes de prosseguir.')
+      setEtapa(1)
+      return
+    }
     if (validarEtapa2()) {
       setEtapa(3)
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -158,6 +167,29 @@ export function SolicitarAcessoPublico() {
   const voltarEtapa = (destino: 1 | 2) => {
     setEtapa(destino)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const navegarPeloStepper = (destino: 1 | 2 | 3) => {
+    if (destino === 1) {
+      voltarEtapa(1)
+      return
+    }
+    if (destino === 2) {
+      if (!tipoEquipamento) {
+        toast.error('Selecione primeiro o tipo de equipamento no Passo 1.')
+        return
+      }
+      voltarEtapa(2)
+      return
+    }
+    if (destino === 3) {
+      if (!tipoEquipamento) {
+        toast.error('Selecione primeiro o tipo de equipamento no Passo 1.')
+        setEtapa(1)
+        return
+      }
+      avancarParaEtapa3()
+    }
   }
 
   // Rótulos amigáveis
@@ -203,8 +235,19 @@ export function SolicitarAcessoPublico() {
     return linhas.join('\n')
   }
 
-  // Envio final (Etapa 3)
+  // Envio final (Etapa 3 estrita — nunca permitido nas etapas 1 ou 2)
   const handleSubmitFinal = async () => {
+    if (etapa !== 3) {
+      console.warn('Tentativa de envio fora da etapa 3 bloqueada.')
+      return
+    }
+
+    if (!tipoEquipamento) {
+      toast.error('Tipo de equipamento não selecionado.')
+      setEtapa(1)
+      return
+    }
+
     // 1. Honeypot check
     if (honeypot) {
       console.warn('Bot detectado via honeypot. Envio ignorado.')
@@ -212,7 +255,7 @@ export function SolicitarAcessoPublico() {
       return
     }
 
-    // 2. Validação básica
+    // 2. Validação obrigatória dos campos
     if (!validarEtapa2()) {
       setEtapa(2)
       return
@@ -436,34 +479,40 @@ export function SolicitarAcessoPublico() {
                   <div className="grid grid-cols-3 gap-2">
                     {/* Passo 1 */}
                     <div
-                      onClick={() => setEtapa(1)}
+                      onClick={() => navegarPeloStepper(1)}
                       className={`cursor-pointer rounded-xl p-2 transition-all border ${
                         etapa === 1
-                          ? 'bg-white/20 border-[#EA6A1E] text-white'
-                          : etapa > 1
-                            ? 'bg-white/10 border-white/20 text-white/90'
-                            : 'bg-white/5 border-white/10 text-white/50'
+                          ? 'bg-white/20 border-[#EA6A1E] text-white shadow-sm'
+                          : 'bg-white/10 border-white/20 text-white/90 hover:bg-white/15'
                       }`}
+                      role="button"
+                      tabIndex={0}
+                      title="Passo 1: Escolha do Equipamento"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider">
                           Passo 1
                         </span>
-                        {etapa > 1 && <Check className="w-3.5 h-3.5 text-emerald-400" />}
+                        {tipoEquipamento && <Check className="w-3.5 h-3.5 text-emerald-400" />}
                       </div>
                       <p className="text-xs font-bold truncate">Equipamento</p>
                     </div>
 
                     {/* Passo 2 */}
                     <div
-                      onClick={() => etapa === 3 && setEtapa(2)}
+                      onClick={() => navegarPeloStepper(2)}
                       className={`rounded-xl p-2 transition-all border ${
                         etapa === 2
-                          ? 'bg-white/20 border-[#EA6A1E] text-white'
+                          ? 'bg-white/20 border-[#EA6A1E] text-white shadow-sm'
                           : etapa > 2
-                            ? 'bg-white/10 border-white/20 text-white/90 cursor-pointer'
-                            : 'bg-white/5 border-white/10 text-white/50'
+                            ? 'bg-white/10 border-white/20 text-white/90 cursor-pointer hover:bg-white/15'
+                            : tipoEquipamento
+                              ? 'bg-white/5 border-white/10 text-white/80 cursor-pointer hover:bg-white/10'
+                              : 'bg-white/5 border-white/10 text-white/40 cursor-not-allowed'
                       }`}
+                      role="button"
+                      tabIndex={0}
+                      title="Passo 2: Dados e Obra"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider">
@@ -476,11 +525,17 @@ export function SolicitarAcessoPublico() {
 
                     {/* Passo 3 */}
                     <div
+                      onClick={() => etapa === 2 && navegarPeloStepper(3)}
                       className={`rounded-xl p-2 transition-all border ${
                         etapa === 3
-                          ? 'bg-white/20 border-[#EA6A1E] text-white'
-                          : 'bg-white/5 border-white/10 text-white/50'
+                          ? 'bg-white/20 border-[#EA6A1E] text-white shadow-sm'
+                          : etapa === 2
+                            ? 'bg-white/5 border-white/10 text-white/80 cursor-pointer hover:bg-white/10'
+                            : 'bg-white/5 border-white/10 text-white/40 cursor-not-allowed'
                       }`}
+                      role="button"
+                      tabIndex={0}
+                      title="Passo 3: Resumo e Envio"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider">

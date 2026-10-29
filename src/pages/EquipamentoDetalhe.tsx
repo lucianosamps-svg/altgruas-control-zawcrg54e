@@ -37,7 +37,10 @@ import { QrCode } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { BadgeProprietarioEquipamento } from '@/components/BadgeProprietarioEquipamento'
+import {
+  BadgeProprietarioEquipamento,
+  formatarTipoProprietario,
+} from '@/components/BadgeProprietarioEquipamento'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Dialog,
@@ -397,15 +400,20 @@ export default function EquipamentoDetalhe() {
           </div>
 
           <div className="text-right text-xs space-y-1">
-            <p className="text-slate-700 font-semibold bg-slate-50 px-2 py-1 rounded-md border border-slate-200/80 inline-block">
-              Proprietário:{' '}
+            <div className="inline-flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-md border border-slate-200/80">
+              <span className="text-slate-700 font-semibold">Proprietário:</span>
               <strong className="text-[#004A99]">
-                {equipamento.proprietarioNome || 'AltGruas'}
-              </strong>{' '}
-              <span className="text-[10px] text-slate-500 uppercase font-mono">
-                ({equipamento.proprietarioTipo || 'altgruas'})
-              </span>
-            </p>
+                {equipamento.proprietarioNome ||
+                  (equipamento.proprietarioTipo
+                    ? formatarTipoProprietario(equipamento.proprietarioTipo)
+                    : '—')}
+              </strong>
+              {equipamento.proprietarioTipo && equipamento.proprietarioTipo !== 'altgruas' && (
+                <span className="text-[10px] text-slate-500 uppercase font-mono">
+                  ({formatarTipoProprietario(equipamento.proprietarioTipo)})
+                </span>
+              )}
+            </div>
             <p className="text-slate-500">
               Responsável Técnico:{' '}
               <strong className="text-slate-800">{equipamento.responsavelTecnico}</strong>

@@ -1,4 +1,4 @@
 {
-  "version": "0.0.144",
-  "changelog": "v0.0.144 — Affordance visual de rolagem no login e capa, restauração inteligente de 'Solicitar Orçamento' na capa e destaque visual ao proprietário nos cards de equipamentos e fichas técnicas."
+  "version": "0.0.146",
+  "changelog": "v0.0.146 — Botão 'Solicitar Orçamento' fixo e visível na capa ao lado de Entrar no Sistema; wizard de solicitação de acesso em 3 etapas estritas; listagem de obras padronizada com CardListagemPadrao e busca/filtros; remoção de 'Frota AltGruas' dos tipos de proprietário (restam Construtora, Locadora e Prestadora)."
 }

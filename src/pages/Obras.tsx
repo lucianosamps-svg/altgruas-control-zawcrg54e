@@ -13,6 +13,8 @@ import {
   Pencil,
   Trash2,
   ShieldAlert,
+  Search,
+  X,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
@@ -58,9 +60,35 @@ export default function Obras() {
   const [responsavelTecnico, setResponsavelTecnico] = useState(responsavelPadrao)
   const [dataInicio, setDataInicio] = useState<string>('')
 
+  // Busca e Filtros
+  const [busca, setBusca] = useState('')
+  const [filtroConstrutora, setFiltroConstrutora] = useState<string>('todos')
+
   // Diálogo de confirmação de exclusão da obra (exclusivo admin)
   const [obraParaExcluir, setObraParaExcluir] = useState<Obra | null>(null)
   const [excluindo, setExcluindo] = useState(false)
+
+  // Obras filtradas pela busca e pelo filtro de construtora
+  const obrasFiltradas = React.useMemo(() => {
+    const termo = busca.trim().toLowerCase()
+    return obras.filter((obra) => {
+      // Filtro por construtora/cliente
+      if (filtroConstrutora !== 'todos') {
+        const idMatch = obra.construtoraId === filtroConstrutora
+        const nomeMatch =
+          obra.cliente?.trim().toLowerCase() === filtroConstrutora.trim().toLowerCase()
+        if (!idMatch && !nomeMatch) return false
+      }
+
+      if (!termo) return true
+
+      const nomeOk = obra.nome.toLowerCase().includes(termo)
+      const clienteOk = (obra.cliente || '').toLowerCase().includes(termo)
+      const enderecoOk = (obra.endereco || '').toLowerCase().includes(termo)
+      const rtOk = (obra.responsavelTecnico || '').toLowerCase().includes(termo)
+      return nomeOk || clienteOk || enderecoOk || rtOk
+    })
+  }, [obras, busca, filtroConstrutora])
 
   // Agrupamento hierárquico: Construtora / Cliente -> Obras -> Equipamentos
   const gruposConstrutoras = React.useMemo(() => {
@@ -75,7 +103,7 @@ export default function Obras() {
     const gruposMap = new Map<string, Grupo>()
 
     // Primeiro, registrar construtoras oficiais cadastradas que possuem obras
-    obras.forEach((obra) => {
+    obrasFiltradas.forEach((obra) => {
       const match = obra.construtoraId
         ? construtoras.find((c) => c.id === obra.construtoraId)
         : construtoras.find(
@@ -98,7 +126,7 @@ export default function Obras() {
     })
 
     return Array.from(gruposMap.values()).sort((a, b) => a.nome.localeCompare(b.nome))
-  }, [obras, construtoras])
+  }, [obrasFiltradas, construtoras])
 
   React.useEffect(() => {
     if (profile?.nome && !obraEmEdicao) {
@@ -230,6 +258,61 @@ export default function Obras() {
         )}
       </div>
 
+      {/* BARRA DE BUSCA E FILTROS */}
+      {obras.length > 0 && (
+        <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-stretch md:items-center gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar por nome da obra, endereço, cliente ou RT..."
+              className="pl-9 pr-8 text-xs rounded-xl h-10 border-slate-200"
+            />
+            {busca && (
+              <button
+                type="button"
+                onClick={() => setBusca('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                title="Limpar busca"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select
+              value={filtroConstrutora}
+              onChange={(e) => setFiltroConstrutora(e.target.value)}
+              className="h-10 px-3 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#004A99] shrink-0"
+            >
+              <option value="todos">Todas as Construtoras ({obras.length})</option>
+              {construtoras.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nome}
+                </option>
+              ))}
+            </select>
+
+            {(busca || filtroConstrutora !== 'todos') && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setBusca('')
+                  setFiltroConstrutora('todos')
+                }}
+                className="text-xs text-slate-500 hover:text-slate-900 h-10 px-2.5"
+              >
+                Limpar
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* HIERARQUIA CONSTRUTORA (CLIENTE) -> OBRAS -> EQUIPAMENTOS */}
       {obras.length === 0 ? (
         <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
@@ -245,6 +328,28 @@ export default function Obras() {
             className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
           >
             <Plus className="w-4 h-4 mr-1.5" /> Cadastrar Primeira Obra
+          </Button>
+        </div>
+      ) : gruposConstrutoras.length === 0 ? (
+        <div className="bg-white p-10 text-center rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+          <Building2 className="w-8 h-8 text-slate-400 mx-auto" />
+          <h4 className="text-sm font-bold text-slate-800">
+            Nenhuma obra encontrada para o filtro
+          </h4>
+          <p className="text-xs text-slate-500">
+            Tente ajustar o termo de busca ou selecionar outra construtora.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setBusca('')
+              setFiltroConstrutora('todos')
+            }}
+            className="text-xs mt-2"
+          >
+            Limpar filtros
           </Button>
         </div>
       ) : (

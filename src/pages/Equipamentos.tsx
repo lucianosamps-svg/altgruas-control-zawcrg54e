@@ -119,9 +119,9 @@ export default function Equipamentos() {
   // Proprietário do equipamento (AltGruas / Construtora / Locadora)
   const [listaClientesUnificada, setListaClientesUnificada] = useState<Cliente[]>([])
   const [novoProprietarioTipo, setNovoProprietarioTipo] =
-    useState<TipoProprietarioEquipamento>('altgruas')
+    useState<TipoProprietarioEquipamento>('construtora')
   const [novoProprietarioClienteId, setNovoProprietarioClienteId] = useState<string>('')
-  const [novoProprietarioNome, setNovoProprietarioNome] = useState<string>('AltGruas')
+  const [novoProprietarioNome, setNovoProprietarioNome] = useState<string>('')
 
   // Carregar lista unificada de clientes (tabela clientes) para seleção de proprietário
   React.useEffect(() => {
@@ -165,9 +165,13 @@ export default function Equipamentos() {
     setClienteNovaObra('')
     setEnderecoNovaObra('')
     // Proprietário
-    setNovoProprietarioTipo(eq.proprietarioTipo || 'altgruas')
+    setNovoProprietarioTipo(
+      eq.proprietarioTipo && eq.proprietarioTipo !== 'altgruas'
+        ? eq.proprietarioTipo
+        : 'construtora',
+    )
     setNovoProprietarioClienteId(eq.proprietarioClienteId || '')
-    setNovoProprietarioNome(eq.proprietarioNome || 'AltGruas')
+    setNovoProprietarioNome(eq.proprietarioNome || '')
     setModalNovoOpen(true)
   }
 
@@ -467,12 +471,8 @@ export default function Equipamentos() {
           responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
           horasUso: Number(novoHorimetro) || 0,
           proprietarioTipo: novoProprietarioTipo,
-          proprietarioClienteId:
-            novoProprietarioTipo === 'altgruas'
-              ? undefined
-              : novoProprietarioClienteId || undefined,
-          proprietarioNome:
-            novoProprietarioTipo === 'altgruas' ? 'AltGruas' : novoProprietarioNome || 'AltGruas',
+          proprietarioClienteId: novoProprietarioClienteId || undefined,
+          proprietarioNome: novoProprietarioNome || undefined,
         }
 
         await atualizarEquipamento(equipamentoEmEdicao.id, atualizadoPayload)
@@ -496,12 +496,8 @@ export default function Equipamentos() {
           responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
           horasUso: Number(novoHorimetro) || 0,
           proprietarioTipo: novoProprietarioTipo,
-          proprietarioClienteId:
-            novoProprietarioTipo === 'altgruas'
-              ? undefined
-              : novoProprietarioClienteId || undefined,
-          proprietarioNome:
-            novoProprietarioTipo === 'altgruas' ? 'AltGruas' : novoProprietarioNome || 'AltGruas',
+          proprietarioClienteId: novoProprietarioClienteId || undefined,
+          proprietarioNome: novoProprietarioNome || undefined,
         }
 
         await atualizarEquipamento(equipamentoCompletandoCadastro.id, atualizadoPayload)
@@ -546,12 +542,8 @@ export default function Equipamentos() {
           responsavelTecnico: novoResponsavel.trim() || responsavelPadrao || 'AltGruas Gestão',
           horasUso: Number(novoHorimetro) || 0,
           proprietarioTipo: novoProprietarioTipo,
-          proprietarioClienteId:
-            novoProprietarioTipo === 'altgruas'
-              ? undefined
-              : novoProprietarioClienteId || undefined,
-          proprietarioNome:
-            novoProprietarioTipo === 'altgruas' ? 'AltGruas' : novoProprietarioNome || 'AltGruas',
+          proprietarioClienteId: novoProprietarioClienteId || undefined,
+          proprietarioNome: novoProprietarioNome || undefined,
         })
 
         toast.success('Equipamento cadastrado com sucesso!', {
@@ -574,9 +566,9 @@ export default function Equipamentos() {
       setConstrutoraNovaObraId('')
       setClienteNovaObra('')
       setEnderecoNovaObra('')
-      setNovoProprietarioTipo('altgruas')
+      setNovoProprietarioTipo('construtora')
       setNovoProprietarioClienteId('')
-      setNovoProprietarioNome('AltGruas')
+      setNovoProprietarioNome('')
     } catch (err: any) {
       toast.error(err?.message || 'Erro ao salvar equipamento')
     } finally {
@@ -1117,15 +1109,14 @@ export default function Equipamentos() {
               </div>
             </div>
 
-            {/* Proprietário do Equipamento (AltGruas / Construtora / Locadora) */}
+            {/* Proprietário do Equipamento (Construtora / Locadora / Prestadora) */}
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
               <div>
                 <Label className="text-xs font-semibold text-slate-800">
                   Proprietário do Equipamento *
                 </Label>
                 <p className="text-[11px] text-slate-500">
-                  Define a propriedade da máquina: AltGruas (próprio), Construtora ou Locadora
-                  parceira
+                  Define a propriedade da máquina: Construtora, Locadora ou Prestadora de Serviço
                 </p>
               </div>
 
@@ -1138,64 +1129,72 @@ export default function Equipamentos() {
                     value={novoProprietarioTipo}
                     onValueChange={(v: TipoProprietarioEquipamento) => {
                       setNovoProprietarioTipo(v)
-                      if (v === 'altgruas') {
-                        setNovoProprietarioClienteId('')
-                        setNovoProprietarioNome('AltGruas')
-                      } else {
-                        // Reseta ou pré-seleciona
-                        setNovoProprietarioClienteId('')
-                        setNovoProprietarioNome('')
-                      }
+                      setNovoProprietarioClienteId('')
+                      setNovoProprietarioNome('')
                     }}
                   >
                     <SelectTrigger className="mt-1 text-xs bg-white">
                       <SelectValue placeholder="Selecione o tipo..." />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="altgruas">AltGruas (Frota Própria)</SelectItem>
                       <SelectItem value="construtora">Construtora</SelectItem>
                       <SelectItem value="locadora">Locadora</SelectItem>
+                      <SelectItem value="prestadora">Prestadora</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
-                {novoProprietarioTipo !== 'altgruas' && (
-                  <div>
-                    <Label className="text-[11px] font-semibold text-slate-700">
-                      Empresa Proprietária (
-                      {novoProprietarioTipo === 'locadora' ? 'Locadora' : 'Construtora'}) *
-                    </Label>
-                    <select
-                      value={novoProprietarioClienteId}
-                      onChange={(e) => {
-                        const val = e.target.value
-                        setNovoProprietarioClienteId(val)
-                        const c = listaClientesUnificada.find((item) => item.id === val)
-                        if (c) {
-                          setNovoProprietarioNome(c.nomeFantasia || c.razaoSocial)
-                        } else {
-                          setNovoProprietarioNome('')
+                <div>
+                  <Label className="text-[11px] font-semibold text-slate-700">
+                    Empresa Proprietária (
+                    {novoProprietarioTipo === 'locadora'
+                      ? 'Locadora'
+                      : novoProprietarioTipo === 'prestadora'
+                        ? 'Prestadora'
+                        : 'Construtora'}
+                    ) *
+                  </Label>
+                  <select
+                    value={novoProprietarioClienteId}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      setNovoProprietarioClienteId(val)
+                      const c = listaClientesUnificada.find((item) => item.id === val)
+                      if (c) {
+                        setNovoProprietarioNome(c.nomeFantasia || c.razaoSocial)
+                      } else {
+                        setNovoProprietarioNome('')
+                      }
+                    }}
+                    className="mt-1 w-full h-9 rounded-md border border-slate-300 bg-white px-3 py-1 text-xs shadow-xs focus:border-[#0F4C5C] focus:ring-1 focus:ring-[#0F4C5C] focus:outline-none"
+                  >
+                    <option value="">
+                      Selecione{' '}
+                      {novoProprietarioTipo === 'locadora'
+                        ? 'a locadora...'
+                        : novoProprietarioTipo === 'prestadora'
+                          ? 'a prestadora...'
+                          : 'a construtora...'}
+                    </option>
+                    {listaClientesUnificada
+                      .filter((c) => {
+                        if (novoProprietarioTipo === 'prestadora') {
+                          return (
+                            c.tipo === 'prestadora_servico' || (c.tipo as string) === 'prestadora'
+                          )
                         }
-                      }}
-                      className="mt-1 w-full h-9 rounded-md border border-slate-300 bg-white px-3 py-1 text-xs shadow-xs focus:border-[#0F4C5C] focus:ring-1 focus:ring-[#0F4C5C] focus:outline-none"
-                    >
-                      <option value="">
-                        Selecione{' '}
-                        {novoProprietarioTipo === 'locadora' ? 'a locadora...' : 'a construtora...'}
-                      </option>
-                      {listaClientesUnificada
-                        .filter((c) => c.tipo === novoProprietarioTipo)
-                        .map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.nomeFantasia || c.razaoSocial} {c.cnpj ? `(${c.cnpj})` : ''}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-                )}
+                        return c.tipo === novoProprietarioTipo
+                      })
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nomeFantasia || c.razaoSocial} {c.cnpj ? `(${c.cnpj})` : ''}
+                        </option>
+                      ))}
+                  </select>
+                </div>
               </div>
 
-              {novoProprietarioTipo !== 'altgruas' && novoProprietarioNome && (
+              {novoProprietarioNome && (
                 <div className="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-200">
                   <strong>Proprietário Selecionado:</strong> {novoProprietarioNome}
                 </div>
