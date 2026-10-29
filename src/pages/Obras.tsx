@@ -1,15 +1,12 @@
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   Building2,
   Plus,
   MapPin,
-  Phone,
   HardHat,
-  Wrench,
   ChevronRight,
   AlertTriangle,
-  Calendar,
   Pencil,
   Trash2,
   ShieldAlert,
@@ -20,7 +17,6 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { Obra } from '@/types/prontuario'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { CardListagemPadrao } from '@/components/CardListagemPadrao'
 import {
@@ -89,44 +85,6 @@ export default function Obras() {
       return nomeOk || clienteOk || enderecoOk || rtOk
     })
   }, [obras, busca, filtroConstrutora])
-
-  // Agrupamento hierárquico: Construtora / Cliente -> Obras -> Equipamentos
-  const gruposConstrutoras = React.useMemo(() => {
-    // Mapa chave: nome normalizado ou construtoraId
-    type Grupo = {
-      id: string
-      nome: string
-      cnpj?: string
-      contato?: string
-      obras: Obra[]
-    }
-    const gruposMap = new Map<string, Grupo>()
-
-    // Primeiro, registrar construtoras oficiais cadastradas que possuem obras
-    obrasFiltradas.forEach((obra) => {
-      const match = obra.construtoraId
-        ? construtoras.find((c) => c.id === obra.construtoraId)
-        : construtoras.find(
-            (c) => c.nome.trim().toLowerCase() === (obra.cliente || '').trim().toLowerCase(),
-          )
-
-      const chave = match ? `id-${match.id}` : `nome-${(obra.cliente || 'Sem Construtora').trim()}`
-      const nomeGrupo = match?.nome || obra.cliente || 'Construtora / Cliente Não Informado'
-
-      if (!gruposMap.has(chave)) {
-        gruposMap.set(chave, {
-          id: match?.id || chave,
-          nome: nomeGrupo,
-          cnpj: match?.cnpj,
-          contato: match?.contato,
-          obras: [],
-        })
-      }
-      gruposMap.get(chave)!.obras.push(obra)
-    })
-
-    return Array.from(gruposMap.values()).sort((a, b) => a.nome.localeCompare(b.nome))
-  }, [obrasFiltradas, construtoras])
 
   React.useEffect(() => {
     if (profile?.nome && !obraEmEdicao) {
@@ -313,30 +271,40 @@ export default function Obras() {
         </div>
       )}
 
-      {/* HIERARQUIA CONSTRUTORA (CLIENTE) -> OBRAS -> EQUIPAMENTOS */}
+      {/* GRADE DIRETA DE CARDS GRANDES DE OBRAS (PADRÃO CLIENTES E EQUIPAMENTOS) */}
       {obras.length === 0 ? (
-        <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center mx-auto">
-            <Building2 className="w-6 h-6" />
+        <div className="bg-white p-12 text-center rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-blue-50 text-[#004A99] flex items-center justify-center mx-auto shadow-sm">
+            <Building2 className="w-7 h-7" />
           </div>
-          <h4 className="text-base font-bold text-slate-800">Nenhuma obra cadastrada</h4>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Cadastre os canteiros de obras e construtoras parceiras para alocar gruas e elevadores.
-          </p>
-          <Button
-            onClick={abrirModalNovaObra}
-            className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
-          >
-            <Plus className="w-4 h-4 mr-1.5" /> Cadastrar Primeira Obra
-          </Button>
+          <div className="max-w-md mx-auto space-y-2">
+            <h4 className="text-base font-bold text-slate-800">
+              {canManageFleet
+                ? 'Nenhuma obra cadastrada ainda. Cadastre o primeiro canteiro de obras.'
+                : 'Nenhuma obra cadastrada'}
+            </h4>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              {canManageFleet
+                ? 'Cadastre os canteiros de obras e construtoras parceiras para alocar gruas e elevadores.'
+                : 'Os canteiros de obras serão disponibilizados pela administração.'}
+            </p>
+          </div>
+          {canManageFleet && (
+            <Button
+              onClick={abrirModalNovaObra}
+              className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm gap-2"
+            >
+              <Plus className="w-4 h-4" /> Cadastrar Primeira Obra
+            </Button>
+          )}
         </div>
-      ) : gruposConstrutoras.length === 0 ? (
-        <div className="bg-white p-10 text-center rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
-          <Building2 className="w-8 h-8 text-slate-400 mx-auto" />
-          <h4 className="text-sm font-bold text-slate-800">
+      ) : obrasFiltradas.length === 0 ? (
+        <div className="bg-white p-12 text-center rounded-3xl border border-slate-200/80 shadow-sm space-y-2">
+          <Building2 className="w-8 h-8 text-slate-300 mx-auto" />
+          <h4 className="text-sm font-bold text-slate-700">
             Nenhuma obra encontrada para o filtro
           </h4>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             Tente ajustar o termo de busca ou selecionar outra construtora.
           </p>
           <Button
@@ -347,176 +315,149 @@ export default function Obras() {
               setBusca('')
               setFiltroConstrutora('todos')
             }}
-            className="text-xs mt-2"
+            className="text-xs mt-2 rounded-xl"
           >
             Limpar filtros
           </Button>
         </div>
       ) : (
         <div className="space-y-6">
-          {gruposConstrutoras.map((grupo) => {
-            // Contagem de equipamentos sob esta construtora/cliente
-            const idsObrasGrupo = new Set(grupo.obras.map((o) => o.id))
-            const eqsGrupo = equipamentos.filter((e) => idsObrasGrupo.has(e.obraId))
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {obrasFiltradas.map((obra) => {
+              const construtoraAlvo = obra.construtoraId
+                ? construtoras.find((c) => c.id === obra.construtoraId)
+                : construtoras.find(
+                    (c) =>
+                      c.nome.trim().toLowerCase() === (obra.cliente || '').trim().toLowerCase(),
+                  )
+              const construtoraNome =
+                construtoraAlvo?.nome || obra.cliente || 'Construtora não informada'
 
-            return (
-              <div
-                key={grupo.id}
-                className="bg-white border border-slate-200 rounded-3xl p-5 md:p-6 shadow-xs space-y-4"
-              >
-                {/* TOPO: CONSTRUTORA / CLIENTE AGRUPADOR */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-[#004A99]/10 text-[#004A99] flex items-center justify-center shrink-0">
-                      <Building2 className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#004A99]/10 text-[#004A99]">
-                          Cliente (Construtora)
+              const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
+              const eqsIds = new Set(eqsObra.map((e) => e.id))
+              const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
+              const proximaPendencia = pendenciasObra[0]
+
+              // Status da obra: em_andamento (verde), concluida (cinza), planejamento/outros (azul)
+              const statusFormatado = obra.status || 'em_andamento'
+              const statusConfig = (() => {
+                switch (statusFormatado) {
+                  case 'concluida':
+                    return { label: 'Concluída', cor: 'cinza' as const }
+                  case 'planejamento':
+                    return { label: 'Planejamento', cor: 'laranja' as const }
+                  case 'em_andamento':
+                  default:
+                    return { label: 'Em Andamento', cor: 'azul' as const }
+                }
+              })()
+
+              return (
+                <CardListagemPadrao
+                  key={obra.id}
+                  icone={<Building2 className="w-6 h-6 stroke-[2.2]" />}
+                  varianteCor={statusConfig.cor}
+                  badgeTexto={statusConfig.label}
+                  titulo={obra.nome}
+                  subtitulo={`CONSTRUTORA: ${construtoraNome.toUpperCase()}`}
+                  descricao={
+                    <span className="block text-xs text-slate-600 space-y-1">
+                      <span className="flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#004A99] shrink-0 mt-0.5" />
+                        <span className="line-clamp-2">
+                          {obra.endereco || 'Endereço não informado'}
                         </span>
-                        {grupo.cnpj && (
-                          <span className="text-[11px] font-mono text-slate-500">
-                            CNPJ: {grupo.cnpj}
+                      </span>
+                      <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                        <HardHat className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate">
+                          RT: {obra.responsavelTecnico || 'Não atribuído'}
+                        </span>
+                        {obra.contato && <span>· Tel: {obra.contato}</span>}
+                      </span>
+                    </span>
+                  }
+                  conteudoExtra={
+                    <div className="space-y-2 pt-1">
+                      {/* Equipamentos Alocados */}
+                      <div>
+                        <div className="flex items-center justify-between mb-1 text-xs">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            Equipamentos no Canteiro:
                           </span>
-                        )}
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] bg-slate-50 font-bold text-slate-700 border-slate-200"
+                          >
+                            {eqsObra.length} {eqsObra.length === 1 ? 'eq.' : 'eqs.'}
+                          </Badge>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {eqsObra.length === 0 ? (
+                            <span className="text-xs text-slate-400 italic">
+                              Nenhum equipamento mobilizado
+                            </span>
+                          ) : (
+                            eqsObra.map((eq) => (
+                              <span
+                                key={eq.id}
+                                className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 truncate max-w-[170px]"
+                                title={`${eq.fabricante} ${eq.modelo} (${eq.numeroSerie})`}
+                              >
+                                {eq.modelo} ({eq.numeroSerie})
+                              </span>
+                            ))
+                          )}
+                        </div>
                       </div>
-                      <h3 className="text-lg md:text-xl font-extrabold text-[#1A1A1A] mt-0.5">
-                        {grupo.nome}
-                      </h3>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-2 text-xs font-semibold self-start sm:self-auto">
-                    <Badge
-                      variant="outline"
-                      className="border-slate-300 text-slate-700 bg-slate-50"
-                    >
-                      {grupo.obras.length} {grupo.obras.length === 1 ? 'obra' : 'obras'}
-                    </Badge>
-                    <Badge className="bg-[#004A99] text-white">
-                      {eqsGrupo.length} {eqsGrupo.length === 1 ? 'equipamento' : 'equipamentos'}
-                    </Badge>
-                  </div>
-                </div>
-
-                {/* SUB-ITENS: OBRAS DESTA CONSTRUTORA NO ESTILO CENTRAL DE CADASTROS */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {grupo.obras.map((obra) => {
-                    const eqsObra = equipamentos.filter((e) => e.obraId === obra.id)
-                    const eqsIds = new Set(eqsObra.map((e) => e.id))
-                    const pendenciasObra = alertasAtivos.filter((a) => eqsIds.has(a.equipamentoId))
-                    const proximaPendencia = pendenciasObra[0]
-
-                    return (
-                      <CardListagemPadrao
-                        key={obra.id}
-                        icone={<Building2 className="w-6 h-6 stroke-[2.2]" />}
-                        varianteCor="azul"
-                        badgeTexto={obra.cliente ? obra.cliente : 'CANTEIRO'}
-                        titulo={obra.nome}
-                        subtitulo={obra.cliente ? `CLIENTE: ${obra.cliente}` : undefined}
-                        descricao={
-                          <span className="block text-xs text-slate-600 space-y-1">
-                            <span className="flex items-start gap-1.5">
-                              <MapPin className="w-3.5 h-3.5 text-[#004A99] shrink-0 mt-0.5" />
-                              <span className="line-clamp-1">
-                                {obra.endereco || 'Endereço não informado'}
-                              </span>
-                            </span>
-                            <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                              <HardHat className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                              <span className="truncate">
-                                RT: {obra.responsavelTecnico || 'Não atribuído'}
-                              </span>
-                              {obra.contato && <span>· Tel: {obra.contato}</span>}
-                            </span>
+                      {/* Status de Pendência / Rotinas em dia */}
+                      {proximaPendencia ? (
+                        <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-1.5">
+                          <AlertTriangle className="w-3.5 h-3.5 text-[#F48024] shrink-0" />
+                          <span className="truncate text-[11px] font-semibold">
+                            {proximaPendencia.titulo}
                           </span>
-                        }
-                        conteudoExtra={
-                          <div className="space-y-2 pt-1">
-                            {/* Equipamentos Alocados */}
-                            <div>
-                              <div className="flex items-center justify-between mb-1">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                                  Equipamentos no Canteiro:
-                                </span>
-                                <Badge
-                                  variant="outline"
-                                  className="text-[10px] bg-white font-bold text-slate-700"
-                                >
-                                  {eqsObra.length} eq.
-                                </Badge>
-                              </div>
-                              <div className="flex flex-wrap gap-1">
-                                {eqsObra.length === 0 ? (
-                                  <span className="text-xs text-slate-400 italic">
-                                    Nenhum equipamento mobilizado
-                                  </span>
-                                ) : (
-                                  eqsObra.map((eq) => (
-                                    <span
-                                      key={eq.id}
-                                      className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 truncate max-w-[170px]"
-                                      title={`${eq.fabricante} ${eq.modelo} (${eq.numeroSerie})`}
-                                    >
-                                      {eq.modelo} ({eq.numeroSerie})
-                                    </span>
-                                  ))
-                                )}
-                              </div>
-                            </div>
-
-                            {/* Status de Pendência */}
-                            {proximaPendencia ? (
-                              <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-1.5">
-                                <AlertTriangle className="w-3.5 h-3.5 text-[#F48024] shrink-0" />
-                                <span className="truncate text-[11px] font-semibold">
-                                  {proximaPendencia.titulo}
-                                </span>
-                              </div>
-                            ) : (
-                              <div className="p-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-[10px] font-semibold text-center border border-emerald-200/60">
-                                ✓ Equipamentos e rotinas em dia
-                              </div>
-                            )}
-                          </div>
-                        }
-                        acoesTopo={
-                          <div className="flex items-center gap-1">
-                            {canManageFleet && (
-                              <button
-                                type="button"
-                                onClick={(e) => abrirModalEditarObra(e, obra)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-[#004A99] hover:bg-slate-100 transition-colors"
-                                title="Editar obra"
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                            {isAdmin && (
-                              <button
-                                type="button"
-                                onClick={(e) => abrirConfirmacaoExclusao(e, obra)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                                title="Excluir obra"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-                        }
-                        botaoRotulo="Ver Obra"
-                        botaoIcone={<ChevronRight className="w-4 h-4" />}
-                        onAcaoPrincipal={() => navigate(`/obras/${obra.id}`)}
-                        onClickCard={() => navigate(`/obras/${obra.id}`)}
-                      />
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })}
+                        </div>
+                      ) : (
+                        <div className="p-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-[10px] font-semibold text-center border border-emerald-200/60">
+                          ✓ Equipamentos e rotinas em dia
+                        </div>
+                      )}
+                    </div>
+                  }
+                  acoesTopo={
+                    <div className="flex items-center gap-1">
+                      {canManageFleet && (
+                        <button
+                          type="button"
+                          onClick={(e) => abrirModalEditarObra(e, obra)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-[#004A99] hover:bg-slate-100 transition-colors"
+                          title="Editar obra"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={(e) => abrirConfirmacaoExclusao(e, obra)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                          title="Excluir obra"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  }
+                  botaoRotulo="Ver Obra"
+                  botaoIcone={<ChevronRight className="w-4 h-4" />}
+                  onAcaoPrincipal={() => navigate(`/obras/${obra.id}`)}
+                  onClickCard={() => navigate(`/obras/${obra.id}`)}
+                />
+              )
+            })}
+          </div>
         </div>
       )}
 

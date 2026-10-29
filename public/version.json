@@ -1,4 +1,4 @@
 {
-  "version": "0.0.155",
-  "changelog": "v0.0.155 — Padronização da listagem de obras no portal do cliente com CardListagemPadrao alinhado à grade de Clientes e Equipamentos."
+  "version": "0.0.156",
+  "changelog": "v0.0.156 — Conversão da listagem de Obras do Administrador para grade de cards grandes CardListagemPadrao idêntica a Clientes e Equipamentos."
 }
