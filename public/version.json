@@ -1,4 +1,4 @@
 {
-  "version": "0.0.159",
-  "changelog": "v0.0.159 — Remoção da menção regional (Blumenau / Balneário Camboriú — SC) da tagline do cabeçalho da tela de login (/login) e da capa de boas-vindas, mantendo a abrangência nacional sem restrição de oportunidades."
+  "version": "0.0.161",
+  "changelog": "v0.0.161 — Adição do perfil Gestor ao fluxo de onboarding e perguntas frequentes (FAQ) em src/data/onboardingData.ts."
 }

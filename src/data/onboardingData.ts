@@ -295,6 +295,31 @@ export const ONBOARDING_PERFIS: Record<PerfilId, FluxoOnboardingPerfil> = {
       },
     ],
   },
+  gestor: {
+    perfilId: 'gestor',
+    perfilNome: 'Gestor',
+    subtitulo: 'Gestão de clientes e equipe no lado AltGruas',
+    telas: [
+      {
+        numero: 1,
+        titulo: 'Bem-vindo ao AltGruas Control',
+        texto:
+          'Como gestor do lado AltGruas, você coordena o cadastramento de clientes, obras, equipamentos e técnicos, acompanhando a evolução dos atendimentos.',
+      },
+      {
+        numero: 2,
+        titulo: 'Cadastros e parceiros',
+        texto:
+          'Cadastre construtoras, locadoras parceiras e técnicos de campo, mantendo a estrutura da frota e dos canteiros organizada.',
+      },
+      {
+        numero: 3,
+        titulo: 'Painel e acompanhamento',
+        texto:
+          'Acompanhe os equipamentos e clientes cadastrados por você, visualizando indicadores da operação e o andamento dos serviços.',
+      },
+    ],
+  },
 }
 
 // 6 Dicas Contextuais exatas (aparecem uma única vez na primeira execução da ação)
@@ -410,8 +435,29 @@ export const FAQ_ADMINISTRADOR: ItemFaqAdmin[] = [
   },
 ]
 
-// FAQ Contextual para os 8 perfis não-admin
+// FAQ Contextual para os perfis não-admin
 export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> = {
+  gestor: [
+    {
+      numero: 1,
+      pergunta: 'Como cadastrar clientes, obras e equipamentos?',
+      resposta:
+        'Acesse a Central de Cadastros (ou os menus Clientes, Obras e Equipamentos). Clique em "Novo" e preencha as informações básicas para estruturar os canteiros e frotas.',
+    },
+    {
+      numero: 2,
+      pergunta: 'Quais tipos de usuários posso cadastrar?',
+      resposta:
+        'Como gestor do lado AltGruas, você pode cadastrar técnicos de manutenção e técnicos de diagnóstico para compor a equipe técnica de campo.',
+    },
+    {
+      numero: 3,
+      pergunta: 'Como acompanhar os atendimentos e registros?',
+      resposta:
+        'Acompanhe pelo seu painel e pela listagem de equipamentos os registros de serviços, manutenções e documentação dos clientes sob sua gestão.',
+    },
+  ],
+
   representante_legal: [
     {
       numero: 1,

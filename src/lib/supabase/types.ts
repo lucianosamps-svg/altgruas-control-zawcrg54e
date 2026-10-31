@@ -236,6 +236,7 @@ export type Database = {
           cliente_nero: boolean
           cnpj: string | null
           created_at: string
+          criado_por_id: string | null
           email: string | null
           endereco: string | null
           id: string
@@ -255,6 +256,7 @@ export type Database = {
           cliente_nero?: boolean
           cnpj?: string | null
           created_at?: string
+          criado_por_id?: string | null
           email?: string | null
           endereco?: string | null
           id?: string
@@ -274,6 +276,7 @@ export type Database = {
           cliente_nero?: boolean
           cnpj?: string | null
           created_at?: string
+          criado_por_id?: string | null
           email?: string | null
           endereco?: string | null
           id?: string
@@ -297,6 +300,7 @@ export type Database = {
           cnpj: string | null
           contato: string | null
           created_at: string
+          criado_por_id: string | null
           decisao_encerramento: string | null
           demo_ativado_em: string | null
           email: string | null
@@ -314,6 +318,7 @@ export type Database = {
           cnpj?: string | null
           contato?: string | null
           created_at?: string
+          criado_por_id?: string | null
           decisao_encerramento?: string | null
           demo_ativado_em?: string | null
           email?: string | null
@@ -331,6 +336,7 @@ export type Database = {
           cnpj?: string | null
           contato?: string | null
           created_at?: string
+          criado_por_id?: string | null
           decisao_encerramento?: string | null
           demo_ativado_em?: string | null
           email?: string | null
@@ -614,6 +620,7 @@ export type Database = {
           capacidade_carga: string
           capacidade_kg: number | null
           created_at: string | null
+          criado_por_id: string | null
           data_aquisicao: string | null
           fabricante: string
           horas_uso: number
@@ -638,6 +645,7 @@ export type Database = {
           capacidade_carga?: string
           capacidade_kg?: number | null
           created_at?: string | null
+          criado_por_id?: string | null
           data_aquisicao?: string | null
           fabricante: string
           horas_uso?: number
@@ -662,6 +670,7 @@ export type Database = {
           capacidade_carga?: string
           capacidade_kg?: number | null
           created_at?: string | null
+          criado_por_id?: string | null
           data_aquisicao?: string | null
           fabricante?: string
           horas_uso?: number
@@ -950,6 +959,7 @@ export type Database = {
           construtora_id: string | null
           contato: string | null
           created_at: string | null
+          criado_por_id: string | null
           data_inicio: string | null
           endereco: string | null
           id: string
@@ -965,6 +975,7 @@ export type Database = {
           construtora_id?: string | null
           contato?: string | null
           created_at?: string | null
+          criado_por_id?: string | null
           data_inicio?: string | null
           endereco?: string | null
           id?: string
@@ -980,6 +991,7 @@ export type Database = {
           construtora_id?: string | null
           contato?: string | null
           created_at?: string | null
+          criado_por_id?: string | null
           data_inicio?: string | null
           endereco?: string | null
           id?: string
@@ -1143,6 +1155,7 @@ export type Database = {
           cliente_id: string | null
           construtora_id: string | null
           created_at: string
+          criado_por_id: string | null
           email: string
           id: string
           nome: string
@@ -1156,6 +1169,7 @@ export type Database = {
           cliente_id?: string | null
           construtora_id?: string | null
           created_at?: string
+          criado_por_id?: string | null
           email?: string
           id: string
           nome?: string
@@ -1169,6 +1183,7 @@ export type Database = {
           cliente_id?: string | null
           construtora_id?: string | null
           created_at?: string
+          criado_por_id?: string | null
           email?: string
           id?: string
           nome?: string
@@ -1803,6 +1818,7 @@ export type Database = {
       current_user_role: { Args: never; Returns: string }
       has_any_user: { Args: never; Returns: boolean }
       is_altgruas_team: { Args: never; Returns: boolean }
+      is_gestor_altgruas: { Args: never; Returns: boolean }
       is_user_lado_cliente: { Args: never; Returns: boolean }
       listar_usuarios_com_status: {
         Args: never
