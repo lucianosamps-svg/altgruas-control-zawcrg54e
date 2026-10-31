@@ -201,15 +201,7 @@ export default function Obras() {
           </p>
         </div>
 
-        {canManageFleet ? (
-          <Button
-            onClick={abrirModalNovaObra}
-            className="bg-[#004A99] hover:bg-[#003875] text-white font-bold shadow-md self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Nova Obra
-          </Button>
-        ) : (
+        {canManageFleet ? null : (
           <div className="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
             Cadastros restritos a Gestores e Administradores
           </div>
@@ -290,12 +282,9 @@ export default function Obras() {
             </p>
           </div>
           {canManageFleet && (
-            <Button
-              onClick={abrirModalNovaObra}
-              className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm gap-2"
-            >
-              <Plus className="w-4 h-4" /> Cadastrar Primeira Obra
-            </Button>
+            <p className="text-xs text-[#004A99] font-semibold">
+              Para cadastrar novas obras, acesse a aba <strong>Central de Cadastros</strong>.
+            </p>
           )}
         </div>
       ) : obrasFiltradas.length === 0 ? (

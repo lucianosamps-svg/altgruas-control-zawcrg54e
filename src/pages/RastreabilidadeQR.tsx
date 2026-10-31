@@ -1042,16 +1042,6 @@ export function RastreabilidadeQR() {
                 <option value="Em manutenção">Em Manutenção</option>
               </select>
             </div>
-
-            {canManageFleet && (
-              <Button
-                onClick={() => setModalNovoEquipamentoAberto(true)}
-                className="w-full sm:w-auto bg-[#002B49] hover:bg-[#001E33] text-white font-bold text-xs h-9 px-4 rounded-lg shadow-sm flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Cadastrar Equipamento</span>
-              </Button>
-            )}
           </div>
 
           {/* Grid de Cards de Equipamento */}
@@ -1066,12 +1056,10 @@ export function RastreabilidadeQR() {
                 Code de rastreabilidade.
               </p>
               {canManageFleet && (
-                <Button
-                  onClick={() => setModalNovoEquipamentoAberto(true)}
-                  className="bg-[#002B49] hover:bg-[#001E33] text-white font-bold text-xs"
-                >
-                  <Plus className="w-4 h-4 mr-1.5" /> Cadastrar Primeiro Equipamento
-                </Button>
+                <p className="text-xs text-[#002B49] font-semibold mt-2">
+                  Para cadastrar novos equipamentos na frota, acesse a{' '}
+                  <strong>Central de Cadastros</strong>.
+                </p>
               )}
             </div>
           ) : (

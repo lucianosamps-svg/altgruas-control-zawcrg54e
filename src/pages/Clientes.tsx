@@ -506,15 +506,6 @@ export default function Clientes() {
             vinculadas à operação AltGruas.
           </p>
         </div>
-
-        {isAdmin && (
-          <Button
-            onClick={abrirModalCriacao}
-            className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs h-10 px-4 rounded-xl shadow-md gap-2 shrink-0 uppercase tracking-wide"
-          >
-            <Plus className="w-4 h-4" /> Novo Cliente
-          </Button>
-        )}
       </div>
 
       {/* CARDS DE RESUMO POR TIPO */}
@@ -651,7 +642,8 @@ export default function Clientes() {
           <Building2 className="w-10 h-10 text-slate-300 mx-auto" />
           <p className="font-bold text-slate-800 text-sm">Nenhum cliente ou empresa encontrada</p>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Ajuste os filtros de busca por nome ou cadastre uma nova empresa parceira.
+            Ajuste os filtros de busca por nome. Para cadastrar novas empresas parceiras
+            (Construtoras, Locadoras ou Prestadoras), acesse a aba Central de Cadastros.
           </p>
         </div>
       ) : (

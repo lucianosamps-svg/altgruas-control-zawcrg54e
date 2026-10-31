@@ -605,13 +605,6 @@ export default function Equipamentos() {
               <Factory className="w-4 h-4 mr-1.5 text-[#FF8C42]" />
               Fabricantes
             </Button>
-            <Button
-              onClick={abrirModalNovoEquipamento}
-              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md"
-            >
-              <Plus className="w-4 h-4 mr-1.5" />
-              Novo Equipamento
-            </Button>
           </div>
         )}
       </div>
@@ -724,12 +717,10 @@ export default function Equipamentos() {
               </p>
             </div>
             {canManageFleet && (
-              <Button
-                onClick={abrirModalNovoEquipamento}
-                className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm gap-2"
-              >
-                <Plus className="w-4 h-4" /> Cadastrar Primeiro Equipamento
-              </Button>
+              <p className="text-xs text-[#004A99] font-semibold">
+                Para cadastrar novos equipamentos, acesse a aba{' '}
+                <strong>Central de Cadastros</strong>.
+              </p>
             )}
           </div>
         ) : equipamentosFiltrados.length === 0 ? (

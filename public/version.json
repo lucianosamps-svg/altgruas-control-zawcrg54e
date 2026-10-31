@@ -1,4 +1,4 @@
 {
-  "version": "0.0.161",
-  "changelog": "v0.0.161 — Adição do perfil Gestor ao fluxo de onboarding e perguntas frequentes (FAQ) em src/data/onboardingData.ts."
+  "version": "0.0.162",
+  "changelog": "v0.0.162 — Correção global de rolagem/scrollbars (desktop e mobile) e remoção de botões de criação redundantes nas abas de Usuários, Equipamentos, Obras e Clientes em prol da Central de Cadastros."
 }

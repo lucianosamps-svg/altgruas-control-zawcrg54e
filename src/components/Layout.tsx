@@ -1013,7 +1013,7 @@ export default function Layout({ children }: LayoutProps) {
         )}
 
         {/* CONTEÚDO PRINCIPAL RENDERIZADO */}
-        <main className="flex-1 p-3 sm:p-4 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-12 overflow-x-hidden">
+        <main className="flex-1 p-3 sm:p-4 md:p-8 max-w-7xl w-full mx-auto pb-24 md:pb-12">
           {children}
         </main>
 

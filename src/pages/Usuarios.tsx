@@ -985,16 +985,6 @@ export default function Usuarios() {
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
             Atualizar
           </Button>
-
-          {canManageUsers && (
-            <Button
-              onClick={handleAbrirModalNovoGeral}
-              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold shadow-md text-xs"
-            >
-              <UserPlus className="w-4 h-4 mr-1.5" />
-              Novo Usuário
-            </Button>
-          )}
         </div>
       </div>
 
@@ -1571,15 +1561,6 @@ export default function Usuarios() {
                 Demonstração ({construtoras.filter((c) => !c.clienteBase && !c.clienteNero).length})
               </button>
             </div>
-
-            {canManageFleet && (
-              <Button
-                onClick={handleAbrirNovaConstrutora}
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs"
-              >
-                <Building className="w-4 h-4 mr-1.5" /> Nova Construtora
-              </Button>
-            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1591,12 +1572,10 @@ export default function Usuarios() {
                   Cadastre as construtoras para vincular às obras e liberar o Portal da Construtora.
                 </p>
                 {canManageFleet && (
-                  <Button
-                    onClick={handleAbrirNovaConstrutora}
-                    className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs mt-4"
-                  >
-                    Cadastrar Primeira Construtora
-                  </Button>
+                  <p className="text-xs text-[#0F4C5C] font-semibold mt-4">
+                    Para cadastrar novas construtoras, utilize a aba{' '}
+                    <strong>Central de Cadastros</strong>.
+                  </p>
                 )}
               </div>
             ) : (
