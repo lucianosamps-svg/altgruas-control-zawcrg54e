@@ -1085,9 +1085,10 @@ export default function Usuarios() {
               perfis e excluir contas.
             </span>
           ) : isGestor ? (
-            <span className="text-blue-700 font-semibold block">
-              ℹ Acesso de Representante Legal: Você pode visualizar a equipe, confirmar e-mails
-              pendentes e criar contas para sua equipe.
+            <span className="text-amber-700 font-semibold block">
+              ℹ Acesso de Gestor (Lado AltGruas): Você pode visualizar e gerenciar apenas os
+              usuários que você cadastrou. Permissão restrita para cadastrar técnicos de manutenção
+              e técnicos de diagnóstico.
             </span>
           ) : (
             <span className="text-slate-600 block">
@@ -1125,13 +1126,14 @@ export default function Usuarios() {
                   <SelectContent>
                     <SelectItem value="all">Todos os perfis</SelectItem>
                     <SelectItem value="sem_perfil">Sem perfil (pendente)</SelectItem>
-                    {/* 3 Perfis AltGruas */}
+                    {/* Perfis AltGruas */}
                     <SelectItem value="admin">1. Administrador</SelectItem>
+                    <SelectItem value="gestor">2. Gestor</SelectItem>
                     <SelectItem value="tecnico_manutencao">
-                      2. Técnico especialista de manutenção
+                      3. Técnico especialista de manutenção
                     </SelectItem>
                     <SelectItem value="tecnico_diagnostico">
-                      3. Técnico de diagnóstico e avaliação de risco
+                      4. Técnico de diagnóstico e avaliação de risco
                     </SelectItem>
                     {/* 6 Perfis Cliente */}
                     <SelectItem value="representante_legal">4. Representante legal</SelectItem>

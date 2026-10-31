@@ -259,7 +259,6 @@ export const PAPEIS_LADO_CLIENTE: readonly PerfilUsuarioId[] = [
   'operador',
   'sinaleiro',
   'construtora',
-  'gestor',
   'sst',
 ] as const
 
@@ -273,13 +272,14 @@ export function obterLabelPapelOuCargo(papel?: string | null): string {
   switch (papel) {
     case 'admin':
       return 'Administrador'
+    case 'gestor':
+      return 'Gestor'
     case 'tecnico_manutencao':
     case 'tecnico':
       return 'Técnico especialista de manutenção'
     case 'tecnico_diagnostico':
       return 'Técnico de diagnóstico e avaliação de risco'
     case 'representante_legal':
-    case 'gestor':
     case 'construtora':
       return 'Representante legal'
     case 'engenheiro':

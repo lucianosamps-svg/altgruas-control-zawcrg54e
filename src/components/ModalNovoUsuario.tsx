@@ -160,6 +160,17 @@ export function ModalNovoUsuario({
     }
 
     const construtoraAlvoId = construtoraPredefinida ? construtoraPredefinida.id : construtoraId
+    // Validação estrita para Gestor: só pode criar técnicos de manutenção e técnicos de diagnóstico
+    if (!isAdmin) {
+      const papeisValidosParaGestor = ['tecnico_manutencao', 'tecnico_diagnostico', 'tecnico']
+      if (!papeisValidosParaGestor.includes(papel)) {
+        setErroModal(
+          'O perfil Gestor pode cadastrar apenas técnicos de manutenção e de diagnóstico.',
+        )
+        return
+      }
+    }
+
     const isLadoCliente = [
       'representante_legal',
       'engenheiro',
@@ -168,7 +179,6 @@ export function ModalNovoUsuario({
       'operador',
       'sinaleiro',
       'construtora',
-      'gestor',
       'sst',
     ].includes(papel)
 
@@ -444,37 +454,45 @@ export function ModalNovoUsuario({
                   <SelectContent>
                     {/* LADO ALTGRUAS */}
                     {isAdmin && (
-                      <SelectItem value="admin">
-                        1. Administrador (Acesso global total AltGruas)
-                      </SelectItem>
+                      <>
+                        <SelectItem value="admin">
+                          1. Administrador (Acesso global total AltGruas)
+                        </SelectItem>
+                        <SelectItem value="gestor">
+                          2. Gestor (Lado AltGruas: cadastra empresas, técnicos e visualiza o que
+                          cadastrar)
+                        </SelectItem>
+                      </>
                     )}
                     <SelectItem value="tecnico_manutencao">
-                      2. Técnico especialista de manutenção (Executa serviços em campo e
-                      check-in/out)
+                      Técnico especialista de manutenção (Executa serviços em campo e check-in/out)
                     </SelectItem>
                     <SelectItem value="tecnico_diagnostico">
-                      3. Técnico de diagnóstico e avaliação de risco (Avalia risco e Matriz POP
-                      NeRo)
+                      Técnico de diagnóstico e avaliação de risco (Avalia risco e Matriz POP NeRo)
                     </SelectItem>
-                    {/* LADO CLIENTE */}
-                    <SelectItem value="representante_legal">
-                      4. Representante legal (Dono da conta cliente no app, aprova solicitações)
-                    </SelectItem>
-                    <SelectItem value="engenheiro">
-                      5. Engenheiro (Valida e assina documentos, relatórios e laudos)
-                    </SelectItem>
-                    <SelectItem value="tecnico_seguranca">
-                      6. Técnico de segurança do trabalho (Acompanha SST e desvios)
-                    </SelectItem>
-                    <SelectItem value="mestre_obra">
-                      7. Mestre de obra (Recebe técnico na obra e assina relatórios)
-                    </SelectItem>
-                    <SelectItem value="operador">
-                      8. Operador de equipamento (Checklist diário pré-operação e horímetro)
-                    </SelectItem>
-                    <SelectItem value="sinaleiro">
-                      9. Sinaleiro (Sinalização e comunicação na operação)
-                    </SelectItem>
+                    {/* LADO CLIENTE - apenas para Admin Geral */}
+                    {isAdmin && (
+                      <>
+                        <SelectItem value="representante_legal">
+                          Representante legal (Dono da conta cliente no app, aprova solicitações)
+                        </SelectItem>
+                        <SelectItem value="engenheiro">
+                          Engenheiro (Valida e assina documentos, relatórios e laudos)
+                        </SelectItem>
+                        <SelectItem value="tecnico_seguranca">
+                          Técnico de segurança do trabalho (Acompanha SST e desvios)
+                        </SelectItem>
+                        <SelectItem value="mestre_obra">
+                          Mestre de obra (Recebe técnico na obra e assina relatórios)
+                        </SelectItem>
+                        <SelectItem value="operador">
+                          Operador de equipamento (Checklist diário pré-operação e horímetro)
+                        </SelectItem>
+                        <SelectItem value="sinaleiro">
+                          Sinaleiro (Sinalização e comunicação na operação)
+                        </SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

@@ -65,17 +65,18 @@ export interface ModalConviteUsuarioProps {
 export function formatarPapelParaConvite(papel?: PapelUsuario | null): string {
   if (!papel) return 'Sem perfil definido'
   switch (papel) {
-    // 3 AltGruas
+    // Perfis AltGruas
     case 'admin':
       return 'Administrador'
+    case 'gestor':
+      return 'Gestor'
     case 'tecnico_manutencao':
     case 'tecnico':
       return 'Técnico especialista de manutenção'
     case 'tecnico_diagnostico':
       return 'Técnico de diagnóstico e avaliação de risco'
-    // 6 Cliente
+    // Perfis Cliente
     case 'representante_legal':
-    case 'gestor':
     case 'construtora':
       return 'Representante legal'
     case 'engenheiro':

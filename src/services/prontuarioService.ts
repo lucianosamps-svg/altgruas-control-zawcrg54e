@@ -144,6 +144,9 @@ export async function salvarConstrutora(construtora: {
   statusComercial?: 'ativo' | 'somente_leitura' | 'suspenso'
 }): Promise<Construtora | null> {
   const client = supabase as any
+  const { data: sessionData } = await supabase.auth.getSession()
+  const currentUserId = sessionData?.session?.user?.id || null
+
   const payload: any = {
     razao_social: construtora.nome,
     nome_fantasia: construtora.nome,
@@ -154,6 +157,9 @@ export async function salvarConstrutora(construtora: {
     endereco: construtora.endereco || null,
     tipo: 'construtora',
     updated_at: new Date().toISOString(),
+  }
+  if (!construtora.id && currentUserId) {
+    payload.criado_por_id = currentUserId
   }
   if (construtora.clienteBase !== undefined) {
     payload.cliente_base = construtora.clienteBase
@@ -301,7 +307,10 @@ export async function carregarObras(): Promise<Obra[]> {
 
 export async function salvarObra(obra: Obra): Promise<Obra> {
   const client = supabase as any
-  const payload = {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const currentUserId = sessionData?.session?.user?.id || null
+
+  const payload: any = {
     id: obra.id,
     nome: obra.nome,
     cliente: obra.cliente,
@@ -314,6 +323,9 @@ export async function salvarObra(obra: Obra): Promise<Obra> {
     status: obra.status || 'em_andamento',
     data_inicio: obra.dataInicio || null,
     updated_at: new Date().toISOString(),
+  }
+  if (currentUserId) {
+    payload.criado_por_id = currentUserId
   }
 
   const { error } = await client.from('obras').upsert(payload)
@@ -486,6 +498,11 @@ export async function salvarEquipamento(eq: Equipamento): Promise<Equipamento> {
   }
   if (alturaMaximaNum !== null) {
     payload.altura_maxima_m = alturaMaximaNum
+  }
+
+  const currentUserId = sessionData?.session?.user?.id || null
+  if (currentUserId) {
+    payload.criado_por_id = currentUserId
   }
 
   const { data, error } = await client.from('equipamentos').upsert(payload).select('*').single()

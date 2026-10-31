@@ -43,7 +43,10 @@ export const salvarCliente = async (
 ): Promise<Cliente | null> => {
   try {
     const client = supabase as any
-    const payload = {
+    const { data: sessionData } = await supabase.auth.getSession()
+    const currentUserId = sessionData?.session?.user?.id || null
+
+    const payload: any = {
       razao_social: cliente.razaoSocial,
       nome_fantasia: cliente.nomeFantasia || cliente.razaoSocial,
       cnpj: cliente.cnpj || null,
@@ -55,6 +58,10 @@ export const salvarCliente = async (
       cliente_base: cliente.clienteBase ?? true,
       cliente_nero: cliente.clienteNero ?? false,
       status_comercial: cliente.statusComercial || 'ativo',
+    }
+
+    if (!cliente.id && currentUserId) {
+      payload.criado_por_id = currentUserId
     }
 
     if (cliente.id) {

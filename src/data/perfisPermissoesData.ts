@@ -1,5 +1,6 @@
 export type PerfilId =
   | 'admin'
+  | 'gestor'
   | 'tecnico_manutencao'
   | 'tecnico_diagnostico'
   | 'representante_legal'
@@ -48,8 +49,17 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     ],
   },
   {
-    id: 'tecnico_manutencao',
+    id: 'gestor',
     numero: 2,
+    nome: 'Gestor',
+    lado: 'altgruas',
+    descricao:
+      'Gestão do lado AltGruas com capa e dashboard próprio. Cadastra construtoras, locadoras, parceiros e técnicos, visualizando apenas o que cadastrar.',
+    modulosPermitidos: ['Dashboard', 'Cadastros', 'Clientes', 'Obras', 'Equipamentos', 'Usuários'],
+  },
+  {
+    id: 'tecnico_manutencao',
+    numero: 3,
     nome: 'Técnico especialista de manutenção',
     lado: 'altgruas',
     descricao: 'Executa serviços em campo, check-in, check-out e gera relatórios de atendimento.',
@@ -70,7 +80,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
   },
   {
     id: 'tecnico_diagnostico',
-    numero: 3,
+    numero: 4,
     nome: 'Técnico de diagnóstico e avaliação de risco',
     lado: 'altgruas',
     descricao: 'Avalia risco, cria e gerencia alertas, mantém a Matriz POP NeRo.',
@@ -92,7 +102,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
   },
   {
     id: 'representante_legal',
-    numero: 4,
+    numero: 5,
     nome: 'Representante legal',
     lado: 'cliente',
     descricao:
@@ -114,7 +124,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
   },
   {
     id: 'engenheiro',
-    numero: 5,
+    numero: 6,
     nome: 'Engenheiro',
     lado: 'cliente',
     descricao: 'Responsável técnico, valida e assina documentos, relatórios e POPs.',
@@ -134,7 +144,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
   },
   {
     id: 'tecnico_seguranca',
-    numero: 6,
+    numero: 7,
     nome: 'Técnico de segurança do trabalho',
     lado: 'cliente',
     descricao: 'Acompanha SST, audita conformidade e registra desvios com plano de ação.',
@@ -153,7 +163,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
   },
   {
     id: 'mestre_obra',
-    numero: 7,
+    numero: 8,
     nome: 'Mestre de obra',
     lado: 'cliente',
     descricao: 'Recebe o técnico na obra e assina recebimento de relatórios.',
@@ -172,7 +182,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
   },
   {
     id: 'operador',
-    numero: 8,
+    numero: 9,
     nome: 'Operador de equipamento',
     lado: 'cliente',
     descricao: 'Preenche checklist pré-operacional diário antes do içamento.',
@@ -186,7 +196,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
   },
   {
     id: 'sinaleiro',
-    numero: 9,
+    numero: 10,
     nome: 'Sinaleiro / Amarrador',
     lado: 'cliente',
     descricao: 'Confere plano de içamento, amarrações e apoia o operador na carga.',
@@ -205,10 +215,10 @@ export const normalizarPerfil = (papel?: string | null): PerfilId => {
   if (!papel) return 'operador'
   const p = papel.toLowerCase().trim()
   if (p === 'admin') return 'admin'
+  if (p === 'gestor') return 'gestor'
   if (p === 'tecnico_manutencao' || p === 'tecnico') return 'tecnico_manutencao'
   if (p === 'tecnico_diagnostico') return 'tecnico_diagnostico'
-  if (p === 'representante_legal' || p === 'gestor' || p === 'construtora')
-    return 'representante_legal'
+  if (p === 'representante_legal' || p === 'construtora') return 'representante_legal'
   if (p === 'engenheiro') return 'engenheiro'
   if (p === 'tecnico_seguranca' || p === 'sst') return 'tecnico_seguranca'
   if (p === 'mestre_obra') return 'mestre_obra'

@@ -528,8 +528,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     canSimularPerfis && perfilSimulado && perfilSimulado !== perfilReal,
   )
 
-  // 9 Perfis V2
+  // Perfis do Sistema (AltGruas e Cliente)
   const isAdmin = Boolean(hasProfile && perfilEfetivoId === 'admin')
+  const isGestor = Boolean(hasProfile && perfilEfetivoId === 'gestor')
   const isTecnicoManutencao = Boolean(hasProfile && perfilEfetivoId === 'tecnico_manutencao')
   const isTecnicoDiagnostico = Boolean(hasProfile && perfilEfetivoId === 'tecnico_diagnostico')
   const isRepresentanteLegal = Boolean(hasProfile && perfilEfetivoId === 'representante_legal')
@@ -538,9 +539,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const isMestreObra = Boolean(hasProfile && perfilEfetivoId === 'mestre_obra')
   const isOperador = Boolean(hasProfile && perfilEfetivoId === 'operador')
   const isSinaleiro = Boolean(hasProfile && perfilEfetivoId === 'sinaleiro')
-
-  // Compatibilidade legada
-  const isGestor = isRepresentanteLegal
   const isTecnico = isTecnicoManutencao || isTecnicoDiagnostico
   const isConstrutora = isRepresentanteLegal
   const isOperadorOuSinaleiro = isOperador || isSinaleiro
@@ -578,8 +576,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const canAprovarSolicitacoesUsuariosEmpresa = isAdmin || isRepresentanteLegal
   const canVerTodasSolicitacoesGlobais = isAdmin
 
-  const canManageUsers = isAdmin || isRepresentanteLegal
-  const canManageFleet = isAdmin || isTecnicoManutencao || isTecnicoDiagnostico
+  const canManageUsers = isAdmin || isGestor || isRepresentanteLegal
+  const canManageFleet = isAdmin || isGestor || isTecnicoManutencao || isTecnicoDiagnostico
   const canRegistrarEventos = canRegistrarServicoEvento || canRegistrarChecklistPreOp
   const canRegistrarOcorrencia = true
   const canRegistrarDesvioPlanoAcao = canRegistrarDesviosOrientar || isAdmin || isEngenheiro

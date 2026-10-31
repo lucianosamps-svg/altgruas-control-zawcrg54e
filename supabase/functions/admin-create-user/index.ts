@@ -229,11 +229,26 @@ Deno.serve(async (req: Request) => {
     const construtoraId = body.construtora_id || null
     const senha = body.password
 
-    // Apenas admin pode criar outros admins
-    if (papel === 'admin' && callerPapel !== 'admin') {
+    // Regra estrita: Se o chamador for Gestor, ele NÃO pode cadastrar admin nem gestor.
+    // Pode cadastrar APENAS técnicos de manutenção ou técnicos de diagnóstico.
+    if (callerPapel === 'gestor') {
+      const papeisPermitidosGestor = ['tecnico_manutencao', 'tecnico_diagnostico', 'tecnico']
+      if (!papeisPermitidosGestor.includes(papel)) {
+        return new Response(
+          JSON.stringify({
+            error:
+              'Permissão negada: o perfil de Gestor pode cadastrar apenas técnicos de manutenção e técnicos de diagnóstico.',
+          }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        )
+      }
+    }
+
+    // Apenas admin pode criar outros admins ou gestores
+    if ((papel === 'admin' || papel === 'gestor') && callerPapel !== 'admin') {
       return new Response(
         JSON.stringify({
-          error: 'Apenas Administradores Gerais podem cadastrar outros administradores.',
+          error: 'Apenas Administradores Gerais podem cadastrar administradores e gestores.',
         }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       )
@@ -406,6 +421,7 @@ Deno.serve(async (req: Request) => {
         cliente_id: finalClienteId,
         vinculo_tipo: vinculoTipo,
         cargo_funcao: cargoFuncao,
+        criado_por_id: callerUser.id,
       }
 
       const { error: upsertErr } = await adminClient
