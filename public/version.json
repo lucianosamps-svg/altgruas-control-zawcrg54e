@@ -1,16 +1,28 @@
 {
-  "version": "0.0.163",
-  "buildDate": "31/10/2026",
-  "title": "Aviso de atualização com notas do que mudou",
-  "summary": "Agora o aviso de atualização mostra exatamente o que foi melhorado ou corrigido em cada versão, com opção de atualizar imediatamente ou dispensar.",
+  "version": "0.0.164",
+  "buildDate": "01/11/2026",
+  "title": "Licença Whitelabel e Cobrança no App",
+  "summary": "Lançamento do módulo de cobrança da Licença Whitelabel (Marca Completa) por R$ 297/mês, com checkout no app, pagamento manual via PIX no piloto, gestão de assinantes pelo admin e aplicação da marca do licenciado no cabeçalho e na capa de entrada.",
   "highlights": [
-    "Aviso de atualização agora detalha as novidades e melhorias em linguagem clara de produto",
-    "Opção de atualizar imediatamente em 1 clique com recarregamento seguro e limpeza de cache",
-    "Opção de dispensar o aviso para continuar o trabalho e atualizar depois",
-    "Histórico de notas integrado para manter a transparência em cada publicação futura"
+    "Checkout no app para contratação da licença whitelabel por R$ 297/mês com orientações de pagamento PIX e envio de comprovante",
+    "Painel do administrador com lista de assinantes whitelabel, status, valor, histórico de pagamentos e ação de recebimento com renovação de ciclo",
+    "Personalização de marca completa (nome, logo e cor primária) aplicada dinamicamente no cabeçalho e na capa de boas-vindas do licenciado",
+    "Integração da receita mensal whitelabel com a visão geral de faturamento do dashboard do administrador"
   ],
-  "changelog": "v0.0.163 — Detalhamento de notas de versão no aviso de atualização do PWA, histórico resumido das versões recentes e manutenção simplificada para futuras publicações.",
+  "changelog": "v0.0.164 — Módulo de cobrança e licenciamento whitelabel: checkout no app a R$ 297/mês, conciliação manual PIX no piloto, gestão de assinantes no painel admin, aplicação de marca completa nos acessos do licenciado e modelagem com histórico de pagamentos no Supabase.",
   "history": [
+    {
+      "version": "0.0.164",
+      "date": "01/11/2026",
+      "title": "Licença Whitelabel e Cobrança no App",
+      "summary": "Checkout no app a R$ 297/mês, gestão de assinantes e aplicação de marca completa.",
+      "highlights": [
+        "Checkout no app para contratação da licença whitelabel por R$ 297/mês",
+        "Instruções e conciliação manual de PIX com histórico de pagamentos",
+        "Painel administrativo para controle e renovação de ciclo dos assinantes",
+        "Aplicação da marca do licenciado (nome, logo e cor) na capa e no cabeçalho"
+      ]
+    },
     {
       "version": "0.0.163",
       "date": "31/10/2026",

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -13,11 +14,37 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
   carregarClientesComBrand,
   salvarBrandPortal,
+  carregarAssinaturasWhitelabel,
+  marcarPagamentoRecebidoAdmin,
+  cancelarAssinaturaWhitelabel,
+  carregarHistoricoPagamentos,
   type BrandPortal,
+  type AssinaturaWhitelabel,
+  type PagamentoLicenca,
 } from '@/services/whitelabelService'
-import { Palette, Save } from 'lucide-react'
+import {
+  Palette,
+  Save,
+  CreditCard,
+  CheckCircle2,
+  XCircle,
+  Building2,
+  Calendar,
+  DollarSign,
+  History,
+  ShieldCheck,
+  PlusCircle,
+  Sparkles,
+} from 'lucide-react'
 
 const TIPO_LABEL: Record<string, string> = {
   construtora: 'Construtora',
@@ -26,6 +53,9 @@ const TIPO_LABEL: Record<string, string> = {
 }
 
 export default function WhitelabelConfig() {
+  const [abaAtiva, setAbaAtiva] = useState<'marca' | 'assinantes'>('assinantes')
+
+  // Marcas
   const [marcas, setMarcas] = useState<BrandPortal[]>([])
   const [carregando, setCarregando] = useState(true)
   const [clienteId, setClienteId] = useState('')
@@ -34,17 +64,46 @@ export default function WhitelabelConfig() {
   const [cor, setCor] = useState('#0F4C5C')
   const [salvando, setSalvando] = useState(false)
 
-  const carregar = async () => {
+  // Assinantes
+  const [assinaturas, setAssinaturas] = useState<AssinaturaWhitelabel[]>([])
+  const [carregandoAssinaturas, setCarregandoAssinaturas] = useState(true)
+
+  // Modal de confirmação de pagamento
+  const [modalPagamentoAberto, setModalPagamentoAberto] = useState(false)
+  const [assinaturaSelecionada, setAssinaturaSelecionada] = useState<AssinaturaWhitelabel | null>(
+    null,
+  )
+  const [valorPago, setValorPago] = useState('297')
+  const [formaPagamento, setFormaPagamento] = useState<'pix' | 'transferencia' | 'outro'>('pix')
+  const [observacaoPagamento, setObservacaoPagamento] = useState('')
+  const [processandoPagamento, setProcessandoPagamento] = useState(false)
+
+  // Modal histórico de pagamentos
+  const [modalHistoricoAberto, setModalHistoricoAberto] = useState(false)
+  const [historicoPagamentos, setHistoricoPagamentos] = useState<PagamentoLicenca[]>([])
+  const [carregandoHistorico, setCarregandoHistorico] = useState(false)
+
+  const carregarTudo = async () => {
     setCarregando(true)
-    setMarcas(await carregarClientesComBrand())
-    setCarregando(false)
+    setCarregandoAssinaturas(true)
+    try {
+      const [cls, ass] = await Promise.all([
+        carregarClientesComBrand(),
+        carregarAssinaturasWhitelabel(),
+      ])
+      setMarcas(cls)
+      setAssinaturas(ass)
+    } finally {
+      setCarregando(false)
+      setCarregandoAssinaturas(false)
+    }
   }
 
   useEffect(() => {
-    carregar()
+    carregarTudo()
   }, [])
 
-  const selecionar = (id: string) => {
+  const selecionarCliente = (id: string) => {
     setClienteId(id)
     const m = marcas.find((x) => x.clienteId === id)
     setNome(m?.nome || '')
@@ -52,7 +111,7 @@ export default function WhitelabelConfig() {
     setCor(m?.cor || '#0F4C5C')
   }
 
-  const salvar = async () => {
+  const salvarMarca = async () => {
     if (!clienteId) {
       toast.error('Selecione um cliente.')
       return
@@ -60,9 +119,9 @@ export default function WhitelabelConfig() {
     setSalvando(true)
     try {
       await salvarBrandPortal(clienteId, { nome, logoUrl, cor })
-      toast.success('Marca do portal salva — o portal deste cliente já exibe a marca dele.')
-      await carregar()
-      selecionar(clienteId)
+      toast.success('Marca salva com sucesso!')
+      await carregarTudo()
+      selecionarCliente(clienteId)
     } catch (err: any) {
       toast.error(err?.message || 'Erro ao salvar marca.')
     } finally {
@@ -70,155 +129,643 @@ export default function WhitelabelConfig() {
     }
   }
 
-  const selecionada = marcas.find((x) => x.clienteId === clienteId)
+  const abrirModalPagamento = (ass: AssinaturaWhitelabel) => {
+    setAssinaturaSelecionada(ass)
+    setValorPago(String(ass.valorMensal || 297))
+    setFormaPagamento('pix')
+    setObservacaoPagamento('Pagamento de ciclo confirmado via PIX')
+    setModalPagamentoAberto(true)
+  }
+
+  const confirmarPagamento = async () => {
+    if (!assinaturaSelecionada) return
+    setProcessandoPagamento(true)
+    try {
+      const res = await marcarPagamentoRecebidoAdmin(assinaturaSelecionada.id, {
+        valor: Number(valorPago) || 297,
+        formaPagamento,
+        observacoes: observacaoPagamento,
+      })
+      toast.success(
+        `Pagamento confirmado! Ciclo renovado com sucesso até ${new Date(res.proximoVencimento + 'T12:00:00').toLocaleDateString('pt-BR')}.`,
+      )
+      setModalPagamentoAberto(false)
+      await carregarTudo()
+    } catch (err: any) {
+      toast.error(err?.message || 'Erro ao registrar pagamento.')
+    } finally {
+      setProcessandoPagamento(false)
+    }
+  }
+
+  const handleCancelarAssinatura = async (ass: AssinaturaWhitelabel) => {
+    if (
+      !confirm(`Deseja realmente cancelar a licença whitelabel da empresa "${ass.empresaNome}"?`)
+    ) {
+      return
+    }
+    try {
+      await cancelarAssinaturaWhitelabel(ass.id, 'Cancelada manualmente pelo admin')
+      toast.success('Licença cancelada.')
+      await carregarTudo()
+    } catch (err: any) {
+      toast.error(err?.message || 'Erro ao cancelar licença.')
+    }
+  }
+
+  const verHistorico = async (ass: AssinaturaWhitelabel) => {
+    setAssinaturaSelecionada(ass)
+    setModalHistoricoAberto(true)
+    setCarregandoHistorico(true)
+    try {
+      const hist = await carregarHistoricoPagamentos(ass.id)
+      setHistoricoPagamentos(hist)
+    } finally {
+      setCarregandoHistorico(false)
+    }
+  }
+
+  const assinantesAtivos = assinaturas.filter((a) => a.status === 'ativa')
+  const assinantesPendentes = assinaturas.filter((a) => a.status === 'pendente')
+  const faturamentoMensalWhitelabel = assinantesAtivos.reduce(
+    (acc, cur) => acc + (cur.valorMensal || 297),
+    0,
+  )
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] p-4 md:p-6">
-      <div className="mx-auto max-w-4xl space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0F4C5C]">Marca no Portal</h1>
-          <p className="text-sm text-slate-500">
-            White-label: o portal do cliente exibe a marca DELE (nome, logo e cor). Vazio = portal
-            neutro. A marca AltGruas nunca aparece no portal.
-          </p>
+    <div className="min-h-screen bg-[#F5F7FA] p-4 md:p-6 space-y-6">
+      <div className="mx-auto max-w-5xl space-y-6">
+        {/* Topo do Módulo */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-black text-[#004A99] tracking-tight">
+                Whitelabel & Licenças
+              </h1>
+              <Badge className="bg-[#F48024] text-white font-bold text-xs">R$ 297 / mês</Badge>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Controle de licenciamento "Marca Completa" para parceiros, locadoras e construtoras
+              rodarem o app com identidade própria.
+            </p>
+          </div>
+
+          <Button
+            asChild
+            className="bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold h-10 px-4 rounded-xl shadow-sm gap-1.5 self-start sm:self-auto"
+          >
+            <Link to="/checkout-whitelabel">
+              <PlusCircle className="w-4 h-4 text-[#F48024]" />
+              <span>Abrir Checkout de Licença</span>
+            </Link>
+          </Button>
         </div>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base text-[#0F4C5C] flex items-center gap-2">
-              <Palette className="w-4 h-4 text-[#FF8C42]" /> Configurar marca
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-1">
-              <Label>Cliente (locadora ou construtora)</Label>
-              <Select value={clienteId} onValueChange={selecionar}>
-                <SelectTrigger>
-                  <SelectValue placeholder={carregando ? 'Carregando...' : 'Selecione o cliente'} />
-                </SelectTrigger>
-                <SelectContent>
-                  {marcas.map((m) => (
-                    <SelectItem key={m.clienteId} value={m.clienteId}>
-                      {m.clienteNome} · {TIPO_LABEL[m.tipo || ''] || m.tipo}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1">
-              <Label>Nome exibido no portal</Label>
-              <Input
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
-                placeholder="Ex.: ServSolo Locações"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label>URL da logo (https, PNG transparente recomendado)</Label>
-              <Input
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                placeholder="https://.../logo.png"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label>Cor primária</Label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  value={cor}
-                  onChange={(e) => setCor(e.target.value)}
-                  className="h-10 w-14 rounded border cursor-pointer bg-white"
-                />
-                <Input value={cor} onChange={(e) => setCor(e.target.value)} className="w-32" />
-              </div>
-            </div>
+        {/* Métricas Rápidas de Whitelabel */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Card className="border border-slate-200 bg-white rounded-2xl shadow-sm p-4 space-y-1">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              Licenças Ativas
+            </span>
+            <div className="text-2xl font-black text-emerald-600">{assinantesAtivos.length}</div>
+            <p className="text-[11px] text-slate-500">
+              {assinantesPendentes.length} pendente(s) de confirmação PIX
+            </p>
+          </Card>
 
-            {/* Pré-visualização */}
-            <div className="pt-2">
-              <Label className="text-xs text-slate-400">
-                Pré-visualização do cabeçalho do portal
-              </Label>
-              <div
-                className="mt-2 rounded-xl p-4 flex items-center gap-3"
-                style={{ background: cor }}
+          <Card className="border border-slate-200 bg-white rounded-2xl shadow-sm p-4 space-y-1">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              Receita Mensal Whitelabel
+            </span>
+            <div className="text-2xl font-black text-[#004A99]">
+              {faturamentoMensalWhitelabel.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+              })}
+            </div>
+            <p className="text-[11px] text-slate-500">Calculado a R$ 297/mês por licença ativa</p>
+          </Card>
+
+          <Card className="border border-slate-200 bg-white rounded-2xl shadow-sm p-4 space-y-1">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+              Clientes com Marca Configurada
+            </span>
+            <div className="text-2xl font-black text-[#F48024]">
+              {marcas.filter((m) => m.nome).length}
+            </div>
+            <p className="text-[11px] text-slate-500">
+              De {marcas.length} empresas cadastradas no banco
+            </p>
+          </Card>
+        </div>
+
+        {/* Abas: Assinantes vs. Cadastro da Marca */}
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+          <Button
+            size="sm"
+            variant={abaAtiva === 'assinantes' ? 'default' : 'outline'}
+            onClick={() => setAbaAtiva('assinantes')}
+            className={`text-xs h-9 rounded-xl font-bold ${
+              abaAtiva === 'assinantes' ? 'bg-[#004A99] text-white' : 'text-slate-700'
+            }`}
+          >
+            <CreditCard className="w-3.5 h-3.5 mr-1.5" />
+            <span>Assinantes Whitelabel ({assinaturas.length})</span>
+          </Button>
+
+          <Button
+            size="sm"
+            variant={abaAtiva === 'marca' ? 'default' : 'outline'}
+            onClick={() => setAbaAtiva('marca')}
+            className={`text-xs h-9 rounded-xl font-bold ${
+              abaAtiva === 'marca' ? 'bg-[#004A99] text-white' : 'text-slate-700'
+            }`}
+          >
+            <Palette className="w-3.5 h-3.5 mr-1.5 text-[#F48024]" />
+            <span>Cadastro & Branding de Clientes</span>
+          </Button>
+        </div>
+
+        {/* ABA 1: ASSINANTES WHITELABEL */}
+        {abaAtiva === 'assinantes' && (
+          <Card className="border border-slate-200 bg-white rounded-3xl shadow-sm overflow-hidden">
+            <CardHeader className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <CardTitle className="text-base font-black text-slate-900 flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-[#004A99]" />
+                  Empresas Licenciadas (R$ 297/mês)
+                </CardTitle>
+                <CardDescription className="text-xs text-slate-500">
+                  Gerencie status, confirme pagamentos manuais por PIX e acompanhe os vencimentos de
+                  cada ciclo.
+                </CardDescription>
+              </div>
+
+              <Badge
+                variant="outline"
+                className="border-emerald-300 text-emerald-800 bg-emerald-50 text-[10px] font-bold"
               >
-                {logoUrl ? (
-                  <img
-                    src={logoUrl}
-                    alt={nome || 'logo'}
-                    className="h-10 w-auto max-w-[180px] object-contain rounded bg-white/90 p-1"
-                    onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
-                  />
-                ) : null}
-                <div>
-                  <div className="text-white font-bold text-lg">{nome || 'Nome do cliente'}</div>
-                  <div className="text-white/80 text-xs">
-                    Gestão de frota e locações · portal do cliente
+                Piloto: Conciliação Manual PIX
+              </Badge>
+            </CardHeader>
+
+            <CardContent className="p-0">
+              {carregandoAssinaturas ? (
+                <div className="p-8 text-center text-xs text-slate-400">
+                  Carregando assinaturas...
+                </div>
+              ) : assinaturas.length === 0 ? (
+                <div className="p-12 text-center space-y-3">
+                  <p className="text-sm text-slate-600 font-medium">
+                    Nenhuma licença whitelabel contratada ainda.
+                  </p>
+                  <p className="text-xs text-slate-400 max-w-md mx-auto">
+                    Quando um cliente solicitar a contratação através do checkout no app, ele
+                    aparecerá aqui com status pendente para confirmação do pagamento.
+                  </p>
+                  <Button
+                    asChild
+                    size="sm"
+                    className="bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold rounded-xl mt-2"
+                  >
+                    <Link to="/checkout-whitelabel">Simular Contratação no Checkout</Link>
+                  </Button>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
+                      <tr>
+                        <th className="py-3 px-4">Empresa / Marca</th>
+                        <th className="py-3 px-3">Responsável</th>
+                        <th className="py-3 px-3">Status</th>
+                        <th className="py-3 px-3">Valor / Ciclo</th>
+                        <th className="py-3 px-3">Vencimento</th>
+                        <th className="py-3 px-4 text-right">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {assinaturas.map((ass) => {
+                        const isAtiva = ass.status === 'ativa'
+                        const isCancelada = ass.status === 'cancelada'
+                        const vencimentoFormatado = new Date(
+                          ass.dataVencimento + 'T12:00:00',
+                        ).toLocaleDateString('pt-BR')
+
+                        return (
+                          <tr key={ass.id} className="hover:bg-slate-50/70 transition-colors">
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-2.5">
+                                <div
+                                  className="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm"
+                                  style={{ backgroundColor: ass.brandCor || '#0F4C5C' }}
+                                />
+                                <div>
+                                  <div className="font-bold text-slate-900">{ass.empresaNome}</div>
+                                  <div className="text-[11px] text-slate-400">
+                                    Marca: {ass.brandNome || ass.empresaNome}
+                                    {ass.cnpj ? ` · ${ass.cnpj}` : ''}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="py-3 px-3 text-slate-700">
+                              <div>{ass.responsavelNome || '—'}</div>
+                              <div className="text-[11px] text-slate-400">
+                                {ass.responsavelEmail || ass.responsavelTelefone}
+                              </div>
+                            </td>
+
+                            <td className="py-3 px-3">
+                              {isAtiva ? (
+                                <Badge className="bg-emerald-600 text-white border-none text-[10px] font-bold">
+                                  ATIVA
+                                </Badge>
+                              ) : isCancelada ? (
+                                <Badge
+                                  variant="secondary"
+                                  className="bg-slate-200 text-slate-700 text-[10px] font-bold"
+                                >
+                                  CANCELADA
+                                </Badge>
+                              ) : (
+                                <Badge className="bg-amber-500 text-white border-none text-[10px] font-bold">
+                                  PENDENTE PIX
+                                </Badge>
+                              )}
+                            </td>
+
+                            <td className="py-3 px-3 font-semibold text-slate-800">
+                              R$ {ass.valorMensal.toFixed(2).replace('.', ',')} / mês
+                            </td>
+
+                            <td className="py-3 px-3 font-mono text-[11px]">
+                              <span
+                                className={
+                                  isAtiva ? 'text-emerald-700 font-bold' : 'text-slate-600'
+                                }
+                              >
+                                {vencimentoFormatado}
+                              </span>
+                            </td>
+
+                            <td className="py-3 px-4 text-right space-x-1">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => verHistorico(ass)}
+                                className="h-7 px-2 text-[11px] rounded-lg border-slate-200 text-slate-700"
+                                title="Histórico de pagamentos"
+                              >
+                                <History className="w-3 h-3 mr-1" /> Histórico
+                              </Button>
+
+                              {!isCancelada && (
+                                <Button
+                                  size="sm"
+                                  onClick={() => abrirModalPagamento(ass)}
+                                  className="h-7 px-2 text-[11px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                                  title="Marcar pagamento como recebido e renovar ciclo"
+                                >
+                                  <CheckCircle2 className="w-3 h-3 mr-1" /> Receber
+                                </Button>
+                              )}
+
+                              {!isCancelada && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleCancelarAssinatura(ass)}
+                                  className="h-7 px-1.5 text-[11px] rounded-lg text-rose-600 hover:bg-rose-50"
+                                  title="Cancelar licença"
+                                >
+                                  <XCircle className="w-3.5 h-3.5" />
+                                </Button>
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* ABA 2: CADASTRO E BRANDING POR CLIENTE */}
+        {abaAtiva === 'marca' && (
+          <div className="space-y-4">
+            <Card className="border border-slate-200 bg-white rounded-3xl shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base text-[#004A99] flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-[#F48024]" /> Configurar Marca de Cliente
+                </CardTitle>
+                <CardDescription className="text-xs text-slate-500">
+                  Cadastre o nome, a URL do logotipo e a cor principal para que o acesso do cliente
+                  exiba a marca DELE.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-1">
+                  <Label className="text-xs font-bold text-slate-700">
+                    Cliente (locadora ou construtora)
+                  </Label>
+                  <Select value={clienteId} onValueChange={selecionarCliente}>
+                    <SelectTrigger className="text-xs h-10 rounded-xl">
+                      <SelectValue
+                        placeholder={carregando ? 'Carregando...' : 'Selecione o cliente'}
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {marcas.map((m) => (
+                        <SelectItem key={m.clienteId} value={m.clienteId} className="text-xs">
+                          {m.clienteNome} · {TIPO_LABEL[m.tipo || ''] || m.tipo}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs font-bold text-slate-700">Nome exibido no app</Label>
+                    <Input
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      placeholder="Ex.: ServSolo Locações"
+                      className="text-xs h-10 rounded-xl"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-bold text-slate-700">
+                      URL da logo (PNG transparente)
+                    </Label>
+                    <Input
+                      value={logoUrl}
+                      onChange={(e) => setLogoUrl(e.target.value)}
+                      placeholder="https://.../logo.png"
+                      className="text-xs h-10 rounded-xl"
+                    />
                   </div>
                 </div>
+
+                <div className="space-y-1">
+                  <Label className="text-xs font-bold text-slate-700">Cor primária</Label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={cor}
+                      onChange={(e) => setCor(e.target.value)}
+                      className="h-10 w-14 rounded-lg border cursor-pointer bg-white"
+                    />
+                    <Input
+                      value={cor}
+                      onChange={(e) => setCor(e.target.value)}
+                      className="w-32 text-xs font-mono h-10 rounded-xl"
+                    />
+                  </div>
+                </div>
+
+                {/* Pré-visualização */}
+                <div className="pt-2">
+                  <Label className="text-xs text-slate-400 block mb-1">
+                    Pré-visualização do cabeçalho da marca:
+                  </Label>
+                  <div
+                    className="rounded-2xl p-4 flex items-center gap-3 text-white shadow-md"
+                    style={{ background: cor }}
+                  >
+                    {logoUrl ? (
+                      <img
+                        src={logoUrl}
+                        alt={nome || 'logo'}
+                        className="h-10 w-auto max-w-[180px] object-contain rounded bg-white/90 p-1"
+                        onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-black">
+                        {(nome || 'C').charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div>
+                      <div className="font-black text-base">
+                        {nome || 'Nome da Empresa Licenciada'}
+                      </div>
+                      <div className="text-white/80 text-xs">
+                        Gestão de frota, gruas e cremalheiras · whitelabel
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  className="bg-[#004A99] hover:bg-[#003875] text-white font-bold text-xs h-10 px-4 rounded-xl"
+                  onClick={salvarMarca}
+                  disabled={salvando || !clienteId}
+                >
+                  <Save className="w-4 h-4 mr-2" /> {salvando ? 'Salvando...' : 'Salvar Marca'}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Lista dos clientes e marcas */}
+            <Card className="border border-slate-200 bg-white rounded-3xl shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base text-slate-900">
+                  Clientes com Marca Registrada
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {marcas.filter((m) => m.nome).length === 0 ? (
+                  <p className="text-xs text-slate-500 py-4 text-center">
+                    Nenhum cliente com marca cadastrada — o app roda com a identidade padrão
+                    AltGruas Control.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {marcas
+                      .filter((m) => m.nome)
+                      .map((m) => (
+                        <div
+                          key={m.clienteId}
+                          className="flex items-center justify-between gap-3 py-2 border-b last:border-0"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              className="w-4 h-4 rounded-full shrink-0"
+                              style={{ background: m.cor || '#94a3b8' }}
+                            />
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-900 truncate">{m.nome}</div>
+                              <div className="text-xs text-slate-400 truncate">{m.clienteNome}</div>
+                            </div>
+                          </div>
+                          <Badge variant="outline" className="text-[10px]">
+                            {m.logoUrl ? 'com logo' : 'sem logo'}
+                          </Badge>
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Modal: Confirmar Pagamento Manual */}
+        <Dialog open={modalPagamentoAberto} onOpenChange={setModalPagamentoAberto}>
+          <DialogContent className="sm:max-w-md rounded-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-base font-black text-[#004A99] flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                Marcar Pagamento como Recebido
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-3 py-2 text-xs">
+              <p className="text-slate-600">
+                Confirmando o recebimento da licença da empresa{' '}
+                <strong>{assinaturaSelecionada?.empresaNome}</strong>, o ciclo será renovado por
+                mais 30 dias e a assinatura ficará com status <strong>Ativa</strong>.
+              </p>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-bold text-slate-700">Valor Recebido (R$)</Label>
+                <Input
+                  type="number"
+                  value={valorPago}
+                  onChange={(e) => setValorPago(e.target.value)}
+                  className="text-xs h-9 rounded-xl font-mono"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-bold text-slate-700">Forma de Pagamento</Label>
+                <Select value={formaPagamento} onValueChange={(v: any) => setFormaPagamento(v)}>
+                  <SelectTrigger className="text-xs h-9 rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pix">PIX</SelectItem>
+                    <SelectItem value="transferencia">Transferência Bancária</SelectItem>
+                    <SelectItem value="outro">Boleto / Outro</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-bold text-slate-700">
+                  Observações da Conciliação
+                </Label>
+                <Input
+                  value={observacaoPagamento}
+                  onChange={(e) => setObservacaoPagamento(e.target.value)}
+                  placeholder="Ex.: Comprovante PIX conferido no extrato Banco do Brasil"
+                  className="text-xs h-9 rounded-xl"
+                />
               </div>
             </div>
 
-            <Button
-              className="bg-[#FF8C42] hover:bg-[#e67d36] text-white"
-              onClick={salvar}
-              disabled={salvando || !clienteId}
-            >
-              <Save className="w-4 h-4 mr-2" /> {salvando ? 'Salvando...' : 'Salvar marca'}
-            </Button>
-          </CardContent>
-        </Card>
+            <DialogFooter className="gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setModalPagamentoAberto(false)}
+                className="text-xs rounded-xl"
+              >
+                Cancelar
+              </Button>
+              <Button
+                size="sm"
+                onClick={confirmarPagamento}
+                disabled={processandoPagamento}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl"
+              >
+                {processandoPagamento ? 'Confirmando...' : 'Confirmar e Renovar Ciclo'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
-        {/* Situação atual */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base text-[#0F4C5C]">Clientes configurados</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {marcas.filter((m) => m.nome).length === 0 ? (
-              <p className="text-sm text-slate-500 py-4 text-center">
-                Nenhum cliente com marca configurada — todos os portais estão neutros (padrão).
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {marcas
-                  .filter((m) => m.nome)
-                  .map((m) => (
-                    <div
-                      key={m.clienteId}
-                      className="flex items-center justify-between gap-3 py-2 border-b last:border-0"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className="w-4 h-4 rounded-full shrink-0"
-                          style={{ background: m.cor || '#94a3b8' }}
-                        />
-                        <div className="min-w-0">
-                          <div className="font-medium text-[#0F4C5C] truncate">{m.nome}</div>
-                          <div className="text-xs text-slate-400 truncate">{m.clienteNome}</div>
-                        </div>
+        {/* Modal: Histórico de Pagamentos */}
+        <Dialog open={modalHistoricoAberto} onOpenChange={setModalHistoricoAberto}>
+          <DialogContent className="sm:max-w-lg rounded-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-base font-black text-slate-900 flex items-center gap-2">
+                <History className="w-5 h-5 text-[#004A99]" />
+                Histórico de Pagamentos · {assinaturaSelecionada?.empresaNome}
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="py-2 space-y-2 text-xs max-h-80 overflow-y-auto">
+              {carregandoHistorico ? (
+                <p className="text-center text-slate-400 py-6">Carregando histórico...</p>
+              ) : historicoPagamentos.length === 0 ? (
+                <p className="text-center text-slate-500 py-6">
+                  Nenhum registro de pagamento registrado para esta assinatura.
+                </p>
+              ) : (
+                historicoPagamentos.map((pag) => (
+                  <div
+                    key={pag.id}
+                    className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-3"
+                  >
+                    <div>
+                      <div className="font-bold text-slate-900">
+                        R$ {pag.valor.toFixed(2).replace('.', ',')} ·{' '}
+                        {pag.formaPagamento.toUpperCase()}
                       </div>
-                      {m.logoUrl ? (
-                        <Badge variant="outline">com logo</Badge>
-                      ) : (
-                        <Badge variant="outline">sem logo</Badge>
+                      <div className="text-[11px] text-slate-500">
+                        Data:{' '}
+                        {new Date(pag.dataPagamento + 'T12:00:00').toLocaleDateString('pt-BR')}
+                        {pag.confirmadoPorNome ? ` · Confirmado por ${pag.confirmadoPorNome}` : ''}
+                      </div>
+                      {pag.comprovanteIdentificador && (
+                        <div className="text-[10px] font-mono text-slate-600 mt-0.5">
+                          ID: {pag.comprovanteIdentificador}
+                        </div>
+                      )}
+                      {pag.observacoes && (
+                        <div className="text-[11px] text-slate-500 italic mt-0.5">
+                          "{pag.observacoes}"
+                        </div>
                       )}
                     </div>
-                  ))}
-              </div>
-            )}
-            {selecionada && !selecionada.nome && (
-              <p className="text-xs text-slate-400 mt-2">
-                {selecionada.clienteNome} está sem marca — portal neutro até salvar.
-              </p>
-            )}
-          </CardContent>
-        </Card>
+                    <Badge
+                      className={`text-[10px] uppercase ${
+                        pag.status === 'confirmado'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {pag.status}
+                    </Badge>
+                  </div>
+                ))
+              )}
+            </div>
 
-        <p className="text-xs text-slate-400 pb-4">
-          O Control Frota oferece apoio à rastreabilidade e à organização de controles conforme as
-          diretrizes NR-18 e NR-35. Não emite conformidade nem aprova operações: a liberação do
+            <DialogFooter>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setModalHistoricoAberto(false)}
+                className="text-xs rounded-xl"
+              >
+                Fechar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Disclaimer NeRo */}
+        <p className="text-[11px] text-slate-400 pb-4 text-center">
+          O AltGruas Control oferece apoio à rastreabilidade e à organização de controles conforme
+          as diretrizes NR-18 e NR-35. Não emite conformidade nem aprova operações: a liberação do
           equipamento depende de avaliação e responsabilidade de profissional legalmente habilitado.
         </p>
       </div>

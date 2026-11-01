@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
 import { useOnboarding } from '@/context/OnboardingContext'
+import { carregarBrandPorCliente, type BrandPortal } from '@/services/whitelabelService'
 import { formatarPapelParaConvite, ModalConviteUsuario } from '@/components/ModalConviteUsuario'
 import {
   ModalTutorialOrcamento,
@@ -80,6 +81,23 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
     canManageUsers,
   } = useAuth()
   const { abrirTutorial } = useOnboarding()
+
+  // Brand Whitelabel do Cliente/Licenciado
+  const [brandLicenciado, setBrandLicenciado] = useState<BrandPortal | null>(null)
+
+  useEffect(() => {
+    let ativo = true
+    if (profile?.clienteId) {
+      carregarBrandPorCliente(profile.clienteId).then((b) => {
+        if (ativo && b && b.nome) {
+          setBrandLicenciado(b)
+        }
+      })
+    }
+    return () => {
+      ativo = false
+    }
+  }, [profile?.clienteId])
 
   // Conectividade
   const [isOnline, setIsOnline] = useState<boolean>(
@@ -183,25 +201,48 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
       {/* Topo / Barra de Identidade */}
       <header className="border-b border-white/10 bg-[#001E33]/60 backdrop-blur-md px-4 sm:px-8 py-3.5 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-          {/* Logo e Nome */}
+          {/* Logo e Nome (ou Marca do Licenciado Whitelabel) */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 p-1.5 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
-              <img
-                src={logoAltGruasControl}
-                alt="AltGruas Control"
-                className="w-full h-full object-contain rounded-lg select-none"
-              />
+            <div
+              className="w-10 h-10 rounded-xl bg-white/10 p-1.5 border border-white/20 flex items-center justify-center shrink-0 shadow-md"
+              style={brandLicenciado?.cor ? { borderColor: brandLicenciado.cor } : undefined}
+            >
+              {brandLicenciado?.logoUrl ? (
+                <img
+                  src={brandLicenciado.logoUrl}
+                  alt={brandLicenciado.nome}
+                  className="w-full h-full object-contain rounded-lg select-none bg-white/90 p-0.5"
+                  onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
+                />
+              ) : (
+                <img
+                  src={logoAltGruasControl}
+                  alt="AltGruas Control"
+                  className="w-full h-full object-contain rounded-lg select-none"
+                />
+              )}
             </div>
             <div>
               <div className="flex items-baseline gap-1.5">
-                <span className="font-black text-lg text-white leading-none tracking-tight">
-                  ALTGRUAS
+                <span className="font-black text-lg text-white leading-none tracking-tight truncate max-w-[200px] sm:max-w-xs">
+                  {brandLicenciado?.nome || 'ALTGRUAS'}
                 </span>
-                <span className="text-[10px] uppercase tracking-wider text-[#F48024] font-bold">
-                  CONTROL
-                </span>
+                {!brandLicenciado?.nome && (
+                  <span className="text-[10px] uppercase tracking-wider text-[#F48024] font-bold">
+                    CONTROL
+                  </span>
+                )}
+                {brandLicenciado?.nome && (
+                  <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.2 rounded bg-white/20 text-white font-bold">
+                    WHITELABEL
+                  </span>
+                )}
               </div>
-              <p className="text-[11px] text-white/70">Gruas & Elevadores de Cremalheira</p>
+              <p className="text-[11px] text-white/70">
+                {brandLicenciado?.nome
+                  ? 'Gestão de Frotas, Gruas e Cremalheiras'
+                  : 'Gruas & Elevadores de Cremalheira'}
+              </p>
             </div>
           </div>
 
@@ -264,8 +305,8 @@ export function CapaBoasVindas({ onContinuar }: CapaBoasVindasProps) {
 
             {/* Apresentação Comercial Curta + Regra NeRo */}
             <p className="text-sm sm:text-base text-white/80 max-w-3xl leading-relaxed pt-2">
-              Bem-vindo ao <strong>AltGruas Control</strong>, plataforma digital para gestão
-              técnica, manutenção preventiva e{' '}
+              Bem-vindo ao <strong>{brandLicenciado?.nome || 'AltGruas Control'}</strong>,
+              plataforma digital para gestão técnica, manutenção preventiva e{' '}
               <em>apoio à rastreabilidade e organização de controles conforme NR-18 e NR-35</em>{' '}
               para gruas e elevadores de cremalheira.
             </p>

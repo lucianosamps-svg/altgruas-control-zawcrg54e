@@ -43,6 +43,7 @@ import { SeletorPerfilHeader } from '@/components/SeletorPerfilHeader'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { triggerPwaInstall, useInstallPromptState } from '@/components/InstallPrompt'
+import { carregarBrandPorCliente, type BrandPortal } from '@/services/whitelabelService'
 import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import { ModalAlterarSenha } from '@/components/ModalAlterarSenha'
 import { ModalNotasVersao } from '@/components/ModalNotasVersao'
@@ -107,6 +108,23 @@ export default function Layout({ children }: LayoutProps) {
   const [modalVerPerfilGlobalAberto, setModalVerPerfilGlobalAberto] = useState(false)
   const [modalAlterarSenhaAberto, setModalAlterarSenhaAberto] = useState(false)
   const [modalNotasVersaoAberto, setModalNotasVersaoAberto] = useState(false)
+
+  // Marca Whitelabel do Cliente
+  const [brandLicenciado, setBrandLicenciado] = useState<BrandPortal | null>(null)
+
+  useEffect(() => {
+    let ativo = true
+    if (profile?.clienteId) {
+      carregarBrandPorCliente(profile.clienteId).then((b) => {
+        if (ativo && b && b.nome) {
+          setBrandLicenciado(b)
+        }
+      })
+    }
+    return () => {
+      ativo = false
+    }
+  }, [profile?.clienteId])
 
   // Atualiza contador de solicitações de acesso pendentes para admin/gestor interno
   useEffect(() => {
@@ -404,21 +422,37 @@ export default function Layout({ children }: LayoutProps) {
     <div className="min-h-screen bg-[#F0F0F0] flex flex-col md:flex-row text-[#1A1A1A] font-sans antialiased">
       {/* SIDEBAR DESKTOP (Fixa, 260px, Azul #004A99 v2) */}
       <aside className="hidden md:flex flex-col w-[260px] bg-[#004A99] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-2xl h-screen max-h-screen border-r border-[#003875] overflow-hidden">
-        {/* Topo / Logo (fixo no topo da sidebar) */}
-        <div className="h-16 flex items-center px-4 border-b border-white/10 gap-3 bg-[#003D7A] shrink-0">
-          <div className="w-11 h-11 rounded-xl bg-[#002D5A] p-1 border border-white/15 flex items-center justify-center shrink-0 shadow-md">
-            <img
-              src={logoAltGruasControl}
-              alt="AltGruas Control"
-              className="w-full h-full object-contain rounded-lg select-none"
-            />
+        {/* Topo / Logo (fixo no topo da sidebar) - Dinâmico com Branding do Licenciado */}
+        <div
+          className="h-16 flex items-center px-4 border-b border-white/10 gap-3 shrink-0"
+          style={
+            brandLicenciado?.cor
+              ? { backgroundColor: brandLicenciado.cor }
+              : { backgroundColor: '#003D7A' }
+          }
+        >
+          <div className="w-11 h-11 rounded-xl bg-white/15 p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
+            {brandLicenciado?.logoUrl ? (
+              <img
+                src={brandLicenciado.logoUrl}
+                alt={brandLicenciado.nome}
+                className="w-full h-full object-contain rounded-lg select-none bg-white/90 p-0.5"
+                onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
+              />
+            ) : (
+              <img
+                src={logoAltGruasControl}
+                alt="AltGruas Control"
+                className="w-full h-full object-contain rounded-lg select-none"
+              />
+            )}
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg font-black text-white tracking-tight leading-none truncate">
-              ALTGRUAS
+            <h1 className="text-base font-black text-white tracking-tight leading-none truncate">
+              {brandLicenciado?.nome || 'ALTGRUAS'}
             </h1>
             <span className="text-[10px] font-bold text-[#F48024] uppercase tracking-wider block mt-0.5">
-              CONTROL v2
+              {brandLicenciado?.nome ? 'WHITELABEL' : 'CONTROL v2'}
             </span>
           </div>
         </div>
@@ -567,18 +601,35 @@ export default function Layout({ children }: LayoutProps) {
           {/* Drawer container: altura total da viewport (dvh/h-full), flex column, sem vazamento */}
           <div className="relative w-4/5 max-w-xs bg-[#002B49] text-white h-[100dvh] max-h-[100dvh] flex flex-col shadow-2xl z-10 border-r border-[#001E33] overflow-hidden">
             {/* Cabeçalho do Drawer (fixo no topo) */}
-            <div className="flex items-center justify-between p-4 pb-3 border-b border-white/15 shrink-0 bg-[#00243d]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#002642] p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
-                  <img
-                    src={logoAltGruasControl}
-                    alt="AltGruas Control"
-                    className="w-full h-full object-contain rounded-lg select-none"
-                  />
+            <div
+              className="flex items-center justify-between p-4 pb-3 border-b border-white/15 shrink-0"
+              style={
+                brandLicenciado?.cor
+                  ? { backgroundColor: brandLicenciado.cor }
+                  : { backgroundColor: '#00243d' }
+              }
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-white/15 p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-md">
+                  {brandLicenciado?.logoUrl ? (
+                    <img
+                      src={brandLicenciado.logoUrl}
+                      alt={brandLicenciado.nome}
+                      className="w-full h-full object-contain rounded-lg select-none bg-white/90 p-0.5"
+                      onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')}
+                    />
+                  ) : (
+                    <img
+                      src={logoAltGruasControl}
+                      alt="AltGruas Control"
+                      className="w-full h-full object-contain rounded-lg select-none"
+                    />
+                  )}
                 </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="font-bold text-lg text-white">AltGruas</span>
-                  <span className="text-xs font-semibold text-[#EA6A1E]">Control</span>
+                <div className="flex items-baseline gap-1 truncate">
+                  <span className="font-bold text-base text-white truncate">
+                    {brandLicenciado?.nome || 'AltGruas Control'}
+                  </span>
                 </div>
               </div>
               <button

@@ -23,11 +23,16 @@ import {
   KeyRound,
   FileSpreadsheet,
   Info,
+  Sparkles,
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { Cliente, TipoCliente, Equipamento } from '@/types/prontuario'
 import { carregarClientes } from '@/services/clientesService'
+import {
+  carregarAssinaturasWhitelabel,
+  type AssinaturaWhitelabel,
+} from '@/services/whitelabelService'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -47,6 +52,7 @@ export function DashboardAdmin({ onAbrirCadastro }: DashboardAdminProps) {
   const { profile } = useAuth()
 
   const [clientes, setClientes] = useState<Cliente[]>([])
+  const [assinaturasWhitelabel, setAssinaturasWhitelabel] = useState<AssinaturaWhitelabel[]>([])
   const [loadingClientes, setLoadingClientes] = useState(true)
   const [categoriaFiltro, setCategoriaFiltro] = useState<string>('todas')
   const [buscaCliente, setBuscaCliente] = useState('')
@@ -54,11 +60,14 @@ export function DashboardAdmin({ onAbrirCadastro }: DashboardAdminProps) {
   useEffect(() => {
     let ativo = true
     setLoadingClientes(true)
-    carregarClientes()
-      .then((cls) => {
-        if (ativo) setClientes(cls)
+    Promise.all([carregarClientes(), carregarAssinaturasWhitelabel()])
+      .then(([cls, ass]) => {
+        if (ativo) {
+          setClientes(cls)
+          setAssinaturasWhitelabel(ass)
+        }
       })
-      .catch((err) => console.error('Erro ao carregar clientes:', err))
+      .catch((err) => console.error('Erro ao carregar dados do dashboard admin:', err))
       .finally(() => {
         if (ativo) setLoadingClientes(false)
       })
@@ -377,19 +386,22 @@ export function DashboardAdmin({ onAbrirCadastro }: DashboardAdminProps) {
               </p>
             </div>
 
-            {/* Faturamento Mensal Projetado */}
+            {/* Faturamento Mensal Projetado (Frota + Whitelabel) */}
             <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                 Faturamento Mensal Estimado
               </span>
               <div className="text-2xl font-black text-emerald-600">
-                {metricasFaturamento.faturamentoMensalEstimado.toLocaleString('pt-BR', {
+                {(
+                  metricasFaturamento.faturamentoMensalEstimado +
+                  assinaturasWhitelabel.filter((a) => a.status === 'ativa').length * 297
+                ).toLocaleString('pt-BR', {
                   style: 'currency',
                   currency: 'BRL',
                 })}
               </div>
               <p className="text-[11px] text-slate-500">
-                Valor mensal estimado dos contratos ativos
+                Frota + Whitelabel (R$ 297/mês por licença)
               </p>
             </div>
 
@@ -405,8 +417,8 @@ export function DashboardAdmin({ onAbrirCadastro }: DashboardAdminProps) {
             </div>
           </div>
 
-          {/* Tabela Resumo da Política de Cobrança Manual */}
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 space-y-2">
+          {/* Tabela Resumo da Política de Cobrança Manual + Card Whitelabel */}
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 space-y-3">
             <div className="flex items-center justify-between">
               <strong className="text-slate-900 font-bold flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -416,7 +428,7 @@ export function DashboardAdmin({ onAbrirCadastro }: DashboardAdminProps) {
                 Decisão Permanente do Usuário
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 pt-1 text-[11px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2 pt-1 text-[11px]">
               <div className="p-2.5 rounded-xl bg-white border border-slate-200">
                 <span className="font-bold text-slate-800 block">Clientes Base e NeRo</span>
                 <span className="text-slate-600">Grátis sem limite de equipamentos</span>
@@ -433,11 +445,32 @@ export function DashboardAdmin({ onAbrirCadastro }: DashboardAdminProps) {
                 <span className="font-bold text-slate-800 block">Locadoras Parceiras</span>
                 <span className="text-slate-600">R$ 39,00 a R$ 49,00 / equip. / mês</span>
               </div>
+              <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[#004A99] block">Whitelabel</span>
+                  <Badge className="bg-[#F48024] text-white text-[9px] px-1 py-0 h-4">
+                    Marca Completa
+                  </Badge>
+                </div>
+                <span className="text-slate-700 font-semibold block mt-0.5">R$ 297,00 / mês</span>
+                <span className="text-[10px] text-slate-500">
+                  {assinaturasWhitelabel.filter((a) => a.status === 'ativa').length} ativa(s)
+                </span>
+              </div>
             </div>
-            <p className="text-[11px] text-slate-500 italic pt-1">
-              * Nota: A cobrança no piloto é operada de forma manual pela administração da AltGruas
-              (emissão direta de boleto/fatura com base nos relatórios de fechamento de período).
-            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-slate-200">
+              <p className="text-[11px] text-slate-500 italic">
+                * Nota: A cobrança no piloto é operada de forma manual pela administração da
+                AltGruas (PIX/transferência com conciliação manual).
+              </p>
+              <Link
+                to="/whitelabel"
+                className="text-xs font-bold text-[#004A99] hover:text-[#002B49] flex items-center gap-1 shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#F48024]" />
+                <span>Gerenciar Assinantes Whitelabel &rarr;</span>
+              </Link>
+            </div>
           </div>
         </CardContent>
       </Card>

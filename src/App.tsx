@@ -34,6 +34,7 @@ import AtendimentoDetalhe from '@/pages/AtendimentoDetalhe'
 import RelatorioAtendimento from '@/pages/RelatorioAtendimento'
 import PortalLocacoes from '@/pages/portal/PortalLocacoes'
 import WhitelabelConfig from '@/pages/WhitelabelConfig'
+import CheckoutWhitelabel from '@/pages/CheckoutWhitelabel'
 import RelatorioLocacoes from '@/pages/RelatorioLocacoes'
 import Alertas from '@/pages/Alertas'
 import Relatorios from '@/pages/Relatorios'
@@ -623,6 +624,7 @@ const App = () => (
                 </InternoRoute>
               }
             />
+            <Route path="/checkout-whitelabel" element={<CheckoutWhitelabel />} />
             <Route
               path="/alertas"
               element={
