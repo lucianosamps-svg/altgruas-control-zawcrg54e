@@ -72,6 +72,7 @@ export default function Login() {
   // Modo bootstrap: se não houver nenhum usuário cadastrado no sistema
   const isBootstrapMode = hasAnyUser === false
   const [nomeAdmin, setNomeAdmin] = useState('')
+  const [concordaTermosBootstrap, setConcordaTermosBootstrap] = useState(false)
 
   // Ação para Solicitar Orçamento:
   // Abre o wizard nativo definitivo de orçamento (/solicitar-acesso)
@@ -164,6 +165,13 @@ export default function Login() {
 
     if (password.length < 6) {
       setErrorMessage('A senha deve ter no mínimo 6 caracteres.')
+      return
+    }
+
+    if (isBootstrapMode && !concordaTermosBootstrap) {
+      setErrorMessage(
+        'Você deve ler e aceitar os Termos de Uso e a Política de Privacidade para criar a conta de Administrador.',
+      )
       return
     }
 
@@ -634,6 +642,44 @@ export default function Login() {
                     </button>
                   </div>
                 </div>
+
+                {/* Checkbox obrigatório no cadastro / primeiro acesso (bootstrap) */}
+                {isBootstrapMode && (
+                  <div className="pt-1 pb-1">
+                    <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/60 transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={concordaTermosBootstrap}
+                        onChange={(e) => setConcordaTermosBootstrap(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0F4C5C] focus:ring-[#0F4C5C] cursor-pointer shrink-0"
+                        required
+                      />
+                      <span className="text-xs text-slate-700 leading-snug">
+                        Li e concordo com os{' '}
+                        <Link
+                          to="/termos?modo=leitura"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-bold text-[#0F4C5C] hover:underline inline-flex items-center"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          Termos de Uso
+                        </Link>{' '}
+                        e a{' '}
+                        <Link
+                          to="/privacidade"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-bold text-[#0F4C5C] hover:underline inline-flex items-center"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          Política de Privacidade
+                        </Link>{' '}
+                        do AltGruas Control (apoio à rastreabilidade NR-18/NR-35).
+                      </span>
+                    </label>
+                  </div>
+                )}
 
                 {/* Botão Entrar e Botão Solicitar Orçamento */}
                 <div className="mt-2 space-y-2">

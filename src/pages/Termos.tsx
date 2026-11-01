@@ -365,9 +365,15 @@ export default function Termos() {
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           {/* Lado esquerdo: Direitos autorais & versão */}
           <div className="text-center sm:text-left text-xs text-slate-500 space-y-0.5">
-            <p className="font-semibold text-slate-700">© 2025 AltGruas Control</p>
+            <p className="font-semibold text-slate-700">
+              © {new Date().getFullYear()} AltGruas Control
+            </p>
             <p className="text-[11px] text-slate-400">
-              Gruas e Elevadores de Cremalheira · NR-18 / NR-35
+              Gestão de Frota, Gruas e Elevadores de Cremalheira · Apoio à rastreabilidade NR-18 /
+              NR-35
+            </p>
+            <p className="text-[10px] text-amber-700/90 font-medium">
+              * Rascunho sólido para revisão jurídica.
             </p>
           </div>
 

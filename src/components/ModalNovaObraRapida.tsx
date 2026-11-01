@@ -153,7 +153,7 @@ export function ModalNovaObraRapida({ open, onOpenChange, onSucesso }: ModalNova
             <Input
               value={endereco}
               onChange={(e) => setEndereco(e.target.value)}
-              placeholder="Ex.: Rua 1500, Centro - Balneário Camboriú, SC"
+              placeholder="Ex.: Rua Principal, 1500 - Bairro / Centro"
               className="mt-1 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl"
             />
           </div>

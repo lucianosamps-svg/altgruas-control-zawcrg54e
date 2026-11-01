@@ -179,6 +179,89 @@ export type Database = {
         }
         Relationships: []
       }
+      assinaturas_whitelabel: {
+        Row: {
+          banco_pix_admin: string | null
+          brand_cor: string | null
+          brand_logo_url: string | null
+          brand_nome: string | null
+          chave_pix_admin: string | null
+          ciclo_dias: number
+          cliente_id: string | null
+          cnpj: string | null
+          created_at: string
+          criado_por_id: string | null
+          data_inicio: string
+          data_vencimento: string
+          empresa_nome: string
+          id: string
+          observacoes: string | null
+          responsavel_email: string | null
+          responsavel_nome: string | null
+          responsavel_telefone: string | null
+          status: string
+          titular_pix_admin: string | null
+          updated_at: string
+          valor_mensal: number
+        }
+        Insert: {
+          banco_pix_admin?: string | null
+          brand_cor?: string | null
+          brand_logo_url?: string | null
+          brand_nome?: string | null
+          chave_pix_admin?: string | null
+          ciclo_dias?: number
+          cliente_id?: string | null
+          cnpj?: string | null
+          created_at?: string
+          criado_por_id?: string | null
+          data_inicio?: string
+          data_vencimento?: string
+          empresa_nome: string
+          id?: string
+          observacoes?: string | null
+          responsavel_email?: string | null
+          responsavel_nome?: string | null
+          responsavel_telefone?: string | null
+          status?: string
+          titular_pix_admin?: string | null
+          updated_at?: string
+          valor_mensal?: number
+        }
+        Update: {
+          banco_pix_admin?: string | null
+          brand_cor?: string | null
+          brand_logo_url?: string | null
+          brand_nome?: string | null
+          chave_pix_admin?: string | null
+          ciclo_dias?: number
+          cliente_id?: string | null
+          cnpj?: string | null
+          created_at?: string
+          criado_por_id?: string | null
+          data_inicio?: string
+          data_vencimento?: string
+          empresa_nome?: string
+          id?: string
+          observacoes?: string | null
+          responsavel_email?: string | null
+          responsavel_nome?: string | null
+          responsavel_telefone?: string | null
+          status?: string
+          titular_pix_admin?: string | null
+          updated_at?: string
+          valor_mensal?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'assinaturas_whitelabel_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       auditoria_acessos: {
         Row: {
           acao: string
@@ -1088,6 +1171,65 @@ export type Database = {
             columns: ['obra_id']
             isOneToOne: false
             referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      pagamentos_licenca: {
+        Row: {
+          assinatura_id: string
+          comprovante_identificador: string | null
+          comprovante_url: string | null
+          confirmado_em: string | null
+          confirmado_por_id: string | null
+          confirmado_por_nome: string | null
+          created_at: string
+          data_pagamento: string
+          data_proximo_vencimento: string | null
+          forma_pagamento: string
+          id: string
+          observacoes: string | null
+          status: string
+          valor: number
+        }
+        Insert: {
+          assinatura_id: string
+          comprovante_identificador?: string | null
+          comprovante_url?: string | null
+          confirmado_em?: string | null
+          confirmado_por_id?: string | null
+          confirmado_por_nome?: string | null
+          created_at?: string
+          data_pagamento?: string
+          data_proximo_vencimento?: string | null
+          forma_pagamento?: string
+          id?: string
+          observacoes?: string | null
+          status?: string
+          valor?: number
+        }
+        Update: {
+          assinatura_id?: string
+          comprovante_identificador?: string | null
+          comprovante_url?: string | null
+          confirmado_em?: string | null
+          confirmado_por_id?: string | null
+          confirmado_por_nome?: string | null
+          created_at?: string
+          data_pagamento?: string
+          data_proximo_vencimento?: string | null
+          forma_pagamento?: string
+          id?: string
+          observacoes?: string | null
+          status?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'pagamentos_licenca_assinatura_id_fkey'
+            columns: ['assinatura_id']
+            isOneToOne: false
+            referencedRelation: 'assinaturas_whitelabel'
             referencedColumns: ['id']
           },
         ]

@@ -5,9 +5,9 @@ import {
   CONTATO_PLANTAO_ALTGRUAS,
 } from '@/services/politicaUsoService'
 
-export const VERSAO_TERMOS_ATUAL = '1.1 — 18 de outubro de 2026'
-export const DATA_VIGENCIA_TERMOS = '18 de outubro de 2026'
-export const EMISSOR_TERMOS = 'AltGruas em conjunto com a Fator 4'
+export const VERSAO_TERMOS_ATUAL = '2.0 — 01 de novembro de 2026'
+export const DATA_VIGENCIA_TERMOS = '01 de novembro de 2026'
+export const EMISSOR_TERMOS = 'AltGruas Equipamentos e Locações Ltda em conjunto com a Fator 4'
 
 export interface SecaoTermo {
   numero: string
@@ -19,95 +19,106 @@ export interface SecaoTermo {
 export const SECOES_TERMOS_USO: SecaoTermo[] = [
   {
     numero: '1',
-    titulo: 'Política de Uso do AltGruas Control — Resumo Institucional (Seção 11)',
+    titulo: 'Identificação do Serviço, Natureza da Plataforma e Objeto',
     conteudo: [
+      'A plataforma AltGruas Control é um software como serviço (SaaS) operacional desenvolvido pela AltGruas em conjunto com a Fator 4, destinado à gestão operacional de frotas, histórico de equipamentos de elevação (gruas e elevadores de cremalheira), organização de apontamentos de canteiro, ordens de serviço e apoio à rastreabilidade técnica documental.',
       TEXTO_RESUMO_POLITICA_SECAO_11,
-      `Emissão conjunta: AltGruas & Fator 4 — Versão 1.1 (18 de outubro de 2026). Atendimento permanente: ${CONTATO_PLANTAO_ALTGRUAS.textoContato}.`,
+      `Atendimento técnico e operacional permanente: ${CONTATO_PLANTAO_ALTGRUAS.textoContato} (e-mail: ${CONTATO_PLANTAO_ALTGRUAS.email}).`,
     ],
     destaque:
-      'Clientes da base e clientes NeRo usam gratuitamente sem limite de equipamentos. Não clientes podem testar por 30 dias com 1 equipamento; depois, continuam com acesso de consulta e exportação até contratar ou assinar.',
+      'Clientes da base e clientes NeRo utilizam a plataforma sem limite de equipamentos. Não clientes podem usufruir de período de demonstração por 30 dias para 1 equipamento, mantendo posterior acesso para consulta e exportação de seus dados.',
   },
   {
     numero: '2',
-    titulo: 'Natureza dos Registros e Diretriz Regulatória NeRo',
+    titulo: 'Diretriz Regulatória NeRo e Limitação Expressa de Responsabilidade',
     conteudo: [
       TEXTO_DISCLAIMER_CONFORMIDADE,
-      'O aplicativo AltGruas Control é um instrumento de tecnologia operacional desenvolvido pela AltGruas em conjunto com a Fator 4 para organização sistêmica de rotinas, históricos de manutenção, cronogramas de preventivas e apoio à rastreabilidade técnica de gruas e elevadores de cremalheira.',
-      'O sistema em nenhuma hipótese emite certificações de conformidade automáticas, tampouco substitui laudos periciais, inspeções visuais em campo, relatórios de entregas técnicas ou a responsabilidade legal e técnica de engenheiro mecânico ou de segurança legalmente habilitado (PLH).',
+      'A plataforma AltGruas Control funciona estritamente como instrumento de apoio à organização, histórico e rastreabilidade conforme as diretrizes operacionais das Normas Regulamentadoras NR-18 (Condições de Segurança e Saúde no Trabalho na Indústria da Construção) e NR-35 (Trabalho em Altura).',
+      'O sistema em nenhuma hipótese emite certificações automáticas de conformidade legal, tampouco aprova, libera ou atesta a integridade mecânica ou estrutural de máquinas. Toda liberação técnica e operacional de grua ou elevador de cremalheira para trabalho em canteiro de obras depende indispensavelmente de inspeção presencial, laudo pericial, formalização de entrega técnica e emissão de Anotação de Responsabilidade Técnica (ART) por Profissional Legalmente Habilitado (Engenheiro Mecânico / Segurança do Trabalho).',
+      'A AltGruas e seus desenvolvedores não respondem por acidentes, paralisações de obra, decisões de engenharia ou descumprimento de normas regulamentadoras praticados por usuários ou operadores no canteiro.',
     ],
     destaque:
-      'A liberação de qualquer equipamento para operação em canteiro de obras depende indispensavelmente da avaliação presencial, responsabilidade de profissional legalmente habilitado e formalização de entrega técnica.',
+      'O AltGruas Control não certifica nem aprova equipamentos: a liberação depende exclusivamente de profissional legalmente habilitado em campo.',
   },
   {
     numero: '3',
-    titulo: 'Perfis de Acesso e Modo Demonstração',
+    titulo: 'Perfis de Usuários Autorizados e Escopo de Acesso',
     conteudo: [
-      '1. Cliente da Base: construtora com relacionamento comercial ativo com a Fator 4 ou a AltGruas. Uso gratuito sem limite de equipamentos enquanto durar o relacionamento.',
-      '2. Cliente NeRo: construtora que contratou qualquer pacote do Projeto NeRo (Base, Implantação, Formação, Gestão ou Licença Parceira). Uso gratuito sem limite de equipamentos durante a vigência do pacote.',
-      '3. Demonstração: empresa sem qualificação anterior. Uso gratuito por 30 dias corridos para 1 equipamento. Ao final dos 30 dias: novos registros são bloqueados e a conta permanece em modo de consulta e exportação, de forma permanente, até a conversão em cliente da base, cliente NeRo ou assinante. Os registros pertencem à construtora e a exportação é garantida a qualquer momento.',
-      '4. Conversão: ao contratar serviços ou pacotes NeRo, o perfil é ampliado imediatamente e todos os dados e históricos do período de demonstração são preservados.',
+      'O acesso à plataforma é estritamente condicionado ao credenciamento prévio realizado pela administração da AltGruas ou por representantes autorizados, abrangendo os seguintes perfis operacionais:',
+      '1. Administrador AltGruas: coordenação técnica, gestão de clientes, equipamentos, faturamento, aprovações e auditoria global.',
+      '2. Gestor AltGruas: operação comercial, cadastros operacionais e acompanhamento de chamados.',
+      '3. Técnicos de Manutenção e de Diagnóstico: execução de ordens de serviço, vistorias, registros de horímetro, inserção de evidências e preenchimento de checklists em campo.',
+      '4. Construtoras e Clientes Contratantes (Representante Legal, Engenheiro Residente, SST e Mestre de Obra): consulta a fichas técnicas dos equipamentos alocados na respectiva obra, abertura de chamados, visualização de laudos técnicos e acompanhamento de intervenções.',
+      '5. Locadoras Parceiras: gestão de equipamentos próprios ou locados sob seu escopo de contratação.',
+      '6. Licenciados Whitelabel (Marca Completa): empresas que contrataram a licença de uso para operação com sua própria identidade visual, mantidas as regras técnicas deste termo.',
     ],
-  },
-  {
-    numero: '2',
-    titulo: 'Titularidade dos Registros e Dados Operacionais',
-    conteudo: [
-      'Todos os dados brutos e registros operacionais inseridos no sistema relativos aos canteiros de obras, laudos de inspeção, fotografias comprobatórias de serviços, preenchimento de checklists e ordens de manutenção pertencem às respectivas partes contratantes conforme o contrato de prestação de serviços e locação vigente.',
-      'A AltGruas Control mantém os registros como custodiante tecnológico para fins de rastreabilidade, integridade documental e suporte à governança dos equipamentos.',
-    ],
-  },
-  {
-    numero: '3',
-    titulo: 'Direito de Exportação de Dados em até 10 Dias Corridos',
-    conteudo: [
-      'O cliente contratante ou gestor responsável tem o direito expressamente garantido de solicitar e obter a exportação integral de seus relatórios, laudos técnicos, cópias de checklists pré-operacionais e históricos das manutenções em formato digital estruturado.',
-      'A disponibilização do arquivo completo para download ou transmissão segura dar-se-á em até 10 (dez) dias corridos a contar da solicitação formal via canal oficial de suporte da AltGruas.',
-    ],
-    destaque:
-      'Garantia de exportação e interoperabilidade documental no prazo de até 10 dias corridos.',
   },
   {
     numero: '4',
-    titulo: 'Custódia Documental Pós-Rescisão de 90 Dias',
+    titulo: 'Obrigações e Deveres do Usuário',
     conteudo: [
-      'Em caso de encerramento do contrato de locação, prestação de serviços ou rescisão do vínculo com a AltGruas Control, a plataforma assegura a custódia e preservação segura dos dados da respectiva conta pelo prazo improrrogável de 90 (noventa) dias corridos.',
-      'Durante esse intervalo de 90 dias, a construtora ou gestor poderá requerer a extração final de todo o acervo histórico acumulado. Transcorrido o período de custódia e cumpridas as exigências legais cabíveis, as bases de dados poderão ser arquivadas ou expurgadas de acordo com as normas de privacidade e governança corporativa.',
+      'São deveres fundamentais de todos os usuários credenciados no AltGruas Control:',
+      'a) Fornecer e manter dados verdadeiros, completos e atualizados em seus cadastros e apontamentos de campo.',
+      'b) Guardar absoluto sigilo de suas credenciais individuais de acesso (login e senha), sendo expressamente vedado o compartilhamento entre colaboradores, operadores ou terceiros.',
+      'c) Registrar com exatidão técnica as condições reais observadas nos equipamentos inspecionados, sem omissão de desvios, anomalias ou interrupções de operação necessárias.',
+      'd) Não utilizar a ferramenta para fins ilícitos, engenharia reversa, tentativa de violação de segurança ou transmissão de arquivos maliciosos.',
+      'e) Respeitar os direitos de propriedade intelectual da AltGruas, da Fator 4 e das metodologias NeRo incorporadas ao sistema.',
     ],
+    destaque:
+      'O compartilhamento de credenciais de acesso anula a rastreabilidade individual exigida pelas normas de segurança do trabalho.',
   },
   {
     numero: '5',
-    titulo: 'Confidencialidade, Sigilo Industrial e Segurança da Informação',
+    titulo: 'Uso de Câmera, Fotografias, Geolocalização e Armazenamento Local',
     conteudo: [
-      'Todas as informações comerciais, cronogramas de obras, estratégias construtivas, relatórios de anomalias, dados técnicos de fabricantes e credenciais de colaboradores armazenadas no AltGruas Control são estritamente confidenciais.',
-      'As partes comprometem-se a resguardar o sigilo e a não divulgar, transferir ou fornecer acesso a quaisquer terceiros não autorizados sobre informações obtidas através do aplicativo, exceto mediante ordem judicial expressa ou requisição fundamentada de órgãos fiscalizadores da fiscalização do trabalho (MTE/SIT).',
+      'Para viabilizar a rastreabilidade documental dos atendimentos de campo e a emissão de relatórios técnicos, o aplicativo utiliza recursos do dispositivo móvel do usuário mediante sua autorização prévia no sistema operacional:',
+      'a) Câmera e Armazenamento do Dispositivo: captura e upload de fotos comprobatórias das intervenções, peças substituídas, placas de identificação e checklists de segurança.',
+      'b) Geolocalização e Registro Temporal: marcação de data, hora e coordenadas geográficas no momento do check-in, check-out e captura de fotos, constituindo prova de comparecimento técnico no canteiro da obra.',
+      'c) Armazenamento Local (PWA / Cache): gravação segura de dados temporários no dispositivo do técnico para viabilizar operação offline em subsolos ou áreas de canteiro sem sinal de internet, com sincronização automática tão logo haja conexão.',
     ],
   },
   {
     numero: '6',
-    titulo: 'Acesso Restrito e Credenciais Individuais Intransferíveis',
+    titulo: 'Titularidade dos Registros Operacionais e Garantia de Exportação',
     conteudo: [
-      'O acesso ao AltGruas Control é restrito a colaboradores e parceiros expressamente autorizados e cadastrados pela administração da AltGruas.',
-      'O login (e-mail corporativo) e a senha de acesso são de uso estritamente pessoal e intransferível. É expressamente vedado o compartilhamento de senhas entre operadores, sinaleiros, técnicos de manutenção ou gestores.',
-      'Cada registro efetuado no sistema (checklists, apontamentos de avarias, laudos e fotos) vincula a assinatura digital e o perfil do usuário logado, constituindo trilha de auditoria para fins de compliance e governança.',
+      'Todos os dados operacionais inseridos no sistema referentes aos canteiros de obras, históricos de manutenções, apontamentos preventivos, fotografias de ordens de serviço e preenchimento de checklists pertencem exclusivamente à respectiva construtora ou empresa contratante.',
+      'A AltGruas Control atua como custodiante técnica e garante ao cliente contratante o direito de solicitar e obter a exportação integral de seus relatórios, laudos e históricos em formato digital estruturado.',
+      'O prazo máximo para disponibilização do pacote de exportação completo é de até 10 (dez) dias corridos após solicitação formal ao suporte da AltGruas.',
+      'Em caso de rescisão ou encerramento de contrato, a plataforma assegura a custódia segura do acervo pelo prazo de 90 (noventa) dias corridos, viabilizando o download final das informações.',
     ],
     destaque:
-      'O compartilhamento de senhas viola esta política e compromete a rastreabilidade exigida pelas Normas Regulamentadoras NR-18 e NR-35.',
+      'Garantia de exportação e interoperabilidade documental no prazo de até 10 dias corridos; custódia pós-rescisão mantida por 90 dias.',
   },
   {
     numero: '7',
-    titulo: 'Disponibilidade, Modo Offline e Sincronização em Campo',
+    titulo: 'Regime Whitelabel (Marca Completa)',
     conteudo: [
-      'O aplicativo oferece suporte a trabalho offline progressivo em canteiros de obra com sinal intermitente ou ausente.',
-      'Os apontamentos realizados offline são armazenados de forma temporária e segura no dispositivo móvel do técnico ou operador e deverão ser sincronizados com os servidores centrais assim que a conexão de dados for restabelecida.',
-      'O aceite destes termos exige conexão ativa com a internet para validação e registro no banco de dados da AltGruas Control.',
+      'Empresas que contratam a Licença Whitelabel recebem autorização não exclusiva e revogável para aplicação de sua marca comercial (logotipo, denominação e cores) no portal e na capa de acesso de seus clientes.',
+      'A contratação da licença whitelabel não transfere a titularidade do código-fonte, infraestrutura, patentes ou metodologias do AltGruas Control ou do Projeto NeRo, mantendo-se a responsabilidade operacional e legal de cada licenciado sobre seus próprios canteiros e equipamentos.',
     ],
   },
   {
     numero: '8',
-    titulo: 'Atualizações destes Termos e Aceite Obrigatório',
+    titulo: 'Suspensão, Cancelamento e Encerramento de Contas',
     conteudo: [
-      'A AltGruas reserva-se o direito de atualizar este instrumento em decorrência de revisões regulatórias das Normas Regulamentadoras (NR-18, NR-35), melhorias na plataforma ou adequações legais.',
-      'Sempre que houver alteração material ou incremento de versão deste documento, será exigido novo aceite formal do usuário no momento do próximo acesso à plataforma antes de prosseguir ao conteúdo operacional.',
+      'A AltGruas poderá suspender temporariamente ou encerrar o acesso à plataforma em caso de: inadimplemento contratual; violação comprovada das obrigações deste termo; inserção deliberada de informações falsas que comprometam a segurança de terceiros; ou determinação de autoridade judicial ou regulatória competente.',
+      'A suspensão do acesso não exime as partes das obrigações de sigilo e das responsabilidades civis e penais decorrentes dos atos praticados durante a vigência do cadastro.',
+    ],
+  },
+  {
+    numero: '9',
+    titulo: 'Atualizações dos Termos e Reaceite Obrigatório',
+    conteudo: [
+      'Estes Termos de Uso poderão ser alterados para refletir melhorias do aplicativo, novas exigências normativas (incluindo revisões de NR-18 e NR-35) ou adequações legislativas.',
+      'Sempre que houver alteração substantiva e publicação de nova versão dos termos, será exigido reaceite obrigatório de todos os usuários no próximo acesso antes de prosseguir às telas operacionais.',
+    ],
+  },
+  {
+    numero: '10',
+    titulo: 'Foro de Eleição e Legislação Aplicável',
+    conteudo: [
+      'Estes Termos de Uso são regidos pelas leis da República Federativa do Brasil, em especial o Marco Civil da Internet (Lei nº 12.965/2014), a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018) e a legislação trabalhista/normativa aplicável.',
+      'Fica eleito o Foro da Comarca da sede da AltGruas Control para dirimir quaisquer litígios oriundos deste instrumento, com expressa renúncia a qualquer outro, por mais privilegiado que seja.',
     ],
   },
 ]

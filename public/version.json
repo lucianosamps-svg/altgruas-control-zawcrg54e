@@ -1,16 +1,28 @@
 {
-  "version": "0.0.164",
+  "version": "0.0.165",
   "buildDate": "01/11/2026",
-  "title": "Licença Whitelabel e Cobrança no App",
-  "summary": "Lançamento do módulo de cobrança da Licença Whitelabel (Marca Completa) por R$ 297/mês, com checkout no app, pagamento manual via PIX no piloto, gestão de assinantes pelo admin e aplicação da marca do licenciado no cabeçalho e na capa de entrada.",
+  "title": "Conformidade Legal, Termos de Uso, Privacidade e LGPD",
+  "summary": "Atualização integral das páginas legais (Termos de Uso v2.0, Política de Privacidade e Diretrizes LGPD), inclusão de aceite obrigatório de termos e privacidade no cadastro, aviso único de armazenamento local e disclaimers regulatórios de apoio à rastreabilidade conforme NR-18 e NR-35.",
   "highlights": [
-    "Checkout no app para contratação da licença whitelabel por R$ 297/mês com orientações de pagamento PIX e envio de comprovante",
-    "Painel do administrador com lista de assinantes whitelabel, status, valor, histórico de pagamentos e ação de recebimento com renovação de ciclo",
-    "Personalização de marca completa (nome, logo e cor primária) aplicada dinamicamente no cabeçalho e na capa de boas-vindas do licenciado",
-    "Integração da receita mensal whitelabel com a visão geral de faturamento do dashboard do administrador"
+    "Páginas legais completas em português com Termos de Uso v2.0, Política de Privacidade, LGPD com canal do encarregado/DPO e Direitos Autorais com regras do regime whitelabel",
+    "Aceite obrigatório de Termos e Privacidade no cadastro/primeiro acesso com registro no banco de dados da versão, data/hora e identificador do usuário",
+    "Aviso discreto e único sobre uso de armazenamento local e service worker para o modo offline do PWA, lembrado em definitivo após confirmação",
+    "Reforço dos disclaimers da regra NeRo: a plataforma apoia a rastreabilidade conforme NR-18 e NR-35 sem promessa de certificação ou liberação automática"
   ],
-  "changelog": "v0.0.164 — Módulo de cobrança e licenciamento whitelabel: checkout no app a R$ 297/mês, conciliação manual PIX no piloto, gestão de assinantes no painel admin, aplicação de marca completa nos acessos do licenciado e modelagem com histórico de pagamentos no Supabase.",
+  "changelog": "v0.0.165 — Adequação jurídica e conformidade regulatória: páginas completas de Termos de Uso (v2.0), Política de Privacidade, LGPD com direitos do titular e prazos de resposta, Direitos Autorais com regras de licenciamento whitelabel, checkbox de aceite formal no cadastro/primeiro acesso persistido no Supabase, aviso único de armazenamento local e remoção de qualquer citação regional.",
   "history": [
+    {
+      "version": "0.0.165",
+      "date": "01/11/2026",
+      "title": "Conformidade Legal, Termos de Uso, Privacidade e LGPD",
+      "summary": "Páginas legais completas, aceite no cadastro, aviso de armazenamento local e disclaimers NR-18/35.",
+      "highlights": [
+        "Páginas de Termos de Uso v2.0, Privacidade, LGPD e Direitos Autorais completas e revisadas",
+        "Aceite formal de Termos e Privacidade obrigatório no cadastro e persistido no banco",
+        "Aviso discreto de armazenamento local/PWA confirmado uma única vez",
+        "Disclaimers normativos reforçando o apoio à rastreabilidade conforme NR-18/NR-35"
+      ]
+    },
     {
       "version": "0.0.164",
       "date": "01/11/2026",

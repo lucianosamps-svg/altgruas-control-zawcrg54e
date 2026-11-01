@@ -376,7 +376,7 @@ export function ModalSolicitarAcesso({ open, onOpenChange }: ModalSolicitarAcess
                 <Textarea
                   value={observacao}
                   onChange={(e) => setObservacao(e.target.value)}
-                  placeholder="Ex: Equipamento alugado com a AltGruas na obra de Balneário Camboriú, preciso emitir checklist diário da grua."
+                  placeholder="Ex: Equipamento em operação na obra, preciso emitir checklist diário e acompanhar intervenções da grua."
                   rows={2}
                   className="mt-1 text-xs"
                   maxLength={400}

@@ -984,7 +984,7 @@ export function SolicitarAcessoPublico() {
                       rows={4}
                       value={observacao}
                       onChange={(e) => setObservacao(e.target.value)}
-                      placeholder="Ex: Preciso de orçamento de grua para obra de 20 pavimentos em Balneário Camboriú, início previsto para o próximo mês."
+                      placeholder="Ex: Preciso de orçamento de grua para obra de 20 pavimentos, início previsto para o próximo mês."
                       className="text-xs rounded-xl resize-none"
                       maxLength={1000}
                     />

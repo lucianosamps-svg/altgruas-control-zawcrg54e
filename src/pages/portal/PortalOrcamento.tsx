@@ -838,7 +838,7 @@ export default function PortalOrcamento() {
                   id="cidade"
                   value={cidade}
                   onChange={(e) => setCidade(e.target.value)}
-                  placeholder="Ex.: Balneário Camboriú / SC"
+                  placeholder="Ex.: Bairro / Município"
                   className="h-10 text-xs"
                 />
               </div>
