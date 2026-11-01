@@ -52,17 +52,18 @@ export function BlocoMateriaisNecessarios({
     papel === 'sst' ||
     papel === 'mestre_obra'
 
-  if (!isEquipeAltGruas && !isClienteAutorizadoEpi) {
-    return null
-  }
-
   // Aba padrão: se for equipe AltGruas começa em 'ferramentas', se for cliente começa em 'epis'
+  // Hooks devem ser chamados incondicionalmente no topo do componente antes de qualquer retorno antecipado
   const [aba, setAba] = useState<'ferramentas' | 'epis'>(isEquipeAltGruas ? 'ferramentas' : 'epis')
   const [cienciaConfirmada, setCienciaConfirmada] = useState(false)
   const [registrandoCiencia, setRegistrandoCiencia] = useState(false)
   const [registroCienciaInfo, setRegistroCienciaInfo] = useState<CienciaMateriaisCheckin | null>(
     null,
   )
+
+  if (!isEquipeAltGruas && !isClienteAutorizadoEpi) {
+    return null
+  }
 
   const ferramentas: ModeloFerramentaItem[] = modelo?.ferramentas || []
   const epis: ModeloEpiItem[] = modelo?.epis || []

@@ -49,12 +49,6 @@ export function ModelosEquipamentoPage() {
     papel === 'tecnico_diagnostico' ||
     papel === 'tecnico'
 
-  if (!isPerfilPermitido) {
-    return (
-      <AcessoNegado motivo="O módulo de Modelos de Equipamento é restrito à equipe técnica AltGruas." />
-    )
-  }
-
   // Normalização do perfil para subcomponentes
   const perfilAltGruas: 'admin' | 'tecnico_manutencao' | 'tecnico_diagnostico' =
     papel === 'admin'
@@ -63,6 +57,7 @@ export function ModelosEquipamentoPage() {
         ? 'tecnico_diagnostico'
         : 'tecnico_manutencao'
 
+  // Todos os hooks devem ser chamados incondicionalmente no topo
   const [modelos, setModelos] = useState<ModeloEquipamento[]>([])
   const [inventarioItens, setInventarioItens] = useState<InventarioItem[]>([])
   const [carregando, setCarregando] = useState(true)
@@ -94,8 +89,19 @@ export function ModelosEquipamentoPage() {
   }
 
   useEffect(() => {
-    carregarDados()
-  }, [])
+    if (isPerfilPermitido) {
+      carregarDados()
+    }
+  }, [isPerfilPermitido])
+
+  if (!isPerfilPermitido) {
+    return (
+      <AcessoNegado
+        moduloNome="Modelos de Equipamento"
+        mensagem="O módulo de Modelos de Equipamento é restrito à equipe técnica AltGruas."
+      />
+    )
+  }
 
   // Fabricantes únicos para filtro
   const fabricantesUnicos = Array.from(new Set(modelos.map((m) => m.fabricante))).filter(Boolean)

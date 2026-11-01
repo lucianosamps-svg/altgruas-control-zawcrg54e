@@ -16,6 +16,7 @@ export type Database = {
           checkin: Json | null
           checklist: Json | null
           checkout: Json | null
+          ciencia_materiais: Json | null
           codigo: string
           created_at: string
           criado_offline: boolean
@@ -51,6 +52,7 @@ export type Database = {
           checkin?: Json | null
           checklist?: Json | null
           checkout?: Json | null
+          ciencia_materiais?: Json | null
           codigo?: string
           created_at?: string
           criado_offline?: boolean
@@ -86,6 +88,7 @@ export type Database = {
           checkin?: Json | null
           checklist?: Json | null
           checkout?: Json | null
+          ciencia_materiais?: Json | null
           codigo?: string
           created_at?: string
           criado_offline?: boolean
@@ -711,6 +714,7 @@ export type Database = {
           localizacao_detalhe: string | null
           localizacao_tipo: string | null
           modelo: string
+          modelo_id: string | null
           numero_serie: string
           obra_atual_id: string | null
           proprietario_cliente_id: string | null
@@ -736,6 +740,7 @@ export type Database = {
           localizacao_detalhe?: string | null
           localizacao_tipo?: string | null
           modelo: string
+          modelo_id?: string | null
           numero_serie: string
           obra_atual_id?: string | null
           proprietario_cliente_id?: string | null
@@ -761,6 +766,7 @@ export type Database = {
           localizacao_detalhe?: string | null
           localizacao_tipo?: string | null
           modelo?: string
+          modelo_id?: string | null
           numero_serie?: string
           obra_atual_id?: string | null
           proprietario_cliente_id?: string | null
@@ -772,6 +778,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'equipamentos_modelo_id_fkey'
+            columns: ['modelo_id']
+            isOneToOne: false
+            referencedRelation: 'modelos_equipamento'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'equipamentos_obra_atual_id_fkey'
             columns: ['obra_atual_id']
@@ -961,6 +974,54 @@ export type Database = {
           },
         ]
       }
+      inventario_itens: {
+        Row: {
+          ativo: boolean
+          ca: string | null
+          categoria: string
+          created_at: string
+          criado_por_id: string | null
+          id: string
+          localizacao: string
+          nome: string
+          observacao: string | null
+          saldo_atual: number
+          saldo_minimo: number
+          unidade: string
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          ca?: string | null
+          categoria: string
+          created_at?: string
+          criado_por_id?: string | null
+          id?: string
+          localizacao?: string
+          nome: string
+          observacao?: string | null
+          saldo_atual?: number
+          saldo_minimo?: number
+          unidade?: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          ca?: string | null
+          categoria?: string
+          created_at?: string
+          criado_por_id?: string | null
+          id?: string
+          localizacao?: string
+          nome?: string
+          observacao?: string | null
+          saldo_atual?: number
+          saldo_minimo?: number
+          unidade?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       locacoes: {
         Row: {
           cliente_locatario_id: string
@@ -1034,6 +1095,224 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      modelo_epis: {
+        Row: {
+          created_at: string
+          id: string
+          inventario_item_id: string | null
+          modelo_id: string
+          nome_epi: string
+          obrigatorio: boolean
+          observacao: string | null
+          quantidade: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          inventario_item_id?: string | null
+          modelo_id: string
+          nome_epi: string
+          obrigatorio?: boolean
+          observacao?: string | null
+          quantidade?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          inventario_item_id?: string | null
+          modelo_id?: string
+          nome_epi?: string
+          obrigatorio?: boolean
+          observacao?: string | null
+          quantidade?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'modelo_epis_inventario_item_id_fkey'
+            columns: ['inventario_item_id']
+            isOneToOne: false
+            referencedRelation: 'inventario_itens'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'modelo_epis_modelo_id_fkey'
+            columns: ['modelo_id']
+            isOneToOne: false
+            referencedRelation: 'modelos_equipamento'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      modelo_ferramentas: {
+        Row: {
+          created_at: string
+          finalidade: string | null
+          id: string
+          inventario_item_id: string | null
+          modelo_id: string
+          nome_ferramenta: string
+          obrigatoria: boolean
+          ordem_uso: number | null
+          quantidade: number
+          unidade: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          finalidade?: string | null
+          id?: string
+          inventario_item_id?: string | null
+          modelo_id: string
+          nome_ferramenta: string
+          obrigatoria?: boolean
+          ordem_uso?: number | null
+          quantidade?: number
+          unidade?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          finalidade?: string | null
+          id?: string
+          inventario_item_id?: string | null
+          modelo_id?: string
+          nome_ferramenta?: string
+          obrigatoria?: boolean
+          ordem_uso?: number | null
+          quantidade?: number
+          unidade?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'modelo_ferramentas_inventario_item_id_fkey'
+            columns: ['inventario_item_id']
+            isOneToOne: false
+            referencedRelation: 'inventario_itens'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'modelo_ferramentas_modelo_id_fkey'
+            columns: ['modelo_id']
+            isOneToOne: false
+            referencedRelation: 'modelos_equipamento'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      modelo_rankings: {
+        Row: {
+          autor_ultima_revisao: string | null
+          classificacao_derivada: string
+          complexidade_tecnica: number
+          created_at: string
+          data_ultima_revisao: string
+          dificuldade_geral: number
+          equipe_minima: number
+          exige_especialista: boolean
+          exigencia_equipe: number
+          exigencia_recursos: number
+          id: string
+          modelo_id: string
+          observacao_tecnica_interna: string | null
+          operacao: string
+          tempo_referencia_horas: number
+          updated_at: string
+          versao_ranking: string
+        }
+        Insert: {
+          autor_ultima_revisao?: string | null
+          classificacao_derivada?: string
+          complexidade_tecnica?: number
+          created_at?: string
+          data_ultima_revisao?: string
+          dificuldade_geral?: number
+          equipe_minima?: number
+          exige_especialista?: boolean
+          exigencia_equipe?: number
+          exigencia_recursos?: number
+          id?: string
+          modelo_id: string
+          observacao_tecnica_interna?: string | null
+          operacao: string
+          tempo_referencia_horas?: number
+          updated_at?: string
+          versao_ranking?: string
+        }
+        Update: {
+          autor_ultima_revisao?: string | null
+          classificacao_derivada?: string
+          complexidade_tecnica?: number
+          created_at?: string
+          data_ultima_revisao?: string
+          dificuldade_geral?: number
+          equipe_minima?: number
+          exige_especialista?: boolean
+          exigencia_equipe?: number
+          exigencia_recursos?: number
+          id?: string
+          modelo_id?: string
+          observacao_tecnica_interna?: string | null
+          operacao?: string
+          tempo_referencia_horas?: number
+          updated_at?: string
+          versao_ranking?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'modelo_rankings_modelo_id_fkey'
+            columns: ['modelo_id']
+            isOneToOne: false
+            referencedRelation: 'modelos_equipamento'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      modelos_equipamento: {
+        Row: {
+          codigo_interno: string | null
+          created_at: string
+          criado_por_id: string | null
+          fabricante: string
+          familia_geracao: string | null
+          id: string
+          modelo_comercial: string
+          observacoes: string | null
+          status: string
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          codigo_interno?: string | null
+          created_at?: string
+          criado_por_id?: string | null
+          fabricante: string
+          familia_geracao?: string | null
+          id?: string
+          modelo_comercial: string
+          observacoes?: string | null
+          status?: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          codigo_interno?: string | null
+          created_at?: string
+          criado_por_id?: string | null
+          fabricante?: string
+          familia_geracao?: string | null
+          id?: string
+          modelo_comercial?: string
+          observacoes?: string | null
+          status?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       obras: {
         Row: {
@@ -1361,6 +1640,7 @@ export type Database = {
           checkin_hora: string
           checklist: Json | null
           checkout_hora: string
+          ciencia_materiais: Json | null
           created_at: string
           criado_offline: boolean
           data: string
@@ -1405,6 +1685,7 @@ export type Database = {
           checkin_hora?: string
           checklist?: Json | null
           checkout_hora?: string
+          ciencia_materiais?: Json | null
           created_at?: string
           criado_offline?: boolean
           data?: string
@@ -1449,6 +1730,7 @@ export type Database = {
           checkin_hora?: string
           checklist?: Json | null
           checkout_hora?: string
+          ciencia_materiais?: Json | null
           created_at?: string
           criado_offline?: boolean
           data?: string
@@ -1956,11 +2238,14 @@ export type Database = {
         }
         Returns: string
       }
+      can_ver_epis_modelo: { Args: never; Returns: boolean }
       current_user_construtora_id: { Args: never; Returns: string }
       current_user_role: { Args: never; Returns: string }
       has_any_user: { Args: never; Returns: boolean }
       is_altgruas_team: { Args: never; Returns: boolean }
       is_gestor_altgruas: { Args: never; Returns: boolean }
+      is_modelo_equipe_altgruas: { Args: never; Returns: boolean }
+      is_modelo_gestor_tecnico: { Args: never; Returns: boolean }
       is_user_lado_cliente: { Args: never; Returns: boolean }
       listar_usuarios_com_status: {
         Args: never
