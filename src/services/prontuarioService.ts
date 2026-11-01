@@ -432,6 +432,7 @@ export async function carregarEquipamentos(): Promise<Equipamento[]> {
     obraId: e.obra_atual_id || '',
     responsavelTecnico: e.responsavel_tecnico || '',
     horasUso: Number(e.horas_uso) || 0,
+    modeloId: e.modelo_id || undefined,
     dataAquisicao: e.data_aquisicao || undefined,
     proprietarioTipo: e.proprietario_tipo || 'altgruas',
     proprietarioClienteId: e.proprietario_cliente_id || undefined,
@@ -441,7 +442,17 @@ export async function carregarEquipamentos(): Promise<Equipamento[]> {
   }))
 }
 
-export async function salvarEquipamento(eq: Equipamento): Promise<Equipamento> {
+export async function salvarEquipamento(
+  eq: Equipamento,
+  opts?: { isNovo?: boolean },
+): Promise<Equipamento> {
+  // Regra 1: Todo equipamento passa a exigir um modelo vinculado — cadastro de equipamento sem modelo é rejeitado com mensagem clara.
+  const isNovoCadastro = opts?.isNovo !== undefined ? opts.isNovo : !eq.id
+  if (isNovoCadastro && !eq.modeloId) {
+    throw new Error(
+      'Todo equipamento novo exige um modelo vinculado. Selecione um modelo de equipamento cadastrado antes de salvar.',
+    )
+  }
   // Checar sessão antes de salvar
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
   if (sessionError || !sessionData?.session) {
@@ -487,6 +498,7 @@ export async function salvarEquipamento(eq: Equipamento): Promise<Equipamento> {
     data_aquisicao: eq.dataAquisicao || null,
     proprietario_tipo: eq.proprietarioTipo || 'altgruas',
     proprietario_cliente_id: eq.proprietarioClienteId || null,
+    modelo_id: eq.modeloId ? eq.modeloId : null,
     proprietario_nome: eq.proprietarioNome || 'AltGruas',
     localizacao_tipo: eq.localizacaoTipo || 'obra',
     localizacao_detalhe: eq.localizacaoDetalhe || '',
@@ -530,6 +542,7 @@ export async function salvarEquipamento(eq: Equipamento): Promise<Equipamento> {
       dataAquisicao: data.data_aquisicao || undefined,
       proprietarioTipo: data.proprietario_tipo || 'altgruas',
       proprietarioClienteId: data.proprietario_cliente_id || undefined,
+      modeloId: data.modelo_id || undefined,
       proprietarioNome: data.proprietario_nome || 'AltGruas',
       localizacaoTipo: data.localizacao_tipo || 'obra',
       localizacaoDetalhe: data.localizacao_detalhe || '',

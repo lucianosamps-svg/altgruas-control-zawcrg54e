@@ -36,6 +36,7 @@ import RelatorioAtendimento from '@/pages/RelatorioAtendimento'
 import PortalLocacoes from '@/pages/portal/PortalLocacoes'
 import WhitelabelConfig from '@/pages/WhitelabelConfig'
 import CheckoutWhitelabel from '@/pages/CheckoutWhitelabel'
+import ModelosEquipamento from '@/pages/ModelosEquipamento'
 import RelatorioLocacoes from '@/pages/RelatorioLocacoes'
 import Alertas from '@/pages/Alertas'
 import Relatorios from '@/pages/Relatorios'
@@ -206,6 +207,28 @@ function AdminOnlyRoute({ children }: { children: React.ReactElement }) {
         mensagem="Esta apresentação é reservada à administração AltGruas."
       />
     )
+  }
+
+  return children
+}
+
+// Guard exclusivo para Modelos de Equipamento (Restrito aos 3 perfis AltGruas: Admin, Técnico Manutenção, Técnico Diagnóstico)
+// Requisito 5: Esconder em vez de falhar — sem item de menu, sem busca, rota responde inexistente (NotFound)
+function ModelosEquipamentoRoute({ children }: { children: React.ReactElement }) {
+  const { profile, isLadoCliente, hasProfile, loading } = useAuth()
+  if (loading) return null
+  if (!hasProfile) return <TelaSemPerfil />
+  if (isLadoCliente) return <NotFound />
+
+  const papel = profile?.papel || ''
+  const isPermitido =
+    papel === 'admin' ||
+    papel === 'tecnico_manutencao' ||
+    papel === 'tecnico_diagnostico' ||
+    papel === 'tecnico'
+
+  if (!isPermitido) {
+    return <NotFound />
   }
 
   return children
@@ -527,6 +550,14 @@ const App = () => (
                 <InternoRoute modulo="Equipamentos">
                   <EquipamentoDetalhe />
                 </InternoRoute>
+              }
+            />
+            <Route
+              path="/modelos-equipamento"
+              element={
+                <ModelosEquipamentoRoute>
+                  <ModelosEquipamento />
+                </ModelosEquipamentoRoute>
               }
             />
             <Route

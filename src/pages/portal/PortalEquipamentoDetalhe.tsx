@@ -25,6 +25,9 @@ import { QRCodeSVG } from '@/components/QRCodeSVG'
 import { DialogDescription } from '@/components/ui/dialog'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
+import { carregarModelosEquipamento } from '@/services/modeloEquipamentoService'
+import type { ModeloEquipamento } from '@/types/modeloEquipamento'
+import { BlocoMateriaisNecessarios } from '@/components/modelos/BlocoMateriaisNecessarios'
 import { Badge } from '@/components/ui/badge'
 import { BadgeProprietarioEquipamento } from '@/components/BadgeProprietarioEquipamento'
 import { Button } from '@/components/ui/button'
@@ -84,6 +87,26 @@ export default function PortalEquipamentoDetalhe() {
 
   // Estado para visualização do QR Code do equipamento
   const [modalQrOpen, setModalQrOpen] = useState(false)
+
+  // Modelo de Equipamento vinculado hidratado
+  const [modeloVinculado, setModeloVinculado] = useState<ModeloEquipamento | null>(null)
+
+  useEffect(() => {
+    if (equipamento) {
+      carregarModelosEquipamento().then((mods) => {
+        const encontrado =
+          (equipamento.modeloId && mods.find((m) => m.id === equipamento.modeloId)) ||
+          mods.find(
+            (m) =>
+              m.modeloComercial.toLowerCase() === equipamento.modelo.toLowerCase() ||
+              (m.fabricante.toLowerCase() === equipamento.fabricante.toLowerCase() &&
+                equipamento.modelo.toLowerCase().includes(m.modeloComercial.toLowerCase())),
+          ) ||
+          null
+        setModeloVinculado(encontrado)
+      })
+    }
+  }, [equipamento])
 
   if (!equipamento || !pertenceAEstaConstrutora) {
     return (
@@ -242,6 +265,14 @@ export default function PortalEquipamentoDetalhe() {
             </div>
           </div>
         </div>
+
+        {/* BLOCO MATERIAIS NECESSÁRIOS: EPIS DO MODELO (VISÍVEL A ENGENHEIRO / SST / MESTRE) */}
+        <BlocoMateriaisNecessarios
+          modelo={modeloVinculado}
+          perfilUsuario={profile?.papel || ''}
+          tecnicoNome={profile?.nome || 'Profissional da Obra'}
+          tecnicoId={profile?.id}
+        />
 
         {/* DADOS TÉCNICOS EM GRADE COM LINHA DO PROPRIETÁRIO */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-4 border-t border-slate-100 text-xs">

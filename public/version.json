@@ -1,16 +1,31 @@
 {
-  "version": "0.0.165",
+  "version": "0.0.166",
   "buildDate": "01/11/2026",
-  "title": "Conformidade Legal, Termos de Uso, Privacidade e LGPD",
-  "summary": "Atualização integral das páginas legais (Termos de Uso v2.0, Política de Privacidade e Diretrizes LGPD), inclusão de aceite obrigatório de termos e privacidade no cadastro, aviso único de armazenamento local e disclaimers regulatórios de apoio à rastreabilidade conforme NR-18 e NR-35.",
+  "title": "Módulo Modelo de Equipamento, Ranking e Inventário de Materiais",
+  "summary": "Novo módulo Modelo de Equipamento como camada da família técnica: ranking automático de dificuldade de montagem/desmontagem restrito à AltGruas, listas de ferramentas e EPIs alimentadas por inventário simples de saldo, obrigatoriedade de modelo em novos cadastros e bloco Materiais Necessários com ciência no check-in.",
   "highlights": [
-    "Páginas legais completas em português com Termos de Uso v2.0, Política de Privacidade, LGPD com canal do encarregado/DPO e Direitos Autorais com regras do regime whitelabel",
-    "Aceite obrigatório de Termos e Privacidade no cadastro/primeiro acesso com registro no banco de dados da versão, data/hora e identificador do usuário",
-    "Aviso discreto e único sobre uso de armazenamento local e service worker para o modo offline do PWA, lembrado em definitivo após confirmação",
-    "Reforço dos disclaimers da regra NeRo: a plataforma apoia a rastreabilidade conforme NR-18 e NR-35 sem promessa de certificação ou liberação automática"
+    "Novo módulo 'Modelos de Equipamento' restrito aos 3 perfis AltGruas (Administrador, Técnico de manutenção e Técnico de diagnóstico)",
+    "Ranking de montagem e desmontagem com cálculo derivado ponderado (complexidade técnica 40%, exigência de recursos 40%, equipe 20%) estritamente restrito à equipe interna",
+    "Obrigatoriedade de modelo vinculado em novos equipamentos da frota, rejeitando cadastro sem modelo com mensagem clara em português",
+    "Inventário simples de saldo para ferramentas e EPIs com alerta de saldo mínimo e preservação de histórico por inativação",
+    "Ficha do equipamento com bloco 'Materiais Necessários' em abas, destacando aviso de confirmação quando obrigatório estiver abaixo do mínimo sem travar o check-in",
+    "Lista de EPIs visível aos perfis clientes (Engenheiro, Técnico de Segurança e Mestre de Obra) sem acesso a custos ou rankings de dificuldade"
   ],
-  "changelog": "v0.0.165 — Adequação jurídica e conformidade regulatória: páginas completas de Termos de Uso (v2.0), Política de Privacidade, LGPD com direitos do titular e prazos de resposta, Direitos Autorais com regras de licenciamento whitelabel, checkbox de aceite formal no cadastro/primeiro acesso persistido no Supabase, aviso único de armazenamento local e remoção de qualquer citação regional.",
+  "changelog": "v0.0.166 — Módulo Modelo de Equipamento: família técnica desacoplada do equipamento físico; ranking operacional de montagem/desmontagem calculado automaticamente (40/40/20); inventário simples de ferramentas e EPIs para controle de saldo; obrigatoriedade de modelo vinculado no cadastro de novos equipamentos; bloco Materiais Necessários na ficha técnica com ciência registrada no check-in; isolamento estrito de permissões conforme matriz fechada.",
   "history": [
+    {
+      "version": "0.0.166",
+      "date": "01/11/2026",
+      "title": "Módulo Modelo de Equipamento, Ranking e Inventário de Materiais",
+      "summary": "Família técnica de equipamentos, ranking derivado 40/40/20, listas de ferramentas/EPIs, inventário simples e ciência no check-in.",
+      "highlights": [
+        "Módulo de Modelos restrito a Administrador, Técnico de Manutenção e Técnico de Diagnóstico",
+        "Cálculo derivado de dificuldade (40% complexidade, 40% recursos, 20% equipe) nunca exibido ao cliente",
+        "Novo equipamento exige modelo vinculado sob bloqueio e aviso em português",
+        "Inventário de saldo simples com alerta de mínimo sem travar check-in",
+        "EPIs visíveis ao cliente na ficha do equipamento para apoio aos controles NR-18/35"
+      ]
+    },
     {
       "version": "0.0.165",
       "date": "01/11/2026",

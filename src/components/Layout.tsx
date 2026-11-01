@@ -226,6 +226,12 @@ export default function Layout({ children }: LayoutProps) {
       icon: Wrench,
     },
     {
+      label: 'Modelos de Equipamento',
+      nomeMatriz: 'Modelos de Equipamento',
+      path: '/modelos-equipamento',
+      icon: Layers,
+    },
+    {
       label: 'Obras',
       nomeMatriz: 'Obras',
       path: isLadoCliente ? '/portal#obras' : '/obras',
@@ -404,6 +410,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/') return isAdmin ? 'Dashboard do Administrador' : 'Dashboard Geral'
     if (path === '/equipamentos') return 'Equipamentos'
     if (path.startsWith('/equipamentos/')) return 'Ficha Técnica do Equipamento'
+    if (path === '/modelos-equipamento') return 'Modelos de Equipamento'
     if (path === '/obras') return 'Obras'
     if (path.startsWith('/obras/')) return 'Ficha da Obra'
     if (path === '/alertas') return 'Central de Alertas'

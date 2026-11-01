@@ -103,6 +103,8 @@ export default function Equipamentos() {
   const [equipamentoCompletandoCadastro, setEquipamentoCompletandoCadastro] =
     useState<Equipamento | null>(null)
   const [equipamentoEmEdicao, setEquipamentoEmEdicao] = useState<Equipamento | null>(null)
+  const [modelosEquipamento, setModelosEquipamento] = useState<any[]>([])
+  const [novoModeloId, setNovoModeloId] = useState<string>('')
   const [novoNumeroSerie, setNovoNumeroSerie] = useState('')
   const [novoFabricante, setNovoFabricante] = useState('')
   const [novoModelo, setNovoModelo] = useState('')
@@ -422,6 +424,15 @@ export default function Equipamentos() {
     }
   }
 
+  // Carregar lista de modelos de equipamento para seleção
+  React.useEffect(() => {
+    import('@/services/modeloEquipamentoService').then((m) => {
+      m.carregarModelosEquipamento().then((mods) => {
+        setModelosEquipamento(mods)
+      })
+    })
+  }, [modalNovoOpen])
+
   // Alerta pendente por equipamento
   const getAlertaEquipamento = (eqId: string) => {
     return alertasAtivos.find((a) => a.equipamentoId === eqId)
@@ -429,6 +440,14 @@ export default function Equipamentos() {
 
   // Submissão do novo equipamento
   const handleCriarEquipamento = async () => {
+    // Regra 1: Todo equipamento passa a exigir um modelo vinculado — cadastro de equipamento sem modelo é rejeitado com mensagem clara.
+    if (!equipamentoEmEdicao && !equipamentoCompletandoCadastro && !novoModeloId) {
+      toast.error(
+        'Todo equipamento novo exige um modelo vinculado. Selecione um Modelo de Equipamento cadastrado para prosseguir.',
+      )
+      return
+    }
+
     if (!novoNumeroSerie.trim() || !novoFabricante.trim() || !novoModelo.trim()) {
       toast.error('Preencha os campos obrigatórios (Série, Fabricante e Modelo)')
       return
@@ -460,6 +479,7 @@ export default function Equipamentos() {
         // Modo edição completa de equipamento já existente
         const atualizadoPayload: Partial<Equipamento> = {
           numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+          modeloId: novoModeloId || equipamentoEmEdicao.modeloId,
           fabricante: novoFabricante.trim(),
           modelo: novoModelo.trim(),
           tipo: novoTipo,
@@ -485,6 +505,7 @@ export default function Equipamentos() {
         // Atualiza o existente mantendo id
         const atualizadoPayload: Partial<Equipamento> = {
           numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+          modeloId: novoModeloId || equipamentoCompletandoCadastro.modeloId,
           fabricante: novoFabricante.trim(),
           modelo: novoModelo.trim(),
           tipo: novoTipo,
@@ -531,6 +552,7 @@ export default function Equipamentos() {
 
         const criado = await adicionarEquipamento({
           numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+          modeloId: novoModeloId,
           fabricante: novoFabricante.trim(),
           modelo: novoModelo.trim(),
           tipo: novoTipo,
@@ -553,6 +575,7 @@ export default function Equipamentos() {
 
       setModalNovoOpen(false)
       // Limpar formulário apenas após sucesso
+      setNovoModeloId('')
       setNovoNumeroSerie('')
       setNovoFabricante('')
       setNovoModelo('')
@@ -961,6 +984,46 @@ export default function Equipamentos() {
           </DialogHeader>
 
           <div className="space-y-4 py-2">
+            {/* Vínculo de Modelo Obrigatório */}
+            <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl">
+              <Label className="text-xs font-bold text-[#004A99] flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5" />
+                Modelo de Equipamento (Família Técnica) *
+              </Label>
+              <p className="text-[11px] text-slate-600 mt-0.5 mb-2">
+                O modelo define o ranking técnico de dificuldade, ferramentas necessárias e EPIs
+                obrigatórios.
+              </p>
+              <select
+                value={novoModeloId}
+                onChange={(e) => {
+                  const val = e.target.value
+                  setNovoModeloId(val)
+                  const m = modelosEquipamento.find((item) => item.id === val)
+                  if (m) {
+                    setNovoFabricante(m.fabricante)
+                    setNovoModelo(m.modeloComercial)
+                    setNovoTipo(m.tipo)
+                  }
+                }}
+                className="w-full h-9 rounded-md border border-blue-300 bg-white px-3 py-1 text-xs shadow-xs focus:border-[#004A99] focus:outline-none"
+              >
+                <option value="">Selecione o modelo do equipamento...</option>
+                {modelosEquipamento
+                  .filter((m) => m.status === 'ativo' || m.id === novoModeloId)
+                  .map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.fabricante} {m.modeloComercial} ({m.tipo.replace(/_/g, ' ')})
+                    </option>
+                  ))}
+              </select>
+              {!novoModeloId && !equipamentoEmEdicao && !equipamentoCompletandoCadastro && (
+                <p className="text-[10px] text-rose-600 font-bold mt-1.5">
+                  Obrigatório: cadastro de equipamento sem modelo vinculado é rejeitado.
+                </p>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <Label className="text-xs font-semibold text-slate-700">Nº de Série *</Label>

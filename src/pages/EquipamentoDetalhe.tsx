@@ -26,6 +26,9 @@ import {
 } from 'lucide-react'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
+import { carregarModelosEquipamento } from '@/services/modeloEquipamentoService'
+import type { ModeloEquipamento } from '@/types/modeloEquipamento'
+import { BlocoMateriaisNecessarios } from '@/components/modelos/BlocoMateriaisNecessarios'
 import { TipoDocumento, Documento } from '@/types/prontuario'
 import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { AuvoImportModal } from '@/components/AuvoImportModal'
@@ -105,6 +108,26 @@ export default function EquipamentoDetalhe() {
   const [modalEditarObraOpen, setModalEditarObraOpen] = useState(false)
   const [obraEdicaoId, setObraEdicaoId] = useState(equipamento?.obraId || '')
   const [salvandoObraEdicao, setSalvandoObraEdicao] = useState(false)
+
+  // Modelo de Equipamento vinculado hidratado
+  const [modeloVinculado, setModeloVinculado] = useState<ModeloEquipamento | null>(null)
+
+  useEffect(() => {
+    if (equipamento) {
+      carregarModelosEquipamento().then((mods) => {
+        const encontrado =
+          (equipamento.modeloId && mods.find((m) => m.id === equipamento.modeloId)) ||
+          mods.find(
+            (m) =>
+              m.modeloComercial.toLowerCase() === equipamento.modelo.toLowerCase() ||
+              (m.fabricante.toLowerCase() === equipamento.fabricante.toLowerCase() &&
+                equipamento.modelo.toLowerCase().includes(m.modeloComercial.toLowerCase())),
+          ) ||
+          null
+        setModeloVinculado(encontrado)
+      })
+    }
+  }, [equipamento])
   const [confirmacaoTexto, setConfirmacaoTexto] = useState('')
   const [excluindo, setExcluindo] = useState(false)
   const [itemExpandidoId, setItemExpandidoId] = useState<string | null>(null)
@@ -436,6 +459,14 @@ export default function EquipamentoDetalhe() {
             </p>
           </div>
         </div>
+
+        {/* BLOCO MATERIAIS NECESSÁRIOS (FERRAMENTAS E EPIS DA FAMÍLIA DO EQUIPAMENTO) */}
+        <BlocoMateriaisNecessarios
+          modelo={modeloVinculado}
+          perfilUsuario={profile?.papel || ''}
+          tecnicoNome={profile?.nome || 'Técnico AltGruas'}
+          tecnicoId={profile?.id}
+        />
 
         {/* 3 MINI-CARDS DE INDICADORES DO EQUIPAMENTO */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">

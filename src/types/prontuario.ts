@@ -12,6 +12,7 @@ export interface Equipamento {
   numeroSerie: string
   fabricante: string
   modelo: string
+  modeloId?: string // Vínculo com a família de equipamentos (Modelo de Equipamento)
   tipo: TipoEquipamento
   capacidadeCarga: string // ex: "6.000 kg"
   alturaMaxima: string // ex: "45 m"

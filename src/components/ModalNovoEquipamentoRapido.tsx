@@ -19,7 +19,9 @@ import {
 import { TipoEquipamento, StatusEquipamento, TipoProprietarioEquipamento } from '@/types/prontuario'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
-import { Wrench, Check, Loader2 } from 'lucide-react'
+import { carregarModelosEquipamento } from '@/services/modeloEquipamentoService'
+import type { ModeloEquipamento } from '@/types/modeloEquipamento'
+import { Wrench, Check, Loader2, Layers } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface ModalNovoEquipamentoRapidoProps {
@@ -36,6 +38,8 @@ export function ModalNovoEquipamentoRapido({
   const { obras, fabricantes, adicionarEquipamento } = useApp()
   const { profile } = useAuth()
 
+  const [modelosDisponiveis, setModelosDisponiveis] = useState<ModeloEquipamento[]>([])
+  const [modeloId, setModeloId] = useState<string>('')
   const [numeroSerie, setNumeroSerie] = useState('')
   const [fabricante, setFabricante] = useState('')
   const [modelo, setModelo] = useState('')
@@ -50,8 +54,35 @@ export function ModalNovoEquipamentoRapido({
     useState<TipoProprietarioEquipamento>('construtora')
   const [salvando, setSalvando] = useState(false)
 
+  // Carregar modelos de equipamento para seleção obrigatória
+  React.useEffect(() => {
+    if (open) {
+      carregarModelosEquipamento().then((mods) => {
+        const ativos = mods.filter((m) => m.status === 'ativo')
+        setModelosDisponiveis(ativos)
+      })
+    }
+  }, [open])
+
+  const handleSelecionarModelo = (id: string) => {
+    setModeloId(id)
+    const escolhido = modelosDisponiveis.find((m) => m.id === id)
+    if (escolhido) {
+      setFabricante(escolhido.fabricante)
+      setModelo(escolhido.modeloComercial)
+      setTipo(escolhido.tipo)
+    }
+  }
+
   const handleSalvar = async (e: React.FormEvent) => {
     e.preventDefault()
+    // Regra 1: Todo equipamento passa a exigir um modelo vinculado — cadastro de equipamento sem modelo é rejeitado com mensagem clara.
+    if (!modeloId) {
+      toast.error(
+        'Todo equipamento novo exige um modelo vinculado. Selecione um Modelo de Equipamento cadastrado para prosseguir.',
+      )
+      return
+    }
     if (!numeroSerie.trim() || !fabricante.trim() || !modelo.trim()) {
       toast.error('Preencha os campos obrigatórios (Número de Série, Fabricante e Modelo)')
       return
@@ -61,6 +92,7 @@ export function ModalNovoEquipamentoRapido({
     try {
       const criado = await adicionarEquipamento({
         numeroSerie: numeroSerie.trim().toUpperCase(),
+        modeloId,
         fabricante: fabricante.trim(),
         modelo: modelo.trim(),
         tipo,
@@ -85,6 +117,7 @@ export function ModalNovoEquipamentoRapido({
       )
 
       // Limpar formulário
+      setModeloId('')
       setNumeroSerie('')
       setFabricante('')
       setModelo('')
@@ -118,6 +151,35 @@ export function ModalNovoEquipamentoRapido({
         </DialogHeader>
 
         <form onSubmit={handleSalvar} className="space-y-4 py-2 text-xs">
+          {/* Modelo Vinculado - OBRIGATÓRIO (Regra 1) */}
+          <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-200">
+            <Label className="text-xs font-black text-[#004A99] flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5" />
+              Modelo de Equipamento (Família Técnica) *
+            </Label>
+            <p className="text-[11px] text-slate-600 mt-0.5 mb-2">
+              Todo equipamento novo exige um modelo vinculado para carregar o ranking de
+              dificuldade, ferramentas e EPIs.
+            </p>
+            <Select value={modeloId} onValueChange={handleSelecionarModelo}>
+              <SelectTrigger className="h-9 text-xs bg-white border-blue-300 rounded-lg">
+                <SelectValue placeholder="Selecione o modelo do equipamento..." />
+              </SelectTrigger>
+              <SelectContent className="bg-white">
+                {modelosDisponiveis.map((m) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    {m.fabricante} {m.modeloComercial} ({m.tipo.replace(/_/g, ' ')})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {!modeloId && (
+              <p className="text-[10px] text-rose-600 font-bold mt-1.5">
+                Obrigatório: o cadastro será rejeitado caso o modelo não seja selecionado.
+              </p>
+            )}
+          </div>
+
           {/* Tipo de Equipamento */}
           <div>
             <Label className="text-xs font-bold text-slate-700">Tipo de Equipamento *</Label>
