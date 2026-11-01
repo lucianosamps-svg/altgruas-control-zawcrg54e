@@ -45,6 +45,7 @@ import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import { triggerPwaInstall, useInstallPromptState } from '@/components/InstallPrompt'
 import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import { ModalAlterarSenha } from '@/components/ModalAlterarSenha'
+import { ModalNotasVersao } from '@/components/ModalNotasVersao'
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { toast } from 'sonner'
 import {
@@ -105,6 +106,7 @@ export default function Layout({ children }: LayoutProps) {
   const [totalAcessosPendentesBadge, setTotalAcessosPendentesBadge] = useState(0)
   const [modalVerPerfilGlobalAberto, setModalVerPerfilGlobalAberto] = useState(false)
   const [modalAlterarSenhaAberto, setModalAlterarSenhaAberto] = useState(false)
+  const [modalNotasVersaoAberto, setModalNotasVersaoAberto] = useState(false)
 
   // Atualiza contador de solicitações de acesso pendentes para admin/gestor interno
   useEffect(() => {
@@ -1034,7 +1036,14 @@ export default function Layout({ children }: LayoutProps) {
               <span className="text-slate-500 font-bold">&bull;</span>
               <span className="font-extrabold text-slate-900">NR-18 &bull; NR-35</span>
               <span className="text-slate-500 font-bold">&bull;</span>
-              <span className="text-slate-700 font-mono text-[11px] font-bold">v{APP_VERSION}</span>
+              <button
+                type="button"
+                onClick={() => setModalNotasVersaoAberto(true)}
+                title="Ver o que mudou nas atualizações recentes"
+                className="text-slate-700 hover:text-[#EA6A1E] font-mono text-[11px] font-bold underline decoration-dotted transition-colors"
+              >
+                v{APP_VERSION} (Notas)
+              </button>
             </div>
           </div>
           {/* Seção 11 da Política de Uso (VERBATIM) */}
@@ -1080,6 +1089,9 @@ export default function Layout({ children }: LayoutProps) {
 
       {/* MODAL ALTERAR SENHA DO USUÁRIO LOGADO */}
       <ModalAlterarSenha open={modalAlterarSenhaAberto} onOpenChange={setModalAlterarSenhaAberto} />
+
+      {/* MODAL DE NOTAS E HISTÓRICO DE ATUALIZAÇÕES */}
+      <ModalNotasVersao open={modalNotasVersaoAberto} onOpenChange={setModalNotasVersaoAberto} />
 
       {/* BALÃO DE DICA CONTEXTUAL GLOBAL (#F48024) */}
       <BalaoDicaContextualGlobal />

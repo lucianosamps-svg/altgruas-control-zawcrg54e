@@ -1,4 +1,87 @@
 {
-  "version": "0.0.162",
-  "changelog": "v0.0.162 — Correção global de rolagem/scrollbars (desktop e mobile) e remoção de botões de criação redundantes nas abas de Usuários, Equipamentos, Obras e Clientes em prol da Central de Cadastros."
+  "version": "0.0.163",
+  "buildDate": "31/10/2026",
+  "title": "Aviso de atualização com notas do que mudou",
+  "summary": "Agora o aviso de atualização mostra exatamente o que foi melhorado ou corrigido em cada versão, com opção de atualizar imediatamente ou dispensar.",
+  "highlights": [
+    "Aviso de atualização agora detalha as novidades e melhorias em linguagem clara de produto",
+    "Opção de atualizar imediatamente em 1 clique com recarregamento seguro e limpeza de cache",
+    "Opção de dispensar o aviso para continuar o trabalho e atualizar depois",
+    "Histórico de notas integrado para manter a transparência em cada publicação futura"
+  ],
+  "changelog": "v0.0.163 — Detalhamento de notas de versão no aviso de atualização do PWA, histórico resumido das versões recentes e manutenção simplificada para futuras publicações.",
+  "history": [
+    {
+      "version": "0.0.163",
+      "date": "31/10/2026",
+      "title": "Aviso com notas da versão",
+      "summary": "O aviso de nova versão agora exibe o que mudou no app antes de atualizar.",
+      "highlights": [
+        "Aviso de atualização com lista do que mudou em português claro",
+        "Botão de atualização imediata e botão para dispensar",
+        "Registro de notas mantido a cada nova publicação"
+      ]
+    },
+    {
+      "version": "0.0.162",
+      "date": "31/10/2026",
+      "title": "Ajuste de rolagem e centralização de cadastros",
+      "summary": "Melhorias de usabilidade no desktop e celular e organização dos fluxos de cadastro.",
+      "highlights": [
+        "Correção global de rolagem e barras de rolagem em telas desktop e mobile",
+        "Acesso unificado para criação de novos registros através da Central de Cadastros",
+        "Eliminação de botões duplicados em Usuários, Equipamentos, Obras e Clientes"
+      ]
+    },
+    {
+      "version": "0.0.161",
+      "date": "31/10/2026",
+      "title": "Ajustes de navegação e desempenho",
+      "summary": "Navegação mais fluida e carregamento otimizado de listagens operacionais.",
+      "highlights": [
+        "Otimização no carregamento de fichas de equipamentos e obras",
+        "Aprimoramento nas transições de telas e fechamento de modais"
+      ]
+    },
+    {
+      "version": "0.0.160",
+      "date": "30/10/2026",
+      "title": "Gestão de perfis e acessos",
+      "summary": "Reforço nas permissões de acesso e proteção das informações de clientes.",
+      "highlights": [
+        "Aprimoramento do isolamento de dados entre perfis internos e do portal",
+        "Mais clareza na identificação dos papéis de operadores e técnicos"
+      ]
+    },
+    {
+      "version": "0.0.159",
+      "date": "30/10/2026",
+      "title": "Estabilidade do atendimento de campo",
+      "summary": "Garantia de funcionamento consistente dos registros de OS e fotos da obra.",
+      "highlights": [
+        "Sincronização mais confiável de registros de atendimento e fotos",
+        "Aprimoramento na visualização de relatórios de serviço"
+      ]
+    },
+    {
+      "version": "0.0.158",
+      "date": "30/10/2026",
+      "title": "Interface e usabilidade do PWA",
+      "summary": "Refinamentos visuais e melhorias de resposta ao toque no celular.",
+      "highlights": [
+        "Ajustes de espaçamento e legibilidade em dispositivos móveis",
+        "Avisos contextuais mais claros nas ações de gravação"
+      ]
+    },
+    {
+      "version": "0.0.157",
+      "date": "30/10/2026",
+      "title": "Controles operacionais e rastreabilidade",
+      "summary": "Reforço na organização de registros de manutenção e histórico dos equipamentos.",
+      "highlights": [
+        "Apoio à rastreabilidade e organização de controles operacionais",
+        "Melhorias na consulta rápida de ficha técnica e eventos"
+      ]
+    }
+  ]
 }

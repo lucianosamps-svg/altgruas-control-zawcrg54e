@@ -1,13 +1,22 @@
 // Gerenciamento e detecção de atualizações do AltGruas Control
 // Suporta detecção via Service Worker (PWA) e verificação periódica de /version.json com cache-busting
 // Implementa proteção estrita anti-loop de reload e comparação semver
-import { APP_VERSION } from '@/config/version'
+// Disponibiliza as notas de atualização (o que mudou) da versão detectada
+import {
+  APP_VERSION,
+  obterNotasVersao,
+  type ItemHistoricoVersao,
+  type VersaoInfo,
+} from '@/config/version'
 
 export interface AppUpdateState {
   hasUpdate: boolean
   latestVersion?: string
   currentVersion: string
   reason?: 'sw' | 'version_check'
+  title?: string
+  summary?: string
+  highlights?: string[]
 }
 
 type UpdateListener = (state: AppUpdateState) => void
@@ -20,6 +29,9 @@ let updateListeners: Set<UpdateListener> = new Set()
 let waitingServiceWorker: ServiceWorker | null = null
 let hasUpdateDetected = false
 let detectedVersion = ''
+let detectedTitle = ''
+let detectedSummary = ''
+let detectedHighlights: string[] = []
 let isApplyingUpdate = false
 
 /**
@@ -87,7 +99,6 @@ export function isVersionSuppressed(versionToCheck?: string): boolean {
       const attemptTime = parseInt(attemptTimeStr, 10)
       const now = Date.now()
       if (now - attemptTime < 60_000) {
-        // Se a tentativa foi muito recente, dá uma folga de 60s
         console.warn('[Update] Supressão preventiva de prompt de update pós-reload recente.')
         return true
       }
@@ -113,7 +124,6 @@ export function subscribeAppUpdate(listener: UpdateListener): () => void {
   updateListeners.add(listener)
 
   if (hasUpdateDetected) {
-    // Só notifica se a versão não estiver suprimida
     const targetVer = detectedVersion || undefined
     if (!isVersionSuppressed(targetVer)) {
       listener({
@@ -121,6 +131,9 @@ export function subscribeAppUpdate(listener: UpdateListener): () => void {
         latestVersion: targetVer,
         currentVersion: APP_VERSION,
         reason: waitingServiceWorker ? 'sw' : 'version_check',
+        title: detectedTitle || undefined,
+        summary: detectedSummary || undefined,
+        highlights: detectedHighlights.length > 0 ? detectedHighlights : undefined,
       })
     }
   }
@@ -134,6 +147,9 @@ export function notifyUpdateAvailable(opts?: {
   version?: string
   worker?: ServiceWorker
   reason?: 'sw' | 'version_check'
+  title?: string
+  summary?: string
+  highlights?: string[]
 }) {
   const targetVer = opts?.version || detectedVersion
 
@@ -159,11 +175,32 @@ export function notifyUpdateAvailable(opts?: {
     detectedVersion = opts.version
   }
 
+  // Se o chamador forneceu título, resumo ou destaques, salva
+  if (opts?.title) detectedTitle = opts.title
+  if (opts?.summary) detectedSummary = opts.summary
+  if (opts?.highlights && opts.highlights.length > 0) detectedHighlights = opts.highlights
+
+  // Se não vieram notas no opts (ex: detectado via Service Worker antes da checagem json),
+  // tenta consultar o histórico estático ou busca assíncrona do /version.json
+  if (!detectedHighlights.length && targetVer) {
+    const notasEstaticas: ItemHistoricoVersao | undefined = obterNotasVersao(targetVer)
+    if (notasEstaticas) {
+      if (!detectedTitle && notasEstaticas.title) detectedTitle = notasEstaticas.title
+      if (!detectedSummary && notasEstaticas.summary) detectedSummary = notasEstaticas.summary
+      if (notasEstaticas.highlights && notasEstaticas.highlights.length > 0) {
+        detectedHighlights = notasEstaticas.highlights
+      }
+    }
+  }
+
   const state: AppUpdateState = {
     hasUpdate: true,
     latestVersion: detectedVersion || opts?.version,
     currentVersion: APP_VERSION,
     reason: opts?.reason || (waitingServiceWorker ? 'sw' : 'version_check'),
+    title: detectedTitle || undefined,
+    summary: detectedSummary || undefined,
+    highlights: detectedHighlights.length > 0 ? detectedHighlights : undefined,
   }
 
   updateListeners.forEach((fn) => {
@@ -173,6 +210,66 @@ export function notifyUpdateAvailable(opts?: {
       console.warn('[Update] Erro no listener de atualização:', err)
     }
   })
+
+  // Se ainda faltam notas detalhadas e foi disparado via SW sem versão ou dados, busca /version.json
+  if ((!detectedHighlights.length || !detectedVersion) && typeof window !== 'undefined') {
+    fetchVersaoJsonSilencioso()
+  }
+}
+
+async function fetchVersaoJsonSilencioso() {
+  try {
+    const res = await fetch(`/version.json?_t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        Pragma: 'no-cache',
+      },
+    })
+    if (!res.ok) return
+    const data = (await res.json()) as VersaoInfo
+    if (data?.version) {
+      const vRemota = data.version.trim()
+      let mudou = false
+      if (!detectedVersion || isNewerVersion(vRemota, detectedVersion)) {
+        detectedVersion = vRemota
+        mudou = true
+      }
+      if (data.title && !detectedTitle) {
+        detectedTitle = data.title
+        mudou = true
+      }
+      if (data.summary && !detectedSummary) {
+        detectedSummary = data.summary
+        mudou = true
+      }
+      if (Array.isArray(data.highlights) && data.highlights.length > 0) {
+        detectedHighlights = data.highlights
+        mudou = true
+      }
+
+      if (mudou && hasUpdateDetected) {
+        const state: AppUpdateState = {
+          hasUpdate: true,
+          latestVersion: detectedVersion,
+          currentVersion: APP_VERSION,
+          reason: waitingServiceWorker ? 'sw' : 'version_check',
+          title: detectedTitle || undefined,
+          summary: detectedSummary || undefined,
+          highlights: detectedHighlights.length > 0 ? detectedHighlights : undefined,
+        }
+        updateListeners.forEach((fn) => {
+          try {
+            fn(state)
+          } catch {
+            // ignora
+          }
+        })
+      }
+    }
+  } catch {
+    // ignora falha de rede
+  }
 }
 
 // Limpeza de cache pós-atualização bem-sucedida: se a versão em execução já alcançou a aplicada, limpa chaves temporárias
@@ -258,7 +355,6 @@ export async function aplicarAtualizacao() {
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
       const registrations = await navigator.serviceWorker.getRegistrations()
       for (const reg of registrations) {
-        // Envia skip_waiting em todos os workers conhecidos
         if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' })
         if (reg.active) reg.active.postMessage({ type: 'SKIP_WAITING' })
       }
@@ -294,7 +390,7 @@ export function iniciarVerificacaoVersao() {
         },
       })
       if (!res.ok) return
-      const data = await res.json()
+      const data = (await res.json()) as VersaoInfo
       const remoteVersion = data?.version
       if (remoteVersion && typeof remoteVersion === 'string') {
         const currentVersion = APP_VERSION
@@ -303,7 +399,13 @@ export function iniciarVerificacaoVersao() {
           console.log(
             `[Update] Nova versão identificada: ${remoteVersion} (atual em execução: ${currentVersion})`,
           )
-          notifyUpdateAvailable({ version: remoteVersion.trim(), reason: 'version_check' })
+          notifyUpdateAvailable({
+            version: remoteVersion.trim(),
+            reason: 'version_check',
+            title: data.title,
+            summary: data.summary,
+            highlights: data.highlights,
+          })
         }
       }
     } catch {
