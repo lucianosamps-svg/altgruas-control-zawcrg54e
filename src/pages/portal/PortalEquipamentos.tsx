@@ -37,19 +37,22 @@ export default function PortalEquipamentos() {
   // Empresa da construtora/cliente logado
   const empresaId = profile?.clienteId || profile?.construtoraId
 
-  // Obras da construtora logada
+  // Obras da construtora logada (se perfil cliente sem construtora vinculada, não vaza outras obras)
   const minhasObras = useMemo(() => {
-    if (!empresaId) return obras
+    if (!empresaId) return []
     return obras.filter((o) => o.construtoraId === empresaId || o.clienteId === empresaId)
   }, [obras, empresaId])
 
   const obrasIds = useMemo(() => new Set(minhasObras.map((o) => o.id)), [minhasObras])
   const obrasMap = useMemo(() => new Map(obras.map((o) => [o.id, o])), [obras])
 
-  // Equipamentos da construtora (alocados em obras dela ou de sua propriedade)
+  // Equipamentos da construtora: estritamente vinculados à empresa do usuário logado
+  // (alocados em obras da construtora OU de propriedade da construtora).
+  // Se o usuário não tiver empresaId vinculado, a lista permanece estritamente vazia ([]).
   const meusEquipamentos = useMemo(() => {
+    if (!empresaId) return []
     return equipamentos.filter(
-      (eq) => obrasIds.has(eq.obraId) || (empresaId && eq.proprietarioClienteId === empresaId),
+      (eq) => obrasIds.has(eq.obraId) || eq.proprietarioClienteId === empresaId,
     )
   }, [equipamentos, obrasIds, empresaId])
 

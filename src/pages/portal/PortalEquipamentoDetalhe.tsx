@@ -25,6 +25,7 @@ import { QRCodeSVG } from '@/components/QRCodeSVG'
 import { DialogDescription } from '@/components/ui/dialog'
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
+import { AcessoNegado } from '@/components/AcessoNegado'
 import { carregarModelosEquipamento } from '@/services/modeloEquipamentoService'
 import type { ModeloEquipamento } from '@/types/modeloEquipamento'
 import { BlocoMateriaisNecessarios } from '@/components/modelos/BlocoMateriaisNecessarios'
@@ -58,12 +59,22 @@ export default function PortalEquipamentoDetalhe() {
   const equipamento = getEquipamentoById(id || '')
   const obra = equipamento ? getObraById(equipamento.obraId) : undefined
 
-  // Validação: se o equipamento não pertencer às obras da construtora do usuário, bloquear
+  // Empresa vinculada ao perfil logado (construtora/cliente)
+  const empresaId = profile?.clienteId || profile?.construtoraId
+
+  // Validação: o equipamento precisa pertencer à construtora do usuário
+  // (alocado em obra da construtora OU de propriedade da construtora).
   const pertenceAEstaConstrutora = useMemo(() => {
-    if (!profile?.construtoraId) return true // se sem construtoraId (fallback)
-    if (!obra) return false
-    return obra.construtoraId === profile.construtoraId
-  }, [profile?.construtoraId, obra])
+    if (!empresaId) return false
+    if (!equipamento) return false
+    // 1. Se é proprietária do equipamento
+    if (equipamento.proprietarioClienteId === empresaId) return true
+    // 2. Se está alocado em obra da construtora
+    if (obra) {
+      return obra.construtoraId === empresaId || obra.clienteId === empresaId
+    }
+    return false
+  }, [empresaId, equipamento, obra])
 
   const eventos = getEventosByEquipamento(id || '')
   const documentos = getDocumentosByEquipamento(id || '')
@@ -108,7 +119,7 @@ export default function PortalEquipamentoDetalhe() {
     }
   }, [equipamento])
 
-  if (!equipamento || !pertenceAEstaConstrutora) {
+  if (!equipamento) {
     return (
       <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-sm max-w-xl mx-auto space-y-4">
         <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mx-auto">
@@ -116,8 +127,7 @@ export default function PortalEquipamentoDetalhe() {
         </div>
         <h3 className="text-lg font-bold text-slate-800">Equipamento não localizado</h3>
         <p className="text-xs text-slate-500">
-          O equipamento solicitado não existe ou não está alocado nas obras vinculadas à sua
-          construtora.
+          O equipamento solicitado não foi encontrado no sistema.
         </p>
         <Button asChild variant="outline" size="sm" className="text-xs">
           <Link to="/portal/equipamentos">
@@ -125,6 +135,16 @@ export default function PortalEquipamentoDetalhe() {
           </Link>
         </Button>
       </div>
+    )
+  }
+
+  // Bloqueio estrito de acesso para link direto ou QR: renderiza AcessoNegado
+  if (!pertenceAEstaConstrutora) {
+    return (
+      <AcessoNegado
+        moduloNome="Ficha do Equipamento"
+        mensagem="Este equipamento não pertence nem está alocado nas obras vinculadas à sua construtora."
+      />
     )
   }
 

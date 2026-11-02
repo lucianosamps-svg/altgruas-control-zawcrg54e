@@ -31,7 +31,7 @@ export interface VersaoInfo {
 export const APP_VERSION_INFO: VersaoInfo = versionInfo as VersaoInfo
 
 export const APP_VERSION = APP_VERSION_INFO.version
-export const APP_BUILD_DATE = APP_VERSION_INFO.buildDate || '01/11/2026'
+export const APP_BUILD_DATE = APP_VERSION_INFO.buildDate || '02/11/2026'
 export const APP_TITLE = 'AltGruas Control'
 export const APP_VERSION_HIGHLIGHTS = APP_VERSION_INFO.highlights || []
 export const APP_VERSION_SUMMARY = APP_VERSION_INFO.summary || ''

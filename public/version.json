@@ -1,18 +1,29 @@
 {
-  "version": "0.0.168",
+  "version": "0.0.174",
   "buildDate": "02/11/2026",
-  "title": "Gestor com acesso completo às ferramentas no lado AltGruas",
-  "summary": "Gestor agora tem acesso completo às ferramentas, vendo apenas o que ele mesmo cadastra. Navegação unificada com o Administrador e escopo de dados restrito a criado_por no banco para locações, solicitações, agendamentos e relatórios.",
+  "title": "Escopo de visão de equipamentos restrito por construtora no Portal",
+  "summary": "Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora.",
   "highlights": [
-    "Gestor ganha a mesma navegação completa do Administrador no lado AltGruas",
-    "Acesso liberado a Solicitações, Agenda, Documentos e Contratos, Locações, Relatório de Locações, Rastreabilidade QR e POPs NeRo",
-    "Escopo de dados restrito: o gestor visualiza estritamente os registros criados por ele ou vinculados aos seus equipamentos e obras",
-    "Administrador continua com visão global e irrestrita de todas as operações",
-    "Preservada a exclusividade de Modelos de Equipamento e Marca no Portal (whitelabel)",
-    "Preservada a tripla camada de segurança de usuários: gestor não cria usuários administradores nem outros gestores"
+    "Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora.",
+    "Listagem de equipamentos no portal filtrada estritamente para a empresa do usuário logado",
+    "Ficha do equipamento com validação de pertencimento e tela de acesso negado em links diretos e QR de outras construtoras",
+    "Política RLS de equipamentos reforçada no banco de dados para os papéis de cliente",
+    "Visão global e irrestrita preservada integralmente para o Administrador AltGruas"
   ],
-  "changelog": "v0.0.168 — Perfil Gestor elevado com navegação idêntica à do Administrador no lado AltGruas, operando como uma plataforma completa dentro da plataforma. Isolamento de dados estrito no Supabase via RLS (locacoes, solicitacoes_servico, agendamentos, relatorios_atendimento) garantindo que o gestor veja apenas o que ele mesmo cadastra. Modelos de equipamento e whitelabel permanecem restritos.",
+  "changelog": "v0.0.174 — Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora. Blindagem aplicada na listagem do portal (/portal/equipamentos), bloqueio com AcessoNegado na ficha (/portal/equipamentos/:id) e reforço de política RLS no Supabase. Administrador mantém acesso total.",
   "history": [
+    {
+      "version": "0.0.174",
+      "date": "02/11/2026",
+      "title": "Escopo de visão de equipamentos restrito por construtora no Portal",
+      "summary": "Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora.",
+      "highlights": [
+        "Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora.",
+        "Listagem em /portal/equipamentos exibe exclusivamente equipamentos da construtora vinculada",
+        "Acesso negado garantido na abertura direta ou QR de equipamentos de terceiros",
+        "Política RLS no banco reforçada garantindo proteção no nível dos dados"
+      ]
+    },
     {
       "version": "0.0.168",
       "date": "02/11/2026",

@@ -20,6 +20,7 @@ export type Database = {
           codigo: string
           created_at: string
           criado_offline: boolean
+          criado_por_id: string | null
           data: string
           equipamento_codigo: string
           equipamento_id: string | null
@@ -56,6 +57,7 @@ export type Database = {
           codigo?: string
           created_at?: string
           criado_offline?: boolean
+          criado_por_id?: string | null
           data?: string
           equipamento_codigo?: string
           equipamento_id?: string | null
@@ -92,6 +94,7 @@ export type Database = {
           codigo?: string
           created_at?: string
           criado_offline?: boolean
+          criado_por_id?: string | null
           data?: string
           equipamento_codigo?: string
           equipamento_id?: string | null
@@ -1056,6 +1059,7 @@ export type Database = {
         Row: {
           cliente_locatario_id: string
           created_at: string
+          criado_por_id: string | null
           data_fim_prevista: string | null
           data_fim_real: string | null
           data_inicio: string
@@ -1070,6 +1074,7 @@ export type Database = {
         Insert: {
           cliente_locatario_id: string
           created_at?: string
+          criado_por_id?: string | null
           data_fim_prevista?: string | null
           data_fim_real?: string | null
           data_inicio?: string
@@ -1084,6 +1089,7 @@ export type Database = {
         Update: {
           cliente_locatario_id?: string
           created_at?: string
+          criado_por_id?: string | null
           data_fim_prevista?: string | null
           data_fim_real?: string | null
           data_inicio?: string
@@ -1673,6 +1679,7 @@ export type Database = {
           ciencia_materiais: Json | null
           created_at: string
           criado_offline: boolean
+          criado_por_id: string | null
           data: string
           duracao: string
           engenheiro_aprovador_id: string | null
@@ -1718,6 +1725,7 @@ export type Database = {
           ciencia_materiais?: Json | null
           created_at?: string
           criado_offline?: boolean
+          criado_por_id?: string | null
           data?: string
           duracao?: string
           engenheiro_aprovador_id?: string | null
@@ -1763,6 +1771,7 @@ export type Database = {
           ciencia_materiais?: Json | null
           created_at?: string
           criado_offline?: boolean
+          criado_por_id?: string | null
           data?: string
           duracao?: string
           engenheiro_aprovador_id?: string | null
@@ -1895,6 +1904,7 @@ export type Database = {
           construtora_id: string | null
           contato_telefone: string | null
           created_at: string
+          criado_por_id: string | null
           descricao: string
           em_execucao_em: string | null
           empresa_solicitante: string | null
@@ -1931,6 +1941,7 @@ export type Database = {
           construtora_id?: string | null
           contato_telefone?: string | null
           created_at?: string
+          criado_por_id?: string | null
           descricao: string
           em_execucao_em?: string | null
           empresa_solicitante?: string | null
@@ -1967,6 +1978,7 @@ export type Database = {
           construtora_id?: string | null
           contato_telefone?: string | null
           created_at?: string
+          criado_por_id?: string | null
           descricao?: string
           em_execucao_em?: string | null
           empresa_solicitante?: string | null
