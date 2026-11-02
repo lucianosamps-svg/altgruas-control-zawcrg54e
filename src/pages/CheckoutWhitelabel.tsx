@@ -38,11 +38,32 @@ export default function CheckoutWhitelabel() {
   const [responsavelEmail, setResponsavelEmail] = useState(profile?.email || user?.email || '')
   const [responsavelTelefone, setResponsavelTelefone] = useState('')
 
+  // Frota e escopo da licença — é o que define a faixa de preço
+  const [qtdEquipamentos, setQtdEquipamentos] = useState('')
+  const [marcaPropria, setMarcaPropria] = useState(true)
+
   // Marca inicial desejada
   const [brandNome, setBrandNome] = useState(profile?.clienteNome || profile?.construtoraNome || '')
   const [brandLogoUrl, setBrandLogoUrl] = useState('')
   const [brandCor, setBrandCor] = useState('#0F4C5C')
   const [observacoes, setObservacoes] = useState('')
+
+  // Tabela de licença (decidida em 26/10/2026) — mesma regra da função do banco
+  const FAIXAS = [
+    { faixa: 'Start', ate: 5, base: 590, marca: 490 },
+    { faixa: 'Pro', ate: 15, base: 1290, marca: 890 },
+    { faixa: 'Enterprise', ate: 40, base: 2190, marca: 1290 },
+  ]
+  const SETUP = 2900
+
+  const qtdNum = Number(qtdEquipamentos) || 0
+  const faixaAtual = FAIXAS.find((f) => qtdNum >= 1 && qtdNum <= f.ate) || null
+  const sobConsulta = qtdNum > 40
+  const valorMensal = faixaAtual ? faixaAtual.base + (marcaPropria ? faixaAtual.marca : 0) : 0
+  const temValor = Boolean(faixaAtual) || sobConsulta
+
+  const brl = (v: number) =>
+    v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 })
 
   const [salvando, setSalvando] = useState(false)
   const [assinaturaCriada, setAssinaturaCriada] = useState<AssinaturaWhitelabel | null>(null)
@@ -77,6 +98,16 @@ export default function CheckoutWhitelabel() {
       toast.error('Informe o nome do responsável.')
       return
     }
+    if (qtdNum < 1) {
+      toast.error('Informe quantos equipamentos sua frota tem — é o que define o valor da licença.')
+      return
+    }
+    if (sobConsulta) {
+      toast.error(
+        'Para frotas acima de 40 equipamentos a licença é sob consulta. Fale com a AltGruas para receber a proposta.',
+      )
+      return
+    }
 
     setSalvando(true)
     try {
@@ -91,6 +122,8 @@ export default function CheckoutWhitelabel() {
         brandLogoUrl,
         brandCor,
         observacoes,
+        qtdEquipamentos: qtdNum,
+        marcaPropria,
       })
       setAssinaturaCriada(nova)
       toast.success(
@@ -98,7 +131,12 @@ export default function CheckoutWhitelabel() {
       )
     } catch (err: any) {
       console.error('Erro ao contratar licença:', err)
-      toast.error(err?.message || 'Erro ao registrar assinatura. Tente novamente.')
+      const msg = String(err?.message || '')
+      // Erro de RLS aqui quase sempre é usuário sem empresa vinculada (cliente_id nulo)
+      const amigavel = /row-level security|policy/i.test(msg)
+        ? 'Sua conta ainda não está vinculada a uma empresa. Fale com a AltGruas para liberar a contratação.'
+        : msg || 'Erro ao registrar assinatura. Tente novamente.'
+      toast.error(amigavel)
     } finally {
       setSalvando(false)
     }
@@ -121,7 +159,7 @@ export default function CheckoutWhitelabel() {
     try {
       await informarComprovantePagamento({
         assinaturaId: assinaturaCriada.id,
-        valor: assinaturaCriada.valorMensal || 297,
+        valor: assinaturaCriada.valorMensal,
         formaPagamento: 'pix',
         comprovanteIdentificador: comprovanteId.trim(),
         comprovanteUrl: comprovanteUrl.trim(),
@@ -166,7 +204,7 @@ export default function CheckoutWhitelabel() {
           </div>
 
           <Badge className="bg-[#F48024] text-white font-black text-xs px-3 py-1.5 self-start sm:self-auto rounded-xl shadow-sm">
-            R$ 297 / mês
+            A partir de {brl(590)} / mês
           </Badge>
         </div>
 
@@ -233,8 +271,8 @@ export default function CheckoutWhitelabel() {
                     Cobrança Simples e Transparente
                   </strong>
                   <span className="text-slate-600">
-                    Valor fixo de <strong>R$ 297/mês</strong> por empresa, sem taxas ocultas e com
-                    renovação mensal simples.
+                    Mensalidade conforme a frota licenciada — de <strong>{brl(590)}</strong> a{' '}
+                    <strong>{brl(2190)}</strong>/mês. Sem taxa sobre a sua receita de locação.
                   </span>
                 </div>
               </div>
@@ -315,15 +353,113 @@ export default function CheckoutWhitelabel() {
                 </div>
               </div>
 
-              {/* Personalização da Marca */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+              {/* Frota e escopo — é isto que define o preço da licença */}
+              <div className="p-4 rounded-2xl bg-white border-2 border-[#004A99]/20 space-y-3">
+                <span className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-[#004A99]" />
+                  Sua frota
+                </span>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs text-slate-700">
+                      Quantos equipamentos você vai gerir?
+                    </Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={qtdEquipamentos}
+                      onChange={(e) => setQtdEquipamentos(e.target.value)}
+                      placeholder="Ex.: 20"
+                      className="text-xs h-9 rounded-xl bg-white"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs text-slate-700">Portal com a sua marca</Label>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setMarcaPropria(true)}
+                        className={`flex-1 h-9 rounded-xl text-xs font-bold border transition-colors ${
+                          marcaPropria
+                            ? 'bg-[#004A99] text-white border-[#004A99]'
+                            : 'bg-white text-slate-600 border-slate-300'
+                        }`}
+                      >
+                        Marca própria
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMarcaPropria(false)}
+                        className={`flex-1 h-9 rounded-xl text-xs font-bold border transition-colors ${
+                          !marcaPropria
+                            ? 'bg-[#004A99] text-white border-[#004A99]'
+                            : 'bg-white text-slate-600 border-slate-300'
+                        }`}
+                      >
+                        Portal neutro
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Resultado do cálculo */}
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs">
+                  {qtdNum < 1 ? (
+                    <span className="text-slate-500">
+                      Informe a quantidade de equipamentos para ver o valor da licença.
+                    </span>
+                  ) : sobConsulta ? (
+                    <span className="text-slate-700">
+                      <strong>{qtdNum} equipamentos:</strong> licença <strong>sob consulta</strong>.
+                      A AltGruas envia proposta com condições dedicadas.
+                    </span>
+                  ) : (
+                    <div className="space-y-1">
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">
+                          Faixa <strong>{faixaAtual?.faixa}</strong> ({qtdNum} equipamento
+                          {qtdNum > 1 ? 's' : ''})
+                        </span>
+                        <span className="font-mono">{brl(faixaAtual?.base || 0)}</span>
+                      </div>
+                      {marcaPropria && (
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">Marca própria no portal</span>
+                          <span className="font-mono">{brl(faixaAtual?.marca || 0)}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between border-t border-slate-300 pt-1 font-black text-[#004A99]">
+                        <span>Mensalidade</span>
+                        <span className="font-mono">{brl(valorMensal)}/mês</span>
+                      </div>
+                      <div className="flex justify-between text-slate-600">
+                        <span>Setup de implantação (único)</span>
+                        <span className="font-mono">{brl(SETUP)}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Personalização da Marca — só faz sentido com marca própria contratada */}
+              <div
+                className={`p-4 rounded-2xl border space-y-3 ${
+                  marcaPropria
+                    ? 'bg-slate-50 border-slate-200/90'
+                    : 'bg-slate-100/60 border-dashed border-slate-300 opacity-70'
+                }`}
+              >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#F48024]" />
-                    Configuração da Marca (Marca Completa)
+                    Configuração da Marca
                   </span>
                   <span className="text-[11px] text-slate-500">
-                    Pode ser ajustado a qualquer momento
+                    {marcaPropria
+                      ? 'Pode ser ajustado a qualquer momento'
+                      : 'Incluído na licença de marca própria'}
                   </span>
                 </div>
 
@@ -421,7 +557,9 @@ export default function CheckoutWhitelabel() {
                   <span>
                     {salvando
                       ? 'Registrando assinatura...'
-                      : 'Confirmar Assinatura Whitelabel · R$ 297/mês'}
+                      : faixaAtual
+                        ? `Confirmar licença ${faixaAtual.faixa} · ${brl(valorMensal)}/mês + setup ${brl(SETUP)}`
+                        : 'Confirmar licença'}
                   </span>
                 </Button>
               </div>
@@ -508,8 +646,9 @@ export default function CheckoutWhitelabel() {
 
                   <p className="text-xs text-slate-600">
                     Conforme política decidida para o piloto, o pagamento é realizado via PIX direto
-                    à administração da AltGruas. Efetue o pagamento de <strong>R$ 297,00</strong> e
-                    informe o comprovante abaixo:
+                    à administração da AltGruas. Efetue o pagamento de{' '}
+                    <strong>{brl(assinaturaCriada?.valorMensal || 0)}</strong> e informe o
+                    comprovante abaixo:
                   </p>
 
                   <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2 text-xs">

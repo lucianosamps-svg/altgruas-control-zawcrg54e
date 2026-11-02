@@ -52,6 +52,16 @@ const TIPO_LABEL: Record<string, string> = {
   prestadora_servico: 'Prestadora',
 }
 
+const brl = (v: number) =>
+  v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 })
+
+const FAIXA_LABEL: Record<string, string> = {
+  start: 'Start (1–5 eq)',
+  pro: 'Pro (6–15 eq)',
+  enterprise: 'Enterprise (16–40 eq)',
+  sob_consulta: 'Sob consulta (40+)',
+}
+
 export default function WhitelabelConfig() {
   const [abaAtiva, setAbaAtiva] = useState<'marca' | 'assinantes'>('assinantes')
 
@@ -73,7 +83,7 @@ export default function WhitelabelConfig() {
   const [assinaturaSelecionada, setAssinaturaSelecionada] = useState<AssinaturaWhitelabel | null>(
     null,
   )
-  const [valorPago, setValorPago] = useState('297')
+  const [valorPago, setValorPago] = useState('')
   const [formaPagamento, setFormaPagamento] = useState<'pix' | 'transferencia' | 'outro'>('pix')
   const [observacaoPagamento, setObservacaoPagamento] = useState('')
   const [processandoPagamento, setProcessandoPagamento] = useState(false)
@@ -131,7 +141,7 @@ export default function WhitelabelConfig() {
 
   const abrirModalPagamento = (ass: AssinaturaWhitelabel) => {
     setAssinaturaSelecionada(ass)
-    setValorPago(String(ass.valorMensal || 297))
+    setValorPago(String(ass.valorMensal || ''))
     setFormaPagamento('pix')
     setObservacaoPagamento('Pagamento de ciclo confirmado via PIX')
     setModalPagamentoAberto(true)
@@ -142,7 +152,7 @@ export default function WhitelabelConfig() {
     setProcessandoPagamento(true)
     try {
       const res = await marcarPagamentoRecebidoAdmin(assinaturaSelecionada.id, {
-        valor: Number(valorPago) || 297,
+        valor: Number(valorPago),
         formaPagamento,
         observacoes: observacaoPagamento,
       })
@@ -188,7 +198,7 @@ export default function WhitelabelConfig() {
   const assinantesAtivos = assinaturas.filter((a) => a.status === 'ativa')
   const assinantesPendentes = assinaturas.filter((a) => a.status === 'pendente')
   const faturamentoMensalWhitelabel = assinantesAtivos.reduce(
-    (acc, cur) => acc + (cur.valorMensal || 297),
+    (acc, cur) => acc + (Number(cur.valorMensal) || 0),
     0,
   )
 
@@ -202,11 +212,13 @@ export default function WhitelabelConfig() {
               <h1 className="text-2xl font-black text-[#004A99] tracking-tight">
                 Whitelabel & Licenças
               </h1>
-              <Badge className="bg-[#F48024] text-white font-bold text-xs">R$ 297 / mês</Badge>
+              <Badge className="bg-[#F48024] text-white font-bold text-xs">
+                {brl(590)} a {brl(2190)} / mês
+              </Badge>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Controle de licenciamento "Marca Completa" para parceiros, locadoras e construtoras
-              rodarem o app com identidade própria.
+              Licenciamento por faixa de frota para parceiros, locadoras e construtoras rodarem o
+              app com identidade própria. Preço calculado pela quantidade de equipamentos.
             </p>
           </div>
 
@@ -243,7 +255,9 @@ export default function WhitelabelConfig() {
                 currency: 'BRL',
               })}
             </div>
-            <p className="text-[11px] text-slate-500">Calculado a R$ 297/mês por licença ativa</p>
+            <p className="text-[11px] text-slate-500">
+              Soma da mensalidade real de cada licença ativa
+            </p>
           </Card>
 
           <Card className="border border-slate-200 bg-white rounded-2xl shadow-sm p-4 space-y-1">
@@ -293,7 +307,7 @@ export default function WhitelabelConfig() {
               <div>
                 <CardTitle className="text-base font-black text-slate-900 flex items-center gap-2">
                   <Building2 className="w-4 h-4 text-[#004A99]" />
-                  Empresas Licenciadas (R$ 297/mês)
+                  Empresas Licenciadas
                 </CardTitle>
                 <CardDescription className="text-xs text-slate-500">
                   Gerencie status, confirme pagamentos manuais por PIX e acompanhe os vencimentos de
@@ -396,8 +410,18 @@ export default function WhitelabelConfig() {
                               )}
                             </td>
 
-                            <td className="py-3 px-3 font-semibold text-slate-800">
-                              R$ {ass.valorMensal.toFixed(2).replace('.', ',')} / mês
+                            <td className="py-3 px-3">
+                              <div className="font-semibold text-slate-800">
+                                {brl(ass.valorMensal)} / mês
+                              </div>
+                              <div className="text-[10px] text-slate-400">
+                                {ass.faixa ? FAIXA_LABEL[ass.faixa] || ass.faixa : 'sem faixa'}
+                                {ass.qtdEquipamentos ? ` · ${ass.qtdEquipamentos} eq` : ''}
+                                {ass.marcaPropria === false ? ' · portal neutro' : ''}
+                                {ass.descontoPercentual
+                                  ? ` · ${ass.descontoPercentual}% desc.`
+                                  : ''}
+                              </div>
                             </td>
 
                             <td className="py-3 px-3 font-mono text-[11px]">

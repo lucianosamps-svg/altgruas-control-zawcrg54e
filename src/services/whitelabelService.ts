@@ -1,5 +1,9 @@
 // White-label e Licenciamento da Marca (AltGruas Control)
-// Suporte a "Marca Completa" (R$ 297/mês), checkout no app e gestão de assinaturas
+// Preço por faixa de frota (tabela de 26/10/2026):
+//   Start (1–5 eq) R$ 590 · Pro (6–15) R$ 1.290 · Enterprise (16–40) R$ 2.190
+//   + marca própria R$ 490 / 890 / 1.290 · setup R$ 2.900 · 40+ sob consulta
+// O valor cobrado é calculado no banco (trigger trg_licenca_calcular_valor);
+// este serviço nunca envia preço, só quantidade de equipamentos e marca.
 import { supabase } from '@/lib/supabase/client'
 
 export interface BrandPortal {
@@ -23,6 +27,12 @@ export interface AssinaturaWhitelabel {
   responsavelTelefone?: string
   status: StatusAssinaturaWhitelabel
   valorMensal: number
+  valorMensalBase?: number | null
+  valorSetup?: number
+  faixa?: string | null
+  qtdEquipamentos?: number | null
+  marcaPropria?: boolean
+  descontoPercentual?: number
   cicloDias: number
   dataInicio: string
   dataVencimento: string
@@ -66,10 +76,19 @@ export interface NovaAssinaturaPayload {
   brandLogoUrl?: string
   brandCor?: string
   observacoes?: string
+  /** Frota licenciada: define a faixa e o preço. Obrigatório. */
+  qtdEquipamentos: number
+  /** true = marca própria no portal; false = portal neutro */
+  marcaPropria?: boolean
+  /** Desconto comercial negociado (só a equipe de cobrança aplica) */
+  descontoPercentual?: number
+  /** Só usado acima de 40 equipamentos (licença sob consulta) */
+  valorNegociado?: number
 }
 
 export interface InformarPagamentoPayload {
   assinaturaId: string
+  /** Omitir para usar o valor do ciclo da assinatura (calculado no banco). */
   valor?: number
   formaPagamento?: 'pix' | 'transferencia' | 'outro'
   comprovanteIdentificador?: string
@@ -95,7 +114,14 @@ export const mapearAssinatura = (row: any): AssinaturaWhitelabel => ({
   responsavelEmail: row.responsavel_email || '',
   responsavelTelefone: row.responsavel_telefone || '',
   status: (row.status as StatusAssinaturaWhitelabel) || 'pendente',
-  valorMensal: Number(row.valor_mensal || 297),
+  // Sem fallback numérico de propósito: preço errado silencioso é pior que preço ausente
+  valorMensal: row.valor_mensal === null ? 0 : Number(row.valor_mensal),
+  valorMensalBase: row.valor_mensal_base == null ? null : Number(row.valor_mensal_base),
+  valorSetup: row.valor_setup == null ? 2900 : Number(row.valor_setup),
+  faixa: row.faixa || null,
+  qtdEquipamentos: row.qtd_equipamentos == null ? null : Number(row.qtd_equipamentos),
+  marcaPropria: row.marca_propria !== false,
+  descontoPercentual: row.desconto_percentual == null ? 0 : Number(row.desconto_percentual),
   cicloDias: Number(row.ciclo_dias || 30),
   dataInicio: row.data_inicio || new Date().toISOString().split('T')[0],
   dataVencimento: row.data_vencimento || new Date().toISOString().split('T')[0],
@@ -114,12 +140,12 @@ export const mapearAssinatura = (row: any): AssinaturaWhitelabel => ({
 export const mapearPagamento = (row: any): PagamentoLicenca => ({
   id: row.id,
   assinaturaId: row.assinatura_id,
-  valor: Number(row.valor || 297),
+  valor: row.valor === null ? 0 : Number(row.valor),
   dataPagamento: row.data_pagamento || new Date().toISOString().split('T')[0],
   formaPagamento: row.forma_pagamento || 'pix',
   comprovanteUrl: row.comprovante_url || '',
   comprovanteIdentificador: row.comprovante_identificador || '',
-  status: row.status || 'confirmado',
+  status: row.status || 'informado',
   confirmadoPorId: row.confirmado_por_id || null,
   confirmadoPorNome: row.confirmado_por_nome || '',
   confirmadoEm: row.confirmado_em || null,
@@ -187,7 +213,7 @@ export const salvarBrandPortal = async (
   if (error) throw error
 }
 
-// === ASSINATURAS WHITELABEL (R$ 297/MÊS) ===
+// === ASSINATURAS WHITELABEL (preço por faixa de frota) ===
 export const carregarAssinaturasWhitelabel = async (): Promise<AssinaturaWhitelabel[]> => {
   try {
     const client = supabase as any
@@ -248,7 +274,12 @@ export const criarAssinaturaWhitelabel = async (
     responsavel_email: payload.responsavelEmail?.trim() || '',
     responsavel_telefone: payload.responsavelTelefone?.trim() || '',
     status: 'pendente',
-    valor_mensal: 297.0,
+    // Preço NÃO é enviado: o trigger do banco calcula pela faixa da frota.
+    // valor_mensal só é preenchido aqui quando a frota passa de 40 eq (sob consulta).
+    qtd_equipamentos: payload.qtdEquipamentos,
+    marca_propria: payload.marcaPropria !== false,
+    desconto_percentual: payload.descontoPercentual || 0,
+    valor_mensal: payload.valorNegociado ?? null,
     ciclo_dias: 30,
     data_inicio: dataHoje.toISOString().split('T')[0],
     data_vencimento: dataVencimento.toISOString().split('T')[0],
@@ -356,7 +387,12 @@ export const marcarPagamentoRecebidoAdmin = async (
   if (errUpd) throw errUpd
 
   // 3. Registra pagamento no histórico
-  const valorPago = params.valor || Number(ass.valor_mensal || 297)
+  const valorPago = params.valor || Number(ass.valor_mensal)
+  if (!valorPago || valorPago <= 0) {
+    throw new Error(
+      'Assinatura sem valor de ciclo definido. Corrija a licença antes de baixar o pagamento.',
+    )
+  }
   const { error: errPag } = await client.from('pagamentos_licenca').insert([
     {
       assinatura_id: assinaturaId,
@@ -383,10 +419,24 @@ export const informarComprovantePagamento = async (
 ): Promise<void> => {
   const client = supabase as any
 
+  // Se o valor não vier informado, usa o valor do ciclo da assinatura
+  let valorInformado = payload.valor
+  if (valorInformado == null) {
+    const { data: ass } = await client
+      .from('assinaturas_whitelabel')
+      .select('valor_mensal')
+      .eq('id', payload.assinaturaId)
+      .maybeSingle()
+    valorInformado = ass?.valor_mensal == null ? null : Number(ass.valor_mensal)
+  }
+  if (valorInformado == null || valorInformado <= 0) {
+    throw new Error('Não foi possível determinar o valor do ciclo. Fale com a AltGruas.')
+  }
+
   const { error } = await client.from('pagamentos_licenca').insert([
     {
       assinatura_id: payload.assinaturaId,
-      valor: payload.valor || 297.0,
+      valor: valorInformado,
       data_pagamento: new Date().toISOString().split('T')[0],
       forma_pagamento: payload.formaPagamento || 'pix',
       comprovante_identificador: payload.comprovanteIdentificador || '',
