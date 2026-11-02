@@ -1,18 +1,34 @@
 {
-  "version": "0.0.166",
-  "buildDate": "01/11/2026",
-  "title": "Módulo Modelo de Equipamento, Ranking e Inventário de Materiais",
-  "summary": "Novo módulo Modelo de Equipamento como camada da família técnica: ranking automático de dificuldade de montagem/desmontagem restrito à AltGruas, listas de ferramentas e EPIs alimentadas por inventário simples de saldo, obrigatoriedade de modelo em novos cadastros e bloco Materiais Necessários com ciência no check-in.",
+  "version": "0.0.168",
+  "buildDate": "02/11/2026",
+  "title": "Licença por faixa de frota e proteção da receita",
+  "summary": "O valor da licença whitelabel deixa de ser fixo e passa a ser calculado pela frota do licenciado (Start, Pro e Enterprise), com setup de implantação e cobrança de marca própria separadas. A receita de licenças e os pagamentos deixam de ficar legíveis e editáveis por qualquer usuário logado: leitura restrita à administração e ao próprio licenciado.",
   "highlights": [
-    "Novo módulo 'Modelos de Equipamento' restrito aos 3 perfis AltGruas (Administrador, Técnico de manutenção e Técnico de diagnóstico)",
-    "Ranking de montagem e desmontagem com cálculo derivado ponderado (complexidade técnica 40%, exigência de recursos 40%, equipe 20%) estritamente restrito à equipe interna",
-    "Obrigatoriedade de modelo vinculado em novos equipamentos da frota, rejeitando cadastro sem modelo com mensagem clara em português",
-    "Inventário simples de saldo para ferramentas e EPIs com alerta de saldo mínimo e preservação de histórico por inativação",
-    "Ficha do equipamento com bloco 'Materiais Necessários' em abas, destacando aviso de confirmação quando obrigatório estiver abaixo do mínimo sem travar o check-in",
-    "Lista de EPIs visível aos perfis clientes (Engenheiro, Técnico de Segurança e Mestre de Obra) sem acesso a custos ou rankings de dificuldade"
+    "Licença calculada pela frota: Start até 5 equipamentos, Pro de 6 a 15 e Enterprise de 16 a 40; acima disso sob consulta",
+    "Opção de portal com marca própria ou portal neutro, com valor próprio em cada faixa",
+    "Setup único de implantação apresentado junto da mensalidade no checkout",
+    "Cada licença mostra faixa, quantidade de equipamentos, desconto e tipo de portal no painel",
+    "Receita mensal somada pelo valor real de cada licença ativa",
+    "Somente administração e o próprio licenciado enxergam a licença; nenhum outro perfil vê valor, CNPJ ou chave PIX",
+    "Comprovante enviado pelo licenciado entra sempre como informado, aguardando conciliação da AltGruas",
+    "Impedida a duplicidade de licença vigente para o mesmo cliente"
   ],
-  "changelog": "v0.0.166 — Módulo Modelo de Equipamento: família técnica desacoplada do equipamento físico; ranking operacional de montagem/desmontagem calculado automaticamente (40/40/20); inventário simples de ferramentas e EPIs para controle de saldo; obrigatoriedade de modelo vinculado no cadastro de novos equipamentos; bloco Materiais Necessários na ficha técnica com ciência registrada no check-in; isolamento estrito de permissões conforme matriz fechada.",
+  "changelog": "v0.0.168 — Preço da licença whitelabel por faixa de frota (Start R$ 590, Pro R$ 1.290, Enterprise R$ 2.190) com adicional de marca própria e setup de R$ 2.900; o valor passa a ser calculado no banco a partir da quantidade de equipamentos, com o valor de tabela preservado para auditoria e desconto comercial registrado à parte. Correção de segurança: as tabelas de licenças e de pagamentos deixam de aceitar leitura e escrita por qualquer sessão autenticada.",
   "history": [
+    {
+      "version": "0.0.168",
+      "date": "02/11/2026",
+      "title": "Licença por faixa de frota e proteção da receita",
+      "summary": "Preço calculado pela frota (Start/Pro/Enterprise), setup e marca própria separados, e acesso restrito à receita de licenças.",
+      "highlights": [
+        "Faixas Start (até 5), Pro (6 a 15) e Enterprise (16 a 40); acima de 40 sob consulta",
+        "Marca própria com valor adicional por faixa e opção de portal neutro",
+        "Setup único de implantação de R$ 2.900 no checkout",
+        "Painel mostra faixa, equipamentos, desconto e tipo de portal por licença",
+        "Licenças e pagamentos visíveis apenas à administração e ao próprio licenciado",
+        "Comprovante do licenciado entra como informado e depende de conciliação"
+      ]
+    },
     {
       "version": "0.0.166",
       "date": "01/11/2026",
@@ -42,9 +58,9 @@
       "version": "0.0.164",
       "date": "01/11/2026",
       "title": "Licença Whitelabel e Cobrança no App",
-      "summary": "Checkout no app a R$ 297/mês, gestão de assinantes e aplicação de marca completa.",
+      "summary": "Checkout no app, gestão de assinantes e aplicação de marca completa.",
       "highlights": [
-        "Checkout no app para contratação da licença whitelabel por R$ 297/mês",
+        "Checkout no app para contratação da licença whitelabel",
         "Instruções e conciliação manual de PIX com histórico de pagamentos",
         "Painel administrativo para controle e renovação de ciclo dos assinantes",
         "Aplicação da marca do licenciado (nome, logo e cor) na capa e no cabeçalho"
