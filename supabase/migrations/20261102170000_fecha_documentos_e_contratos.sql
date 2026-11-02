@@ -33,6 +33,8 @@ CREATE INDEX IF NOT EXISTS idx_vinculos_criado_por             ON public.vinculo
 -- 2) TÉCNICO / CERTIFICADOS
 DROP POLICY IF EXISTS "certificados_manage_admin" ON public.tecnico_certificados;
 DROP POLICY IF EXISTS "certificados_select" ON public.tecnico_certificados;
+DROP POLICY IF EXISTS "certificados_manage" ON public.tecnico_certificados;
+DROP POLICY IF EXISTS "certificados_select_admin" ON public.tecnico_certificados;
 CREATE POLICY "certificados_select" ON public.tecnico_certificados
   FOR SELECT TO authenticated USING (
     public.current_user_role() = 'admin'
@@ -47,6 +49,7 @@ CREATE POLICY "certificados_manage" ON public.tecnico_certificados
 -- 3) PERFIL DO TÉCNICO (dono = user_id)
 DROP POLICY IF EXISTS "tecnicos_manage_admin" ON public.tecnicos_perfis;
 DROP POLICY IF EXISTS "tecnicos_select" ON public.tecnicos_perfis;
+DROP POLICY IF EXISTS "tecnicos_manage" ON public.tecnicos_perfis;
 CREATE POLICY "tecnicos_select" ON public.tecnicos_perfis
   FOR SELECT TO authenticated USING (
     public.current_user_role() = 'admin'
@@ -61,6 +64,7 @@ CREATE POLICY "tecnicos_manage" ON public.tecnicos_perfis
 -- 4) CONTRATOS
 DROP POLICY IF EXISTS "contratos_manage_admin" ON public.contratos;
 DROP POLICY IF EXISTS "contratos_select" ON public.contratos;
+DROP POLICY IF EXISTS "contratos_manage" ON public.contratos;
 CREATE POLICY "contratos_select" ON public.contratos
   FOR SELECT TO authenticated USING (
     public.current_user_role() = 'admin'
@@ -76,6 +80,7 @@ CREATE POLICY "contratos_manage" ON public.contratos
 -- 5) DOCUMENTOS DA EMPRESA (repositório da AltGruas; cliente só o que foi enviado)
 DROP POLICY IF EXISTS "doc_empresa_manage_admin" ON public.documentos_empresa;
 DROP POLICY IF EXISTS "doc_empresa_select" ON public.documentos_empresa;
+DROP POLICY IF EXISTS "doc_empresa_manage" ON public.documentos_empresa;
 CREATE POLICY "doc_empresa_select" ON public.documentos_empresa
   FOR SELECT TO authenticated USING (
     public.current_user_role() = 'admin'
@@ -100,6 +105,7 @@ CREATE POLICY "doc_empresa_manage" ON public.documentos_empresa
 -- 6) ENVIOS DE DOCUMENTOS
 DROP POLICY IF EXISTS "envios_manage_admin" ON public.envios_documentos;
 DROP POLICY IF EXISTS "envios_select" ON public.envios_documentos;
+DROP POLICY IF EXISTS "envios_manage" ON public.envios_documentos;
 CREATE POLICY "envios_select" ON public.envios_documentos
   FOR SELECT TO authenticated USING (
     public.current_user_role() = 'admin'
@@ -115,6 +121,7 @@ CREATE POLICY "envios_manage" ON public.envios_documentos
 -- 7) PACOTES DE FECHAMENTO
 DROP POLICY IF EXISTS "pacotes_manage_admin" ON public.pacotes_fechamento;
 DROP POLICY IF EXISTS "pacotes_select" ON public.pacotes_fechamento;
+DROP POLICY IF EXISTS "pacotes_manage" ON public.pacotes_fechamento;
 CREATE POLICY "pacotes_select" ON public.pacotes_fechamento
   FOR SELECT TO authenticated USING (
     public.current_user_role() = 'admin'
@@ -130,6 +137,7 @@ CREATE POLICY "pacotes_manage" ON public.pacotes_fechamento
 -- 8) VÍNCULOS TÉCNICO × OBRA
 DROP POLICY IF EXISTS "vinculos_manage_admin" ON public.vinculos_tecnicos_obras;
 DROP POLICY IF EXISTS "vinculos_select" ON public.vinculos_tecnicos_obras;
+DROP POLICY IF EXISTS "vinculos_manage" ON public.vinculos_tecnicos_obras;
 CREATE POLICY "vinculos_select" ON public.vinculos_tecnicos_obras
   FOR SELECT TO authenticated USING (
     public.current_user_role() = 'admin'
@@ -145,6 +153,7 @@ CREATE POLICY "vinculos_manage" ON public.vinculos_tecnicos_obras
 -- 9) AUDITORIA — registro de quem acessou documento: leitura só admin
 DROP POLICY IF EXISTS "auditoria_select" ON public.auditoria_acessos;
 DROP POLICY IF EXISTS "auditoria_delete_admin" ON public.auditoria_acessos;
+DROP POLICY IF EXISTS "auditoria_select_admin" ON public.auditoria_acessos;
 CREATE POLICY "auditoria_select_admin" ON public.auditoria_acessos
   FOR SELECT TO authenticated USING (public.current_user_role() = 'admin');
 CREATE POLICY "auditoria_delete_admin" ON public.auditoria_acessos
