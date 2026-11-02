@@ -586,6 +586,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const canAcessarMatrizPop = modulosPermitidos.includes('Matriz POP NeRo')
   const canAcessarPainelSolicitacoes = modulosPermitidos.includes('Solicitações')
   const canAcessarDocumentosContratos =
+    isAdmin ||
+    isGestor ||
     modulosPermitidos.includes('Documentos e Contratos') ||
     modulosPermitidos.includes('Central de Documentos')
   const canAcessarMeuPerfilTecnico = modulosPermitidos.includes('Meu Perfil Técnico')

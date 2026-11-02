@@ -6,7 +6,7 @@ import { CalendarioAgendaTecnico } from '@/components/CalendarioAgendaTecnico'
 import { useAuth } from '@/hooks/use-auth'
 
 export default function Agenda() {
-  const { isAdmin } = useAuth()
+  const { isAdmin, isGestor } = useAuth()
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
@@ -31,7 +31,7 @@ export default function Agenda() {
               Ver Lista de Atendimentos
             </Link>
           </Button>
-          {isAdmin && (
+          {(isAdmin || isGestor) && (
             <Button
               asChild
               size="sm"

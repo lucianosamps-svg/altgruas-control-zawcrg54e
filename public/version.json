@@ -1,22 +1,33 @@
 {
   "version": "0.0.168",
   "buildDate": "02/11/2026",
-  "title": "Licença por faixa de frota e proteção da receita",
-  "summary": "O valor da licença whitelabel deixa de ser fixo e passa a ser calculado pela frota do licenciado (Start, Pro e Enterprise), com setup de implantação e cobrança de marca própria separadas. A receita de licenças e os pagamentos deixam de ficar legíveis e editáveis por qualquer usuário logado: leitura restrita à administração e ao próprio licenciado.",
+  "title": "Gestor com acesso completo às ferramentas no lado AltGruas",
+  "summary": "Gestor agora tem acesso completo às ferramentas, vendo apenas o que ele mesmo cadastra. Navegação unificada com o Administrador e escopo de dados restrito a criado_por no banco para locações, solicitações, agendamentos e relatórios.",
   "highlights": [
-    "Licença calculada pela frota: Start até 5 equipamentos, Pro de 6 a 15 e Enterprise de 16 a 40; acima disso sob consulta",
-    "Opção de portal com marca própria ou portal neutro, com valor próprio em cada faixa",
-    "Setup único de implantação apresentado junto da mensalidade no checkout",
-    "Cada licença mostra faixa, quantidade de equipamentos, desconto e tipo de portal no painel",
-    "Receita mensal somada pelo valor real de cada licença ativa",
-    "Somente administração e o próprio licenciado enxergam a licença; nenhum outro perfil vê valor, CNPJ ou chave PIX",
-    "Comprovante enviado pelo licenciado entra sempre como informado, aguardando conciliação da AltGruas",
-    "Impedida a duplicidade de licença vigente para o mesmo cliente"
+    "Gestor ganha a mesma navegação completa do Administrador no lado AltGruas",
+    "Acesso liberado a Solicitações, Agenda, Documentos e Contratos, Locações, Relatório de Locações, Rastreabilidade QR e POPs NeRo",
+    "Escopo de dados restrito: o gestor visualiza estritamente os registros criados por ele ou vinculados aos seus equipamentos e obras",
+    "Administrador continua com visão global e irrestrita de todas as operações",
+    "Preservada a exclusividade de Modelos de Equipamento e Marca no Portal (whitelabel)",
+    "Preservada a tripla camada de segurança de usuários: gestor não cria usuários administradores nem outros gestores"
   ],
-  "changelog": "v0.0.168 — Preço da licença whitelabel por faixa de frota (Start R$ 590, Pro R$ 1.290, Enterprise R$ 2.190) com adicional de marca própria e setup de R$ 2.900; o valor passa a ser calculado no banco a partir da quantidade de equipamentos, com o valor de tabela preservado para auditoria e desconto comercial registrado à parte. Correção de segurança: as tabelas de licenças e de pagamentos deixam de aceitar leitura e escrita por qualquer sessão autenticada.",
+  "changelog": "v0.0.168 — Perfil Gestor elevado com navegação idêntica à do Administrador no lado AltGruas, operando como uma plataforma completa dentro da plataforma. Isolamento de dados estrito no Supabase via RLS (locacoes, solicitacoes_servico, agendamentos, relatorios_atendimento) garantindo que o gestor veja apenas o que ele mesmo cadastra. Modelos de equipamento e whitelabel permanecem restritos.",
   "history": [
     {
       "version": "0.0.168",
+      "date": "02/11/2026",
+      "title": "Gestor com acesso completo às ferramentas no lado AltGruas",
+      "summary": "Gestor agora tem acesso completo às ferramentas, vendo apenas o que ele mesmo cadastra.",
+      "highlights": [
+        "Mesma navegação do Administrador no lado AltGruas com escopo de dados restrito",
+        "Acesso liberado a Solicitações, Agenda, Documentos/Contratos, Locações, Relatório de Locações, Rastreabilidade QR e POPs",
+        "Políticas RLS aplicadas para isolar registros do gestor em locações, chamados, agenda e relatórios",
+        "Restrição preservada em Modelos de Equipamento e Marca no Portal",
+        "Gestão restrita de criação de usuários: sem permissão para criar admin ou gestor"
+      ]
+    },
+    {
+      "version": "0.0.167",
       "date": "02/11/2026",
       "title": "Licença por faixa de frota e proteção da receita",
       "summary": "Preço calculado pela frota (Start/Pro/Enterprise), setup e marca própria separados, e acesso restrito à receita de licenças.",

@@ -196,9 +196,13 @@ export type Database = {
           criado_por_id: string | null
           data_inicio: string
           data_vencimento: string
+          desconto_percentual: number
           empresa_nome: string
+          faixa: string | null
           id: string
+          marca_propria: boolean
           observacoes: string | null
+          qtd_equipamentos: number | null
           responsavel_email: string | null
           responsavel_nome: string | null
           responsavel_telefone: string | null
@@ -206,6 +210,8 @@ export type Database = {
           titular_pix_admin: string | null
           updated_at: string
           valor_mensal: number
+          valor_mensal_base: number | null
+          valor_setup: number
         }
         Insert: {
           banco_pix_admin?: string | null
@@ -220,16 +226,22 @@ export type Database = {
           criado_por_id?: string | null
           data_inicio?: string
           data_vencimento?: string
+          desconto_percentual?: number
           empresa_nome: string
+          faixa?: string | null
           id?: string
+          marca_propria?: boolean
           observacoes?: string | null
+          qtd_equipamentos?: number | null
           responsavel_email?: string | null
           responsavel_nome?: string | null
           responsavel_telefone?: string | null
           status?: string
           titular_pix_admin?: string | null
           updated_at?: string
-          valor_mensal?: number
+          valor_mensal: number
+          valor_mensal_base?: number | null
+          valor_setup?: number
         }
         Update: {
           banco_pix_admin?: string | null
@@ -244,9 +256,13 @@ export type Database = {
           criado_por_id?: string | null
           data_inicio?: string
           data_vencimento?: string
+          desconto_percentual?: number
           empresa_nome?: string
+          faixa?: string | null
           id?: string
+          marca_propria?: boolean
           observacoes?: string | null
+          qtd_equipamentos?: number | null
           responsavel_email?: string | null
           responsavel_nome?: string | null
           responsavel_telefone?: string | null
@@ -254,6 +270,8 @@ export type Database = {
           titular_pix_admin?: string | null
           updated_at?: string
           valor_mensal?: number
+          valor_mensal_base?: number | null
+          valor_setup?: number
         }
         Relationships: [
           {
@@ -271,6 +289,7 @@ export type Database = {
           construtora_id: string | null
           construtora_nome: string
           created_at: string
+          criado_por_id: string | null
           documento_id: string
           documento_nome: string
           id: string
@@ -287,6 +306,7 @@ export type Database = {
           construtora_id?: string | null
           construtora_nome?: string
           created_at?: string
+          criado_por_id?: string | null
           documento_id?: string
           documento_nome: string
           id?: string
@@ -303,6 +323,7 @@ export type Database = {
           construtora_id?: string | null
           construtora_nome?: string
           created_at?: string
+          criado_por_id?: string | null
           documento_id?: string
           documento_nome?: string
           id?: string
@@ -443,6 +464,7 @@ export type Database = {
           arquivo_assinado_url: string
           construtora_id: string
           created_at: string
+          criado_por_id: string | null
           data_fim: string | null
           data_inicio: string
           escopo_servico: string | null
@@ -459,6 +481,7 @@ export type Database = {
           arquivo_assinado_url: string
           construtora_id: string
           created_at?: string
+          criado_por_id?: string | null
           data_fim?: string | null
           data_inicio: string
           escopo_servico?: string | null
@@ -475,6 +498,7 @@ export type Database = {
           arquivo_assinado_url?: string
           construtora_id?: string
           created_at?: string
+          criado_por_id?: string | null
           data_fim?: string | null
           data_inicio?: string
           escopo_servico?: string | null
@@ -549,6 +573,7 @@ export type Database = {
           arquivo_url: string
           categoria: string
           created_at: string
+          criado_por_id: string | null
           data_emissao: string
           data_vencimento: string | null
           descricao: string | null
@@ -568,6 +593,7 @@ export type Database = {
           arquivo_url: string
           categoria: string
           created_at?: string
+          criado_por_id?: string | null
           data_emissao: string
           data_vencimento?: string | null
           descricao?: string | null
@@ -587,6 +613,7 @@ export type Database = {
           arquivo_url?: string
           categoria?: string
           created_at?: string
+          criado_por_id?: string | null
           data_emissao?: string
           data_vencimento?: string | null
           descricao?: string | null
@@ -625,6 +652,7 @@ export type Database = {
           construtora_id: string
           contrato_id: string | null
           created_at: string
+          criado_por_id: string | null
           destinatario_email: string
           destinatario_nome: string
           enviado_por_id: string | null
@@ -643,6 +671,7 @@ export type Database = {
           construtora_id: string
           contrato_id?: string | null
           created_at?: string
+          criado_por_id?: string | null
           destinatario_email?: string
           destinatario_nome?: string
           enviado_por_id?: string | null
@@ -661,6 +690,7 @@ export type Database = {
           construtora_id?: string
           contrato_id?: string | null
           created_at?: string
+          criado_por_id?: string | null
           destinatario_email?: string
           destinatario_nome?: string
           enviado_por_id?: string | null
@@ -1996,6 +2026,7 @@ export type Database = {
           arquivo_url: string
           carga_horaria: string | null
           created_at: string
+          criado_por_id: string | null
           curso: string
           data_emissao: string
           data_validade: string | null
@@ -2012,6 +2043,7 @@ export type Database = {
           arquivo_url: string
           carga_horaria?: string | null
           created_at?: string
+          criado_por_id?: string | null
           curso: string
           data_emissao: string
           data_validade?: string | null
@@ -2028,6 +2060,7 @@ export type Database = {
           arquivo_url?: string
           carga_horaria?: string | null
           created_at?: string
+          criado_por_id?: string | null
           curso?: string
           data_emissao?: string
           data_validade?: string | null
@@ -2129,6 +2162,7 @@ export type Database = {
           construtora_id: string | null
           contrato_id: string | null
           created_at: string
+          criado_por_id: string | null
           data_fim: string | null
           data_inicio: string
           funcao_designada: string | null
@@ -2143,6 +2177,7 @@ export type Database = {
           construtora_id?: string | null
           contrato_id?: string | null
           created_at?: string
+          criado_por_id?: string | null
           data_fim?: string | null
           data_inicio?: string
           funcao_designada?: string | null
@@ -2157,6 +2192,7 @@ export type Database = {
           construtora_id?: string | null
           contrato_id?: string | null
           created_at?: string
+          criado_por_id?: string | null
           data_fim?: string | null
           data_inicio?: string
           funcao_designada?: string | null
@@ -2241,12 +2277,29 @@ export type Database = {
       can_ver_epis_modelo: { Args: never; Returns: boolean }
       current_user_construtora_id: { Args: never; Returns: string }
       current_user_role: { Args: never; Returns: string }
+      fn_licenca_faixa: { Args: { p_qtd: number }; Returns: string }
+      fn_licenca_valor_base: { Args: { p_qtd: number }; Returns: number }
+      fn_licenca_valor_marca: { Args: { p_qtd: number }; Returns: number }
+      fn_licenca_valor_tabela: {
+        Args: { p_marca: boolean; p_qtd: number }
+        Returns: number
+      }
+      fn_licenca_valor_total: {
+        Args: { p_desconto?: number; p_marca: boolean; p_qtd: number }
+        Returns: number
+      }
       has_any_user: { Args: never; Returns: boolean }
+      is_altgruas_billing: { Args: never; Returns: boolean }
       is_altgruas_team: { Args: never; Returns: boolean }
       is_gestor_altgruas: { Args: never; Returns: boolean }
+      is_meu_registro: { Args: { p_criado_por: string }; Returns: boolean }
       is_modelo_equipe_altgruas: { Args: never; Returns: boolean }
       is_modelo_gestor_tecnico: { Args: never; Returns: boolean }
       is_user_lado_cliente: { Args: never; Returns: boolean }
+      licenca_do_usuario: {
+        Args: { p_assinatura_id: string }
+        Returns: boolean
+      }
       listar_usuarios_com_status: {
         Args: never
         Returns: {
