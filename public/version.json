@@ -1,17 +1,30 @@
 {
-  "version": "0.0.177",
-  "buildDate": "04/11/2026",
-  "title": "Instalação do app fixa no dashboard de todos os perfis",
-  "summary": "Novo card fixo de instalação do AltGruas Control no dashboard de todos os perfis, com passo a passo para reinstalar ou recuperar o atalho, mesmo para quem já tem o app instalado.",
+  "version": "0.0.178",
+  "buildDate": "05/11/2026",
+  "title": "Fotos da galeria do celular agora podem ser anexadas",
+  "summary": "Técnico em campo agora consegue escolher fotos direto da galeria do celular (iOS e Android, navegador e PWA), além de continuar podendo tirar foto pela câmera. A foto da galeria recebe o mesmo registro de data/hora e local da foto tirada na hora.",
   "highlights": [
-    "Card fixo de instalação do app no dashboard de todos os perfis (AltGruas e Portal do Cliente)",
-    "Botão \"Instalar agora\" dispara o prompt nativo do navegador quando disponível",
-    "Quem já tem o app instalado continua vendo o card, com orientação para reinstalar ou recuperar o atalho",
-    "Sem suporte ao prompt (ex.: iPhone), aparece o passo a passo manual: iOS (Compartilhar > Adicionar à Tela de Início), Android (menu do navegador > Instalar app) e computador",
-    "Acesso rápido pela tela inicial com funcionamento offline para uso em campo"
+    "Botão \"Escolher da galeria\" ao anexar fotos no registro de evento e no atendimento de campo",
+    "A foto escolhida na galeria entra com data/hora e geolocalização do momento do registro, igual à foto de câmera",
+    "Seleção múltipla de fotos da galeria permitida",
+    "Tirar foto pela câmera continua funcionando como antes",
+    "Funciona no navegador e no app instalado (PWA) no celular"
   ],
-  "changelog": "v0.0.177 — Todos os dashboards do AltGruas Control (Administrador, Gestor, técnicos e demais perfis do lado AltGruas, além do Portal do Cliente) ganharam um card fixo de instalação do app: quando o navegador suporta, o botão \"Instalar agora\" abre o prompt nativo; quem já tem o app instalado continua vendo o card com instruções para reinstalar ou recuperar o atalho perdido; em navegadores sem suporte aparece o passo a passo manual diferenciado por aparelho.",
+  "changelog": "v0.0.178 — Correção do anexo de fotos para técnicos em campo: em todos os pontos que anexam fotos (registro de evento/checklist no modal de registro e tela de atendimento), o app agora oferece dois caminhos claros — \"Tirar Foto\" (câmera, como antes) e \"Escolher da Galeria\" (seletor nativo do celular, iOS e Android, no navegador e no PWA instalado), com seleção múltipla na galeria. A foto escolhida na galeria recebe o mesmo tratamento da foto de câmera: data/hora do momento do registro e geolocalização do registro, mantendo a prova fotográfica.",
   "history": [
+    {
+      "version": "0.0.178",
+      "date": "05/11/2026",
+      "title": "Fotos da galeria do celular agora podem ser anexadas",
+      "summary": "Técnico em campo agora consegue escolher fotos direto da galeria do celular (iOS e Android, navegador e PWA), além de continuar podendo tirar foto pela câmera.",
+      "highlights": [
+        "Botão \"Escolher da galeria\" ao anexar fotos no registro de evento e no atendimento de campo",
+        "A foto escolhida na galeria entra com data/hora e geolocalização do momento do registro, igual à foto de câmera",
+        "Seleção múltipla de fotos da galeria permitida",
+        "Tirar foto pela câmera continua funcionando como antes",
+        "Funciona no navegador e no app instalado (PWA) no celular"
+      ]
+    },
     {
       "version": "0.0.177",
       "date": "04/11/2026",

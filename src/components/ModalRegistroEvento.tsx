@@ -62,6 +62,7 @@ import {
   Sparkles,
   UserCheck,
   ShieldAlert,
+  Images,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 interface ModalRegistroEventoProps {
@@ -2042,13 +2043,34 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                       ) : (
                         <Camera className="w-4 h-4 text-[#EA6A1E]" />
                       )}
-                      <span>Tirar Foto na Obra / Galeria</span>
+                      <span>Tirar Foto na Obra</span>
                     </Label>
+                    <Label
+                      htmlFor="upload-fotos-modal-etapa3-galeria"
+                      className="min-h-[46px] flex-1 cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-2 bg-white border border-dashed border-slate-400 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors active:scale-98"
+                    >
+                      {fazendoUpload ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Images className="w-4 h-4 text-[#002B49]" />
+                      )}
+                      <span>Escolher da Galeria</span>
+                    </Label>
+                    {/* Câmera: capture="environment" preserva o fluxo antigo (câmera traseira direto) */}
                     <input
                       id="upload-fotos-modal-etapa3"
                       type="file"
                       accept="image/*"
                       capture="environment"
+                      onChange={handleSimularFoto}
+                      className="hidden"
+                    />
+                    {/* Galeria: input SEM capture — no celular abre o seletor nativo
+                        que permite escolher da galeria/biblioteca de fotos. */}
+                    <input
+                      id="upload-fotos-modal-etapa3-galeria"
+                      type="file"
+                      accept="image/*"
                       multiple
                       onChange={handleSimularFoto}
                       className="hidden"

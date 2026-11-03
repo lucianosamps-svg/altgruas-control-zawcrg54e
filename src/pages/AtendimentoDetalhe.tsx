@@ -33,7 +33,11 @@ import {
 } from '@/components/ModalAcoesAgendamento'
 import { useAuth } from '@/hooks/use-auth'
 import { carregarEquipamentosSimples, type EquipamentoSimples } from '@/services/locacoesService'
-import { escolherFotos, uploadFotoAtendimento } from '@/services/atendimentoFotosService'
+import {
+  escolherFotos,
+  uploadFotoAtendimento,
+  type ModoCapturaFoto,
+} from '@/services/atendimentoFotosService'
 import {
   getChecklistTemplatePorTipo,
   instanciarChecklistInicial,
@@ -63,6 +67,7 @@ import {
   XCircle,
   Pencil,
   XSquare,
+  Images,
 } from 'lucide-react'
 
 const corStatus = (s: string) => {
@@ -251,9 +256,9 @@ export default function AtendimentoDetalhe() {
     }
   }
 
-  const tirarFoto = async () => {
+  const anexarFotos = async (modo: ModoCapturaFoto) => {
     if (!ag) return
-    const arquivos = await escolherFotos(10)
+    const arquivos = await escolherFotos(10, modo)
     if (arquivos.length === 0) return
 
     setEnviandoFoto(true)
@@ -579,15 +584,27 @@ export default function AtendimentoDetalhe() {
                 value={novaFotoLegenda}
                 onChange={(e) => setNovaFotoLegenda(e.target.value)}
               />
-              <Button
-                onClick={tirarFoto}
-                disabled={enviandoFoto}
-                className="w-full gap-2"
-                size="lg"
-              >
-                <Camera className="h-5 w-5" />
-                {enviandoFoto ? 'Enviando foto...' : 'Tirar foto / escolher da galeria'}
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button
+                  onClick={() => anexarFotos('camera')}
+                  disabled={enviandoFoto}
+                  className="w-full gap-2 flex-1"
+                  size="lg"
+                >
+                  <Camera className="h-5 w-5" />
+                  {enviandoFoto ? 'Enviando foto...' : 'Tirar foto'}
+                </Button>
+                <Button
+                  onClick={() => anexarFotos('galeria')}
+                  disabled={enviandoFoto}
+                  variant="outline"
+                  className="w-full gap-2 flex-1"
+                  size="lg"
+                >
+                  <Images className="h-5 w-5" />
+                  {enviandoFoto ? 'Aguarde...' : 'Escolher da galeria'}
+                </Button>
+              </div>
               <p className="text-xs text-slate-500 text-center">
                 A foto é reduzida no celular antes do envio — funciona com sinal fraco na obra.
               </p>

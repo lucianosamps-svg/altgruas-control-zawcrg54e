@@ -170,17 +170,33 @@ function formatarBytes(bytes: number): string {
 }
 
 /**
- * Abre o seletor de câmera/galeria e devolve os arquivos escolhidos.
- * `capture="environment"` faz o celular abrir a câmera traseira direto;
- * no desktop abre o seletor de arquivos normal.
+ * Abre o seletor de fotos e devolve os arquivos escolhidos.
+ *
+ * Dois modos:
+ *  - 'galeria' (padrão): input SEM o atributo capture — no celular abre o
+ *    seletor nativo que permite escolher da galeria/biblioteca de fotos
+ *    (e, no iOS/Android, o próprio seletor costuma oferecer "tirar foto").
+ *    Era exatamente aqui que o técnico não conseguia puxar fotos da galeria:
+ *    o atributo capture="environment" fixo forçava a câmera em todo toque.
+ *  - 'camera': input COM capture="environment" — abre a câmera traseira
+ *    direto, como antes (fluxo antigo preservado).
+ *
+ * No desktop os dois abrem o seletor de arquivos normal.
  */
-export function escolherFotos(quantidadeMax = 10): Promise<File[]> {
+export type ModoCapturaFoto = 'camera' | 'galeria'
+
+export function escolherFotos(
+  quantidadeMax = 10,
+  modo: ModoCapturaFoto = 'galeria',
+): Promise<File[]> {
   return new Promise((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = 'image/*'
-    input.multiple = quantidadeMax > 1
-    input.setAttribute('capture', 'environment')
+    input.multiple = modo === 'galeria' && quantidadeMax > 1
+    if (modo === 'camera') {
+      input.setAttribute('capture', 'environment')
+    }
     input.style.display = 'none'
 
     let resolvido = false
