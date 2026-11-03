@@ -241,30 +241,25 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
       return
     }
 
-    // Validação preventiva de sessão ativa no Supabase
-    try {
-      const { data: sessionData, error: sessionErr } = await supabase.auth.getSession()
-      if (sessionErr || !sessionData?.session) {
-        toast.error(
-          'Sua sessão de acesso expirou. Faça login novamente para salvar a importação.',
-          {
-            duration: 6000,
-          },
-        )
-        return
-      }
-    } catch {
-      // continua se offline ou erro de checagem
+    // Validação estrita de sessão ativa no Supabase antes de iniciar a importação
+    const { data: sessionData, error: sessionErr } = await supabase.auth.getSession()
+    if (sessionErr || !sessionData?.session) {
+      toast.error('Sua sessão expirou. Entre novamente para salvar a importação.', {
+        duration: 6000,
+      })
+      return
     }
 
     setSalvando(true)
 
     try {
-      // 1. Upload do PDF original para o Supabase Storage
+      // 1. Upload do PDF original para o Supabase Storage (com tratamento explícito)
       let urlDocumento = ''
       try {
         const uploadRes = await uploadArquivoSupabase(arquivo, 'documentos')
-        urlDocumento = uploadRes.url
+        if (uploadRes?.url) {
+          urlDocumento = uploadRes.url
+        }
       } catch (upErr) {
         console.warn('Aviso no upload do PDF para storage:', upErr)
       }
@@ -293,7 +288,7 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
         let fotoUrl = f.dataUrl
         try {
           const uploadFotoRes = await uploadArquivoSupabase(fotoFile, 'fotos')
-          if (uploadFotoRes.url) {
+          if (uploadFotoRes?.url) {
             fotoUrl = uploadFotoRes.url
           }
         } catch (uploadFotoErr) {
@@ -358,8 +353,8 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
       const descricaoFinal = blocos.join('\n\n')
       const tituloFinal = `Relatório Auvo OS ${numeroOS || 'S/N'}`
 
-      // 3. Criação do evento no histórico do equipamento (COM as fotos vinculadas!)
-      await adicionarEvento({
+      // 3. Criação do evento no histórico do equipamento (aceita cliente de qualquer tipo: construtora, locadora ou prestadora)
+      const eventoGravado = await adicionarEvento({
         equipamentoId: equipamento.id,
         tipo: tipoEvento,
         titulo: tituloFinal,
@@ -374,13 +369,17 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
         fotos: fotosParaSalvarNoEvento.length > 0 ? fotosParaSalvarNoEvento : undefined,
       })
 
+      if (!eventoGravado || !eventoGravado.id) {
+        throw new Error('Falha ao confirmar a gravação do relatório no histórico do equipamento.')
+      }
+
       // 4. Salvar como documento na ficha do equipamento
       const hoje = new Date()
       const dataValidade = new Date(hoje.getFullYear() + 1, hoje.getMonth(), hoje.getDate())
         .toISOString()
         .split('T')[0]
 
-      await adicionarDocumento({
+      const docGravado = await adicionarDocumento({
         equipamentoId: equipamento.id,
         tipo: 'laudo',
         nomeArquivo: arquivo.name.toLowerCase().endsWith('.pdf')
@@ -391,6 +390,10 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
         numeroRegistro: numeroOS ? `OS Auvo ${numeroOS}` : undefined,
         tamanho: `${(arquivo.size / (1024 * 1024)).toFixed(2)} MB`,
       })
+
+      if (!docGravado || !docGravado.id) {
+        console.warn('Aviso: documento criado sem confirmação de ID, mas evento foi persistido.')
+      }
 
       // Recarrega eventos do banco para garantir que todas as fotos e links estejam sincronizados
       try {
@@ -404,7 +407,9 @@ export function AuvoImportModal({ open, onOpenChange, equipamento }: AuvoImportM
       onOpenChange(false)
     } catch (err: any) {
       console.error('Erro ao salvar importação Auvo:', err)
-      toast.error(err?.message || 'Erro ao persistir o relatório Auvo no histórico.')
+      const msg = err?.message || 'Erro inesperado ao persistir o relatório Auvo no histórico.'
+      toast.error(`Erro ao salvar relatório: ${msg}`)
+      // Nunca fecha o modal nem perde dados em caso de falha
     } finally {
       setSalvando(false)
     }

@@ -59,6 +59,7 @@ import {
   sincronizarRastreabilidadeOffline,
 } from '@/services/rastreabilidadeService'
 import { Equipamento, TipoEquipamento, StatusEquipamento, Evento } from '@/types/prontuario'
+import { verificarNumeroSerieExistente } from '@/services/prontuarioService'
 
 export function RastreabilidadeQR() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -368,10 +369,15 @@ export function RastreabilidadeQR() {
       return
     }
 
-    // Verificar se código já existe
-    const jaExiste = equipamentos.some((eq) => eq.numeroSerie.trim().toUpperCase() === codigo)
-    if (jaExiste) {
-      toast.error(`O código "${codigo}" já está cadastrado.`)
+    // Verificar se código já existe no banco real
+    try {
+      const checagem = await verificarNumeroSerieExistente(codigo)
+      if (checagem.existe) {
+        toast.error(`O código/série "${codigo}" já está cadastrado no banco de dados.`)
+        return
+      }
+    } catch (errCheck: any) {
+      toast.error(errCheck?.message || 'Erro ao validar número de série no banco.')
       return
     }
 

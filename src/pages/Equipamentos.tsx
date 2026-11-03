@@ -51,6 +51,7 @@ import { ArrowUpDown, ChevronLeft, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { CardListagemPadrao, CorBadgeCard } from '@/components/CardListagemPadrao'
 import { BadgeProprietarioEquipamento } from '@/components/BadgeProprietarioEquipamento'
+import { verificarNumeroSerieExistente } from '@/services/prontuarioService'
 
 export default function Equipamentos() {
   const navigate = useNavigate()
@@ -455,6 +456,18 @@ export default function Equipamentos() {
 
     setSalvandoEquipamento(true)
     try {
+      const serieFormatada = novoNumeroSerie.trim().toUpperCase()
+      const ignorarId = equipamentoEmEdicao?.id || equipamentoCompletandoCadastro?.id
+
+      // Consulta real ao banco de dados: só avisa duplicidade se o registro EXISTIR no banco
+      const checagem = await verificarNumeroSerieExistente(serieFormatada, ignorarId)
+      if (checagem.existe) {
+        toast.error(
+          `O número de série "${serieFormatada}" já está cadastrado no banco de dados. Verifique a numeração digitada.`,
+        )
+        return
+      }
+
       let finalObraId = novaObraId
 
       // Se criou obra rápida
@@ -478,7 +491,7 @@ export default function Equipamentos() {
       if (equipamentoEmEdicao) {
         // Modo edição completa de equipamento já existente
         const atualizadoPayload: Partial<Equipamento> = {
-          numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+          numeroSerie: serieFormatada,
           modeloId: novoModeloId || equipamentoEmEdicao.modeloId,
           fabricante: novoFabricante.trim(),
           modelo: novoModelo.trim(),
@@ -504,7 +517,7 @@ export default function Equipamentos() {
       } else if (equipamentoCompletandoCadastro) {
         // Atualiza o existente mantendo id
         const atualizadoPayload: Partial<Equipamento> = {
-          numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+          numeroSerie: serieFormatada,
           modeloId: novoModeloId || equipamentoCompletandoCadastro.modeloId,
           fabricante: novoFabricante.trim(),
           modelo: novoModelo.trim(),
@@ -551,7 +564,7 @@ export default function Equipamentos() {
         }
 
         const criado = await adicionarEquipamento({
-          numeroSerie: novoNumeroSerie.trim().toUpperCase(),
+          numeroSerie: serieFormatada,
           modeloId: novoModeloId,
           fabricante: novoFabricante.trim(),
           modelo: novoModelo.trim(),
@@ -574,7 +587,7 @@ export default function Equipamentos() {
       }
 
       setModalNovoOpen(false)
-      // Limpar formulário apenas após sucesso
+      // Limpar formulário apenas após sucesso confirmado
       setNovoModeloId('')
       setNovoNumeroSerie('')
       setNovoFabricante('')
@@ -594,7 +607,8 @@ export default function Equipamentos() {
       setNovoProprietarioNome('')
     } catch (err: any) {
       const msg = err?.message || 'Erro ao salvar equipamento'
-      toast.error(`Erro ao salvar: ${msg}`)
+      const textoErro = msg.startsWith('Erro ao salvar:') ? msg : `Erro ao salvar: ${msg}`
+      toast.error(textoErro)
       // Não fecha o modal nem limpa os campos para o usuário não perder os dados digitados
     } finally {
       setSalvandoEquipamento(false)

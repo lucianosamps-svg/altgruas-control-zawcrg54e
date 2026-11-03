@@ -442,6 +442,38 @@ export async function carregarEquipamentos(): Promise<Equipamento[]> {
   }))
 }
 
+/**
+ * Consulta real ao banco de dados para checagem de duplicidade de número de série.
+ * select id from equipamentos where trim(numero_serie) ilike trim(valor digitado) limit 1
+ */
+export async function verificarNumeroSerieExistente(
+  numeroSerie: string,
+  ignorarEquipamentoId?: string,
+): Promise<{ existe: boolean; id?: string }> {
+  const limpo = (numeroSerie || '').trim()
+  if (!limpo) return { existe: false }
+
+  const client = supabase as any
+  let query = client.from('equipamentos').select('id').ilike('numero_serie', limpo).limit(1)
+
+  if (ignorarEquipamentoId) {
+    query = query.neq('id', ignorarEquipamentoId)
+  }
+
+  const { data, error } = await query
+
+  if (error) {
+    console.error('Erro ao verificar duplicidade de número de série:', error)
+    throw new Error(`Erro ao verificar duplicidade no banco: ${error.message}`)
+  }
+
+  if (data && data.length > 0) {
+    return { existe: true, id: data[0].id }
+  }
+
+  return { existe: false }
+}
+
 export async function salvarEquipamento(
   eq: Equipamento,
   opts?: { isNovo?: boolean },
@@ -453,10 +485,11 @@ export async function salvarEquipamento(
       'Todo equipamento novo exige um modelo vinculado. Selecione um modelo de equipamento cadastrado antes de salvar.',
     )
   }
-  // Checar sessão antes de salvar
+
+  // (a) Antes do insert/upsert: checagem estrita de sessão ativa no Supabase
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
   if (sessionError || !sessionData?.session) {
-    throw new Error('Sessão expirada — entre novamente')
+    throw new Error('Sua sessão expirou. Entre novamente para salvar.')
   }
 
   const client = supabase as any
@@ -482,6 +515,8 @@ export async function salvarEquipamento(
     }
   }
 
+  // (b) Payload explícito contendo APENAS colunas existentes na tabela equipamentos
+  const currentUserId = sessionData.session.user?.id || null
   const payload: Record<string, any> = {
     id: eq.id,
     numero_serie: eq.numeroSerie.trim().toUpperCase(),
@@ -511,45 +546,45 @@ export async function salvarEquipamento(
   if (alturaMaximaNum !== null) {
     payload.altura_maxima_m = alturaMaximaNum
   }
-
-  const currentUserId = sessionData?.session?.user?.id || null
   if (currentUserId) {
     payload.criado_por_id = currentUserId
   }
 
+  // (c) Upsert com retorno explícito select('*').single()
   const { data, error } = await client.from('equipamentos').upsert(payload).select('*').single()
 
   if (error) {
     console.error('Erro ao salvar equipamento no Supabase:', error)
-    throw new Error(error.message || 'Erro ao persistir equipamento no banco de dados')
+    throw new Error('Erro ao salvar: ' + (error.message || 'Falha ao persistir no banco de dados'))
   }
 
-  if (data) {
-    return {
-      id: data.id,
-      numeroSerie: data.numero_serie,
-      fabricante: data.fabricante,
-      modelo: data.modelo,
-      tipo: data.tipo,
-      capacidadeCarga:
-        data.capacidade_carga || (data.capacidade_kg ? `${data.capacidade_kg} kg` : ''),
-      alturaMaxima: data.altura_maxima || (data.altura_maxima_m ? `${data.altura_maxima_m} m` : ''),
-      anoFabricacao: Number(data.ano_fabricacao) || new Date().getFullYear(),
-      status: data.status,
-      obraId: data.obra_atual_id || '',
-      responsavelTecnico: data.responsavel_tecnico || '',
-      horasUso: Number(data.horas_uso) || 0,
-      dataAquisicao: data.data_aquisicao || undefined,
-      proprietarioTipo: data.proprietario_tipo || 'altgruas',
-      proprietarioClienteId: data.proprietario_cliente_id || undefined,
-      modeloId: data.modelo_id || undefined,
-      proprietarioNome: data.proprietario_nome || 'AltGruas',
-      localizacaoTipo: data.localizacao_tipo || 'obra',
-      localizacaoDetalhe: data.localizacao_detalhe || '',
-    }
+  if (!data) {
+    throw new Error('Erro ao salvar: Nenhum registro retornado pelo banco após a gravação.')
   }
 
-  return eq
+  // (d) Retornar o registro criado confirmado
+  return {
+    id: data.id,
+    numeroSerie: data.numero_serie,
+    fabricante: data.fabricante,
+    modelo: data.modelo,
+    tipo: data.tipo,
+    capacidadeCarga:
+      data.capacidade_carga || (data.capacidade_kg ? `${data.capacidade_kg} kg` : ''),
+    alturaMaxima: data.altura_maxima || (data.altura_maxima_m ? `${data.altura_maxima_m} m` : ''),
+    anoFabricacao: Number(data.ano_fabricacao) || new Date().getFullYear(),
+    status: data.status,
+    obraId: data.obra_atual_id || '',
+    responsavelTecnico: data.responsavel_tecnico || '',
+    horasUso: Number(data.horas_uso) || 0,
+    dataAquisicao: data.data_aquisicao || undefined,
+    proprietarioTipo: data.proprietario_tipo || 'altgruas',
+    proprietarioClienteId: data.proprietario_cliente_id || undefined,
+    modeloId: data.modelo_id || undefined,
+    proprietarioNome: data.proprietario_nome || 'AltGruas',
+    localizacaoTipo: data.localizacao_tipo || 'obra',
+    localizacaoDetalhe: data.localizacao_detalhe || '',
+  }
 }
 
 export interface ExcluirEquipamentoResult {

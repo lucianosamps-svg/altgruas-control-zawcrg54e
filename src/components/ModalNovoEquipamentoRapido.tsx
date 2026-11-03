@@ -20,6 +20,7 @@ import { TipoEquipamento, StatusEquipamento, TipoProprietarioEquipamento } from 
 import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { carregarModelosEquipamento } from '@/services/modeloEquipamentoService'
+import { verificarNumeroSerieExistente } from '@/services/prontuarioService'
 import type { ModeloEquipamento } from '@/types/modeloEquipamento'
 import { Wrench, Check, Loader2, Layers } from 'lucide-react'
 import { toast } from 'sonner'
@@ -90,8 +91,19 @@ export function ModalNovoEquipamentoRapido({
 
     setSalvando(true)
     try {
+      const serieFormatada = numeroSerie.trim().toUpperCase()
+
+      // Consulta real ao banco de dados: só avisa duplicidade se o registro EXISTIR no banco
+      const checagem = await verificarNumeroSerieExistente(serieFormatada)
+      if (checagem.existe) {
+        toast.error(
+          `O número de série "${serieFormatada}" já está cadastrado no banco de dados. Verifique a numeração digitada.`,
+        )
+        return
+      }
+
       const criado = await adicionarEquipamento({
-        numeroSerie: numeroSerie.trim().toUpperCase(),
+        numeroSerie: serieFormatada,
         modeloId,
         fabricante: fabricante.trim(),
         modelo: modelo.trim(),
@@ -116,7 +128,7 @@ export function ModalNovoEquipamentoRapido({
         `Equipamento ${criado.fabricante} ${criado.modelo} (${criado.numeroSerie}) cadastrado com sucesso!`,
       )
 
-      // Limpar formulário
+      // Limpar formulário e fechar modal SOMENTE em sucesso confirmado
       setModeloId('')
       setNumeroSerie('')
       setFabricante('')
@@ -130,8 +142,9 @@ export function ModalNovoEquipamentoRapido({
       if (onSucesso) onSucesso(criado)
     } catch (err: any) {
       const msg = err?.message || 'Erro ao salvar equipamento'
-      toast.error(`Erro ao salvar: ${msg}`)
-      // Não fecha o modal nem limpa o formulário para permitir correção
+      const textoErro = msg.startsWith('Erro ao salvar:') ? msg : `Erro ao salvar: ${msg}`
+      toast.error(textoErro)
+      // Mantém o modal aberto e preserva todos os dados digitados para o usuário
     } finally {
       setSalvando(false)
     }
