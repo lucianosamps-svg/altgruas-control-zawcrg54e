@@ -1,28 +1,41 @@
 {
-  "version": "0.0.176",
-  "buildDate": "03/11/2026",
-  "title": "Editar e cancelar agendamentos da agenda",
-  "summary": "Todo agendamento da agenda agora tem ações de Editar e Cancelar/Excluir, com confirmação e atualização imediata da lista.",
+  "version": "0.0.177",
+  "buildDate": "04/11/2026",
+  "title": "Instalação do app fixa no dashboard de todos os perfis",
+  "summary": "Novo card fixo de instalação do AltGruas Control no dashboard de todos os perfis, com passo a passo para reinstalar ou recuperar o atalho, mesmo para quem já tem o app instalado.",
   "highlights": [
-    "Botões Editar e Cancelar em cada agendamento da lista de atendimentos e da agenda (Administrador e Gestor)",
-    "Edição completa do agendamento: data, horário, técnico, obra, equipamento, tipo de serviço, prioridade e observações",
-    "Cancelamento com confirmação e mensagem clara de sucesso; exclusão definitiva disponível para o Administrador",
-    "Erros de gravação exibidos em português no formato \"Erro ao salvar: motivo\"",
-    "A lista reflete na hora o estado real do banco, sem dado fantasma"
+    "Card fixo de instalação do app no dashboard de todos os perfis (AltGruas e Portal do Cliente)",
+    "Botão \"Instalar agora\" dispara o prompt nativo do navegador quando disponível",
+    "Quem já tem o app instalado continua vendo o card, com orientação para reinstalar ou recuperar o atalho",
+    "Sem suporte ao prompt (ex.: iPhone), aparece o passo a passo manual: iOS (Compartilhar > Adicionar à Tela de Início), Android (menu do navegador > Instalar app) e computador",
+    "Acesso rápido pela tela inicial com funcionamento offline para uso em campo"
   ],
-  "changelog": "v0.0.176 — Agendamentos da agenda agora podem ser editados (data, horário, técnico, obra, equipamento e demais campos) e cancelados com confirmação, direto da lista de atendimentos e do calendário, respeitando as permissões existentes (Administrador e Gestor). Erros de gravação aparecem em português e a lista reflete imediatamente o estado do banco.",
+  "changelog": "v0.0.177 — Todos os dashboards do AltGruas Control (Administrador, Gestor, técnicos e demais perfis do lado AltGruas, além do Portal do Cliente) ganharam um card fixo de instalação do app: quando o navegador suporta, o botão \"Instalar agora\" abre o prompt nativo; quem já tem o app instalado continua vendo o card com instruções para reinstalar ou recuperar o atalho perdido; em navegadores sem suporte aparece o passo a passo manual diferenciado por aparelho.",
   "history": [
+    {
+      "version": "0.0.177",
+      "date": "04/11/2026",
+      "title": "Instalação do app fixa no dashboard de todos os perfis",
+      "summary": "Novo card fixo de instalação do AltGruas Control no dashboard de todos os perfis, com passo a passo para reinstalar ou recuperar o atalho, mesmo para quem já tem o app instalado.",
+      "highlights": [
+        "Card fixo de instalação do app no dashboard de todos os perfis (AltGruas e Portal do Cliente)",
+        "Botão \"Instalar agora\" dispara o prompt nativo do navegador quando disponível",
+        "Quem já tem o app instalado continua vendo o card, com orientação para reinstalar ou recuperar o atalho",
+        "Sem suporte ao prompt (ex.: iPhone), aparece o passo a passo manual: iOS, Android e computador",
+        "Acesso rápido pela tela inicial com funcionamento offline para uso em campo"
+      ]
+    },
     {
       "version": "0.0.176",
       "date": "03/11/2026",
       "title": "Editar e cancelar agendamentos da agenda",
       "summary": "Todo agendamento da agenda agora tem ações de Editar e Cancelar/Excluir, com confirmação e atualização imediata da lista.",
       "highlights": [
-        "Botões Editar e Cancelar em cada agendamento (Administrador e Gestor)",
-        "Edição completa: data, horário, técnico, obra, equipamento, tipo de serviço, prioridade e observações",
-        "Cancelamento com confirmação e exclusão definitiva para o Administrador",
+        "Botões Editar e Cancelar em cada agendamento da lista de atendimentos e da agenda (Administrador e Gestor)",
+        "Edição completa do agendamento: data, horário, técnico, obra, equipamento, tipo de serviço, prioridade e observações",
+        "Cancelamento com confirmação e mensagem clara de sucesso; exclusão definitiva disponível para o Administrador",
         "Erros de gravação exibidos em português no formato \"Erro ao salvar: motivo\"",
-        "A lista reflete na hora o estado real do banco"
+        "A lista reflete na hora o estado real do banco, sem dado fantasma"
       ]
     },
     {

@@ -38,6 +38,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
+import { CardInstalacaoApp } from '@/components/CardInstalacaoApp'
 import { CompartilharAppCard } from '@/components/CompartilharAppCard'
 
 interface DashboardAdminProps {
@@ -474,6 +475,9 @@ export function DashboardAdmin({ onAbrirCadastro }: DashboardAdminProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* CTA FIXO DE INSTALAÇÃO DO APP — aparece sempre, mesmo com o app já instalado (recuperação de atalho) */}
+      <CardInstalacaoApp />
 
       {/* BLOCO 3: LISTA DOS CLIENTES (QUEM SÃO ELES, SEPARADOS POR CATEGORIA) */}
       <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 space-y-4">

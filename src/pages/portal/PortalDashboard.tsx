@@ -31,6 +31,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CardListagemPadrao } from '@/components/CardListagemPadrao'
 import { BannerComercialPortal } from '@/components/portal/BannerComercialPortal'
+import { CardInstalacaoApp } from '@/components/CardInstalacaoApp'
 import { BannerModoDemoPortal } from '@/components/portal/BannerModoDemoPortal'
 import { avaliarStatusConstrutora, CONTATO_PLANTAO_ALTGRUAS } from '@/services/politicaUsoService'
 import { Lock, Sparkles } from 'lucide-react'
@@ -513,6 +514,9 @@ export default function PortalDashboard() {
           </Card>
         </div>
       )}
+
+      {/* CTA FIXO DE INSTALAÇÃO DO APP — aparece sempre, mesmo com o app já instalado (recuperação de atalho) */}
+      <CardInstalacaoApp />
 
       {/* SEÇÃO: NOSSAS OBRAS */}
       <div id="obras" className="space-y-4 scroll-mt-20">

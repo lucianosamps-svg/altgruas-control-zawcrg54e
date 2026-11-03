@@ -22,6 +22,7 @@ import { ModalRegistroEvento } from '@/components/ModalRegistroEvento'
 import { CompartilharAppCard } from '@/components/CompartilharAppCard'
 import { CalendarioAgendaTecnico } from '@/components/CalendarioAgendaTecnico'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
+import { CardInstalacaoApp } from '@/components/CardInstalacaoApp'
 import {
   BarChart,
   Bar,
@@ -667,6 +668,9 @@ export default function Index() {
           </CardContent>
         </Card>
       </div>
+
+      {/* CTA FIXO DE INSTALAÇÃO DO APP — aparece sempre, mesmo com o app já instalado (recuperação de atalho) */}
+      <CardInstalacaoApp />
 
       {/* PAINEL DE INDICADORES NERO (ITEM 11: INSPEÇÕES COM REGISTRO, DESVIOS TRATADOS E TEMPO DE RESPOSTA) */}
       <Card className="border border-slate-200/90 shadow-sm rounded-3xl overflow-hidden bg-white">
