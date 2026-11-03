@@ -31,6 +31,12 @@ import {
   type ObraParaAgenda,
   type TecnicoParaAgenda,
 } from '@/services/atendimentoService'
+import {
+  ModalEditarAgendamento,
+  ModalCancelarAgendamento,
+  ModalExcluirAgendamento,
+} from '@/components/ModalAcoesAgendamento'
+import { useAuth } from '@/hooks/use-auth'
 import { carregarEquipamentosSimples, type EquipamentoSimples } from '@/services/locacoesService'
 import type { Agendamento, PrioridadeAgendamento } from '@/types/atendimento'
 import {
@@ -45,12 +51,22 @@ import {
   CheckCircle2,
   Clock,
   MapPin,
+  MoreVertical,
+  Pencil,
   Plus,
   Search,
+  Trash2,
   Truck,
   Wrench,
   XCircle,
+  XSquare,
 } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 const corStatus = (s: string) => {
   const v = (s || '').toLowerCase()
@@ -69,6 +85,7 @@ const corPrioridade = (p: string) => {
 }
 
 export default function Atendimentos() {
+  const { isAdmin, isGestor } = useAuth()
   const [agenda, setAgenda] = useState<Agendamento[]>([])
   const [obras, setObras] = useState<ObraParaAgenda[]>([])
   const [tecnicos, setTecnicos] = useState<TecnicoParaAgenda[]>([])
@@ -81,6 +98,10 @@ export default function Atendimentos() {
 
   // Formulário de novo agendamento
   const [aberto, setAberto] = useState(false)
+  // Ações por agendamento (editar / cancelar / excluir)
+  const [emEdicao, setEmEdicao] = useState<Agendamento | null>(null)
+  const [emCancelamento, setEmCancelamento] = useState<Agendamento | null>(null)
+  const [emExclusao, setEmExclusao] = useState<Agendamento | null>(null)
   const [data, setData] = useState(dataHoje())
   const [horario, setHorario] = useState('08:30')
   const [tipoServico, setTipoServico] = useState<string>(TIPOS_SERVICO_CAMPO[0])
@@ -187,6 +208,18 @@ export default function Atendimentos() {
     } finally {
       setSalvando(false)
     }
+  }
+
+  // Reflete no estado o resultado real do banco, sem dado fantasma.
+  const aplicarAtualizacao = (atualizado: Agendamento) => {
+    setAgenda((prev) => prev.map((a) => (a.id === atualizado.id ? atualizado : a)))
+    setEmEdicao(null)
+    setEmCancelamento(null)
+  }
+
+  const aplicarExclusao = (idExcluido: string) => {
+    setAgenda((prev) => prev.filter((a) => a.id !== idExcluido))
+    setEmExclusao(null)
   }
 
   return (
@@ -350,6 +383,36 @@ export default function Atendimentos() {
                           {finalizado ? 'Ver relatório' : 'Abrir'}
                         </Link>
                       </Button>
+                      {(isAdmin || isGestor) && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              className="h-9 w-9 shrink-0"
+                              title="Ações do agendamento"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem onClick={() => setEmEdicao(a)}>
+                              <Pencil className="h-4 w-4 mr-2" /> Editar
+                            </DropdownMenuItem>
+                            {!finalizado && (
+                              <DropdownMenuItem onClick={() => setEmCancelamento(a)}>
+                                <XSquare className="h-4 w-4 mr-2" /> Cancelar agendamento
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem
+                              onClick={() => setEmExclusao(a)}
+                              className="text-red-600 focus:text-red-700"
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
                     </div>
                   </div>
                 </CardContent>
@@ -516,6 +579,24 @@ export default function Atendimentos() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Ações por agendamento: editar / cancelar / excluir */}
+      <ModalEditarAgendamento
+        agendamento={emEdicao}
+        listas={{ obras, tecnicos, equipamentos }}
+        onClose={() => setEmEdicao(null)}
+        onSalvo={aplicarAtualizacao}
+      />
+      <ModalCancelarAgendamento
+        agendamento={emCancelamento}
+        onClose={() => setEmCancelamento(null)}
+        onConfirmado={aplicarAtualizacao}
+      />
+      <ModalExcluirAgendamento
+        agendamento={emExclusao}
+        onClose={() => setEmExclusao(null)}
+        onExcluido={aplicarExclusao}
+      />
     </div>
   )
 }

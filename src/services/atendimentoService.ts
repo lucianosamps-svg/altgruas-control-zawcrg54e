@@ -268,7 +268,100 @@ export async function cancelarAgendamento(id: string, motivo: string): Promise<v
     .from('agendamentos')
     .update({ status: 'Cancelado', motivo_nao_execucao: motivo || '' })
     .eq('id', id)
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(traduzirErroAgendamento(error, 'cancelar'))
+}
+
+export interface AtualizarAgendamentoPayload {
+  data: string
+  horario: string
+  tipoServico: string
+  obraId: string | null
+  obraNome: string
+  obraEndereco: string
+  obraContato: string
+  obraResponsavel: string
+  equipamentoId: string | null
+  equipamentoCodigo: string
+  tecnico: string
+  tecnicoId: string | null
+  prioridade: PrioridadeAgendamento
+  observacoesIniciais: string
+}
+
+/**
+ * EDITAR agendamento — grava no banco e SÓ confirma sucesso quando o banco
+ * devolve a linha atualizada (mesmo padrão do salvamento de equipamentos).
+ * Erros voltam em português, no formato "Erro ao salvar: <motivo>".
+ */
+export async function atualizarAgendamento(
+  id: string,
+  payload: AtualizarAgendamentoPayload,
+): Promise<Agendamento> {
+  const client = supabase as any
+  const { data, error } = await client
+    .from('agendamentos')
+    .update({
+      data: payload.data,
+      horario: payload.horario,
+      tipo_servico: payload.tipoServico,
+      equipamento_id: payload.equipamentoId || null,
+      equipamento_codigo: payload.equipamentoCodigo || '',
+      obra_id: payload.obraId || null,
+      obra_nome: payload.obraNome || '',
+      obra_endereco: payload.obraEndereco || '',
+      obra_contato: payload.obraContato || '',
+      obra_responsavel: payload.obraResponsavel || '',
+      tecnico: payload.tecnico || '',
+      tecnico_id: payload.tecnicoId || null,
+      prioridade: payload.prioridade || 'normal',
+      observacoes_iniciais: payload.observacoesIniciais || '',
+    })
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error || !data) {
+    throw new Error(
+      traduzirErroAgendamento(error || { message: 'Registro não devolvido.' }, 'salvar'),
+    )
+  }
+  return mapAgendamento(data)
+}
+
+/** EXCLUIR agendamento — remove da agenda de vez (o registro sai da lista). */
+export async function excluirAgendamento(id: string): Promise<void> {
+  const client = supabase as any
+  const { error } = await client.from('agendamentos').delete().eq('id', id)
+  if (error) throw new Error(traduzirErroAgendamento(error, 'excluir'))
+}
+
+/** Traduz erros do Supabase/Postgres para mensagens claras em português. */
+function traduzirErroAgendamento(error: any, acao: 'salvar' | 'cancelar' | 'excluir'): string {
+  const msg = String(error?.message || '').toLowerCase()
+  const code = String(error?.code || '')
+  const prefixo =
+    acao === 'salvar'
+      ? 'Erro ao salvar'
+      : acao === 'cancelar'
+        ? 'Erro ao cancelar'
+        : 'Erro ao excluir'
+
+  if (code === '42501' || msg.includes('row-level security') || msg.includes('permiss')) {
+    return `${prefixo}: você não tem permissão para alterar este agendamento.`
+  }
+  if (code === '23503' || msg.includes('foreign key')) {
+    return `${prefixo}: vínculo inválido — verifique a obra, o equipamento ou o técnico selecionado.`
+  }
+  if (code === '23514' || msg.includes('check constraint')) {
+    return `${prefixo}: valor inválido em um dos campos (status ou prioridade).`
+  }
+  if (code === '22P02') {
+    return `${prefixo}: valor inválido em um dos campos.`
+  }
+  if (msg.includes('failed to fetch') || msg.includes('network') || msg.includes('timeout')) {
+    return `${prefixo}: falha de conexão com o servidor. Verifique a internet e tente de novo.`
+  }
+  return `${prefixo}: ${error?.message || 'motivo desconhecido.'}`
 }
 
 /**

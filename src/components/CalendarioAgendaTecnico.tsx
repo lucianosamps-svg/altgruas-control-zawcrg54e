@@ -22,6 +22,20 @@ import { useAuth } from '@/hooks/use-auth'
 import { carregarMinhaAgenda, carregarAgenda } from '@/services/atendimentoService'
 import type { Agendamento } from '@/types/atendimento'
 import { formatarData, STATUS_AGENDAMENTO_LABEL, PRIORIDADE_LABEL } from '@/types/atendimento'
+import {
+  ModalEditarAgendamento,
+  ModalCancelarAgendamento,
+} from '@/components/ModalAcoesAgendamento'
+import { carregarObrasParaAgenda, carregarTecnicos } from '@/services/atendimentoService'
+import { carregarEquipamentosSimples, type EquipamentoSimples } from '@/services/locacoesService'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { MoreVertical, Pencil, XSquare } from 'lucide-react'
+import { toast } from 'sonner'
 
 type ModoVisao = 'dia' | 'semana' | 'mes'
 
@@ -78,6 +92,42 @@ export function CalendarioAgendaTecnico() {
   useEffect(() => {
     carregarDados()
   }, [user?.id])
+
+  // Ações de manutenção (editar/cancelar) — permitidas a Admin e Gestor
+  const podeGerenciar = isAdmin || isGestor
+  const [agendamentoEdicao, setAgendamentoEdicao] = useState<Agendamento | null>(null)
+  const [agendamentoCancelamento, setAgendamentoCancelamento] = useState<Agendamento | null>(null)
+  const [listas, setListas] = useState<{
+    obras: Awaited<ReturnType<typeof carregarObrasParaAgenda>>
+    tecnicos: Awaited<ReturnType<typeof carregarTecnicos>>
+    equipamentos: EquipamentoSimples[]
+  }>({ obras: [], tecnicos: [], equipamentos: [] })
+
+  const prepararEdicao = async (ag: Agendamento) => {
+    setAgendamentoEdicao(ag)
+    if (listas.obras.length === 0) {
+      try {
+        const [obrasLista, tecnicosLista, equipamentosLista] = await Promise.all([
+          carregarObrasParaAgenda(),
+          carregarTecnicos(),
+          carregarEquipamentosSimples(),
+        ])
+        setListas({ obras: obrasLista, tecnicos: tecnicosLista, equipamentos: equipamentosLista })
+      } catch {
+        // O modal ainda abre com o que já existe em memória.
+      }
+    }
+  }
+
+  // Reflete no calendário o resultado real do banco, sem dado fantasma.
+  const aplicarAtualizacao = (atualizado: Agendamento) => {
+    setAgendamentos((prev) => prev.map((a) => (a.id === atualizado.id ? atualizado : a)))
+    setAgendamentoEdicao(null)
+    setAgendamentoCancelamento(null)
+    if ((atualizado.status || '').toLowerCase() === 'cancelado') {
+      toast.success('Agendamento cancelado — a agenda já foi atualizada.')
+    }
+  }
 
   // Navegação de datas
   const avancar = () => {
@@ -435,6 +485,34 @@ export function CalendarioAgendaTecnico() {
                             {ag.checkout?.hora && <div>fim: {ag.checkout.hora}</div>}
                           </div>
                         )}
+                        {podeGerenciar && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                size="icon"
+                                variant="outline"
+                                className="h-8 w-8 rounded-xl border-slate-200 shrink-0"
+                                title="Ações do agendamento"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-52">
+                              <DropdownMenuItem onClick={() => prepararEdicao(ag)}>
+                                <Pencil className="w-4 h-4 mr-2" /> Editar agendamento
+                              </DropdownMenuItem>
+                              {!finalizado && (
+                                <DropdownMenuItem
+                                  onClick={() => setAgendamentoCancelamento(ag)}
+                                  className="text-red-600 focus:text-red-700"
+                                >
+                                  <XSquare className="w-4 h-4 mr-2" /> Cancelar agendamento
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                         <Button
                           size="sm"
                           variant={finalizado ? 'outline' : 'default'}
@@ -537,9 +615,39 @@ export function CalendarioAgendaTecnico() {
                           {ag.obraNome} {ag.equipamentoCodigo ? `· ${ag.equipamentoCodigo}` : ''}
                         </p>
                       </div>
-                      <span className="text-[11px] font-bold text-[#F48024] shrink-0">
-                        Abrir &rarr;
-                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {podeGerenciar && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-7 w-7 rounded-lg"
+                                title="Ações do agendamento"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-52">
+                              <DropdownMenuItem onClick={() => prepararEdicao(ag)}>
+                                <Pencil className="w-4 h-4 mr-2" /> Editar agendamento
+                              </DropdownMenuItem>
+                              {(ag.status || '').toLowerCase() !== 'finalizado' && (
+                                <DropdownMenuItem
+                                  onClick={() => setAgendamentoCancelamento(ag)}
+                                  className="text-red-600 focus:text-red-700"
+                                >
+                                  <XSquare className="w-4 h-4 mr-2" /> Cancelar agendamento
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
+                        <span className="text-[11px] font-bold text-[#F48024] shrink-0">
+                          Abrir &rarr;
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -641,7 +749,37 @@ export function CalendarioAgendaTecnico() {
                           {ag.obraNome} · {ag.equipamentoCodigo || 'Sem equipamento'}
                         </p>
                       </div>
-                      <span className="text-[11px] font-bold text-[#F48024]">Abrir &rarr;</span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {podeGerenciar && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-7 w-7 rounded-lg"
+                                title="Ações do agendamento"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-52">
+                              <DropdownMenuItem onClick={() => prepararEdicao(ag)}>
+                                <Pencil className="w-4 h-4 mr-2" /> Editar agendamento
+                              </DropdownMenuItem>
+                              {(ag.status || '').toLowerCase() !== 'finalizado' && (
+                                <DropdownMenuItem
+                                  onClick={() => setAgendamentoCancelamento(ag)}
+                                  className="text-red-600 focus:text-red-700"
+                                >
+                                  <XSquare className="w-4 h-4 mr-2" /> Cancelar agendamento
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
+                        <span className="text-[11px] font-bold text-[#F48024]">Abrir &rarr;</span>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -650,6 +788,19 @@ export function CalendarioAgendaTecnico() {
           </div>
         )}
       </CardContent>
+
+      {/* Ações de manutenção do agendamento (Admin/Gestor) */}
+      <ModalEditarAgendamento
+        agendamento={agendamentoEdicao}
+        listas={listas}
+        onClose={() => setAgendamentoEdicao(null)}
+        onSalvo={aplicarAtualizacao}
+      />
+      <ModalCancelarAgendamento
+        agendamento={agendamentoCancelamento}
+        onClose={() => setAgendamentoCancelamento(null)}
+        onConfirmado={aplicarAtualizacao}
+      />
     </Card>
   )
 }

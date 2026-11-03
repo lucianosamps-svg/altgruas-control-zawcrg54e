@@ -22,8 +22,17 @@ import {
   marcarEmDeslocamento,
   salvarRascunhoAtendimento,
   finalizarAtendimento,
+  carregarObrasParaAgenda,
+  carregarTecnicos,
+  type ObraParaAgenda,
+  type TecnicoParaAgenda,
 } from '@/services/atendimentoService'
-import { carregarEquipamentosSimples } from '@/services/locacoesService'
+import {
+  ModalEditarAgendamento,
+  ModalCancelarAgendamento,
+} from '@/components/ModalAcoesAgendamento'
+import { useAuth } from '@/hooks/use-auth'
+import { carregarEquipamentosSimples, type EquipamentoSimples } from '@/services/locacoesService'
 import { escolherFotos, uploadFotoAtendimento } from '@/services/atendimentoFotosService'
 import {
   getChecklistTemplatePorTipo,
@@ -52,6 +61,8 @@ import {
   Truck,
   Wrench,
   XCircle,
+  Pencil,
+  XSquare,
 } from 'lucide-react'
 
 const corStatus = (s: string) => {
@@ -66,6 +77,7 @@ const corStatus = (s: string) => {
 export default function AtendimentoDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { isAdmin, isGestor } = useAuth()
 
   const [ag, setAg] = useState<Agendamento | null>(null)
   const [tipoEquipamento, setTipoEquipamento] = useState<TipoEquipamento>('grua_torre_fixa')
@@ -82,6 +94,15 @@ export default function AtendimentoDetalhe() {
   // Modal de finalização
   const [modalFinalizar, setModalFinalizar] = useState(false)
   const [assinatura, setAssinatura] = useState('')
+
+  // Ações de manutenção do agendamento (editar / cancelar)
+  const [modalEditar, setModalEditar] = useState(false)
+  const [modalCancelar, setModalCancelar] = useState(false)
+  const [listas, setListas] = useState<{
+    obras: ObraParaAgenda[]
+    tecnicos: TecnicoParaAgenda[]
+    equipamentos: EquipamentoSimples[]
+  }>({ obras: [], tecnicos: [], equipamentos: [] })
 
   useEffect(() => {
     const carregar = async () => {
@@ -136,6 +157,24 @@ export default function AtendimentoDetalhe() {
   const statusNorm = (ag?.status || '').toLowerCase()
   const emAtendimento = statusNorm === 'em atendimento'
   const finalizado = statusNorm === 'finalizado'
+
+  // Carrega as listas de apoio só quando um modal de edição vai abrir (leve).
+  const abrirEdicao = async () => {
+    if (!ag) return
+    setModalEditar(true)
+    if (listas.obras.length === 0) {
+      try {
+        const [obrasLista, tecnicosLista, equipamentosLista] = await Promise.all([
+          carregarObrasParaAgenda(),
+          carregarTecnicos(),
+          carregarEquipamentosSimples(),
+        ])
+        setListas({ obras: obrasLista, tecnicos: tecnicosLista, equipamentos: equipamentosLista })
+      } catch {
+        // Se falhar, o modal ainda abre com o que já existe em memória.
+      }
+    }
+  }
 
   const templateItens = useMemo(() => {
     const t = getChecklistTemplatePorTipo(tipoEquipamento)
@@ -315,6 +354,21 @@ export default function AtendimentoDetalhe() {
           <div className="flex items-center gap-2 flex-wrap">
             <Badge className={corStatus(ag.status)}>{ag.status}</Badge>
             <span className="text-xs text-slate-400 font-mono">{ag.codigo}</span>
+            {(isAdmin || isGestor) && statusNorm === 'agendado' && (
+              <div className="ml-auto flex gap-2">
+                <Button size="sm" variant="outline" onClick={abrirEdicao} className="gap-1.5">
+                  <Pencil className="h-3.5 w-3.5" /> Editar
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setModalCancelar(true)}
+                  className="gap-1.5 text-red-600 hover:text-red-700"
+                >
+                  <XSquare className="h-3.5 w-3.5" /> Cancelar
+                </Button>
+              </div>
+            )}
           </div>
           <h1 className="text-xl font-bold text-slate-900 mt-1">{ag.tipoServico}</h1>
           <p className="text-sm text-slate-600">
@@ -600,6 +654,29 @@ export default function AtendimentoDetalhe() {
       </Card>
 
       <DisclaimerConformidade />
+
+      {/* Ações de manutenção do agendamento */}
+      {(isAdmin || isGestor) && ag && (
+        <>
+          <ModalEditarAgendamento
+            agendamento={modalEditar ? ag : null}
+            listas={listas}
+            onClose={() => setModalEditar(false)}
+            onSalvo={(atualizado) => {
+              setAg(atualizado)
+              setModalEditar(false)
+            }}
+          />
+          <ModalCancelarAgendamento
+            agendamento={modalCancelar ? ag : null}
+            onClose={() => setModalCancelar(false)}
+            onConfirmado={(atualizado) => {
+              setAg(atualizado)
+              setModalCancelar(false)
+            }}
+          />
+        </>
+      )}
 
       {/* Modal de finalização */}
       <div

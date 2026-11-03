@@ -1,19 +1,32 @@
 {
-  "version": "0.0.174",
-  "buildDate": "02/11/2026",
-  "title": "Escopo de visão de equipamentos restrito por construtora no Portal",
-  "summary": "Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora.",
+  "version": "0.0.176",
+  "buildDate": "03/11/2026",
+  "title": "Editar e cancelar agendamentos da agenda",
+  "summary": "Todo agendamento da agenda agora tem ações de Editar e Cancelar/Excluir, com confirmação e atualização imediata da lista.",
   "highlights": [
-    "Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora.",
-    "Listagem de equipamentos no portal filtrada estritamente para a empresa do usuário logado",
-    "Ficha do equipamento com validação de pertencimento e tela de acesso negado em links diretos e QR de outras construtoras",
-    "Política RLS de equipamentos reforçada no banco de dados para os papéis de cliente",
-    "Visão global e irrestrita preservada integralmente para o Administrador AltGruas"
+    "Botões Editar e Cancelar em cada agendamento da lista de atendimentos e da agenda (Administrador e Gestor)",
+    "Edição completa do agendamento: data, horário, técnico, obra, equipamento, tipo de serviço, prioridade e observações",
+    "Cancelamento com confirmação e mensagem clara de sucesso; exclusão definitiva disponível para o Administrador",
+    "Erros de gravação exibidos em português no formato \"Erro ao salvar: motivo\"",
+    "A lista reflete na hora o estado real do banco, sem dado fantasma"
   ],
-  "changelog": "v0.0.174 — Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora. Blindagem aplicada na listagem do portal (/portal/equipamentos), bloqueio com AcessoNegado na ficha (/portal/equipamentos/:id) e reforço de política RLS no Supabase. Administrador mantém acesso total.",
+  "changelog": "v0.0.176 — Agendamentos da agenda agora podem ser editados (data, horário, técnico, obra, equipamento e demais campos) e cancelados com confirmação, direto da lista de atendimentos e do calendário, respeitando as permissões existentes (Administrador e Gestor). Erros de gravação aparecem em português e a lista reflete imediatamente o estado do banco.",
   "history": [
     {
-      "version": "0.0.174",
+      "version": "0.0.176",
+      "date": "03/11/2026",
+      "title": "Editar e cancelar agendamentos da agenda",
+      "summary": "Todo agendamento da agenda agora tem ações de Editar e Cancelar/Excluir, com confirmação e atualização imediata da lista.",
+      "highlights": [
+        "Botões Editar e Cancelar em cada agendamento (Administrador e Gestor)",
+        "Edição completa: data, horário, técnico, obra, equipamento, tipo de serviço, prioridade e observações",
+        "Cancelamento com confirmação e exclusão definitiva para o Administrador",
+        "Erros de gravação exibidos em português no formato \"Erro ao salvar: motivo\"",
+        "A lista reflete na hora o estado real do banco"
+      ]
+    },
+    {
+      "version": "0.0.175",
       "date": "02/11/2026",
       "title": "Escopo de visão de equipamentos restrito por construtora no Portal",
       "summary": "Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora.",
