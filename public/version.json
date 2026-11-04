@@ -1,17 +1,30 @@
 {
-  "version": "0.0.179",
-  "buildDate": "05/11/2026",
-  "title": "Vídeo da galeria do celular pode ser anexado",
-  "summary": "Técnico em campo agora consegue anexar VÍDEO escolhido da galeria do celular (iOS e Android, navegador e PWA), além de continuar podendo tirar foto pela câmera e escolher fotos da galeria. O vídeo recebe o mesmo registro de data/hora e local do momento do anexo.",
+  "version": "0.0.180",
+  "buildDate": "07/11/2026",
+  "title": "Página Sobre e Termos de Uso com a titularidade oficial",
+  "summary": "A página de Direitos Autorais foi substituída pelo documento oficial \"Sobre e Termos de Uso\" da FATOR 4.7 LTDA, com titularidade, dados cadastrais, condições de uso e canal de contato, no padrão visual do AltGruas Control.",
   "highlights": [
-    "Botão \"Escolher vídeo\" ao anexar mídia no registro de evento e no atendimento de campo",
-    "O vídeo escolhido na galeria entra com data/hora e geolocalização do momento do registro, igual às fotos",
-    "O vídeo aparece tocando direto no registro/atendimento (reprodutor nativo)",
-    "Vídeos de até 100 MB são aceitos; as fotos seguem funcionando exatamente como antes",
-    "Funciona no navegador e no app instalado (PWA) no celular; offline o vídeo fica salvo e sobe quando a internet volta"
+    "Nova página \"Sobre e Termos de Uso\" substitui a antiga página de Direitos Autorais",
+    "Titularidade oficial: FATOR 4.7 LTDA — CNPJ 26.639.736/0001-06 (Leis 9.610/98 e 9.609/98)",
+    "Seções navegáveis: Sobre, Identificação, Titularidade, Condições de Uso e Contato",
+    "Botão para copiar o CNPJ e canal de contato do Plantão AltGruas na seção Contato",
+    "Mesmo padrão visual do app (azul-petróleo, Inter e cards)"
   ],
-  "changelog": "v0.0.179 — Anexo de vídeo para técnicos em campo: no registro de evento/checklist e na tela de atendimento, além de \"Tirar Foto\" (câmera) e \"Escolher da Galeria\" (fotos), agora existe o botão \"Escolher Vídeo\", que abre a galeria do celular (sem abrir a câmera) e permite anexar um vídeo como evidência de campo. O vídeo recebe o mesmo tratamento de prova das fotos — data/hora e geolocalização do momento do registro — e aparece tocando direto no registro/atendimento. O envio usa o armazenamento do app com limite ampliado para 100 MB por arquivo para comportar vídeos típicos de celular; offline, o vídeo fica salvo no celular e é enviado automaticamente quando a internet volta. Os fluxos de foto (câmera e galeria) continuam funcionando exatamente como antes.",
+  "changelog": "v0.0.180 — A antiga página de Direitos Autorais (/direitos-autorais) virou o documento oficial \"Sobre e Termos de Uso\" da FATOR 4.7 LTDA, no mesmo visual do app. O documento reúne, em um só lugar, a apresentação da empresa, os dados cadastrais do titular (razão social e CNPJ), a cláusula de titularidade e direitos autorais (Leis 9.610/98 e 9.609/98), as condições de uso (o que é permitido e o que é vedado) e o canal de contato com o Plantão AltGruas para solicitações de titularidade e licenciamento. Um botão copia o CNPJ e a navegação no topo leva direto a cada seção. Os links na tela de login e nas demais páginas legais continuam abrindo a mesma rota.",
   "history": [
+    {
+      "version": "0.0.180",
+      "date": "07/11/2026",
+      "title": "Página Sobre e Termos de Uso com a titularidade oficial",
+      "summary": "A página de Direitos Autorais virou o documento oficial \"Sobre e Termos de Uso\" da FATOR 4.7 LTDA (CNPJ 26.639.736/0001-06), no padrão visual do app.",
+      "highlights": [
+        "Nova página \"Sobre e Termos de Uso\" substitui a antiga página de Direitos Autorais",
+        "Titularidade oficial: FATOR 4.7 LTDA — CNPJ 26.639.736/0001-06 (Leis 9.610/98 e 9.609/98)",
+        "Seções navegáveis: Sobre, Identificação, Titularidade, Condições de Uso e Contato",
+        "Botão para copiar o CNPJ e canal de contato do Plantão AltGruas na seção Contato",
+        "Mesmo padrão visual do app (azul-petróleo, Inter e cards)"
+      ]
+    },
     {
       "version": "0.0.179",
       "date": "05/11/2026",
