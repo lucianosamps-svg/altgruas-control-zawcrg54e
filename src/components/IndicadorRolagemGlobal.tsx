@@ -3,39 +3,55 @@ import { useEffect, useRef, useState } from 'react'
 /**
  * IndicadorRolagemGlobal
  *
- * Barras de rolagem sempre visíveis em TODAS as páginas, no computador e no
- * celular (PWA).
+ * Barras de rolagem SEMPRE visíveis em TODAS as páginas, desde o primeiro
+ * render — antes de qualquer rolagem — no computador e no celular (PWA).
  *
- * Como funciona:
- * - No computador (Chrome/Edge/Safari/Firefox) o CSS global em main.css
- *   transforma a barra overlay do sistema em barra clássica (::-webkit-scrollbar
- *   com width/height + scrollbar-width/scrollbar-color), então ela já fica
- *   visível o tempo todo — inclusive a barra horizontal de tabelas.
- * - No celular (iOS/Android) o sistema usa barras overlay que somem pouco
- *   depois da rolagem terminar e o CSS não consegue torná-las permanentes.
- *   Este componente desenha uma barra fina de posição fixa no canto da tela
- *   (vertical na direita, horizontal na base) que reflete a rolagem da página
- *   em tempo real e fica sempre visível. Ele também detecta automaticamente os
- *   containers internos com overflow (modais, tabelas com rolagem horizontal,
- *   listas, drawer) e mostra a mesma indicação persistente junto de cada um.
- * - Em telas grandes (>= 768px) o indicador é dispensável: o CSS clássico já
- *   cobre. Em telas pequenas (celular/PWA) ele entra automaticamente.
+ * Como funciona (determinístico, sem depender de chute por largura de tela):
+ * 1. Uma "sonda" mede, em tempo real, se a barra nativa do navegador OCUPA
+ *    espaço (barra clássica) ou é overlay (aparece só durante o gesto):
+ *    - Clássica (Windows/Linux, e qualquer navegador onde o CSS global de
+ *      ::-webkit-scrollbar em main.css vale): a barra nativa estilizada é
+ *      permanente por natureza — o componente não desenha nada (evita barra
+ *      duplicada) e sai de cena.
+ *    - Overlay (celular/PWA iOS e Android, macOS, e qualquer navegador que
+ *      ignore o CSS WebKit, como Firefox e Samsung Internet): o componente
+ *      DESENHA ele mesmo as barras, fixas na viewport — vertical na borda
+ *      direita e horizontal na base — com trilha e polegar proporcionais,
+ *      presentes desde o primeiro paint.
+ * 2. A medição inicial acontece no mount, com passes atrasados (conteúdo que
+ *    chega do banco) e observação contínua: MutationObserver + ResizeObserver
+ *    + varredura periódica cobrem conteúdo que cresce, modais que abrem e
+ *    tabelas que carregam. Durante a rolagem, o recálculo roda em
+ *    requestAnimationFrame (um listener em captura pega a página e todo
+ *    container interno).
+ * 3. Containers internos roláveis (modais, tabelas com rolagem horizontal,
+ *    listas, gaveta) recebem a mesma indicação junto da sua borda. Quando o
+ *    container está abaixo da dobra (a própria barra dele ficaria fora da
+ *    tela), a indicação horizontal é espelhada na BASE DA VIEWPORT — assim a
+ *    barra horizontal aparece "no final da tela" mesmo com conteúdo largo
+ *    fora da vista.
+ * 4. Com modal/diálogo aberto, as barras da página são ocultadas (o conteúdo
+ *    atrás está travado) e apenas as barras dos containers dentro do diálogo
+ *    continuam.
  *
- * Não interfere no toque: nada captura o gesto (pointer-events: none), o scroll
- * contínuo/momentum continua exatamente como era — só a indicação visual muda.
+ * Nada interfere no toque: todas as faixas têm pointer-events: none — o gesto,
+ * o scroll contínuo/momentum, o smooth scrolling e o layout ficam exatamente
+ * como eram; só a indicação visual muda.
  */
 
-/** Espessura da barra do indicador em px */
+/** Espessura da barra desenhada em px */
 const ESPESSURA = 4
 /** Distância da borda da tela em px */
 const MARGEM = 3
 /** Recuo das pontas da trilha da página em px */
 const RECUO = 6
+/** Espaço entre espelhos horizontais empilhados na base da tela em px */
+const PASSEMPILHA = 7
 
 interface Faixa {
   /** progresso da rolagem, 0 (início) a 1 (fim) */
   progresso: number
-  /** fração visível do conteúdo (altura/largura visível ÷ total), 0 a 1 */
+  /** fração visível do conteúdo (área visível ÷ total), 0 a 1 */
   proporcao: number
 }
 
@@ -44,9 +60,41 @@ interface EstadoRolagem {
   horiz: Faixa | null
 }
 
+interface Retangulo {
+  top: number
+  left: number
+  right: number
+  bottom: number
+  width: number
+  height: number
+}
+
 interface ContainerRolavel extends EstadoRolagem {
   el: HTMLElement
-  rect: { top: number; left: number; right: number; bottom: number; width: number; height: number }
+  rect: Retangulo
+}
+
+type ModoBarras = 'nativo' | 'desenhado'
+
+const ESTADO_VAZIO: EstadoRolagem = { vert: null, horiz: null }
+
+/**
+ * Sonda: descobre se a barra de rolagem nativa ocupa espaço de layout
+ * (clássica, sempre visível) ou é overlay (só aparece durante o gesto).
+ * Roda com o CSS global já aplicado, então reflete o navegador real do
+ * usuário — se o CSS clássico de main.css não valer naquele navegador,
+ * a sonda devolve overlay e o app desenha as próprias barras.
+ */
+function barrasNativasSaoClassicas(): boolean {
+  const sonda = document.createElement('div')
+  sonda.setAttribute('aria-hidden', 'true')
+  sonda.style.cssText =
+    'position:absolute;top:-9999px;left:-9999px;width:64px;height:64px;' +
+    'overflow-y:scroll;visibility:hidden;pointer-events:none;'
+  document.body.appendChild(sonda)
+  const ocupaEspaco = sonda.offsetWidth - sonda.clientWidth > 0
+  sonda.remove()
+  return ocupaEspaco
 }
 
 /** Mede um elemento e devolve o progresso e a proporção visível vertical/horizontal */
@@ -75,19 +123,22 @@ function medir(el: HTMLElement): EstadoRolagem {
   return { vert, horiz }
 }
 
-function igual(a: EstadoRolagem, b: EstadoRolagem): boolean {
-  const mesmaFaixa = (x: Faixa | null, y: Faixa | null) =>
+function mesmaFaixa(x: Faixa | null, y: Faixa | null): boolean {
+  return (
     x === y ||
     (x !== null &&
       y !== null &&
       Math.abs(x.progresso - y.progresso) < 0.005 &&
       Math.abs(x.proporcao - y.proporcao) < 0.005)
+  )
+}
+
+function igual(a: EstadoRolagem, b: EstadoRolagem): boolean {
   return mesmaFaixa(a.vert, b.vert) && mesmaFaixa(a.horiz, b.horiz)
 }
 
-/** A página inteira é rolada pelo documento (o drawer é irmão, não filho) */
-function encontrarContainerPagina(): HTMLElement {
-  return document.documentElement
+function mesmasFaixas(a: Faixa[], b: Faixa[]): boolean {
+  return a.length === b.length && a.every((faixa, i) => mesmaFaixa(faixa, b[i]))
 }
 
 /** Seleciona os candidatos a container interno rolável (barato: só classes de overflow) */
@@ -100,57 +151,76 @@ const SELETOR_CONTAINERS_ROLAVEIS = [
   '[class*="overflow-x-scroll"]',
   '[style*="overflow"]',
   '[data-indicador-rolagem="auto"]',
+  '.drawer-scroll-area',
 ].join(',')
 
 export function IndicadorRolagemGlobal() {
-  const [ativo, setAtivo] = useState(false)
-  const [pagina, setPagina] = useState<EstadoRolagem>({ vert: null, horiz: null })
+  const [modo, setModo] = useState<ModoBarras>('desenhado')
+  const [pagina, setPagina] = useState<EstadoRolagem>(ESTADO_VAZIO)
   const [containers, setContainers] = useState<ContainerRolavel[]>([])
+  /** Barras horizontais espelhadas na base da viewport (container abaixo da dobra) */
+  const [espelhosBase, setEspelhosBase] = useState<Faixa[]>([])
+  const [dialogoAberto, setDialogoAberto] = useState(false)
   const assinaturaContainers = useRef('')
 
-  // Liga o indicador somente em telas de toque/pequenas (< 768px), onde as
-  // barras do sistema são overlay e desaparecem. Em telas grandes o CSS global
-  // clássico já garante a barra permanente.
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 767px)')
-    const aplicar = () => setAtivo(media.matches)
-    aplicar()
-    media.addEventListener('change', aplicar)
-    return () => media.removeEventListener('change', aplicar)
-  }, [])
-
-  useEffect(() => {
-    if (!ativo) return
-
     let quadro = 0
     let cancelado = false
     let containerPagina: HTMLElement | null = null
     const observados = new Set<HTMLElement>()
     const cache = new Map<HTMLElement, ContainerRolavel>()
 
+    const limparTudo = () => {
+      setPagina((anterior) => (anterior.vert || anterior.horiz ? ESTADO_VAZIO : anterior))
+      setContainers((anterior) => (anterior.length ? [] : anterior))
+      setEspelhosBase((anterior) => (anterior.length ? [] : anterior))
+      setDialogoAberto(false)
+    }
+
     const recalcularTudo = () => {
+      // Decide o modo pelo navegador real (sonda), não por largura de tela
+      const classicas = barrasNativasSaoClassicas()
+      const modoCorreto: ModoBarras = classicas ? 'nativo' : 'desenhado'
+      setModo((atual) => (atual === modoCorreto ? atual : modoCorreto))
+      if (classicas) {
+        // Barra nativa clássica (sempre visível, estilizada em main.css):
+        // nada a desenhar — evita barra duplicada na mesma borda.
+        limparTudo()
+        return
+      }
+
       const alturaTela = window.innerHeight
       const larguraTela = window.innerWidth
-      // Página inteira
+
+      // Página inteira (o elemento que de fato rola o documento)
       if (!containerPagina || !containerPagina.isConnected) {
-        containerPagina = encontrarContainerPagina()
+        containerPagina = (document.scrollingElement as HTMLElement) || document.documentElement
       }
       const estadoPagina = medir(containerPagina)
       // A página usa overflow-x: hidden (html/body); a rolagem horizontal fica
-      // por conta dos containers internos (tabelas), então não há barra de
-      // página na horizontal quando o documento não pode rolar para os lados.
+      // por conta dos containers internos (tabelas), então a barra horizontal
+      // da página só existe quando o documento em si pode rolar para os lados.
       const overflowXDocumento = window.getComputedStyle(document.documentElement).overflowX
       if (overflowXDocumento !== 'auto' && overflowXDocumento !== 'scroll') {
         estadoPagina.horiz = null
       }
       setPagina((anterior) => (igual(anterior, estadoPagina) ? anterior : estadoPagina))
 
-      // Containers internos com overflow (modais, tabelas horizontais, listas, drawer)
-      const paginaEl = containerPagina
+      // Modal/diálogo aberto: conteúdo da página travado atrás do overlay.
+      // Detecta por qualquer um dos sinais: atributo de travamento do Radix,
+      // overflow hidden no body ou um diálogo aberto presente na árvore.
+      const dialogoAbertoEl = document.querySelector('[role="dialog"][data-state="open"]')
+      const travado =
+        document.body.hasAttribute('data-scroll-locked') ||
+        document.body.style.overflow === 'hidden' ||
+        !!dialogoAbertoEl
+      setDialogoAberto(travado)
+
+      // Containers internos com overflow (modais, tabelas horizontais, listas, gaveta)
       const candidatos = document.querySelectorAll<HTMLElement>(SELETOR_CONTAINERS_ROLAVEIS)
       const vistos = new Set<HTMLElement>()
       candidatos.forEach((el) => {
-        if (el === paginaEl) return
+        if (el === containerPagina) return
         if (el.clientWidth < 40 || el.clientHeight < 40) return
         const estilo = window.getComputedStyle(el)
         const rolaY = estilo.overflowY === 'auto' || estilo.overflowY === 'scroll'
@@ -161,6 +231,8 @@ export function IndicadorRolagemGlobal() {
         const r = el.getBoundingClientRect()
         if (r.bottom < -40 || r.top > alturaTela + 40 || r.right < -40 || r.left > larguraTela + 40)
           return
+        // com diálogo aberto, só containers dentro do próprio diálogo interessam
+        if (travado !== !!el.closest('[role="dialog"][data-state="open"]')) return
         vistos.add(el)
         if (!cache.has(el)) {
           cache.set(el, {
@@ -209,6 +281,16 @@ export function IndicadorRolagemGlobal() {
         assinaturaContainers.current = assinatura
         setContainers(lista)
       }
+
+      // Espelho na base da viewport: container com rolagem horizontal cuja
+      // própria barra ficou fora da tela (abaixo da dobra) recebe uma barra
+      // na base da TELA, para que a indicação exista "no final da tela"
+      // mesmo com conteúdo largo fora da vista.
+      const espelhos: Faixa[] = []
+      lista.forEach((item) => {
+        if (item.horiz && item.rect.bottom > alturaTela - 2) espelhos.push(item.horiz)
+      })
+      setEspelhosBase((anterior) => (mesmasFaixas(anterior, espelhos) ? anterior : espelhos))
     }
 
     const agendar = () => {
@@ -224,9 +306,15 @@ export function IndicadorRolagemGlobal() {
     document.addEventListener('scroll', aoRolar, { capture: true, passive: true })
     window.addEventListener('resize', agendar)
     window.addEventListener('orientationchange', agendar)
+    window.visualViewport?.addEventListener('resize', agendar)
 
-    // Observa containers que surgem/mudam (modais que abrem, tabelas que carregam)
+    // Conteúdo que cresce/muda (dados do banco, imagens, modais que abrem)
     const observer = new ResizeObserver(() => agendar())
+    observer.observe(document.documentElement)
+    const observadorMutacao = new MutationObserver(() => agendar())
+    observadorMutacao.observe(document.documentElement, { childList: true, subtree: true })
+
+    // Varredura de segurança: containers que surgem sem redimensionar nada
     const varredura = window.setInterval(() => {
       document.querySelectorAll<HTMLElement>(SELETOR_CONTAINERS_ROLAVEIS).forEach((el) => {
         if (!observados.has(el)) {
@@ -237,7 +325,10 @@ export function IndicadorRolagemGlobal() {
       agendar()
     }, 600)
 
+    // Primeira medição NO MOUNT (a barra já nasce com a página) + passes
+    // atrasados para conteúdo que chega do banco logo após o render
     recalcularTudo()
+    const passes = [120, 400, 1000, 2000].map((ms) => window.setTimeout(agendar, ms))
 
     return () => {
       cancelado = true
@@ -245,25 +336,33 @@ export function IndicadorRolagemGlobal() {
       document.removeEventListener('scroll', aoRolar, { capture: true })
       window.removeEventListener('resize', agendar)
       window.removeEventListener('orientationchange', agendar)
+      window.visualViewport?.removeEventListener('resize', agendar)
       observer.disconnect()
+      observadorMutacao.disconnect()
       window.clearInterval(varredura)
+      passes.forEach((id) => window.clearTimeout(id))
     }
-  }, [ativo])
+  }, [])
 
-  if (!ativo) return null
+  if (modo === 'nativo') return null
 
-  const alturaTrilha = window.innerHeight - RECUO * 2
-  const larguraTrilha = window.innerWidth - RECUO * 2
+  const alturaTela = window.innerHeight
+  const larguraTela = window.innerWidth
+  const alturaTrilha = alturaTela - RECUO * 2
+  const larguraTrilha = larguraTela - RECUO * 2
 
   const alturaPolegarPagina = pagina.vert ? Math.max(28, pagina.vert.proporcao * alturaTrilha) : 0
   const larguraPolegarPagina = pagina.horiz
     ? Math.max(28, pagina.horiz.proporcao * larguraTrilha)
     : 0
 
+  // Com diálogo aberto, o conteúdo da página está travado atrás do overlay
+  const mostrarPagina = !dialogoAberto
+
   return (
     <>
-      {/* Página inteira: trilha + polegar vertical na direita */}
-      {pagina.vert && (
+      {/* Página inteira: trilha + polegar vertical na borda direita da TELA */}
+      {mostrarPagina && pagina.vert && (
         <>
           <div
             aria-hidden="true"
@@ -296,8 +395,8 @@ export function IndicadorRolagemGlobal() {
         </>
       )}
 
-      {/* Página inteira: trilha + polegar horizontal na base */}
-      {pagina.horiz && (
+      {/* Página inteira: trilha + polegar horizontal na base da TELA */}
+      {mostrarPagina && pagina.horiz && (
         <>
           <div
             aria-hidden="true"
@@ -330,10 +429,11 @@ export function IndicadorRolagemGlobal() {
         </>
       )}
 
-      {/* Containers internos roláveis (modais, tabelas, listas): barra junto do container */}
+      {/* Containers internos roláveis (modais, tabelas, listas, gaveta):
+          barra junto da borda do próprio container */}
       {containers.map((item, indice) => {
         const faixas: React.CSSProperties[] = []
-        if (item.vert) {
+        if (item.vert && item.rect.right <= larguraTela) {
           const alturaTrilhaContainer = Math.max(24, item.rect.height - 4)
           const alturaPolegar = Math.max(18, item.vert.proporcao * alturaTrilhaContainer)
           faixas.push({
@@ -348,7 +448,7 @@ export function IndicadorRolagemGlobal() {
             pointerEvents: 'none',
           })
         }
-        if (item.horiz) {
+        if (item.horiz && item.rect.bottom <= alturaTela) {
           const larguraTrilhaContainer = Math.max(24, item.rect.width - 4)
           const larguraPolegar = Math.max(18, item.horiz.proporcao * larguraTrilhaContainer)
           faixas.push({
@@ -367,6 +467,29 @@ export function IndicadorRolagemGlobal() {
         return faixas.map((estilo, i) => (
           <div key={`${indice}-${i}`} style={estilo} aria-hidden="true" />
         ))
+      })}
+
+      {/* Espelhos horizontais na BASE DA TELA: containers com conteúdo mais
+          largo que a tela cuja própria barra ficou abaixo da dobra */}
+      {espelhosBase.map((faixa, indice) => {
+        const larguraPolegar = Math.max(28, faixa.proporcao * larguraTrilha)
+        return (
+          <div
+            key={`espelho-${indice}`}
+            aria-hidden="true"
+            style={{
+              position: 'fixed',
+              left: RECUO + faixa.progresso * (larguraTrilha - larguraPolegar),
+              bottom: MARGEM + indice * PASSEMPILHA,
+              height: ESPESSURA,
+              width: larguraPolegar,
+              borderRadius: 9999,
+              background: 'rgba(15, 23, 42, 0.55)',
+              zIndex: 2147483001,
+              pointerEvents: 'none',
+            }}
+          />
+        )
       })}
     </>
   )

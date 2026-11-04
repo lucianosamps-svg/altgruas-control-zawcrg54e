@@ -1,17 +1,30 @@
 {
-  "version": "0.0.182",
-  "buildDate": "04/11/2026",
-  "title": "Barras de rolagem sempre visíveis no celular e no computador",
-  "summary": "As barras de rolagem — vertical e horizontal — agora ficam sempre visíveis em todas as páginas, no computador e no celular (PWA), sem desaparecer quando a rolagem termina.",
+  "version": "0.0.184",
+  "buildDate": "05/11/2026",
+  "title": "Barra de rolagem aparece na hora certa, desde a abertura da página",
+  "summary": "Corrige o indicador de rolagem: a barra vertical e a horizontal agora aparecem no canto da tela logo na abertura da página — antes de rolar qualquer coisa — e acompanham a rolagem em tempo real.",
   "highlights": [
-    "Barra de rolagem vertical sempre visível em qualquer página, no computador e no celular",
-    "Barra de rolagem horizontal sempre visível onde há conteúdo mais largo que a tela (tabelas e listas largas)",
-    "No celular (PWA) a indicação de posição da rolagem fica permanente, não some ao terminar de rolar",
-    "Indicação persistente também em modais, listas internas e no menu lateral (desktop e gaveta do celular)",
-    "Nada mudou na rolagem em si: toque, deslize e scroll continuam fluindo exatamente como antes"
+    "Ao abrir qualquer página, a barra vertical já está visível no canto direito da tela, mesmo com conteúdo abaixo fora da vista",
+    "Barra horizontal aparece na base da tela quando há conteúdo mais largo que a tela, mesmo antes de rolar",
+    "No computador (Windows) a barra não fica mais duplicada nem some — agora só existe a barra clássica permanente",
+    "No celular (PWA) a indicação permanente nasce junto com a página, sem precisar rolar primeiro",
+    "Corrige o caso de conteúdo que chega depois (dados, imagens): a barra é recalculada e aparece sozinha"
   ],
-  "changelog": "v0.0.182 — Nas barras de rolagem do sistema (computador e celular), a barra costumava desaparecer quando a rolagem terminava — e no celular quase nem aparecia, dificultando saber em que ponto da página se está e se existe mais conteúdo para os lados (tabelas). Agora, em todas as páginas do app, a barra vertical (direita) e a barra horizontal (onde houver conteúdo mais largo que a tela) ficam sempre visíveis: no computador viram barras clássicas com trilha e posição perceptível; no celular (PWA) o app passa a exibir uma indicação permanente de posição no canto da tela e junto de cada área rolável interna (modais, tabelas, listas e menu). A rolagem em si não mudou: toque, deslize e scroll continuam fluindo como antes — apenas a indicação visual ficou sempre presente.",
+  "changelog": "v0.0.184 — Correção das barras de rolagem sempre visíveis. No computador com Windows, o app estava desenhando a própria indicação por cima da barra clássica do sistema — o resultado era barra duplicada/sobreposta, que parecia só aparecer ao chegar no fim da rolagem. Agora o app detecta sozinho se o navegador já exibe a barra clássica permanente (e nesse caso não desenha nada) ou se usa barras overlay que somem (celular/PWA, macOS), e só nesses casos desenha a indicação própria — sempre no canto da tela, presente desde o primeiro instante da página, sem precisar rolar antes. No celular, a medição agora acontece na abertura e é refeita quando o conteúdo chega (dados, imagens, modais), então a barra aparece mesmo em páginas que carregam informação depois. Quando uma tabela larga fica abaixo da dobra, a indicação horizontal também é espelhada na base da tela, para existir \"no final da tela\" mesmo com conteúdo ao lado fora da vista. Com modal aberto, as barras da página somem (o conteúdo atrás está travado) e apenas as barras dentro do modal continuam. Toque, deslize, scroll e o layout continuam exatamente como eram.",
   "history": [
+    {
+      "version": "0.0.184",
+      "date": "05/11/2026",
+      "title": "Barra de rolagem aparece na hora certa, desde a abertura da página",
+      "summary": "Barra vertical e horizontal visíveis desde a abertura da página, antes de rolar qualquer coisa; fim da barra duplicada no Windows.",
+      "highlights": [
+        "Ao abrir qualquer página, a barra vertical já está visível no canto direito da tela, mesmo com conteúdo abaixo fora da vista",
+        "Barra horizontal aparece na base da tela quando há conteúdo mais largo que a tela, mesmo antes de rolar",
+        "No computador (Windows) a barra não fica mais duplicada nem some — agora só existe a barra clássica permanente",
+        "No celular (PWA) a indicação permanente nasce junto com a página, sem precisar rolar primeiro",
+        "Corrige o caso de conteúdo que chega depois (dados, imagens): a barra é recalculada e aparece sozinha"
+      ]
+    },
     {
       "version": "0.0.182",
       "date": "04/11/2026",
@@ -23,18 +36,6 @@
         "No celular (PWA) a indicação de posição da rolagem fica permanente, não some ao terminar de rolar",
         "Indicação persistente também em modais, listas internas e no menu lateral (desktop e gaveta do celular)",
         "Nada mudou na rolagem em si: toque, deslize e scroll continuam fluindo exatamente como antes"
-      ]
-    },
-    {
-      "version": "0.0.181",
-      "date": "07/11/2026",
-      "title": "Papel do usuário agora aparece correto na lista de usuários",
-      "summary": "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na lista de usuários; o papel exibido corresponde ao escolhido no cadastro.",
-      "highlights": [
-        "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na página de usuários",
-        "Cada perfil exibido na listagem corresponde ao papel realmente escolhido no cadastro",
-        "Usuários já existentes continuam aparecendo com os papéis corretos",
-        "Mesma correção aplicada ao convite, à ficha do usuário e ao modal de link de ativação"
       ]
     },
     {
