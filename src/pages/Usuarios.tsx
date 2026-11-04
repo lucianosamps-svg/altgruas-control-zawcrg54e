@@ -848,9 +848,15 @@ export default function Usuarios() {
             <Layers className="w-3 h-3 text-cyan-600" /> Técnico de diagnóstico e avaliação de risco
           </Badge>
         )
+      // 2. Gestor (AltGruas, legado de papel)
+      case 'gestor':
+        return (
+          <Badge className="bg-sky-100 text-sky-800 border-sky-200 font-bold text-[11px] gap-1">
+            <ShieldCheck className="w-3 h-3 text-sky-600" /> Gestor
+          </Badge>
+        )
       // 4. Representante legal (Cliente) - substitui Gestor de frota e Construtora (portal)
       case 'representante_legal':
-      case 'gestor':
       case 'construtora':
         return (
           <Badge className="bg-blue-100 text-blue-800 border-blue-200 font-bold text-[11px] gap-1">
@@ -909,8 +915,9 @@ export default function Usuarios() {
         return 'Técnico especialista de manutenção'
       case 'tecnico_diagnostico':
         return 'Técnico de diagnóstico e avaliação de risco'
-      case 'representante_legal':
       case 'gestor':
+        return 'Gestor'
+      case 'representante_legal':
       case 'construtora':
         return 'Representante legal'
       case 'engenheiro':

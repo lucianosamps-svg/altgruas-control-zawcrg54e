@@ -124,8 +124,9 @@ export function ModalNovoUsuario({
         return 'Técnico especialista de manutenção'
       case 'tecnico_diagnostico':
         return 'Técnico de diagnóstico e avaliação de risco'
-      case 'representante_legal':
       case 'gestor':
+        return 'Gestor'
+      case 'representante_legal':
       case 'construtora':
         return 'Representante legal'
       case 'engenheiro':

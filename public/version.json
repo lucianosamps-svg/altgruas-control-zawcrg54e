@@ -1,17 +1,28 @@
 {
-  "version": "0.0.180",
+  "version": "0.0.181",
   "buildDate": "07/11/2026",
-  "title": "Página Sobre e Termos de Uso com a titularidade oficial",
-  "summary": "A página de Direitos Autorais foi substituída pelo documento oficial \"Sobre e Termos de Uso\" da FATOR 4.7 LTDA, com titularidade, dados cadastrais, condições de uso e canal de contato, no padrão visual do AltGruas Control.",
+  "title": "Papel do usuário agora aparece correto na lista de usuários",
+  "summary": "Corrigido o bug em que um usuário cadastrado como Gestor aparecia na lista de usuários como Representante legal. O papel escolhido no cadastro é exatamente o exibido na listagem.",
   "highlights": [
-    "Nova página \"Sobre e Termos de Uso\" substitui a antiga página de Direitos Autorais",
-    "Titularidade oficial: FATOR 4.7 LTDA — CNPJ 26.639.736/0001-06 (Leis 9.610/98 e 9.609/98)",
-    "Seções navegáveis: Sobre, Identificação, Titularidade, Condições de Uso e Contato",
-    "Botão para copiar o CNPJ e canal de contato do Plantão AltGruas na seção Contato",
-    "Mesmo padrão visual do app (azul-petróleo, Inter e cards)"
+    "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na página de usuários",
+    "Cada perfil exibido na listagem corresponde ao papel realmente escolhido no cadastro",
+    "Usuários já existentes continuam aparecendo com os papéis corretos",
+    "Mesma correção aplicada ao convite de novo usuário, à ficha do usuário e ao modal de link de ativação"
   ],
-  "changelog": "v0.0.180 — A antiga página de Direitos Autorais (/direitos-autorais) virou o documento oficial \"Sobre e Termos de Uso\" da FATOR 4.7 LTDA, no mesmo visual do app. O documento reúne, em um só lugar, a apresentação da empresa, os dados cadastrais do titular (razão social e CNPJ), a cláusula de titularidade e direitos autorais (Leis 9.610/98 e 9.609/98), as condições de uso (o que é permitido e o que é vedado) e o canal de contato com o Plantão AltGruas para solicitações de titularidade e licenciamento. Um botão copia o CNPJ e a navegação no topo leva direto a cada seção. Os links na tela de login e nas demais páginas legais continuam abrindo a mesma rota.",
+  "changelog": "v0.0.181 — O cadastro de usuário sempre gravou o papel escolhido corretamente no banco; o problema estava na exibição da listagem, que agrupava o papel Gestor com o Representante legal e mostrava sempre \"Representante legal\" para ambos. Agora o Gestor aparece com o rótulo \"Gestor\" na página de usuários, no convite de novo usuário, na ficha de detalhe do usuário e no modal de link de ativação, enquanto o Representante legal continua com o seu rótulo próprio. Usuários já cadastrados passam a exibir o papel correto automaticamente, sem necessidade de regravar dados.",
   "history": [
+    {
+      "version": "0.0.181",
+      "date": "07/11/2026",
+      "title": "Papel do usuário agora aparece correto na lista de usuários",
+      "summary": "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na lista de usuários; o papel exibido corresponde ao escolhido no cadastro.",
+      "highlights": [
+        "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na página de usuários",
+        "Cada perfil exibido na listagem corresponde ao papel realmente escolhido no cadastro",
+        "Usuários já existentes continuam aparecendo com os papéis corretos",
+        "Mesma correção aplicada ao convite, à ficha do usuário e ao modal de link de ativação"
+      ]
+    },
     {
       "version": "0.0.180",
       "date": "07/11/2026",
@@ -97,132 +108,7 @@
       "highlights": [
         "Mesma navegação do Administrador no lado AltGruas com escopo de dados restrito",
         "Acesso liberado a Solicitações, Agenda, Documentos/Contratos, Locações, Relatório de Locações, Rastreabilidade QR e POPs",
-        "Políticas RLS aplicadas para isolar registros do gestor em locações, chamados, agenda e relatórios",
-        "Restrição preservada em Modelos de Equipamento e Marca no Portal",
-        "Gestão restrita de criação de usuários: sem permissão para criar admin ou gestor"
-      ]
-    },
-    {
-      "version": "0.0.167",
-      "date": "02/11/2026",
-      "title": "Licença por faixa de frota e proteção da receita",
-      "summary": "Preço calculado pela frota (Start/Pro/Enterprise), setup e marca própria separados, e acesso restrito à receita de licenças.",
-      "highlights": [
-        "Faixas Start (até 5), Pro (6 a 15) e Enterprise (16 a 40); acima de 40 sob consulta",
-        "Marca própria com valor adicional por faixa e opção de portal neutro",
-        "Setup único de implantação de R$ 2.900 no checkout",
-        "Painel mostra faixa, equipamentos, desconto e tipo de portal por licença",
-        "Licenças e pagamentos visíveis apenas à administração e ao próprio licenciado",
-        "Comprovante do licenciado entra como informado e depende de conciliação"
-      ]
-    },
-    {
-      "version": "0.0.166",
-      "date": "01/11/2026",
-      "title": "Módulo Modelo de Equipamento, Ranking e Inventário de Materiais",
-      "summary": "Família técnica de equipamentos, ranking derivado 40/40/20, listas de ferramentas/EPIs, inventário simples e ciência no check-in.",
-      "highlights": [
-        "Módulo de Modelos restrito a Administrador, Técnico de Manutenção e Técnico de Diagnóstico",
-        "Cálculo derivado de dificuldade (40% complexidade, 40% recursos, 20% equipe) nunca exibido ao cliente",
-        "Novo equipamento exige modelo vinculado sob bloqueio e aviso em português",
-        "Inventário de saldo simples com alerta de mínimo sem travar check-in",
-        "EPIs visíveis ao cliente na ficha do equipamento para apoio aos controles NR-18/35"
-      ]
-    },
-    {
-      "version": "0.0.165",
-      "date": "01/11/2026",
-      "title": "Conformidade Legal, Termos de Uso, Privacidade e LGPD",
-      "summary": "Páginas legais completas, aceite no cadastro, aviso de armazenamento local e disclaimers NR-18/35.",
-      "highlights": [
-        "Páginas de Termos de Uso v2.0, Privacidade, LGPD e Direitos Autorais completas e revisadas",
-        "Aceite formal de Termos e Privacidade obrigatório no cadastro e persistido no banco",
-        "Aviso discreto de armazenamento local/PWA confirmado uma única vez",
-        "Disclaimers normativos reforçando o apoio à rastreabilidade conforme NR-18/NR-35"
-      ]
-    },
-    {
-      "version": "0.0.164",
-      "date": "01/11/2026",
-      "title": "Licença Whitelabel e Cobrança no App",
-      "summary": "Checkout no app, gestão de assinantes e aplicação de marca completa.",
-      "highlights": [
-        "Checkout no app para contratação da licença whitelabel",
-        "Instruções e conciliação manual de PIX com histórico de pagamentos",
-        "Painel administrativo para controle e renovação de ciclo dos assinantes",
-        "Aplicação da marca do licenciado (nome, logo e cor) na capa e no cabeçalho"
-      ]
-    },
-    {
-      "version": "0.0.163",
-      "date": "31/10/2026",
-      "title": "Aviso com notas da versão",
-      "summary": "O aviso de nova versão agora exibe o que mudou no app antes de atualizar.",
-      "highlights": [
-        "Aviso de atualização com lista do que mudou em português claro",
-        "Botão de atualização imediata e botão para dispensar",
-        "Registro de notas mantido a cada nova publicação"
-      ]
-    },
-    {
-      "version": "0.0.162",
-      "date": "31/10/2026",
-      "title": "Ajuste de rolagem e centralização de cadastros",
-      "summary": "Melhorias de usabilidade no desktop e celular e organização dos fluxos de cadastro.",
-      "highlights": [
-        "Correção global de rolagem e barras de rolagem em telas desktop e mobile",
-        "Acesso unificado para criação de novos registros através da Central de Cadastros",
-        "Eliminação de botões duplicados em Usuários, Equipamentos, Obras e Clientes"
-      ]
-    },
-    {
-      "version": "0.0.161",
-      "date": "31/10/2026",
-      "title": "Ajustes de navegação e desempenho",
-      "summary": "Navegação mais fluida e carregamento otimizado de listagens operacionais.",
-      "highlights": [
-        "Otimização no carregamento de fichas de equipamentos e obras",
-        "Aprimoramento nas transições de telas e fechamento de modais"
-      ]
-    },
-    {
-      "version": "0.0.160",
-      "date": "30/10/2026",
-      "title": "Gestão de perfis e acessos",
-      "summary": "Reforço nas permissões de acesso e proteção das informações de clientes.",
-      "highlights": [
-        "Aprimoramento do isolamento de dados entre perfis internos e do portal",
-        "Mais clareza na identificação dos papéis de operadores e técnicos"
-      ]
-    },
-    {
-      "version": "0.0.159",
-      "date": "30/10/2026",
-      "title": "Estabilidade do atendimento de campo",
-      "summary": "Garantia de funcionamento consistente dos registros de OS e fotos da obra.",
-      "highlights": [
-        "Sincronização mais confiável de registros de atendimento e fotos",
-        "Aprimoramento na visualização de relatórios de serviço"
-      ]
-    },
-    {
-      "version": "0.0.158",
-      "date": "30/10/2026",
-      "title": "Interface e usabilidade do PWA",
-      "summary": "Refinamentos visuais e melhorias de resposta ao toque no celular.",
-      "highlights": [
-        "Ajustes de espaçamento e legibilidade em dispositivos móveis",
-        "Avisos contextuais mais claros nas ações de gravação"
-      ]
-    },
-    {
-      "version": "0.0.157",
-      "date": "30/10/2026",
-      "title": "Controles operacionais e rastreabilidade",
-      "summary": "Reforço na organização de registros de manutenção e histórico dos equipamentos.",
-      "highlights": [
-        "Apoio à rastreabilidade e organização de controles operacionais",
-        "Melhorias na consulta rápida de ficha técnica e eventos"
+        "Políticas RLS aplicadas para isolar registros do gestor em locações, chamados, agenda e relatórios"
       ]
     }
   ]

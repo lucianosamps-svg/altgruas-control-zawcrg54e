@@ -288,6 +288,7 @@ export function obterLabelPapelOuCargo(papel?: string | null): string {
     case 'representante_legal':
     case 'construtora':
       return 'Representante legal'
+    // 'gestor' já rotulado acima
     case 'engenheiro':
       return 'Engenheiro'
     case 'tecnico_seguranca':

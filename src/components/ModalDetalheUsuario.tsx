@@ -197,9 +197,15 @@ export function ModalDetalheUsuario({
             risco
           </Badge>
         )
+      // 2. Gestor (AltGruas, legado de papel)
+      case 'gestor':
+        return (
+          <Badge className="bg-sky-100 text-sky-800 border-sky-200 font-bold text-xs gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-sky-600" /> Gestor
+          </Badge>
+        )
       // 4. Representante legal (Cliente)
       case 'representante_legal':
-      case 'gestor':
       case 'construtora':
         return (
           <Badge className="bg-blue-100 text-blue-800 border-blue-200 font-bold text-xs gap-1">
