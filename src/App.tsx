@@ -10,6 +10,7 @@ import Layout from '@/components/Layout'
 import { InstallPrompt } from '@/components/InstallPrompt'
 import { BannerAtualizacaoApp } from '@/components/BannerAtualizacaoApp'
 import { IndicadorRolagemGlobal } from '@/components/IndicadorRolagemGlobal'
+import { ArrastoPanHorizontalGlobal } from '@/hooks/use-arrasto-pan'
 import { BannerArmazenamentoLocal } from '@/components/BannerArmazenamentoLocal'
 
 import Login from '@/pages/Login'
@@ -800,6 +801,7 @@ const App = () => (
         <BannerArmazenamentoLocal />
         <InstallPrompt onlyAuthenticated={true} />
         <IndicadorRolagemGlobal />
+        <ArrastoPanHorizontalGlobal />
       </TooltipProvider>
     </BrowserRouter>
   </AuthProvider>

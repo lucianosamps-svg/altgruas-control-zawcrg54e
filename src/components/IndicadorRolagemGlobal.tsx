@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { EspelhoRolagemBase, type ItemEspelhoBase } from '@/components/EspelhoRolagemBase'
+import { useArrastoEspelhoBase } from '@/hooks/use-arrasto-espelho-base'
 
 /**
  * IndicadorRolagemGlobal
@@ -45,8 +47,6 @@ const ESPESSURA = 4
 const MARGEM = 3
 /** Recuo das pontas da trilha da página em px */
 const RECUO = 6
-/** Espaço entre espelhos horizontais empilhados na base da tela em px */
-const PASSEMPILHA = 7
 
 interface Faixa {
   /** progresso da rolagem, 0 (início) a 1 (fim) */
@@ -160,7 +160,12 @@ export function IndicadorRolagemGlobal() {
   const [containers, setContainers] = useState<ContainerRolavel[]>([])
   /** Barras horizontais espelhadas na base da viewport (container abaixo da dobra) */
   const [espelhosBase, setEspelhosBase] = useState<Faixa[]>([])
+  /** Itens interativos do espelho (container + faixa), para o arrasto deslocar de verdade */
+  const [itensEspelhoBase, setItensEspelhoBase] = useState<ItemEspelhoBase[]>([])
   const [dialogoAberto, setDialogoAberto] = useState(false)
+  /** containers do espelho em páginas de diálogo aberto */
+  const [dentroDialogo, setDentroDialogo] = useState(false)
+  const { arrastando, aoDesce, aoMover, aoSoltar } = useArrastoEspelhoBase()
   const assinaturaContainers = useRef('')
 
   useEffect(() => {
@@ -174,6 +179,8 @@ export function IndicadorRolagemGlobal() {
       setPagina((anterior) => (anterior.vert || anterior.horiz ? ESTADO_VAZIO : anterior))
       setContainers((anterior) => (anterior.length ? [] : anterior))
       setEspelhosBase((anterior) => (anterior.length ? [] : anterior))
+      setItensEspelhoBase((anterior) => (anterior.length ? [] : anterior))
+      setDentroDialogo(false)
       setDialogoAberto(false)
     }
 
@@ -279,7 +286,9 @@ export function IndicadorRolagemGlobal() {
       const assinatura = partes.join(';')
       if (mudouEstrutura || assinatura !== assinaturaContainers.current) {
         assinaturaContainers.current = assinatura
-        setContainers(lista)
+        // No modo clássico as barras dos containers não são desenhadas (vale a
+        // nativa), mas a lista alimenta o espelho interativo da base
+        setContainers(classicas ? [] : lista)
       }
 
       // Espelho na base da viewport: container com rolagem horizontal cuja
@@ -287,10 +296,29 @@ export function IndicadorRolagemGlobal() {
       // na base da TELA, para que a indicação exista "no final da tela"
       // mesmo com conteúdo largo fora da vista.
       const espelhos: Faixa[] = []
+      const itens: ItemEspelhoBase[] = []
+      const espelhoEmDialogo = lista.some(
+        (item) =>
+          item.horiz &&
+          item.rect.bottom > alturaTela - 2 &&
+          !!item.el.closest('[role="dialog"][data-state="open"]'),
+      )
       lista.forEach((item) => {
-        if (item.horiz && item.rect.bottom > alturaTela - 2) espelhos.push(item.horiz)
+        if (item.horiz && item.rect.bottom > alturaTela - 2) {
+          espelhos.push(item.horiz)
+          itens.push({ el: item.el, faixa: item.horiz })
+        }
       })
       setEspelhosBase((anterior) => (mesmasFaixas(anterior, espelhos) ? anterior : espelhos))
+      setItensEspelhoBase((anterior) => {
+        const igualAoAnterior =
+          anterior.length === itens.length &&
+          anterior.every(
+            (item, i) => item.el === itens[i].el && mesmaFaixa(item.faixa, itens[i].faixa),
+          )
+        return igualAoAnterior ? anterior : itens
+      })
+      setDentroDialogo(espelhoEmDialogo)
     }
 
     const agendar = () => {
@@ -344,7 +372,9 @@ export function IndicadorRolagemGlobal() {
     }
   }, [])
 
-  if (modo === 'nativo') return null
+  // No modo 'nativo' (clássico) as barras da página/containers NÃO são
+  // desenhadas — a nativa é permanente — mas o espelho horizontal interativo
+  // da base continua (a barra nativa do container pode estar abaixo da dobra).
 
   const alturaTela = window.innerHeight
   const larguraTela = window.innerWidth
@@ -358,6 +388,11 @@ export function IndicadorRolagemGlobal() {
 
   // Com diálogo aberto, o conteúdo da página está travado atrás do overlay
   const mostrarPagina = !dialogoAberto
+
+  // Sempre mostrar o espelho interativo na base, mesmo no modo clássico
+  // (Windows): a barra nativa do container fica abaixo da dobra e o usuário
+  // precisava rolar a página até o fim para alcançá-la.
+  const mostrarEspelhos = itensEspelhoBase.length > 0 && (mostrarPagina || dentroDialogo)
 
   return (
     <>
@@ -470,27 +505,19 @@ export function IndicadorRolagemGlobal() {
       })}
 
       {/* Espelhos horizontais na BASE DA TELA: containers com conteúdo mais
-          largo que a tela cuja própria barra ficou abaixo da dobra */}
-      {espelhosBase.map((faixa, indice) => {
-        const larguraPolegar = Math.max(28, faixa.proporcao * larguraTrilha)
-        return (
-          <div
-            key={`espelho-${indice}`}
-            aria-hidden="true"
-            style={{
-              position: 'fixed',
-              left: RECUO + faixa.progresso * (larguraTrilha - larguraPolegar),
-              bottom: MARGEM + indice * PASSEMPILHA,
-              height: ESPESSURA,
-              width: larguraPolegar,
-              borderRadius: 9999,
-              background: 'rgba(15, 23, 42, 0.55)',
-              zIndex: 2147483001,
-              pointerEvents: 'none',
-            }}
-          />
-        )
-      })}
+          largo que a tela cuja própria barra ficou abaixo da dobra.
+          Diferente das demais faixas (somente indicação), o espelho é
+          INTERATIVO — arrastá-lo com o mouse ou com o dedo desloca o conteúdo
+          de verdade, sem precisar rolar a página até o fim. */}
+      {mostrarEspelhos && (
+        <EspelhoRolagemBase
+          itens={itensEspelhoBase}
+          arrastando={arrastando}
+          aoDesce={aoDesce}
+          aoMover={aoMover}
+          aoSoltar={aoSoltar}
+        />
+      )}
     </>
   )
 }

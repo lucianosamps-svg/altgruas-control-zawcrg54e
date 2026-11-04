@@ -1,17 +1,30 @@
 {
-  "version": "0.0.184",
-  "buildDate": "05/11/2026",
-  "title": "Barra de rolagem aparece na hora certa, desde a abertura da página",
-  "summary": "Corrige o indicador de rolagem: a barra vertical e a horizontal agora aparecem no canto da tela logo na abertura da página — antes de rolar qualquer coisa — e acompanham a rolagem em tempo real.",
+  "version": "0.0.185",
+  "buildDate": "04/11/2026",
+  "title": "Puxar a tela pro lado: barra horizontal na base, sempre alcançável",
+  "summary": "Em páginas com conteúdo mais largo que a tela (como Usuários), a barra de rolagem horizontal fica na base da tela desde a abertura — e agora dá para arrastar o conteúdo para os lados, com o mouse no computador e com o dedo no celular.",
   "highlights": [
-    "Ao abrir qualquer página, a barra vertical já está visível no canto direito da tela, mesmo com conteúdo abaixo fora da vista",
-    "Barra horizontal aparece na base da tela quando há conteúdo mais largo que a tela, mesmo antes de rolar",
-    "No computador (Windows) a barra não fica mais duplicada nem some — agora só existe a barra clássica permanente",
-    "No celular (PWA) a indicação permanente nasce junto com a página, sem precisar rolar primeiro",
-    "Corrige o caso de conteúdo que chega depois (dados, imagens): a barra é recalculada e aparece sozinha"
+    "A barra horizontal fica visível na base da tela desde a abertura da página, mesmo quando a tabela está abaixo da dobra — não é mais preciso rolar até o fim para alcançá-la",
+    "Arrastar a barra da base desloca o conteúdo de verdade, no computador e no celular — os botões cortados (Ver dados, Convidar) ficam alcançáveis sem rolar a página",
+    "No computador, segurar o mouse sobre a tabela e arrastar para o lado também desloca o conteúdo (puxar a tela pro lado), com cursor de mão",
+    "Cliques em botões e links continuam funcionando normalmente: o arrasto só engaja com movimento lateral real",
+    "No celular (PWA) o gesto lateral com o dedo sobre tabelas largas fica garantido (touch-action corrigido)"
   ],
-  "changelog": "v0.0.184 — Correção das barras de rolagem sempre visíveis. No computador com Windows, o app estava desenhando a própria indicação por cima da barra clássica do sistema — o resultado era barra duplicada/sobreposta, que parecia só aparecer ao chegar no fim da rolagem. Agora o app detecta sozinho se o navegador já exibe a barra clássica permanente (e nesse caso não desenha nada) ou se usa barras overlay que somem (celular/PWA, macOS), e só nesses casos desenha a indicação própria — sempre no canto da tela, presente desde o primeiro instante da página, sem precisar rolar antes. No celular, a medição agora acontece na abertura e é refeita quando o conteúdo chega (dados, imagens, modais), então a barra aparece mesmo em páginas que carregam informação depois. Quando uma tabela larga fica abaixo da dobra, a indicação horizontal também é espelhada na base da tela, para existir \"no final da tela\" mesmo com conteúdo ao lado fora da vista. Com modal aberto, as barras da página somem (o conteúdo atrás está travado) e apenas as barras dentro do modal continuam. Toque, deslize, scroll e o layout continuam exatamente como eram.",
+  "changelog": "v0.0.185 — \"Puxar a tela pro lado\". Em páginas com conteúdo mais largo que a tela, como Usuários, a barra de rolagem horizontal ficava presa ao fim da página: só era visível e utilizável depois de rolar tudo para baixo, e os botões de ação da tabela (Ver dados, Convidar) ficavam cortados na borda direita sem como alcançá-los. Agora a barra horizontal aparece na base da tela desde a abertura da página e é interativa: arrastar o polegar dela com o mouse desloca o conteúdo de verdade, mesmo quando a tabela está abaixo da dobra — no celular, o mesmo arrasto funciona com o dedo (toque parado continua abrindo o botão/elo que estiver por baixo). No computador, além da barra, dá para segurar o mouse sobre a tabela e arrastar para os lados (estilo grab-to-pan), com cursor de mão fechada; o pan só engaja com movimento lateral real, então cliques em botões, links e campos continuam funcionando como sempre, e seleção de texto/scroll vertical não mudam. No celular, o CSS de touch-action foi corrigido para que tabelas com rolagem horizontal aceitem o gesto lateral do dedo mesmo em áreas que o capturavam.",
   "history": [
+    {
+      "version": "0.0.185",
+      "date": "04/11/2026",
+      "title": "Puxar a tela pro lado: barra horizontal na base, sempre alcançável",
+      "summary": "Barra horizontal visível e arrastável na base da tela desde a abertura; no computador, arrastar com o mouse sobre tabelas largas desloca o conteúdo.",
+      "highlights": [
+        "A barra horizontal fica visível na base da tela desde a abertura da página, mesmo quando a tabela está abaixo da dobra — não é mais preciso rolar até o fim para alcançá-la",
+        "Arrastar a barra da base desloca o conteúdo de verdade, no computador e no celular — os botões cortados (Ver dados, Convidar) ficam alcançáveis sem rolar a página",
+        "No computador, segurar o mouse sobre a tabela e arrastar para o lado também desloca o conteúdo (puxar a tela pro lado), com cursor de mão",
+        "Cliques em botões e links continuam funcionando normalmente: o arrasto só engaja com movimento lateral real",
+        "No celular (PWA) o gesto lateral com o dedo sobre tabelas largas fica garantido (touch-action corrigido)"
+      ]
+    },
     {
       "version": "0.0.184",
       "date": "05/11/2026",
@@ -32,7 +45,7 @@
       "summary": "Barras de rolagem vertical e horizontal sempre visíveis em todas as páginas, sem desaparecer ao terminar de rolar, inclusive no celular (PWA).",
       "highlights": [
         "Barra de rolagem vertical sempre visível em qualquer página, no computador e no celular",
-        "Barra de rolagem horizontal sempre visível onde há conteúdo mais largo que a tela (tabelas e listas largas)",
+        "Barra de rolagem horizontal sempre visível onde há conteúdo mais largo que a tela (tabelas e listas largos)",
         "No celular (PWA) a indicação de posição da rolagem fica permanente, não some ao terminar de rolar",
         "Indicação persistente também em modais, listas internas e no menu lateral (desktop e gaveta do celular)",
         "Nada mudou na rolagem em si: toque, deslize e scroll continuam fluindo exatamente como antes"
