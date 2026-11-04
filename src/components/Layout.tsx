@@ -426,7 +426,10 @@ export default function Layout({ children }: LayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F0F0] flex flex-col md:flex-row text-[#1A1A1A] font-sans antialiased">
+    <div
+      data-indicador-rolagem-page="true"
+      className="min-h-screen bg-[#F0F0F0] flex flex-col md:flex-row text-[#1A1A1A] font-sans antialiased"
+    >
       {/* SIDEBAR DESKTOP (Fixa, 260px, Azul #004A99 v2) */}
       <aside className="hidden md:flex flex-col w-[260px] bg-[#004A99] text-white shrink-0 fixed inset-y-0 left-0 z-30 shadow-2xl h-screen max-h-screen border-r border-[#003875] overflow-hidden">
         {/* Topo / Logo (fixo no topo da sidebar) - Dinâmico com Branding do Licenciado */}

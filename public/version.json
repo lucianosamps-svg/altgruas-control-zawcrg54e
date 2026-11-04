@@ -1,16 +1,42 @@
 {
-  "version": "0.0.181",
-  "buildDate": "07/11/2026",
-  "title": "Papel do usuário agora aparece correto na lista de usuários",
-  "summary": "Corrigido o bug em que um usuário cadastrado como Gestor aparecia na lista de usuários como Representante legal. O papel escolhido no cadastro é exatamente o exibido na listagem.",
+  "version": "0.0.182",
+  "buildDate": "04/11/2026",
+  "title": "Barras de rolagem sempre visíveis no celular e no computador",
+  "summary": "As barras de rolagem — vertical e horizontal — agora ficam sempre visíveis em todas as páginas, no computador e no celular (PWA), sem desaparecer quando a rolagem termina.",
   "highlights": [
-    "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na página de usuários",
-    "Cada perfil exibido na listagem corresponde ao papel realmente escolhido no cadastro",
-    "Usuários já existentes continuam aparecendo com os papéis corretos",
-    "Mesma correção aplicada ao convite de novo usuário, à ficha do usuário e ao modal de link de ativação"
+    "Barra de rolagem vertical sempre visível em qualquer página, no computador e no celular",
+    "Barra de rolagem horizontal sempre visível onde há conteúdo mais largo que a tela (tabelas e listas largas)",
+    "No celular (PWA) a indicação de posição da rolagem fica permanente, não some ao terminar de rolar",
+    "Indicação persistente também em modais, listas internas e no menu lateral (desktop e gaveta do celular)",
+    "Nada mudou na rolagem em si: toque, deslize e scroll continuam fluindo exatamente como antes"
   ],
-  "changelog": "v0.0.181 — O cadastro de usuário sempre gravou o papel escolhido corretamente no banco; o problema estava na exibição da listagem, que agrupava o papel Gestor com o Representante legal e mostrava sempre \"Representante legal\" para ambos. Agora o Gestor aparece com o rótulo \"Gestor\" na página de usuários, no convite de novo usuário, na ficha de detalhe do usuário e no modal de link de ativação, enquanto o Representante legal continua com o seu rótulo próprio. Usuários já cadastrados passam a exibir o papel correto automaticamente, sem necessidade de regravar dados.",
+  "changelog": "v0.0.182 — Nas barras de rolagem do sistema (computador e celular), a barra costumava desaparecer quando a rolagem terminava — e no celular quase nem aparecia, dificultando saber em que ponto da página se está e se existe mais conteúdo para os lados (tabelas). Agora, em todas as páginas do app, a barra vertical (direita) e a barra horizontal (onde houver conteúdo mais largo que a tela) ficam sempre visíveis: no computador viram barras clássicas com trilha e posição perceptível; no celular (PWA) o app passa a exibir uma indicação permanente de posição no canto da tela e junto de cada área rolável interna (modais, tabelas, listas e menu). A rolagem em si não mudou: toque, deslize e scroll continuam fluindo como antes — apenas a indicação visual ficou sempre presente.",
   "history": [
+    {
+      "version": "0.0.182",
+      "date": "04/11/2026",
+      "title": "Barras de rolagem sempre visíveis no celular e no computador",
+      "summary": "Barras de rolagem vertical e horizontal sempre visíveis em todas as páginas, sem desaparecer ao terminar de rolar, inclusive no celular (PWA).",
+      "highlights": [
+        "Barra de rolagem vertical sempre visível em qualquer página, no computador e no celular",
+        "Barra de rolagem horizontal sempre visível onde há conteúdo mais largo que a tela (tabelas e listas largas)",
+        "No celular (PWA) a indicação de posição da rolagem fica permanente, não some ao terminar de rolar",
+        "Indicação persistente também em modais, listas internas e no menu lateral (desktop e gaveta do celular)",
+        "Nada mudou na rolagem em si: toque, deslize e scroll continuam fluindo exatamente como antes"
+      ]
+    },
+    {
+      "version": "0.0.181",
+      "date": "07/11/2026",
+      "title": "Papel do usuário agora aparece correto na lista de usuários",
+      "summary": "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na lista de usuários; o papel exibido corresponde ao escolhido no cadastro.",
+      "highlights": [
+        "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na página de usuários",
+        "Cada perfil exibido na listagem corresponde ao papel realmente escolhido no cadastro",
+        "Usuários já existentes continuam aparecendo com os papéis corretos",
+        "Mesma correção aplicada ao convite, à ficha do usuário e ao modal de link de ativação"
+      ]
+    },
     {
       "version": "0.0.181",
       "date": "07/11/2026",

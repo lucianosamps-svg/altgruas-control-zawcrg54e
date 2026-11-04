@@ -44,30 +44,39 @@
     min-height: 100vh;
   }
 
-  /* Scrollbars estilizadas e visíveis globalmente no Desktop */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: #94a3b8 #f1f5f9;
-  }
-
+  /* ===== Barras de rolagem SEMPRE visíveis (clássicas, nunca overlay) =====
+     Valem para TODAS as páginas e qualquer área rolável interna (modais,
+     tabelas com rolagem horizontal, listas), na vertical e na horizontal.
+     No Chromium (Chrome/Edge) e no Safari, definir width/height nas
+     pseudo-classes ::-webkit-scrollbar desliga a barra overlay do sistema
+     (macOS) e garante a barra clássica permanente, com posição sempre
+     perceptível. IMPORTANTE: não declarar scrollbar-color/scrollbar-width com
+     valores não-iniciais junto, pois isso desligaria o estilo ::-webkit-scrollbar
+     no Chromium 121+ e a barra voltaria a ser overlay (some ao parar de rolar).
+     No Firefox (Windows/Linux) a barra nativa já é clássica e permanente. */
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
+    -webkit-appearance: none;
   }
 
   ::-webkit-scrollbar-track {
     background: #f1f5f9;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   ::-webkit-scrollbar-thumb {
     background: #94a3b8;
-    border-radius: 4px;
-    border: 1px solid #f1f5f9;
+    border-radius: 6px;
+    border: 2px solid #f1f5f9;
   }
 
   ::-webkit-scrollbar-thumb:hover {
     background: #64748b;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: #f1f5f9;
   }
 
   /* Suporte para containers com rolagem horizontal no mobile (tabelas e grids largos) */
@@ -370,30 +379,30 @@
     font-weight: 600;
   }
 
-  /* Scrollbar discreta para gaveta e sidebar, preservando scroll suave e por toque */
+  /* Barra de rolagem sempre visível na gaveta/sidebar (fundo azul), mantendo
+     o scroll suave e por toque. Clássica (width definido), nunca overlay. */
   .drawer-scroll-area {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
   }
 
   .drawer-scroll-area::-webkit-scrollbar {
-    width: 4px;
+    width: 8px;
   }
 
   .drawer-scroll-area::-webkit-scrollbar-track {
-    background: transparent;
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 9999px;
   }
 
   .drawer-scroll-area::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.25);
+    background-color: rgba(255, 255, 255, 0.45);
     border-radius: 9999px;
   }
 
   .drawer-scroll-area::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(255, 255, 255, 0.4);
+    background-color: rgba(255, 255, 255, 0.65);
   }
 }
 

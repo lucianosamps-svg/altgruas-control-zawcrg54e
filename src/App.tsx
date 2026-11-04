@@ -9,6 +9,7 @@ import { AppProvider } from '@/context/AppContext'
 import Layout from '@/components/Layout'
 import { InstallPrompt } from '@/components/InstallPrompt'
 import { BannerAtualizacaoApp } from '@/components/BannerAtualizacaoApp'
+import { IndicadorRolagemGlobal } from '@/components/IndicadorRolagemGlobal'
 import { BannerArmazenamentoLocal } from '@/components/BannerArmazenamentoLocal'
 
 import Login from '@/pages/Login'
@@ -798,6 +799,7 @@ const App = () => (
         <BannerAtualizacaoApp />
         <BannerArmazenamentoLocal />
         <InstallPrompt onlyAuthenticated={true} />
+        <IndicadorRolagemGlobal />
       </TooltipProvider>
     </BrowserRouter>
   </AuthProvider>
