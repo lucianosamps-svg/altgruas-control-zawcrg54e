@@ -118,6 +118,11 @@ export interface EventoFoto {
   latitude: number
   longitude: number
   local: string
+  // Mídia em vídeo (opcional): quando presente, quem renderiza usa <video>.
+  tipoMidia?: 'foto' | 'video'
+  nomeArquivo?: string
+  tamanhoBytes?: number
+  duracaoSegundos?: number
 }
 
 export type StatusItemChecklist = 'conforme' | 'nao_conforme' | 'nao_se_aplica'

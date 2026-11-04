@@ -11,6 +11,7 @@
 // JSONB `fotos` do agendamento/relatório.
 import { supabase } from '@/lib/supabase/client'
 import type { EventoFoto } from '@/types/prontuario'
+import { formatarBytes } from './formatarBytes'
 
 const BUCKET = 'fotos'
 const MAX_LADO = 1600
@@ -161,12 +162,6 @@ export async function uploadFotosEmLote(
     onProgresso?.(i + 1, files.length)
   }
   return resultado
-}
-
-function formatarBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
 /**

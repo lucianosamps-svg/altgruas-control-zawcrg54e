@@ -17,6 +17,7 @@ import {
   salvarEquipamento,
 } from '@/services/prontuarioService'
 import { supabase } from '@/lib/supabase/client'
+import { uploadVideoAtendimento } from './atendimentoVideosService'
 
 const DB_NAME = 'altgruas_offline_db'
 const DB_VERSION = 2
@@ -290,17 +291,48 @@ export async function sincronizarFilaOffline(): Promise<{
                 })
               } else if (fotoLocal.dataUrl.startsWith('data:')) {
                 // Upload para o Supabase Storage
-                const file = dataUrlToFile(fotoLocal.dataUrl, `${fotoLocal.nome || 'foto'}.jpg`)
-                const { url, error: uploadError } = await uploadArquivoSupabase(file, 'fotos')
+                const ehVideo = (fotoLocal.dataUrl.match(/^data:([^;,]+)/)?.[1] || '').startsWith(
+                  'video/',
+                )
+                const file = dataUrlToFile(
+                  fotoLocal.dataUrl,
+                  fotoLocal.nome || (ehVideo ? 'video.mp4' : 'foto.jpg'),
+                )
+                let urlSync = ''
+                let erroSync = false
+                if (ehVideo) {
+                  // Vídeo não é comprimido: sobe o arquivo original direto
+                  try {
+                    const resVideo = await uploadVideoAtendimento(file, {
+                      legenda: fotoLocal.legenda,
+                      dataHora: fotoLocal.dataHora,
+                      latitude: fotoLocal.latitude,
+                      longitude: fotoLocal.longitude,
+                      local: fotoLocal.local,
+                    })
+                    urlSync = resVideo.foto.url
+                  } catch (e) {
+                    erroSync = true
+                    console.warn('Erro no upload de vídeo na sincronização:', e)
+                  }
+                } else {
+                  const { url, error: uploadError } = await uploadArquivoSupabase(file, 'fotos')
+                  if (uploadError) {
+                    erroSync = true
+                  } else {
+                    urlSync = url
+                  }
+                }
 
                 fotosFinais.push({
                   id: fotoLocal.id,
-                  url: uploadError ? fotoLocal.dataUrl : url,
+                  url: erroSync ? fotoLocal.dataUrl : urlSync,
                   legenda: fotoLocal.legenda,
                   dataHora: fotoLocal.dataHora,
                   latitude: fotoLocal.latitude,
                   longitude: fotoLocal.longitude,
                   local: fotoLocal.local,
+                  ...(ehVideo ? { tipoMidia: 'video' as const } : {}),
                 })
               }
             } catch (fotoErr) {

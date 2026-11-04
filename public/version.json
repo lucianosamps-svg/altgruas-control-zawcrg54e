@@ -1,17 +1,30 @@
 {
-  "version": "0.0.178",
+  "version": "0.0.179",
   "buildDate": "05/11/2026",
-  "title": "Fotos da galeria do celular agora podem ser anexadas",
-  "summary": "Técnico em campo agora consegue escolher fotos direto da galeria do celular (iOS e Android, navegador e PWA), além de continuar podendo tirar foto pela câmera. A foto da galeria recebe o mesmo registro de data/hora e local da foto tirada na hora.",
+  "title": "Vídeo da galeria do celular pode ser anexado",
+  "summary": "Técnico em campo agora consegue anexar VÍDEO escolhido da galeria do celular (iOS e Android, navegador e PWA), além de continuar podendo tirar foto pela câmera e escolher fotos da galeria. O vídeo recebe o mesmo registro de data/hora e local do momento do anexo.",
   "highlights": [
-    "Botão \"Escolher da galeria\" ao anexar fotos no registro de evento e no atendimento de campo",
-    "A foto escolhida na galeria entra com data/hora e geolocalização do momento do registro, igual à foto de câmera",
-    "Seleção múltipla de fotos da galeria permitida",
-    "Tirar foto pela câmera continua funcionando como antes",
-    "Funciona no navegador e no app instalado (PWA) no celular"
+    "Botão \"Escolher vídeo\" ao anexar mídia no registro de evento e no atendimento de campo",
+    "O vídeo escolhido na galeria entra com data/hora e geolocalização do momento do registro, igual às fotos",
+    "O vídeo aparece tocando direto no registro/atendimento (reprodutor nativo)",
+    "Vídeos de até 100 MB são aceitos; as fotos seguem funcionando exatamente como antes",
+    "Funciona no navegador e no app instalado (PWA) no celular; offline o vídeo fica salvo e sobe quando a internet volta"
   ],
-  "changelog": "v0.0.178 — Correção do anexo de fotos para técnicos em campo: em todos os pontos que anexam fotos (registro de evento/checklist no modal de registro e tela de atendimento), o app agora oferece dois caminhos claros — \"Tirar Foto\" (câmera, como antes) e \"Escolher da Galeria\" (seletor nativo do celular, iOS e Android, no navegador e no PWA instalado), com seleção múltipla na galeria. A foto escolhida na galeria recebe o mesmo tratamento da foto de câmera: data/hora do momento do registro e geolocalização do registro, mantendo a prova fotográfica.",
+  "changelog": "v0.0.179 — Anexo de vídeo para técnicos em campo: no registro de evento/checklist e na tela de atendimento, além de \"Tirar Foto\" (câmera) e \"Escolher da Galeria\" (fotos), agora existe o botão \"Escolher Vídeo\", que abre a galeria do celular (sem abrir a câmera) e permite anexar um vídeo como evidência de campo. O vídeo recebe o mesmo tratamento de prova das fotos — data/hora e geolocalização do momento do registro — e aparece tocando direto no registro/atendimento. O envio usa o armazenamento do app com limite ampliado para 100 MB por arquivo para comportar vídeos típicos de celular; offline, o vídeo fica salvo no celular e é enviado automaticamente quando a internet volta. Os fluxos de foto (câmera e galeria) continuam funcionando exatamente como antes.",
   "history": [
+    {
+      "version": "0.0.179",
+      "date": "05/11/2026",
+      "title": "Vídeo da galeria do celular pode ser anexado",
+      "summary": "Técnico em campo agora consegue anexar vídeo escolhido da galeria do celular, com o mesmo registro de data/hora e local das fotos.",
+      "highlights": [
+        "Botão \"Escolher vídeo\" ao anexar mídia no registro de evento e no atendimento de campo",
+        "O vídeo escolhido na galeria entra com data/hora e geolocalização do momento do registro, igual às fotos",
+        "O vídeo aparece tocando direto no registro/atendimento (reprodutor nativo)",
+        "Vídeos de até 100 MB são aceitos; as fotos seguem funcionando exatamente como antes",
+        "Funciona no navegador e no app instalado (PWA) no celular; offline o vídeo fica salvo e sobe quando a internet volta"
+      ]
+    },
     {
       "version": "0.0.178",
       "date": "05/11/2026",

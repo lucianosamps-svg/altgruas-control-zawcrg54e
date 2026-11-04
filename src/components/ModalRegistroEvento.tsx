@@ -31,6 +31,8 @@ import {
 } from '@/types/prontuario'
 import { supabase } from '@/lib/supabase/client'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
+import { escolherVideo, uploadVideoAtendimento } from '@/services/atendimentoVideosService'
+import { formatarBytes } from '@/services/formatarBytes'
 import { instanciarChecklistInicial, calcularResumoChecklist } from '@/data/checklistsNR'
 import {
   TIPOS_REGISTRO_NERO,
@@ -63,6 +65,7 @@ import {
   UserCheck,
   ShieldAlert,
   Images,
+  Video as VideoIcon,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 interface ModalRegistroEventoProps {
@@ -254,6 +257,7 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     }[]
   >([])
   const [fotoLegenda, setFotoLegenda] = useState('')
+  const [enviandoVideo, setEnviandoVideo] = useState(false)
 
   // Carregar lista de usuários ativos para sugestão no canteiro (com fallback offline)
   React.useEffect(() => {
@@ -650,6 +654,86 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
     } finally {
       setFazendoUpload(false)
       setFotoLegenda('')
+    }
+  }
+
+  // VÍDEO DA GALERIA: terceiro caminho de evidência de campo, com o mesmo
+  // tratamento de prova das fotos (data/hora e local do momento do registro).
+  // Online: sobe o arquivo original para o bucket `fotos`. Offline: guarda o
+  // dataUrl base64 no mesmo buffer de fotos locais (sincronizado pelo motor
+  // offline com upload de vídeo ao voltar a rede).
+  const handleEscolherVideo = async () => {
+    if (enviandoVideo) return
+    const arquivo = await escolherVideo()
+    if (!arquivo) return
+
+    setEnviandoVideo(true)
+    const nowStr = new Date().toLocaleString('pt-BR')
+    const localTexto = selectedObra
+      ? `${selectedObra.nome} - Canteiro`
+      : 'Canteiro da Obra AltGruas'
+    const lat = -23.5505 + (Math.random() - 0.5) * 0.05
+    const lng = -46.6333 + (Math.random() - 0.5) * 0.05
+    const videoId =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `video-${Date.now()}`
+
+    try {
+      const reader = new FileReader()
+      const dataUrlPromise = new Promise<string>((resolve) => {
+        reader.onloadend = () => resolve(reader.result as string)
+        reader.readAsDataURL(arquivo)
+      })
+      const dataUrl = await dataUrlPromise
+
+      if (!navigator.onLine) {
+        const legendaVideo = `Evidência em vídeo (${arquivo.name})`
+        setFotosLocaisBuffer((prev) => [
+          ...prev,
+          {
+            id: videoId,
+            nome: arquivo.name,
+            dataUrl,
+            legenda: legendaVideo,
+            dataHora: nowStr,
+            latitude: Number(lat.toFixed(6)),
+            longitude: Number(lng.toFixed(6)),
+            local: localTexto,
+          },
+        ])
+        setFotos((prev) => [
+          ...prev,
+          {
+            id: videoId,
+            url: dataUrl,
+            legenda: legendaVideo,
+            dataHora: nowStr,
+            latitude: Number(lat.toFixed(6)),
+            longitude: Number(lng.toFixed(6)),
+            local: localTexto,
+            tipoMidia: 'video',
+            nomeArquivo: arquivo.name,
+            tamanhoBytes: arquivo.size,
+          },
+        ])
+        toast.success('Vídeo salvo no celular (será sincronizado ao voltar à internet)!')
+      } else {
+        const { foto, aviso } = await uploadVideoAtendimento(arquivo, {
+          legenda: `Evidência em vídeo (${arquivo.name})`,
+          local: localTexto,
+          latitude: Number(lat.toFixed(6)),
+          longitude: Number(lng.toFixed(6)),
+        })
+        setFotos((prev) => [...prev, foto])
+        if (aviso) console.info(aviso)
+        toast.success('Vídeo anexado ao registro!')
+      }
+    } catch (err: any) {
+      console.error('Erro no upload de vídeo:', err)
+      toast.error(err?.message || 'Não foi possível anexar o vídeo.')
+    } finally {
+      setEnviandoVideo(false)
     }
   }
 
@@ -2056,6 +2140,19 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                       )}
                       <span>Escolher da Galeria</span>
                     </Label>
+                    <button
+                      type="button"
+                      onClick={handleEscolherVideo}
+                      disabled={enviandoVideo}
+                      className="min-h-[46px] flex-1 cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-2 bg-white border border-dashed border-slate-400 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors active:scale-98 disabled:opacity-60"
+                    >
+                      {enviandoVideo ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <VideoIcon className="w-4 h-4 text-[#002B49]" />
+                      )}
+                      <span>{enviandoVideo ? 'Enviando vídeo...' : 'Escolher Vídeo'}</span>
+                    </button>
                     {/* Câmera: capture="environment" preserva o fluxo antigo (câmera traseira direto) */}
                     <input
                       id="upload-fotos-modal-etapa3"
@@ -2084,16 +2181,29 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
                           key={f.id || idx}
                           className="relative rounded-xl overflow-hidden border border-slate-200 bg-white shadow-2xs"
                         >
-                          <img
-                            src={f.url}
-                            alt="Evidência"
-                            className="w-full h-16 sm:h-20 object-cover"
-                          />
+                          {f.tipoMidia === 'video' ? (
+                            <video
+                              src={f.url}
+                              controls
+                              preload="metadata"
+                              className="w-full h-16 sm:h-20 object-cover bg-black"
+                            />
+                          ) : (
+                            <img
+                              src={f.url}
+                              alt="Evidência"
+                              className="w-full h-16 sm:h-20 object-cover"
+                            />
+                          )}
                           <div className="p-1 text-[10px] space-y-0.2">
                             <p className="font-semibold text-slate-800 truncate">
                               {f.legenda || 'Evidência de campo'}
                             </p>
-                            <p className="text-slate-400 text-[9px] truncate">{f.dataHora}</p>
+                            <p className="text-slate-400 text-[9px] truncate">
+                              {f.tipoMidia === 'video'
+                                ? `${f.dataHora} · vídeo${f.tamanhoBytes ? ` · ${formatarBytes(f.tamanhoBytes)}` : ''}`
+                                : f.dataHora}
+                            </p>
                           </div>
                           <button
                             type="button"

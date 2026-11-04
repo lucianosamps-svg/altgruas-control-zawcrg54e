@@ -38,6 +38,8 @@ import {
   uploadFotoAtendimento,
   type ModoCapturaFoto,
 } from '@/services/atendimentoFotosService'
+import { escolherVideo, uploadVideoAtendimento } from '@/services/atendimentoVideosService'
+
 import {
   getChecklistTemplatePorTipo,
   instanciarChecklistInicial,
@@ -68,6 +70,7 @@ import {
   Pencil,
   XSquare,
   Images,
+  Video as VideoIcon,
 } from 'lucide-react'
 
 const corStatus = (s: string) => {
@@ -92,6 +95,7 @@ export default function AtendimentoDetalhe() {
   const [responsavelObra, setResponsavelObra] = useState('')
   const [novaFotoLegenda, setNovaFotoLegenda] = useState('')
   const [enviandoFoto, setEnviandoFoto] = useState(false)
+  const [enviandoVideo, setEnviandoVideo] = useState(false)
   const [carregando, setCarregando] = useState(true)
   const [processando, setProcessando] = useState(false)
   const [tempoDecorrido, setTempoDecorrido] = useState('—')
@@ -289,6 +293,31 @@ export default function AtendimentoDetalhe() {
 
   const removerFoto = (fotoId: string) => {
     setFotos((prev) => prev.filter((f) => f.id !== fotoId))
+  }
+
+  const anexarVideo = async () => {
+    if (!ag) return
+    const arquivo = await escolherVideo()
+    if (!arquivo) return
+
+    setEnviandoVideo(true)
+    try {
+      const { foto, aviso } = await uploadVideoAtendimento(arquivo, {
+        agendamentoId: ag.id,
+        legenda: novaFotoLegenda.trim(),
+        local: ag.obraNome || '',
+        latitude: ag.checkin?.latitude,
+        longitude: ag.checkin?.longitude,
+      })
+      setFotos((prev) => [...prev, foto])
+      setNovaFotoLegenda('')
+      if (aviso) console.info(aviso)
+      toast.success('Vídeo anexado ao atendimento.')
+    } catch (err: any) {
+      toast.error(err?.message || 'Não foi possível enviar o vídeo.')
+    } finally {
+      setEnviandoVideo(false)
+    }
   }
 
   const abrirFinalizar = () => {
@@ -570,7 +599,7 @@ export default function AtendimentoDetalhe() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Camera className="h-4 w-4 text-blue-600" />
-            Fotos do atendimento
+            Fotos e vídeos do atendimento
             <Badge variant="outline" className="font-normal ml-1">
               {fotos.length}
             </Badge>
@@ -604,24 +633,46 @@ export default function AtendimentoDetalhe() {
                   <Images className="h-5 w-5" />
                   {enviandoFoto ? 'Aguarde...' : 'Escolher da galeria'}
                 </Button>
+                <Button
+                  onClick={anexarVideo}
+                  disabled={enviandoVideo || enviandoFoto}
+                  variant="outline"
+                  className="w-full gap-2 flex-1"
+                  size="lg"
+                >
+                  <VideoIcon className="h-5 w-5" />
+                  {enviandoVideo ? 'Enviando vídeo...' : 'Escolher vídeo'}
+                </Button>
               </div>
               <p className="text-xs text-slate-500 text-center">
                 A foto é reduzida no celular antes do envio — funciona com sinal fraco na obra.
+                Vídeo vai do jeito que foi gravado (até 100 MB) e pode demorar mais.
               </p>
             </div>
           )}
 
           {fotos.length === 0 ? (
-            <p className="text-sm text-slate-500 text-center py-4">Nenhuma foto anexada ainda.</p>
+            <p className="text-sm text-slate-500 text-center py-4">
+              Nenhuma foto ou vídeo anexado ainda.
+            </p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {fotos.map((f) => (
                 <div key={f.id} className="relative group border rounded-lg overflow-hidden">
-                  <img
-                    src={f.url}
-                    alt={f.legenda || 'Foto do atendimento'}
-                    className="w-full aspect-video object-cover bg-slate-100"
-                  />
+                  {f.tipoMidia === 'video' ? (
+                    <video
+                      src={f.url}
+                      controls
+                      preload="metadata"
+                      className="w-full aspect-video object-cover bg-black"
+                    />
+                  ) : (
+                    <img
+                      src={f.url}
+                      alt={f.legenda || 'Foto do atendimento'}
+                      className="w-full aspect-video object-cover bg-slate-100"
+                    />
+                  )}
                   {f.legenda && (
                     <p className="text-xs text-slate-600 p-1.5 truncate">{f.legenda}</p>
                   )}
