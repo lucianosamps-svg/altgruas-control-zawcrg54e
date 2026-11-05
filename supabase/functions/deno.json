@@ -1,9 +1,11 @@
 {
   "_versions": {
-    "admin-create-user": 112,
-    "admin-confirm-user": 79,
-    "admin-delete-user": 65,
-    "notificar-solicitacao-servico": 64,
-    "notificar-solicitacao-acesso": 46
+    "admin-create-user": 113,
+    "admin-confirm-user": 80,
+    "admin-delete-user": 66,
+    "notificar-solicitacao-servico": 65,
+    "notificar-solicitacao-acesso": 47,
+    "asaas-cobranca": 1,
+    "asaas-webhook": 1
   }
 }

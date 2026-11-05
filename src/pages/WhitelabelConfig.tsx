@@ -33,6 +33,13 @@ import {
   type PagamentoLicenca,
 } from '@/services/whitelabelService'
 import {
+  emitirCobranca,
+  carregarCobrancas,
+  STATUS_COBRANCA_LABEL,
+  type CobrancaAsaas,
+  type TipoCobranca,
+} from '@/services/asaasService'
+import {
   Palette,
   Save,
   CreditCard,
@@ -46,6 +53,10 @@ import {
   PlusCircle,
   Sparkles,
   CalendarClock,
+  FileText,
+  QrCode,
+  Copy as CopyIcon,
+  ExternalLink,
 } from 'lucide-react'
 
 const TIPO_LABEL: Record<string, string> = {
@@ -94,6 +105,12 @@ export default function WhitelabelConfig() {
   const [modalHistoricoAberto, setModalHistoricoAberto] = useState(false)
   const [historicoPagamentos, setHistoricoPagamentos] = useState<PagamentoLicenca[]>([])
   const [carregandoHistorico, setCarregandoHistorico] = useState(false)
+
+  // Cobrança pelo Asaas (boleto / PIX)
+  const [cobrancas, setCobrancas] = useState<CobrancaAsaas[]>([])
+  const [emitindoCobranca, setEmitindoCobranca] = useState<string | null>(null)
+  const [modalCobrancaAberto, setModalCobrancaAberto] = useState(false)
+  const [cobrancaEmitida, setCobrancaEmitida] = useState<CobrancaAsaas | null>(null)
 
   const carregarTudo = async () => {
     setCarregando(true)
@@ -215,10 +232,49 @@ export default function WhitelabelConfig() {
     setModalHistoricoAberto(true)
     setCarregandoHistorico(true)
     try {
-      const hist = await carregarHistoricoPagamentos(ass.id)
+      const [hist, cobs] = await Promise.all([
+        carregarHistoricoPagamentos(ass.id),
+        carregarCobrancas(ass.id),
+      ])
       setHistoricoPagamentos(hist)
+      setCobrancas(cobs)
     } finally {
       setCarregandoHistorico(false)
+    }
+  }
+
+  /* ---------------- Cobrança pelo Asaas ---------------- */
+
+  const abrirCobranca = async (ass: AssinaturaWhitelabel, tipo: TipoCobranca) => {
+    if (!ass.asaasCustomerId && !ass.cnpj) {
+      const seguir = confirm(
+        `A licença de "${ass.empresaNome}" não tem CNPJ cadastrado.\n\n` +
+          `O Asaas aceita cadastrar sem CNPJ, mas a emissão do boleto fica mais frágil. ` +
+          `Deseja emitir assim mesmo?`,
+      )
+      if (!seguir) return
+    }
+
+    setEmitindoCobranca(ass.id)
+    try {
+      const res = await emitirCobranca(ass.id, tipo)
+      setCobrancaEmitida(res.cobranca)
+      setModalCobrancaAberto(true)
+      toast.success(res.mensagem)
+      await carregarTudo()
+    } catch (err: any) {
+      toast.error(err?.message || 'Erro ao emitir a cobrança.')
+    } finally {
+      setEmitindoCobranca(null)
+    }
+  }
+
+  const copiar = async (texto: string, rotulo: string) => {
+    try {
+      await navigator.clipboard.writeText(texto)
+      toast.success(`${rotulo} copiado.`)
+    } catch {
+      toast.error('Não foi possível copiar. Selecione o texto manualmente.')
     }
   }
 
@@ -514,11 +570,35 @@ export default function WhitelabelConfig() {
                               </Button>
 
                               {!isCancelada && (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    onClick={() => abrirCobranca(ass, 'BOLETO')}
+                                    disabled={emitindoCobranca === ass.id}
+                                    className="h-7 px-2 text-[11px] rounded-lg bg-[#004A99] hover:bg-[#003875] text-white font-bold"
+                                    title="Emitir boleto do ciclo no Asaas"
+                                  >
+                                    <FileText className="w-3 h-3 mr-1" />
+                                    {emitindoCobranca === ass.id ? '...' : 'Boleto'}
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    onClick={() => abrirCobranca(ass, 'PIX')}
+                                    disabled={emitindoCobranca === ass.id}
+                                    className="h-7 px-2 text-[11px] rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold"
+                                    title="Emitir PIX do ciclo no Asaas"
+                                  >
+                                    <QrCode className="w-3 h-3 mr-1" /> PIX
+                                  </Button>
+                                </>
+                              )}
+
+                              {!isCancelada && (
                                 <Button
                                   size="sm"
                                   onClick={() => abrirModalPagamento(ass)}
                                   className="h-7 px-2 text-[11px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
-                                  title="Marcar pagamento como recebido e renovar ciclo"
+                                  title="Marcar pagamento manual como recebido e renovar ciclo"
                                 >
                                   <CheckCircle2 className="w-3 h-3 mr-1" /> Receber
                                 </Button>
@@ -846,6 +926,189 @@ export default function WhitelabelConfig() {
                 variant="outline"
                 size="sm"
                 onClick={() => setModalHistoricoAberto(false)}
+                className="text-xs rounded-xl"
+              >
+                Fechar
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal: Cobrança emitida (boleto / PIX) */}
+        <Dialog open={modalCobrancaAberto} onOpenChange={setModalCobrancaAberto}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-base font-black">
+                {cobrancaEmitida?.billingType === 'PIX' ? (
+                  <>
+                    <QrCode className="w-4 h-4 text-teal-600" /> PIX emitido
+                  </>
+                ) : (
+                  <>
+                    <FileText className="w-4 h-4 text-[#004A99]" /> Boleto emitido
+                  </>
+                )}
+              </DialogTitle>
+            </DialogHeader>
+
+            {cobrancaEmitida && (
+              <div className="space-y-4 py-1">
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                      Valor
+                    </span>
+                    <strong className="text-base font-black text-slate-900">
+                      {brl(cobrancaEmitida.valor)}
+                    </strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                      Vencimento
+                    </span>
+                    <strong className="text-base font-black text-slate-900">
+                      {new Date(cobrancaEmitida.dueDate + 'T12:00:00').toLocaleDateString('pt-BR')}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                      Situação
+                    </span>
+                    <strong className="text-xs font-bold text-slate-800">
+                      {STATUS_COBRANCA_LABEL[cobrancaEmitida.status]}
+                    </strong>
+                  </div>
+                  <Badge variant="outline" className="text-[10px] font-mono">
+                    {cobrancaEmitida.asaasPaymentId}
+                  </Badge>
+                </div>
+
+                {cobrancaEmitida.billingType === 'PIX' && cobrancaEmitida.pixPayload && (
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold text-slate-700">Código copia-e-cola</span>
+                    <textarea
+                      readOnly
+                      value={cobrancaEmitida.pixPayload}
+                      rows={3}
+                      className="w-full text-[10px] font-mono p-2 rounded-xl border border-slate-300 bg-white resize-none"
+                      onFocus={(e) => e.currentTarget.select()}
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => copiar(cobrancaEmitida.pixPayload, 'Código PIX')}
+                      className="w-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl"
+                    >
+                      <CopyIcon className="w-3.5 h-3.5 mr-1.5" /> Copiar código PIX
+                    </Button>
+                  </div>
+                )}
+
+                {(cobrancaEmitida.invoiceUrl || cobrancaEmitida.bankSlipUrl) && (
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold text-slate-700">
+                      Link para o cliente pagar
+                    </span>
+                    <div className="flex flex-col gap-2">
+                      {cobrancaEmitida.invoiceUrl && (
+                        <div className="flex gap-2">
+                          <Button
+                            asChild
+                            size="sm"
+                            className="flex-1 bg-[#004A99] hover:bg-[#003875] text-white text-xs font-bold rounded-xl"
+                          >
+                            <a href={cobrancaEmitida.invoiceUrl} target="_blank" rel="noreferrer">
+                              <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Abrir fatura
+                            </a>
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => copiar(cobrancaEmitida.invoiceUrl, 'Link da fatura')}
+                            className="text-xs rounded-xl"
+                          >
+                            <CopyIcon className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      )}
+                      {cobrancaEmitida.bankSlipUrl && (
+                        <div className="flex gap-2">
+                          <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            className="flex-1 text-xs font-bold rounded-xl"
+                          >
+                            <a href={cobrancaEmitida.bankSlipUrl} target="_blank" rel="noreferrer">
+                              <FileText className="w-3.5 h-3.5 mr-1.5" /> Baixar boleto (PDF)
+                            </a>
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => copiar(cobrancaEmitida.bankSlipUrl, 'Link do boleto')}
+                            className="text-xs rounded-xl"
+                          >
+                            <CopyIcon className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {cobrancas.length > 0 && (
+                  <div className="pt-1 border-t border-slate-100">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">
+                      Cobranças desta licença
+                    </span>
+                    <div className="mt-1.5 space-y-1 max-h-32 overflow-y-auto">
+                      {cobrancas.map((c) => (
+                        <div
+                          key={c.id}
+                          className="flex items-center justify-between text-[11px] px-2 py-1.5 rounded-lg bg-slate-50"
+                        >
+                          <span className="font-mono text-slate-600">
+                            {new Date(c.dueDate + 'T12:00:00').toLocaleDateString('pt-BR')}
+                          </span>
+                          <span className="text-slate-500">{c.billingType}</span>
+                          <span className="font-bold text-slate-700">{brl(c.valor)}</span>
+                          <Badge
+                            variant="outline"
+                            className={`text-[9px] ${
+                              c.status === 'RECEIVED' || c.status === 'CONFIRMED'
+                                ? 'border-emerald-300 text-emerald-700'
+                                : c.status === 'OVERDUE'
+                                  ? 'border-rose-300 text-rose-700'
+                                  : 'border-slate-300 text-slate-600'
+                            }`}
+                          >
+                            {STATUS_COBRANCA_LABEL[c.status]}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  A baixa é automática: quando o cliente paga, o Asaas avisa o app e o ciclo é
+                  renovado sozinho. O botão <strong>Receber</strong> continua disponível para
+                  lançamento manual.
+                </p>
+              </div>
+            )}
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setModalCobrancaAberto(false)}
                 className="text-xs rounded-xl"
               >
                 Fechar

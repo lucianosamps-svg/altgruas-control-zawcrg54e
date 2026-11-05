@@ -56,6 +56,8 @@ export interface AssinaturaWhitelabel {
   multaRescisaoPercentual: number
   /** false = setup de implantação não volta em rescisão antecipada. */
   setupDevolvivel: boolean
+  /** ID do cliente no Asaas (cus_...). Null até a primeira cobrança. */
+  asaasCustomerId?: string | null
   dataInicio: string
   dataVencimento: string
   brandNome?: string
@@ -169,6 +171,7 @@ export const mapearAssinatura = (row: any): AssinaturaWhitelabel => ({
   multaRescisaoPercentual:
     row.multa_rescisao_percentual == null ? 0 : Number(row.multa_rescisao_percentual),
   setupDevolvivel: row.setup_devolvivel === true,
+  asaasCustomerId: row.asaas_customer_id || null,
   dataInicio: row.data_inicio || new Date().toISOString().split('T')[0],
   dataVencimento: row.data_vencimento || new Date().toISOString().split('T')[0],
   brandNome: row.brand_nome || '',
