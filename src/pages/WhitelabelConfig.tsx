@@ -25,8 +25,9 @@ import {
   salvarBrandPortal,
   carregarAssinaturasWhitelabel,
   marcarPagamentoRecebidoAdmin,
-  cancelarAssinaturaWhitelabel,
+  registrarRescisaoAntecipada,
   carregarHistoricoPagamentos,
+  AVISO_PREVIO_DIAS,
   type BrandPortal,
   type AssinaturaWhitelabel,
   type PagamentoLicenca,
@@ -44,6 +45,7 @@ import {
   ShieldCheck,
   PlusCircle,
   Sparkles,
+  CalendarClock,
 } from 'lucide-react'
 
 const TIPO_LABEL: Record<string, string> = {
@@ -169,17 +171,42 @@ export default function WhitelabelConfig() {
   }
 
   const handleCancelarAssinatura = async (ass: AssinaturaWhitelabel) => {
-    if (
-      !confirm(`Deseja realmente cancelar a licença whitelabel da empresa "${ass.empresaNome}"?`)
-    ) {
+    // Prazo mínimo de 12 meses: o painel avisa antes de deixar cancelar
+    const fimMinimo = ass.dataFimMinimo
+      ? new Date(ass.dataFimMinimo + 'T12:00:00').toLocaleDateString('pt-BR')
+      : null
+    const hoje = new Date()
+    hoje.setHours(0, 0, 0, 0)
+    const dentroDoPrazo = ass.dataFimMinimo
+      ? hoje < new Date(ass.dataFimMinimo + 'T12:00:00')
+      : false
+
+    const aviso = dentroDoPrazo
+      ? `ATENÇÃO — contrato com prazo mínimo de ${ass.prazoMinimoMeses} meses (até ${fimMinimo}).\n\n` +
+        `A rescisão é SEM MULTA, mas exige aviso prévio de ${ass.avisoPrevioDias} dias e o setup de implantação não é devolvido.\n\n` +
+        `Deseja registrar a rescisão antecipada de "${ass.empresaNome}"?`
+      : `Deseja encerrar a licença da empresa "${ass.empresaNome}"?\n\n` +
+        `O prazo mínimo de ${ass.prazoMinimoMeses} meses já foi cumprido. Encerramento com aviso prévio de ${ass.avisoPrevioDias} dias, sem multa.`
+
+    if (!confirm(aviso)) {
       return
     }
     try {
-      await cancelarAssinaturaWhitelabel(ass.id, 'Cancelada manualmente pelo admin')
-      toast.success('Licença cancelada.')
+      const res = await registrarRescisaoAntecipada(
+        ass.id,
+        'Rescisão registrada pelo administrador',
+      )
+      const dataEfetiva = new Date(res.dataEfetivaEncerramento + 'T12:00:00').toLocaleDateString(
+        'pt-BR',
+      )
+      toast.success(
+        `Rescisão registrada. Aviso prévio de ${res.avisoPrevioDias} dias — acesso ativo até ${dataEfetiva}. Multa: ${
+          res.multaValor > 0 ? brl(res.multaValor) : 'nenhuma'
+        }.`,
+      )
       await carregarTudo()
     } catch (err: any) {
-      toast.error(err?.message || 'Erro ao cancelar licença.')
+      toast.error(err?.message || 'Erro ao registrar rescisão.')
     }
   }
 
@@ -354,6 +381,7 @@ export default function WhitelabelConfig() {
                         <th className="py-3 px-3">Responsável</th>
                         <th className="py-3 px-3">Status</th>
                         <th className="py-3 px-3">Valor / Ciclo</th>
+                        <th className="py-3 px-3">Vigência (mín. 12 meses)</th>
                         <th className="py-3 px-3">Vencimento</th>
                         <th className="py-3 px-4 text-right">Ações</th>
                       </tr>
@@ -422,6 +450,46 @@ export default function WhitelabelConfig() {
                                   ? ` · ${ass.descontoPercentual}% desc.`
                                   : ''}
                               </div>
+                            </td>
+
+                            <td className="py-3 px-3">
+                              {(() => {
+                                const fimMinimo = ass.dataFimMinimo
+                                  ? new Date(ass.dataFimMinimo + 'T12:00:00')
+                                  : null
+                                const hoje = new Date()
+                                hoje.setHours(0, 0, 0, 0)
+                                const noPrazo = fimMinimo ? hoje < fimMinimo : false
+                                const mesesRestantes = fimMinimo
+                                  ? Math.max(
+                                      0,
+                                      Math.ceil(
+                                        (fimMinimo.getTime() - hoje.getTime()) /
+                                          (1000 * 60 * 60 * 24 * 30),
+                                      ),
+                                    )
+                                  : 0
+                                return (
+                                  <div className="text-[11px] leading-tight">
+                                    <div className="font-semibold text-slate-700">
+                                      {fimMinimo ? fimMinimo.toLocaleDateString('pt-BR') : '—'}
+                                    </div>
+                                    {noPrazo ? (
+                                      <div className="text-amber-700 font-bold">
+                                        faltam {mesesRestantes} de {ass.prazoMinimoMeses} meses
+                                      </div>
+                                    ) : (
+                                      <div className="text-emerald-700 font-bold">
+                                        prazo mínimo cumprido
+                                      </div>
+                                    )}
+                                    <div className="text-slate-400">
+                                      aviso prévio {ass.avisoPrevioDias}d
+                                      {ass.multaRescisaoPercentual === 0 ? ' · sem multa' : ''}
+                                    </div>
+                                  </div>
+                                )
+                              })()}
                             </td>
 
                             <td className="py-3 px-3 font-mono text-[11px]">

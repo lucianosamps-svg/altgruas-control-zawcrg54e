@@ -12,6 +12,8 @@ import {
   criarAssinaturaWhitelabel,
   informarComprovantePagamento,
   carregarAssinaturaAtivaDoCliente,
+  PRAZO_MINIMO_MESES,
+  AVISO_PREVIO_DIAS,
   type AssinaturaWhitelabel,
 } from '@/services/whitelabelService'
 import {
@@ -24,6 +26,8 @@ import {
   Clock,
   Send,
   HelpCircle,
+  CalendarClock,
+  AlertTriangle,
 } from 'lucide-react'
 
 export default function CheckoutWhitelabel() {
@@ -47,6 +51,9 @@ export default function CheckoutWhitelabel() {
   const [brandLogoUrl, setBrandLogoUrl] = useState('')
   const [brandCor, setBrandCor] = useState('#0F4C5C')
   const [observacoes, setObservacoes] = useState('')
+
+  // Prazo mínimo de contrato — aceite explícito obrigatório (decisão 05/11/2026)
+  const [aceitePrazoMinimo, setAceitePrazoMinimo] = useState(false)
 
   // Tabela de licença (decidida em 26/10/2026) — mesma regra da função do banco
   const FAIXAS = [
@@ -108,6 +115,12 @@ export default function CheckoutWhitelabel() {
       )
       return
     }
+    if (!aceitePrazoMinimo) {
+      toast.error(
+        `Para contratar, é preciso aceitar o prazo mínimo de ${PRAZO_MINIMO_MESES} meses do contrato.`,
+      )
+      return
+    }
 
     setSalvando(true)
     try {
@@ -124,6 +137,7 @@ export default function CheckoutWhitelabel() {
         observacoes,
         qtdEquipamentos: qtdNum,
         marcaPropria,
+        aceitePrazoMinimo,
       })
       setAssinaturaCriada(nova)
       toast.success(
@@ -217,7 +231,7 @@ export default function CheckoutWhitelabel() {
                 O que a Licença Whitelabel oferece à sua empresa:
               </CardTitle>
               <Badge variant="outline" className="border-[#004A99]/30 text-[#004A99] font-bold">
-                Plano Mensal Recorrente
+                Cobrança mensal · Contrato de {PRAZO_MINIMO_MESES} meses
               </Badge>
             </div>
             <CardDescription className="text-xs text-slate-600">
@@ -272,7 +286,9 @@ export default function CheckoutWhitelabel() {
                   </strong>
                   <span className="text-slate-600">
                     Mensalidade conforme a frota licenciada — de <strong>{brl(590)}</strong> a{' '}
-                    <strong>{brl(2190)}</strong>/mês. Sem taxa sobre a sua receita de locação.
+                    <strong>{brl(2190)}</strong>/mês, em boleto ou PIX. Sem taxa sobre a sua receita
+                    de locação. Contrato de {PRAZO_MINIMO_MESES} meses, sem multa para sair depois
+                    do aviso prévio de {AVISO_PREVIO_DIAS} dias.
                   </span>
                 </div>
               </div>
@@ -546,12 +562,59 @@ export default function CheckoutWhitelabel() {
                 />
               </div>
 
+              {/* ==== PRAZO MÍNIMO DE CONTRATO (decisão 05/11/2026) ==== */}
+              <div className="p-4 rounded-2xl border-2 border-amber-300 bg-amber-50 space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <CalendarClock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <strong className="block text-sm font-black text-amber-900">
+                      Contrato com prazo mínimo de {PRAZO_MINIMO_MESES} meses
+                    </strong>
+                    <p className="text-xs text-amber-900/90 leading-relaxed font-medium">
+                      A <strong>cobrança é mensal</strong> — em <strong>boleto</strong> ou{' '}
+                      <strong>PIX</strong>, conforme sua escolha a cada ciclo — mas o{' '}
+                      <strong>contrato tem vigência mínima de {PRAZO_MINIMO_MESES} meses</strong> a
+                      contar da data de início.
+                    </p>
+                  </div>
+                </div>
+
+                <ul className="text-xs text-amber-900/90 space-y-1 pl-1 font-medium">
+                  <li>
+                    • Encerramento antes do fim do prazo: <strong>sem multa</strong>, com{' '}
+                    <strong>aviso prévio de {AVISO_PREVIO_DIAS} dias</strong>.
+                  </li>
+                  <li>
+                    • O <strong>setup de implantação de {brl(SETUP)} não é devolvido</strong> em
+                    rescisão antecipada.
+                  </li>
+                  <li>
+                    • Depois dos {PRAZO_MINIMO_MESES} meses, a renovação é livre e o encerramento
+                    também.
+                  </li>
+                </ul>
+
+                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-amber-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={aceitePrazoMinimo}
+                    onChange={(e) => setAceitePrazoMinimo(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#004A99] shrink-0"
+                  />
+                  <span className="text-xs text-slate-800 font-semibold leading-relaxed">
+                    Li e aceito o prazo mínimo de {PRAZO_MINIMO_MESES} meses, o aviso prévio de{' '}
+                    {AVISO_PREVIO_DIAS} dias para rescisão sem multa e a não devolução do setup de
+                    implantação.
+                  </span>
+                </label>
+              </div>
+
               {/* Botão de Confirmação ÚNICO (regra de 1 CTA principal) */}
               <div className="pt-2">
                 <Button
                   onClick={handleConfirmarAssinatura}
-                  disabled={salvando}
-                  className="w-full bg-[#004A99] hover:bg-[#003875] text-white font-black text-sm h-12 rounded-2xl shadow-lg gap-2"
+                  disabled={salvando || !aceitePrazoMinimo}
+                  className="w-full bg-[#004A99] hover:bg-[#003875] text-white font-black text-sm h-12 rounded-2xl shadow-lg gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Sparkles className="w-4 h-4 text-[#F48024]" />
                   <span>
@@ -562,6 +625,11 @@ export default function CheckoutWhitelabel() {
                         : 'Confirmar licença'}
                   </span>
                 </Button>
+                {!aceitePrazoMinimo && (
+                  <p className="text-[11px] text-slate-500 text-center mt-2 font-medium">
+                    Marque o aceite do prazo mínimo para liberar a contratação.
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -636,20 +704,53 @@ export default function CheckoutWhitelabel() {
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4 text-[#F48024]" />
                       <strong className="text-sm font-black text-slate-900">
-                        Instruções para Pagamento por PIX / Transferência
+                        Pagamento mensal · Boleto ou PIX
                       </strong>
                     </div>
                     <Badge variant="outline" className="text-[10px] border-slate-300">
-                      Cobrança Piloto
+                      Cobrança mensal
                     </Badge>
                   </div>
 
                   <p className="text-xs text-slate-600">
-                    Conforme política decidida para o piloto, o pagamento é realizado via PIX direto
-                    à administração da AltGruas. Efetue o pagamento de{' '}
-                    <strong>{brl(assinaturaCriada?.valorMensal || 0)}</strong> e informe o
-                    comprovante abaixo:
+                    A mensalidade de <strong>{brl(assinaturaCriada?.valorMensal || 0)}</strong> é
+                    paga a cada ciclo, <strong>por boleto ou por PIX</strong>, direto à
+                    administração da AltGruas. O contrato tem prazo mínimo de{' '}
+                    <strong>
+                      {assinaturaCriada?.prazoMinimoMeses || PRAZO_MINIMO_MESES} meses
+                    </strong>
+                    {assinaturaCriada?.dataFimMinimo && (
+                      <>
+                        {' '}
+                        (até{' '}
+                        <strong>
+                          {new Date(
+                            assinaturaCriada.dataFimMinimo + 'T12:00:00',
+                          ).toLocaleDateString('pt-BR')}
+                        </strong>
+                        )
+                      </>
+                    )}
+                    . Escolha a forma de pagamento deste ciclo:
                   </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div className="p-3 rounded-xl bg-white border border-slate-200">
+                      <strong className="block text-slate-900 font-bold mb-0.5">
+                        Boleto bancário
+                      </strong>
+                      <span className="text-slate-600">
+                        Emitido pela gestão comercial da AltGruas e enviado por e-mail ao
+                        responsável. Vencimento em 5 dias úteis.
+                      </span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-white border border-slate-200">
+                      <strong className="block text-slate-900 font-bold mb-0.5">PIX</strong>
+                      <span className="text-slate-600">
+                        Chave abaixo, pagamento imediato. Informe o comprovante para conciliação.
+                      </span>
+                    </div>
+                  </div>
 
                   <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2 text-xs">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-100 pb-2">

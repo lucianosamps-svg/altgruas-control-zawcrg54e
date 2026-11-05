@@ -433,6 +433,12 @@ export const FAQ_ADMINISTRADOR: ItemFaqAdmin[] = [
     resposta:
       'O sistema monitora automaticamente os prazos de validade e gera alertas com 60, 30 e 7 dias de antecedência para o administrador. Documentos ou certificados com prazo expirado ficam destacados em vermelho com status "vencido".',
   },
+  {
+    numero: 9,
+    pergunta: 'Como funciona a cobrança e o prazo mínimo de contrato?',
+    resposta:
+      'A cobrança é MENSAL, por boleto ou PIX, mas o CONTRATO tem prazo mínimo de 12 meses. O pagamento mensal não encurta o contrato: sair antes do fim dos 12 meses é possível, sem multa, desde que haja aviso prévio de 30 dias — e o setup de implantação não é devolvido. Depois dos 12 meses, a renovação é mensal e livre.',
+  },
 ]
 
 // FAQ Contextual para os perfis não-admin

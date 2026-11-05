@@ -694,7 +694,7 @@ export default function ApresentacaoComercial() {
         </section>
 
         {/* ========================================================================= */}
-        {/* SEÇÃO 6: TABELA DE PREÇOS (FASE PILOTO)                                  */}
+        {/* SEÇÃO 6: TABELA DE PREÇOS (OFICIAL — 26/10/2026)                          */}
         {/* ========================================================================= */}
         <section className="print-page bg-white rounded-3xl border border-slate-200/90 shadow-md p-6 md:p-10 space-y-6 print:rounded-none print:shadow-none print:border-none">
           <div className="space-y-2">
@@ -702,94 +702,98 @@ export default function ApresentacaoComercial() {
               <span>06 &bull; MODELO COMERCIAL</span>
             </div>
             <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-[#1A1A1A]">
-              TABELA DE PREÇOS &bull; FASE PILOTO
+              TABELA DE PREÇOS &bull; LICENÇA POR FAIXA DE FROTA
             </h2>
             <p className="text-xs md:text-sm text-slate-600 font-medium max-w-3xl leading-relaxed">
-              Investimento acessível e transparente para construtoras e locadoras. Valores válidos
-              para a fase de piloto comercial, com modelo de cobrança manual simplificado:
+              A licença é definida pela quantidade de equipamentos da frota. Cobrança{' '}
+              <strong>mensal por boleto ou PIX</strong>, com <strong>contrato de 12 meses</strong> e
+              setup único de implantação:
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Faixa 1 */}
+            {/* Faixa 1 — START */}
             <Card className="border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-[#004A99] transition-colors">
               <div className="space-y-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                  NÃO CLIENTES &bull; PEQUENA FROTA
+                  FROTA START
                 </span>
-                <h3 className="text-base font-black text-[#1A1A1A]">Até 3 Equipamentos</h3>
+                <h3 className="text-base font-black text-[#1A1A1A]">1 a 5 equipamentos</h3>
                 <div className="py-2">
-                  <span className="text-2xl font-black text-[#004A99]">R$ 199</span>
-                  <span className="text-xs text-slate-500 font-bold"> / mês fixo</span>
+                  <span className="text-2xl font-black text-[#004A99]">R$ 590</span>
+                  <span className="text-xs text-slate-500 font-bold"> / mês</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  Ideal para construtoras com 1 a 3 gruas ou cremalheiras ativas em obras
-                  simultâneas.
+                  Construtoras e locadoras com frota pequena, que precisam do prontuário digital
+                  completo desde a primeira obra.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-500">
-                Valor total previsível
+                Até 5 equipamentos ativos
               </div>
             </Card>
 
-            {/* Faixa 2 */}
+            {/* Faixa 2 — PRO */}
             <Card className="border-2 border-[#004A99] rounded-2xl p-5 flex flex-col justify-between space-y-4 shadow-sm relative">
               <div className="space-y-2">
                 <span className="inline-block text-[9px] font-black uppercase tracking-wider bg-[#004A99] text-white px-2 py-0.5 rounded-full mb-1">
                   MAIS POPULAR
                 </span>
-                <h3 className="text-base font-black text-[#1A1A1A]">4 a 10 Equipamentos</h3>
+                <h3 className="text-base font-black text-[#1A1A1A]">6 a 15 equipamentos</h3>
                 <div className="py-2">
-                  <span className="text-2xl font-black text-[#004A99]">R$ 59</span>
-                  <span className="text-xs text-slate-500 font-bold"> / equipamento / mês</span>
+                  <span className="text-2xl font-black text-[#004A99]">R$ 1.290</span>
+                  <span className="text-xs text-slate-500 font-bold"> / mês</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  Para construtoras de médio porte e empreendimentos verticais de grande escala.
+                  Para construtoras de médio porte e empreendimentos verticais com várias obras
+                  simultâneas.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-100 text-[11px] text-[#004A99] font-bold">
-                Escala por máquina em uso
+                R$ 86 a R$ 215 por equipamento
               </div>
             </Card>
 
-            {/* Faixa 3 */}
+            {/* Faixa 3 — ENTERPRISE */}
             <Card className="border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-[#004A99] transition-colors">
               <div className="space-y-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                  NÃO CLIENTES &bull; GRANDE FROTA
+                  FROTA ENTERPRISE
                 </span>
-                <h3 className="text-base font-black text-[#1A1A1A]">Mais de 10 Equipamentos</h3>
+                <h3 className="text-base font-black text-[#1A1A1A]">16 a 40 equipamentos</h3>
                 <div className="py-2">
-                  <span className="text-2xl font-black text-[#004A99]">R$ 49</span>
-                  <span className="text-xs text-slate-500 font-bold"> / equipamento / mês</span>
+                  <span className="text-2xl font-black text-[#004A99]">R$ 2.190</span>
+                  <span className="text-xs text-slate-500 font-bold"> / mês</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  Volume corporate com suporte dedicado e relatórios consolidados de frota.
+                  Operação de grande volume, com suporte dedicado e relatórios consolidados de
+                  frota.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-500">
-                Máxima economia por unidade
+                R$ 55 a R$ 137 por equipamento &bull; 40+ sob consulta
               </div>
             </Card>
 
-            {/* Faixa 4: Locadoras / Parceiros */}
+            {/* Faixa 4 — Setup e marca própria */}
             <Card className="border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4 bg-slate-50/60">
               <div className="space-y-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-[#F48024] block">
-                  LOCADORA & PARCEIROS
+                  IMPLANTAÇÃO E MARCA
                 </span>
-                <h3 className="text-base font-black text-[#1A1A1A]">Locadoras de Equipamento</h3>
+                <h3 className="text-base font-black text-[#1A1A1A]">Setup único</h3>
                 <div className="py-2">
-                  <span className="text-xl font-black text-[#1A1A1A]">R$ 39 a R$ 49</span>
-                  <span className="text-xs text-slate-500 font-bold"> / equip. / mês</span>
+                  <span className="text-2xl font-black text-[#1A1A1A]">R$ 2.900</span>
+                  <span className="text-xs text-slate-500 font-bold"> uma vez</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                  Revenda autorizada via <strong>Licença Parceira NeRo</strong> para locadoras que
-                  entregam o prontuário digital direto ao cliente final.
+                  Cadastro da frota, configuração e treinamento da equipe. Marca própria no portal é
+                  opcional: <strong>+R$ 490</strong> (Start), <strong>+R$ 890</strong> (Pro) ou{' '}
+                  <strong>+R$ 1.290</strong> (Enterprise) por mês.
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-200 text-[11px] font-bold text-[#F48024]">
-                Licença Parceira NeRo
+                Não devolvido em rescisão antecipada
               </div>
             </Card>
           </div>
@@ -813,16 +817,19 @@ export default function ApresentacaoComercial() {
               </span>
             </div>
 
-            <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4 space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                GOVERNANÇA DA COBRANÇA
+            <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800">
+                VIGÊNCIA MÍNIMA E FORMA DE PAGAMENTO
               </span>
-              <p className="text-xs font-bold text-slate-900">
-                Nota: "Cobrança manual no piloto" e valores válidos para a fase de piloto.
+              <p className="text-xs font-bold text-amber-950">
+                Cobrança mensal por boleto ou PIX &bull; Contrato de 12 meses
               </p>
-              <p className="text-[11px] text-slate-600 leading-relaxed">
-                Faturamento via boleto mensal emitido diretamente pela gestão comercial da AltGruas,
-                sem travas de cartão de crédito no canteiro.
+              <p className="text-[11px] text-amber-900 leading-relaxed font-medium">
+                O contrato tem <strong>prazo mínimo de 12 meses</strong>, com cobrança mensal em{' '}
+                <strong>boleto ou PIX</strong> — sem travas de cartão de crédito no canteiro. A
+                rescisão antecipada é <strong>sem multa</strong>, mediante{' '}
+                <strong>aviso prévio de 30 dias</strong>, e o{' '}
+                <strong>setup de implantação não é devolvido</strong>.
               </p>
             </div>
           </div>

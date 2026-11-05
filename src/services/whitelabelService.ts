@@ -4,7 +4,18 @@
 //   + marca própria R$ 490 / 890 / 1.290 · setup R$ 2.900 · 40+ sob consulta
 // O valor cobrado é calculado no banco (trigger trg_licenca_calcular_valor);
 // este serviço nunca envia preço, só quantidade de equipamentos e marca.
+//
+// VIGÊNCIA MÍNIMA (decisão do Samps, 05/11/2026):
+//   A cobrança é mensal, por boleto ou PIX — mas o CONTRATO é de 12 meses.
+//   Rescisão antes do fim: sem multa, com aviso prévio de 30 dias, e o setup
+//   de implantação não é devolvido. Não confundir ciclo_dias (30) com
+//   prazo_minimo_meses (12).
 import { supabase } from '@/lib/supabase/client'
+
+/** Prazo mínimo de contrato, em meses. Decisão de 05/11/2026. */
+export const PRAZO_MINIMO_MESES = 12
+/** Aviso prévio exigido para rescisão antecipada, em dias. */
+export const AVISO_PREVIO_DIAS = 30
 
 export interface BrandPortal {
   clienteId: string
@@ -33,7 +44,18 @@ export interface AssinaturaWhitelabel {
   qtdEquipamentos?: number | null
   marcaPropria?: boolean
   descontoPercentual?: number
+  /** Periodicidade da COBRANÇA em dias (mensal = 30). Não é o prazo do contrato. */
   cicloDias: number
+  /** Prazo mínimo do CONTRATO em meses (12). */
+  prazoMinimoMeses: number
+  /** Fim do período mínimo contratado (data_inicio + prazoMinimoMeses). */
+  dataFimMinimo?: string | null
+  /** Dias de aviso prévio para rescindir sem multa. */
+  avisoPrevioDias: number
+  /** Multa sobre as mensalidades restantes. 0 = sem multa. */
+  multaRescisaoPercentual: number
+  /** false = setup de implantação não volta em rescisão antecipada. */
+  setupDevolvivel: boolean
   dataInicio: string
   dataVencimento: string
   brandNome?: string
@@ -84,6 +106,22 @@ export interface NovaAssinaturaPayload {
   descontoPercentual?: number
   /** Só usado acima de 40 equipamentos (licença sob consulta) */
   valorNegociado?: number
+  /**
+   * Declaração de que o contratante leu e aceitou o prazo mínimo de 12 meses.
+   * Obrigatório: sem isto a licença não é registrada.
+   */
+  aceitePrazoMinimo: boolean
+}
+
+export interface ResultadoRescisao {
+  assinaturaId: string
+  dentroDoPrazoMinimo: boolean
+  mesesRestantes: number
+  multaPercentual: number
+  multaValor: number
+  setupDevolvido: boolean
+  avisoPrevioDias: number
+  dataEfetivaEncerramento: string
 }
 
 export interface InformarPagamentoPayload {
@@ -123,6 +161,14 @@ export const mapearAssinatura = (row: any): AssinaturaWhitelabel => ({
   marcaPropria: row.marca_propria !== false,
   descontoPercentual: row.desconto_percentual == null ? 0 : Number(row.desconto_percentual),
   cicloDias: Number(row.ciclo_dias || 30),
+  prazoMinimoMeses:
+    row.prazo_minimo_meses == null ? PRAZO_MINIMO_MESES : Number(row.prazo_minimo_meses),
+  dataFimMinimo: row.data_fim_minimo || null,
+  avisoPrevioDias:
+    row.aviso_previo_dias == null ? AVISO_PREVIO_DIAS : Number(row.aviso_previo_dias),
+  multaRescisaoPercentual:
+    row.multa_rescisao_percentual == null ? 0 : Number(row.multa_rescisao_percentual),
+  setupDevolvivel: row.setup_devolvivel === true,
   dataInicio: row.data_inicio || new Date().toISOString().split('T')[0],
   dataVencimento: row.data_vencimento || new Date().toISOString().split('T')[0],
   brandNome: row.brand_nome || '',
@@ -261,6 +307,14 @@ export const criarAssinaturaWhitelabel = async (
 ): Promise<AssinaturaWhitelabel> => {
   const client = supabase as any
 
+  // O prazo mínimo é contratual, não decorativo: sem o aceite explícito a
+  // licença não pode ser registrada.
+  if (payload.aceitePrazoMinimo !== true) {
+    throw new Error(
+      `É necessário aceitar o prazo mínimo de ${PRAZO_MINIMO_MESES} meses para contratar a licença.`,
+    )
+  }
+
   // Ciclo inicial de 30 dias
   const dataHoje = new Date()
   const dataVencimento = new Date()
@@ -281,6 +335,11 @@ export const criarAssinaturaWhitelabel = async (
     desconto_percentual: payload.descontoPercentual || 0,
     valor_mensal: payload.valorNegociado ?? null,
     ciclo_dias: 30,
+    // Prazo contratual de 12 meses, independente da cobrança mensal
+    prazo_minimo_meses: PRAZO_MINIMO_MESES,
+    aviso_previo_dias: AVISO_PREVIO_DIAS,
+    multa_rescisao_percentual: 0,
+    setup_devolvivel: false,
     data_inicio: dataHoje.toISOString().split('T')[0],
     data_vencimento: dataVencimento.toISOString().split('T')[0],
     brand_nome: payload.brandNome?.trim() || payload.empresaNome.trim(),
@@ -449,21 +508,33 @@ export const informarComprovantePagamento = async (
   if (error) throw error
 }
 
-export const cancelarAssinaturaWhitelabel = async (
+/**
+ * Rescisão antecipada. Passa pela função do banco para que o cálculo do prazo
+ * mínimo, do aviso prévio e da multa fique em UM lugar só — o painel não
+ * cancela mais por UPDATE direto.
+ */
+export const registrarRescisaoAntecipada = async (
   assinaturaId: string,
   motivo?: string,
-): Promise<void> => {
+): Promise<ResultadoRescisao> => {
   const client = supabase as any
-  const { error } = await client
-    .from('assinaturas_whitelabel')
-    .update({
-      status: 'cancelada',
-      observacoes: motivo ? `Cancelada: ${motivo}` : 'Cancelada pelo administrador',
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', assinaturaId)
+  const { data, error } = await client.rpc('registrar_rescisao_antecipada', {
+    p_assinatura_id: assinaturaId,
+    p_motivo: motivo || '',
+  })
 
   if (error) throw error
+
+  return {
+    assinaturaId: data.assinatura_id,
+    dentroDoPrazoMinimo: Boolean(data.dentro_do_prazo_minimo),
+    mesesRestantes: Number(data.meses_restantes || 0),
+    multaPercentual: Number(data.multa_percentual || 0),
+    multaValor: Number(data.multa_valor || 0),
+    setupDevolvido: Boolean(data.setup_devolvido),
+    avisoPrevioDias: Number(data.aviso_previo_dias || AVISO_PREVIO_DIAS),
+    dataEfetivaEncerramento: data.data_efetiva_encerramento,
+  }
 }
 
 export const carregarHistoricoPagamentos = async (

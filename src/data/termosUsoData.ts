@@ -5,8 +5,8 @@ import {
   CONTATO_PLANTAO_ALTGRUAS,
 } from '@/services/politicaUsoService'
 
-export const VERSAO_TERMOS_ATUAL = '2.0 — 01 de novembro de 2026'
-export const DATA_VIGENCIA_TERMOS = '01 de novembro de 2026'
+export const VERSAO_TERMOS_ATUAL = '2.1 — 05 de novembro de 2026'
+export const DATA_VIGENCIA_TERMOS = '05 de novembro de 2026'
 export const EMISSOR_TERMOS = 'AltGruas Equipamentos e Locações Ltda em conjunto com a Fator 4'
 
 export interface SecaoTermo {
@@ -99,14 +99,29 @@ export const SECOES_TERMOS_USO: SecaoTermo[] = [
   },
   {
     numero: '8',
+    titulo: 'Vigência Mínima de 12 Meses, Forma de Pagamento e Rescisão Antecipada',
+    conteudo: [
+      'As licenças comerciais do AltGruas Control têm PRAZO MÍNIMO DE VIGÊNCIA DE 12 (DOZE) MESES, contados da data de início da licença.',
+      'A cobrança é MENSAL e o pagamento pode ser realizado por BOLETO BANCÁRIO OU PIX, conforme a escolha do licenciado a cada ciclo. O prazo mínimo de 12 meses é do CONTRATO e não se confunde com a periodicidade mensal da cobrança: o contrato não pode ser encerrado pelo licenciado antes do fim dos 12 meses, salvo nas hipóteses abaixo.',
+      'RESCISÃO ANTECIPADA: o licenciado pode encerrar o contrato antes do fim do prazo mínimo, SEM QUALQUER MULTA, desde que comunique a AltGruas com AVISO PRÉVIO DE 30 (TRINTA) DIAS. O acesso permanece ativo durante o período de aviso prévio e a cobrança é devida somente até a data efetiva de encerramento.',
+      'O VALOR DO SETUP DE IMPLANTAÇÃO NÃO É DEVOLVIDO, no todo ou em parte, em caso de rescisão antecipada, pois remunera atividade de cadastro, configuração e treinamento já executada.',
+      'Decorrido o prazo mínimo de 12 meses, a licença passa a vigorar por prazo indeterminado, com renovação mensal e possibilidade de encerramento por qualquer das partes mediante aviso prévio de 30 (trinta) dias, sem multa.',
+      'O licenciado permanece responsável pelo pagamento das mensalidades vencidas e não quitadas até a data efetiva de encerramento, independentemente do motivo da rescisão.',
+    ],
+    destaque:
+      'Cobrança mensal por boleto ou PIX, contrato de 12 meses. Sair antes: sem multa, com aviso prévio de 30 dias; o setup de implantação não é devolvido.',
+  },
+  {
+    numero: '9',
     titulo: 'Suspensão, Cancelamento e Encerramento de Contas',
     conteudo: [
       'A AltGruas poderá suspender temporariamente ou encerrar o acesso à plataforma em caso de: inadimplemento contratual; violação comprovada das obrigações deste termo; inserção deliberada de informações falsas que comprometam a segurança de terceiros; ou determinação de autoridade judicial ou regulatória competente.',
       'A suspensão do acesso não exime as partes das obrigações de sigilo e das responsabilidades civis e penais decorrentes dos atos praticados durante a vigência do cadastro.',
+      'A rescisão antecipada promovida pelo LICENCIADO segue a cláusula 8: sem multa, mediante aviso prévio de 30 dias, sem devolução do setup de implantação.',
     ],
   },
   {
-    numero: '9',
+    numero: '10',
     titulo: 'Atualizações dos Termos e Reaceite Obrigatório',
     conteudo: [
       'Estes Termos de Uso poderão ser alterados para refletir melhorias do aplicativo, novas exigências normativas (incluindo revisões de NR-18 e NR-35) ou adequações legislativas.',
@@ -114,7 +129,7 @@ export const SECOES_TERMOS_USO: SecaoTermo[] = [
     ],
   },
   {
-    numero: '10',
+    numero: '11',
     titulo: 'Foro de Eleição e Legislação Aplicável',
     conteudo: [
       'Estes Termos de Uso são regidos pelas leis da República Federativa do Brasil, em especial o Marco Civil da Internet (Lei nº 12.965/2014), a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018) e a legislação trabalhista/normativa aplicável.',
