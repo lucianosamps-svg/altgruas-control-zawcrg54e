@@ -185,8 +185,102 @@ export type Database = {
         }
         Relationships: []
       }
+      asaas_cobrancas: {
+        Row: {
+          asaas_payment_id: string
+          assinatura_id: string
+          bank_slip_url: string | null
+          billing_type: string
+          ciclo_referencia: string | null
+          created_at: string
+          due_date: string
+          id: string
+          invoice_url: string | null
+          pix_payload: string | null
+          pix_qr_code: string | null
+          status: string
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          asaas_payment_id: string
+          assinatura_id: string
+          bank_slip_url?: string | null
+          billing_type: string
+          ciclo_referencia?: string | null
+          created_at?: string
+          due_date: string
+          id?: string
+          invoice_url?: string | null
+          pix_payload?: string | null
+          pix_qr_code?: string | null
+          status?: string
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          asaas_payment_id?: string
+          assinatura_id?: string
+          bank_slip_url?: string | null
+          billing_type?: string
+          ciclo_referencia?: string | null
+          created_at?: string
+          due_date?: string
+          id?: string
+          invoice_url?: string | null
+          pix_payload?: string | null
+          pix_qr_code?: string | null
+          status?: string
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'asaas_cobrancas_assinatura_id_fkey'
+            columns: ['assinatura_id']
+            isOneToOne: false
+            referencedRelation: 'assinaturas_whitelabel'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      asaas_eventos: {
+        Row: {
+          asaas_event_id: string
+          asaas_payment_id: string | null
+          event_type: string
+          id: string
+          payload: Json
+          processado: boolean
+          recebido_em: string
+          resultado: string | null
+        }
+        Insert: {
+          asaas_event_id: string
+          asaas_payment_id?: string | null
+          event_type: string
+          id?: string
+          payload: Json
+          processado?: boolean
+          recebido_em?: string
+          resultado?: string | null
+        }
+        Update: {
+          asaas_event_id?: string
+          asaas_payment_id?: string | null
+          event_type?: string
+          id?: string
+          payload?: Json
+          processado?: boolean
+          recebido_em?: string
+          resultado?: string | null
+        }
+        Relationships: []
+      }
       assinaturas_whitelabel: {
         Row: {
+          asaas_customer_id: string | null
+          aviso_previo_dias: number
           banco_pix_admin: string | null
           brand_cor: string | null
           brand_logo_url: string | null
@@ -197,6 +291,7 @@ export type Database = {
           cnpj: string | null
           created_at: string
           criado_por_id: string | null
+          data_fim_minimo: string | null
           data_inicio: string
           data_vencimento: string
           desconto_percentual: number
@@ -204,11 +299,14 @@ export type Database = {
           faixa: string | null
           id: string
           marca_propria: boolean
+          multa_rescisao_percentual: number
           observacoes: string | null
+          prazo_minimo_meses: number
           qtd_equipamentos: number | null
           responsavel_email: string | null
           responsavel_nome: string | null
           responsavel_telefone: string | null
+          setup_devolvivel: boolean
           status: string
           titular_pix_admin: string | null
           updated_at: string
@@ -217,6 +315,8 @@ export type Database = {
           valor_setup: number
         }
         Insert: {
+          asaas_customer_id?: string | null
+          aviso_previo_dias?: number
           banco_pix_admin?: string | null
           brand_cor?: string | null
           brand_logo_url?: string | null
@@ -227,6 +327,7 @@ export type Database = {
           cnpj?: string | null
           created_at?: string
           criado_por_id?: string | null
+          data_fim_minimo?: string | null
           data_inicio?: string
           data_vencimento?: string
           desconto_percentual?: number
@@ -234,11 +335,14 @@ export type Database = {
           faixa?: string | null
           id?: string
           marca_propria?: boolean
+          multa_rescisao_percentual?: number
           observacoes?: string | null
+          prazo_minimo_meses?: number
           qtd_equipamentos?: number | null
           responsavel_email?: string | null
           responsavel_nome?: string | null
           responsavel_telefone?: string | null
+          setup_devolvivel?: boolean
           status?: string
           titular_pix_admin?: string | null
           updated_at?: string
@@ -247,6 +351,8 @@ export type Database = {
           valor_setup?: number
         }
         Update: {
+          asaas_customer_id?: string | null
+          aviso_previo_dias?: number
           banco_pix_admin?: string | null
           brand_cor?: string | null
           brand_logo_url?: string | null
@@ -257,6 +363,7 @@ export type Database = {
           cnpj?: string | null
           created_at?: string
           criado_por_id?: string | null
+          data_fim_minimo?: string | null
           data_inicio?: string
           data_vencimento?: string
           desconto_percentual?: number
@@ -264,11 +371,14 @@ export type Database = {
           faixa?: string | null
           id?: string
           marca_propria?: boolean
+          multa_rescisao_percentual?: number
           observacoes?: string | null
+          prazo_minimo_meses?: number
           qtd_equipamentos?: number | null
           responsavel_email?: string | null
           responsavel_nome?: string | null
           responsavel_telefone?: string | null
+          setup_devolvivel?: boolean
           status?: string
           titular_pix_admin?: string | null
           updated_at?: string
@@ -2269,6 +2379,15 @@ export type Database = {
     }
     Functions: {
       admin_delete_user: { Args: { target_user_id: string }; Returns: Json }
+      baixar_pagamento_asaas: {
+        Args: {
+          p_asaas_payment_id: string
+          p_billing_type: string
+          p_pago_em: string
+          p_valor: number
+        }
+        Returns: Json
+      }
       calcular_perfil_acesso: {
         Args: {
           p_cliente_base: boolean
@@ -2289,6 +2408,10 @@ export type Database = {
       can_ver_epis_modelo: { Args: never; Returns: boolean }
       current_user_construtora_id: { Args: never; Returns: string }
       current_user_role: { Args: never; Returns: string }
+      fn_licenca_data_fim_minimo: {
+        Args: { p_inicio: string; p_meses: number }
+        Returns: string
+      }
       fn_licenca_faixa: { Args: { p_qtd: number }; Returns: string }
       fn_licenca_valor_base: { Args: { p_qtd: number }; Returns: number }
       fn_licenca_valor_marca: { Args: { p_qtd: number }; Returns: number }
@@ -2327,6 +2450,10 @@ export type Database = {
           papel: string
           updated_at: string
         }[]
+      }
+      registrar_rescisao_antecipada: {
+        Args: { p_assinatura_id: string; p_motivo?: string }
+        Returns: Json
       }
     }
     Enums: {

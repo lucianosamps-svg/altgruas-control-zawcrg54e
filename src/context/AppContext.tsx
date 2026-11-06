@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react'
+import { useAuth } from '@/hooks/use-auth'
+import { aplicarEscopoCliente, construirEscopoCliente } from '@/lib/escopoLadoCliente'
 import {
   Equipamento,
   Obra,
@@ -193,6 +195,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [popsNeRo, setPopsNeRo] = useState<PopNeRoItem[]>(MATRIZ_POP_NERO_DATA)
   const [solicitacoes, setSolicitacoes] = useState<SolicitacaoServico[]>([])
   const [carregando, setCarregando] = useState<boolean>(true)
+
+  // Escopo de acesso (vazamento corrigido): representante_legal só vê a própria
+  // construtora. Papéis internos AltGruas continuam vendo tudo.
+  // Usa o perfil REAL do usuário (perfilReal, não o efetivo do seletor), para
+  // que a simulação de perfis do admin continue vendo tudo.
+  const { profile, perfilReal, user } = useAuth()
+  const empresaVinculadaId = profile?.clienteId || profile?.construtoraId || null
+  const escopoLadoCliente = useMemo(
+    () => construirEscopoCliente(perfilReal, empresaVinculadaId, user?.id || null),
+    [perfilReal, empresaVinculadaId, user?.id],
+  )
+  const dadosEscopados = useMemo(
+    () =>
+      aplicarEscopoCliente(escopoLadoCliente, {
+        obras,
+        equipamentos,
+        eventos,
+        documentos,
+        construtoras,
+        solicitacoes,
+      }),
+    [escopoLadoCliente, obras, equipamentos, eventos, documentos, construtoras, solicitacoes],
+  )
 
   // Modal global de registro com pré-configuração
   const [modalRegistroConfig, setModalRegistroConfig] = useState<{
@@ -1147,16 +1172,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider
       value={{
-        construtoras,
+        construtoras: dadosEscopados.construtoras,
         fabricantes,
-        equipamentos,
-        obras,
-        eventos,
-        documentos,
+        equipamentos: dadosEscopados.equipamentos,
+        obras: dadosEscopados.obras,
+        eventos: dadosEscopados.eventos,
+        documentos: dadosEscopados.documentos,
         alertaConfig,
         alertas,
         alertasAtivos,
-        solicitacoes,
+        solicitacoes: dadosEscopados.solicitacoes,
         totalSolicitacoesNovas,
         recarregarSolicitacoes,
         adicionarSolicitacao,

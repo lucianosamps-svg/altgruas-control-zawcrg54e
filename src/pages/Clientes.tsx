@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { Cliente, TipoCliente, Obra, Equipamento, Construtora } from '@/types/prontuario'
 import { carregarClientes, salvarCliente, excluirCliente } from '@/services/clientesService'
+import { construirEscopoCliente, aplicarEscopoCliente } from '@/lib/escopoLadoCliente'
 import { carregarMinhaAgenda, carregarAgenda } from '@/services/atendimentoService'
 import { carregarVinculosTecnicosObras } from '@/services/documentosContratosService'
 import { useApp } from '@/context/AppContext'
@@ -41,7 +42,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 
 export default function Clientes() {
-  const { isAdmin, isTecnico, user, profile, perfilEfetivoId } = useAuth()
+  const { isAdmin, isTecnico, user, profile, perfilEfetivoId, perfilReal } = useAuth()
   const { obras, equipamentos } = useApp()
   const [clientes, setClientes] = useState<Cliente[]>([])
   const [loading, setLoading] = useState(true)
