@@ -32,6 +32,7 @@ import {
   CalendarDays,
   Compass,
   Search,
+  Sparkles,
 } from 'lucide-react'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { ModalTutorialOnboarding } from '@/components/ModalTutorialOnboarding'
@@ -258,6 +259,15 @@ export default function Layout({ children }: LayoutProps) {
       icon: Palette,
     },
     {
+      // Rota de CONTRATAÇÃO da licença, do lado do cliente.
+      // Antes só existia dentro de /whitelabel (painel interno), então a
+      // construtora não tinha nenhum caminho clicável até o checkout.
+      label: 'Licença do App',
+      nomeMatriz: 'Licença do App',
+      path: '/checkout-whitelabel',
+      icon: Sparkles,
+    },
+    {
       label: 'Alertas',
       nomeMatriz: 'Alertas',
       path: isLadoCliente ? '/portal/alertas' : '/alertas',
@@ -349,6 +359,10 @@ export default function Layout({ children }: LayoutProps) {
         return
       }
       if (currentPath === '/matriz-pop' && canAcessarModulo('Matriz POP NeRo')) {
+        return
+      }
+      // Contratação da licença: rota do lado cliente, fora do prefixo /portal.
+      if (currentPath === '/checkout-whitelabel' && canAcessarModulo('Licença do App')) {
         return
       }
       if (currentPath === '/rastreabilidade' && canAcessarModulo('Rastreabilidade QR')) {

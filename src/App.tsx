@@ -278,6 +278,30 @@ function PopsNeroRoute({ children }: { children: React.ReactElement }) {
   return children
 }
 
+// Guard da CONTRATAÇÃO de licença (/checkout-whitelabel).
+// É uma rota do lado cliente: quem contrata é a construtora/locadora.
+// Antes a rota estava sem guard nenhum e o cliente era expulso dela pelo
+// Layout, então o checkout existia mas ninguém conseguia usá-lo.
+// A equipe AltGruas (admin/gestor) também entra, para fechar licença
+// assistida quando o cliente contrata pelo comercial.
+function CheckoutLicencaRoute({ children }: { children: React.ReactElement }) {
+  const { isAdmin, isGestor, isLadoCliente, hasProfile, loading, canAcessarModulo } = useAuth()
+
+  if (loading) return null
+
+  if (!hasProfile) {
+    return <TelaSemPerfil />
+  }
+
+  const permitido = isAdmin || isGestor || (isLadoCliente && canAcessarModulo('Licença do App'))
+
+  if (!permitido) {
+    return <AcessoNegado moduloNome="Licença do App" />
+  }
+
+  return children
+}
+
 // Guard para Documentos & Contratos Admin
 function DocumentosAdminRoute({ children }: { children: React.ReactElement }) {
   const { canAcessarDocumentosContratos, isLadoCliente, hasProfile, loading } = useAuth()
@@ -658,7 +682,14 @@ const App = () => (
                 </InternoRoute>
               }
             />
-            <Route path="/checkout-whitelabel" element={<CheckoutWhitelabel />} />
+            <Route
+              path="/checkout-whitelabel"
+              element={
+                <CheckoutLicencaRoute>
+                  <CheckoutWhitelabel />
+                </CheckoutLicencaRoute>
+              }
+            />
             <Route
               path="/alertas"
               element={

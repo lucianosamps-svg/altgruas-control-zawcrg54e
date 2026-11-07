@@ -135,6 +135,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Equipamentos',
       'Atendimentos',
       'Locações',
+      'Licença do App',
       'Obras',
       'Alertas',
       'Rastreabilidade QR',
