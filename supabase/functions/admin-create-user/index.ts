@@ -25,6 +25,12 @@ interface RequestBody {
   emailRedirectTo?: string
 }
 
+// Papéis que pertencem ao LADO CLIENTE (construtora / locatária).
+// IMPORTANTE: 'gestor' NÃO entra aqui. O gestor é ADMIN REGIONAL da AltGruas:
+// vê e opera apenas o que ele mesmo cadastrou, e não pertence a nenhuma
+// construtora. Quando ele estava nesta lista, o cadastro exigia uma construtora
+// e criava o gestor com vinculo_tipo='construtora', mandando-o para o portal
+// do cliente em vez do app interno.
 const PAPEIS_LADO_CLIENTE: readonly string[] = [
   'representante_legal',
   'engenheiro',
@@ -33,7 +39,6 @@ const PAPEIS_LADO_CLIENTE: readonly string[] = [
   'operador',
   'sinaleiro',
   'construtora',
-  'gestor',
   'sst',
 ]
 
@@ -52,8 +57,9 @@ function obterLabelPapelCargo(papel?: string | null): string {
       return 'Técnico especialista de manutenção'
     case 'tecnico_diagnostico':
       return 'Técnico de diagnóstico e avaliação de risco'
-    case 'representante_legal':
     case 'gestor':
+      return 'Administrador Regional'
+    case 'representante_legal':
     case 'construtora':
       return 'Representante legal'
     case 'engenheiro':
@@ -410,7 +416,9 @@ Deno.serve(async (req: Request) => {
         ? obterLabelPapelCargo(papel)
         : papel === 'admin'
           ? 'Administrador AltGruas'
-          : 'Técnico Especialista AltGruas'
+          : papel === 'gestor'
+            ? 'Administrador Regional AltGruas'
+            : 'Técnico Especialista AltGruas'
 
       const profileData: Record<string, any> = {
         id: userId,
