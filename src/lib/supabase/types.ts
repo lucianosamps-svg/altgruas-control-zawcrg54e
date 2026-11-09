@@ -628,6 +628,7 @@ export type Database = {
         Row: {
           arquivo_url: string | null
           created_at: string | null
+          criado_por_id: string | null
           data_emissao: string | null
           equipamento_id: string
           id: string
@@ -641,6 +642,7 @@ export type Database = {
         Insert: {
           arquivo_url?: string | null
           created_at?: string | null
+          criado_por_id?: string | null
           data_emissao?: string | null
           equipamento_id: string
           id?: string
@@ -654,6 +656,7 @@ export type Database = {
         Update: {
           arquivo_url?: string | null
           created_at?: string | null
+          criado_por_id?: string | null
           data_emissao?: string | null
           equipamento_id?: string
           id?: string
@@ -950,6 +953,7 @@ export type Database = {
           causa: string | null
           checklist: Json | null
           created_at: string | null
+          criado_por_id: string | null
           custo: number | null
           data: string
           descricao: string | null
@@ -980,6 +984,7 @@ export type Database = {
           causa?: string | null
           checklist?: Json | null
           created_at?: string | null
+          criado_por_id?: string | null
           custo?: number | null
           data: string
           descricao?: string | null
@@ -1010,6 +1015,7 @@ export type Database = {
           causa?: string | null
           checklist?: Json | null
           created_at?: string | null
+          criado_por_id?: string | null
           custo?: number | null
           data?: string
           descricao?: string | null
@@ -1077,6 +1083,7 @@ export type Database = {
         Row: {
           arquivo_url: string
           created_at: string | null
+          criado_por_id: string | null
           data_hora: string | null
           evento_id: string | null
           id: string
@@ -1088,6 +1095,7 @@ export type Database = {
         Insert: {
           arquivo_url: string
           created_at?: string | null
+          criado_por_id?: string | null
           data_hora?: string | null
           evento_id?: string | null
           id?: string
@@ -1099,6 +1107,7 @@ export type Database = {
         Update: {
           arquivo_url?: string
           created_at?: string | null
+          criado_por_id?: string | null
           data_hora?: string | null
           evento_id?: string | null
           id?: string
@@ -2451,6 +2460,7 @@ export type Database = {
           updated_at: string
         }[]
       }
+      papel_atual_e_lado_cliente: { Args: never; Returns: boolean }
       registrar_rescisao_antecipada: {
         Args: { p_assinatura_id: string; p_motivo?: string }
         Returns: Json

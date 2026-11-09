@@ -52,6 +52,7 @@ import PortalDashboard from '@/pages/portal/PortalDashboard'
 import PortalEquipamentos from '@/pages/portal/PortalEquipamentos'
 import PortalEquipamentoDetalhe from '@/pages/portal/PortalEquipamentoDetalhe'
 import PortalAlertas from '@/pages/portal/PortalAlertas'
+import PortalAtendimentos from '@/pages/portal/PortalAtendimentos'
 import PortalRelatorios from '@/pages/portal/PortalRelatorios'
 import PortalObraDetalhe from '@/pages/portal/PortalObraDetalhe'
 import PortalSolicitacoes from '@/pages/portal/PortalSolicitacoes'
@@ -797,6 +798,14 @@ const App = () => (
               element={
                 <ConstrutoraPortalRoute modulo="Equipamentos">
                   <PortalEquipamentoDetalhe />
+                </ConstrutoraPortalRoute>
+              }
+            />
+            <Route
+              path="/portal/atendimentos"
+              element={
+                <ConstrutoraPortalRoute modulo="Atendimentos">
+                  <PortalAtendimentos />
                 </ConstrutoraPortalRoute>
               }
             />

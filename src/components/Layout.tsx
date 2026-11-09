@@ -209,9 +209,13 @@ export default function Layout({ children }: LayoutProps) {
       icon: Building2,
     },
     {
+      // O cliente tem a própria tela de atendimentos no portal (relatórios de
+      // atendimento com PDF e assinatura de recebimento). Antes o item existia
+      // com o caminho interno e o guard expulsava o cliente para /portal — o
+      // menu mostrava uma porta que não abria.
       label: 'Atendimentos',
       nomeMatriz: 'Atendimentos',
-      path: '/atendimentos',
+      path: isLadoCliente ? '/portal/atendimentos' : '/atendimentos',
       icon: CalendarCheck,
     },
     {
