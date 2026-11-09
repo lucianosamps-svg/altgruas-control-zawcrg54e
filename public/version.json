@@ -1,19 +1,31 @@
 {
-  "version": "0.0.186",
-  "buildDate": "05/11/2026",
-  "title": "Contrato de 12 meses explícito: cobrança mensal em boleto ou PIX, saída sem multa",
-  "summary": "A licença agora deixa claro, em todo lugar onde o preço aparece, que a cobrança é mensal (boleto ou PIX) mas o contrato tem prazo mínimo de 12 meses — com saída sem multa mediante aviso prévio de 30 dias e sem devolução do setup. A apresentação comercial foi corrigida: mostrava a tabela de preços antiga.",
+  "version": "0.0.187",
+  "buildDate": "06/11/2026",
+  "title": "Redefinição de senha: admin/gestor define nova senha do usuário com segurança",
+  "summary": "Na página de Usuários, administradores e gestores da AltGruas agora têm o botão \"Redefinir senha\" para definir uma nova senha quando o usuário perde o acesso. Por segurança, a senha atual nunca é exibida — é apenas substituída pela nova, que vale no próximo login.",
   "highlights": [
-    "Checkout: bloco do prazo mínimo de 12 meses e caixa de aceite obrigatória — sem marcar, o botão de contratar fica bloqueado",
-    "Cobrança mensal em boleto ou PIX (antes a tela falava só em PIX e 'cobrança piloto'), com as duas opções explicadas",
-    "Painel administrativo: nova coluna de vigência por empresa, com fim do prazo mínimo, meses restantes e aviso prévio",
-    "Cancelar licença antes dos 12 meses agora avisa o prazo, registra a rescisão com aviso prévio de 30 dias e calcula a multa (zero, por decisão)",
-    "Termos de Uso 2.1: cláusula 8 nova (vigência mínima, boleto/PIX e rescisão antecipada) — todos os usuários reaceitam no próximo acesso",
-    "Apresentação comercial corrigida: a tabela de preços estava desatualizada (R$ 199 / R$ 59 / R$ 49 / R$ 39–49) e agora mostra R$ 590 / R$ 1.290 / R$ 2.190 + setup R$ 2.900",
-    "FAQ do administrador explica a diferença entre cobrança mensal e prazo mínimo de contrato"
+    "Novo botão \"Redefinir senha\" na lista de usuários (visível apenas para admin e gestor da AltGruas)",
+    "Modal para digitar a nova senha, com mínimo de 6 caracteres e erro claro se estiver fraca",
+    "Campo opcional para repetir a nova senha e conferir a digitação",
+    "Confirmação clara: \"Senha atualizada — vale no próximo login\"",
+    "A senha atual de nenhum usuário é exibida em qualquer tela — só é possível definir uma nova",
+    "A troca acontece no servidor (Supabase Auth), sem expor credenciais no navegador"
   ],
-  "changelog": "v0.0.186 — \"Contrato de 12 meses\". A licença do AltGruas Control passa a declarar em todo lugar que a cobrança é mensal, por boleto ou PIX, mas o contrato tem prazo mínimo de 12 meses. No checkout, um bloco âmbar explica o prazo e exige aceite explícito por caixa de seleção: o botão de contratar só libera depois de marcado, e o serviço recusa o registro sem ele. A etapa de pagamento deixou de falar só em PIX de 'cobrança piloto' e agora apresenta boleto e PIX como as duas formas do ciclo mensal, mostrando a data-limite do prazo mínimo. No painel administrativo, a tabela de empresas licenciadas ganhou a coluna de vigência com fim do prazo mínimo, meses restantes e aviso prévio; o botão de cancelar, que antes fazia um UPDATE direto de status, agora explica o prazo mínimo e chama a função de rescisão antecipada, que calcula meses restantes, multa (zero) e a data efetiva do encerramento após os 30 dias de aviso prévio. Os Termos de Uso sobem para a versão 2.1 com a cláusula 8 inteira dedicada ao tema — vigência mínima de 12 meses, boleto ou PIX, rescisão sem multa com aviso prévio de 30 dias, setup não devolvido e renovação livre depois do prazo — o que obriga o reaceite de todos os usuários no próximo acesso. A apresentação comercial (/apresentacao-comercial) imprimia a tabela de preços substituída em 26/10 (R$ 199, R$ 59/eq, R$ 49/eq, R$ 39–49): foi corrigida para a tabela vigente de R$ 590 / R$ 1.290 / R$ 2.190, com setup de R$ 2.900, opcionais de marca própria e o bloco de vigência mínima. No banco, a licença ganhou prazo_minimo_meses, data_fim_minimo, aviso_previo_dias, multa_rescisao_percentual e setup_devolvivel, calculados por trigger.",
+  "changelog": "v0.0.187 — \"Redefinição de senha\". Na página de Usuários, administradores e gestores da AltGruas ganharam o botão \"Redefinir senha\" para cada usuário da lista. Ao clicar, um modal pede a nova senha (mínimo de 6 caracteres, com erro claro se estiver fraca) e um campo opcional para repetir e conferir a digitação; ao salvar, o app confirma com \"Senha atualizada — vale no próximo login\". A troca acontece no servidor, pelo Supabase Auth, com verificação de permissão: apenas admin e gestor da AltGruas podem executar, e ninguém redefine a própria senha por esse caminho. Por decisão de segurança, a senha atual de nenhum usuário é exibida em qualquer tela — senhas ficam armazenadas criptografadas e só é possível definir uma nova. v0.0.186 — \"Contrato de 12 meses\". A licença do AltGruas Control passa a declarar em todo lugar que a cobrança é mensal, por boleto ou PIX, mas o contrato tem prazo mínimo de 12 meses. No checkout, um bloco âmbar explica o prazo e exige aceite explícito por caixa de seleção: o botão de contratar só libera depois de marcado, e o serviço recusa o registro sem ele. A etapa de pagamento deixou de falar só em PIX de 'cobrança piloto' e agora apresenta boleto e PIX como as duas formas do ciclo mensal, mostrando a data-limite do prazo mínimo. No painel administrativo, a tabela de empresas licenciadas ganhou a coluna de vigência com fim do prazo mínimo, meses restantes e aviso prévio; o botão de cancelar, que antes fazia um UPDATE direto de status, agora explica o prazo mínimo e chama a função de rescisão antecipada, que calcula meses restantes, multa (zero) e a data efetiva do encerramento após os 30 dias de aviso prévio. Os Termos de Uso sobem para a versão 2.1 com a cláusula 8 inteira dedicada ao tema — vigência mínima de 12 meses, boleto ou PIX, rescisão sem multa com aviso prévio de 30 dias, setup não devolvido e renovação livre depois do prazo — o que obriga o reaceite de todos os usuários no próximo acesso. A apresentação comercial (/apresentacao-comercial) imprimia a tabela de preços substituída em 26/10 (R$ 199, R$ 59/eq, R$ 49/eq, R$ 39–49): foi corrigida para a tabela vigente de R$ 590 / R$ 1.290 / R$ 2.190, com setup de R$ 2.900, opcionais de marca própria e o bloco de vigência mínima. No banco, a licença ganhou prazo_minimo_meses, data_fim_minimo, aviso_previo_dias, multa_rescisao_percentual e setup_devolvivel, calculados por trigger.",
   "history": [
+    {
+      "version": "0.0.187",
+      "date": "06/11/2026",
+      "title": "Redefinição de senha: admin/gestor define nova senha do usuário com segurança",
+      "summary": "Botão \"Redefinir senha\" na lista de usuários para admin e gestor da AltGruas; senha atual nunca é exibida, apenas substituída.",
+      "highlights": [
+        "Botão \"Redefinir senha\" na lista de usuários (visível apenas para admin e gestor da AltGruas)",
+        "Modal com nova senha (mínimo 6 caracteres, erro claro se fraca) e confirmação opcional",
+        "Confirmação \"Senha atualizada — vale no próximo login\"",
+        "A senha atual de nenhum usuário é exibida em qualquer tela",
+        "Troca feita no servidor (Supabase Auth) com verificação de permissão"
+      ]
+    },
     {
       "version": "0.0.186",
       "date": "05/11/2026",

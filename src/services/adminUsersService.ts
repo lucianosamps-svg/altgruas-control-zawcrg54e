@@ -51,6 +51,25 @@ export interface ExcluirUsuarioResult {
   erro?: string
 }
 
+export interface RedefinirSenhaResult {
+  sucesso: boolean
+  userId?: string
+  email?: string
+  mensagem?: string
+  erro?: string
+}
+
+/** Mínimo de caracteres exigido para a nova senha definida pelo admin/gestor. */
+export const SENHA_MIN_CARACTERES = 6
+
+/** Valida a regra mínima da nova senha (usada no modal antes de chamar o backend). */
+export function validarNovaSenha(senha: string): string | null {
+  if (!senha || senha.length < SENHA_MIN_CARACTERES) {
+    return `A nova senha deve conter no mínimo ${SENHA_MIN_CARACTERES} caracteres.`
+  }
+  return null
+}
+
 /**
  * Traduz mensagens técnicas do Supabase em mensagens claras e amigáveis em português.
  */
@@ -339,6 +358,62 @@ export async function confirmarUsuarioPeloAdmin(params: {
       sucesso: false,
       erro: traduzirErroSupabase(err),
     }
+  }
+}
+
+/**
+ * Redefine a senha de um usuário pelo Administrador/Gestor da AltGruas,
+ * invocando a Edge Function "admin-reset-user-password" com privilégios de Service Role.
+ * A senha atual NUNCA é lida ou exibida — apenas definida como nova.
+ */
+export async function redefinirSenhaUsuarioPeloAdmin(params: {
+  userId: string
+  novaSenha: string
+}): Promise<RedefinirSenhaResult> {
+  const userId = params.userId?.trim()
+  const novaSenha = params.novaSenha ?? ''
+
+  const erroValidacao = validarNovaSenha(novaSenha)
+  if (erroValidacao) {
+    return { sucesso: false, erro: erroValidacao }
+  }
+
+  if (!userId) {
+    return { sucesso: false, erro: 'Identificador do usuário não informado.' }
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke('admin-reset-user-password', {
+      body: {
+        user_id: userId,
+        nova_senha: novaSenha,
+      },
+    })
+
+    if (!error && data?.success) {
+      return {
+        sucesso: true,
+        userId: data.user_id || userId,
+        email: data.email,
+        mensagem: data.message || 'Senha atualizada — vale no próximo login.',
+      }
+    }
+
+    if (data?.error && !error) {
+      return { sucesso: false, erro: traduzirErroSupabase(data.error) }
+    }
+
+    if (error) {
+      return {
+        sucesso: false,
+        erro: traduzirErroSupabase(error.message || 'Falha ao redefinir a senha do usuário.'),
+      }
+    }
+
+    return { sucesso: false, erro: 'Resposta inesperada ao redefinir a senha.' }
+  } catch (err: any) {
+    console.error('Erro ao invocar admin-reset-user-password:', err)
+    return { sucesso: false, erro: traduzirErroSupabase(err) }
   }
 }
 

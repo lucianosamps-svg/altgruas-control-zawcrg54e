@@ -68,6 +68,7 @@ import { ModalDetalheUsuario } from '@/components/ModalDetalheUsuario'
 import { ModalDetalhesConstrutora } from '@/components/ModalDetalhesConstrutora'
 import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import { ModalConviteUsuario, ConviteUsuarioTarget } from '@/components/ModalConviteUsuario'
+import { ModalRedefinirSenha } from '@/components/ModalRedefinirSenha'
 
 export default function Usuarios() {
   const {
@@ -152,6 +153,12 @@ export default function Usuarios() {
   // Modal de Convite Personalizado
   const [modalConviteOpen, setModalConviteOpen] = useState(false)
   const [usuarioParaConvite, setUsuarioParaConvite] = useState<ConviteUsuarioTarget | null>(null)
+
+  // Modal de Redefinição de Senha (exclusivo Admin/Gestor AltGruas)
+  const [modalRedefinirSenhaOpen, setModalRedefinirSenhaOpen] = useState(false)
+  const [usuarioParaRedefinirSenha, setUsuarioParaRedefinirSenha] = useState<PerfilUsuario | null>(
+    null,
+  )
 
   // Estado de reenvio de confirmação
   const [reenviandoEmail, setReenviandoEmail] = useState<string | null>(null)
@@ -334,6 +341,20 @@ export default function Usuarios() {
   const handleAbrirDetalhesUsuario = (u: PerfilUsuario) => {
     setUsuarioEmDetalhe(u)
     setModalDetalheUsuarioOpen(true)
+  }
+
+  // Abrir modal de redefinição de senha (apenas Admin/Gestor AltGruas)
+  const handleAbrirRedefinirSenha = (u: PerfilUsuario) => {
+    if (!isAdmin && !isGestor) {
+      toast.error('Apenas Administradores e Gestores da AltGruas podem redefinir senhas.')
+      return
+    }
+    if (u.id === profile?.id) {
+      toast.error('Use a troca de senha do próprio perfil para alterar a sua senha.')
+      return
+    }
+    setUsuarioParaRedefinirSenha(u)
+    setModalRedefinirSenhaOpen(true)
   }
 
   // Abrir detalhes de uma construtora (navegação a partir do usuário ou do card)
@@ -1409,6 +1430,20 @@ export default function Usuarios() {
                                   <span>Convidar</span>
                                 </Button>
 
+                                {/* Botão Redefinir Senha (apenas Admin/Gestor AltGruas) */}
+                                {(isAdmin || isGestor) && !isCurrent && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleAbrirRedefinirSenha(u)}
+                                    className="h-8 px-2.5 text-[11px] font-bold border-[#004A99]/30 text-[#004A99] hover:bg-[#004A99]/10 gap-1"
+                                    title="Definir uma nova senha para este usuário (a senha atual nunca é exibida)"
+                                  >
+                                    <KeyRound className="w-3 h-3" />
+                                    <span className="hidden lg:inline">Redefinir senha</span>
+                                  </Button>
+                                )}
+
                                 {/* Botão Reenviar Confirmação de E-mail */}
                                 <Button
                                   variant="outline"
@@ -2258,6 +2293,13 @@ export default function Usuarios() {
           recarregarConstrutoras()
           carregarUsuarios()
         }}
+      />
+
+      {/* MODAL REDEFINIR SENHA (EXCLUSIVO ADMIN/GESTOR ALTGRUAS) */}
+      <ModalRedefinirSenha
+        open={modalRedefinirSenhaOpen}
+        onOpenChange={setModalRedefinirSenhaOpen}
+        usuario={usuarioParaRedefinirSenha}
       />
 
       {/* MODAL SOMENTE LEITURA DO PERFIL ATUAL */}
