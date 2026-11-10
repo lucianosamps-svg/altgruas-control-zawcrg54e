@@ -10,7 +10,12 @@ import {
   EyeOff,
   RotateCcw,
 } from 'lucide-react'
-import { Construtora, PapelUsuario } from '@/types/prontuario'
+import {
+  Construtora,
+  PapelUsuario,
+  OPCOES_PAPEIS_SISTEMA,
+  isPapelLadoCliente,
+} from '@/types/prontuario'
 import { cadastrarUsuarioPeloAdmin, traduzirErroSupabase } from '@/services/adminUsersService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -172,16 +177,7 @@ export function ModalNovoUsuario({
       }
     }
 
-    const isLadoCliente = [
-      'representante_legal',
-      'engenheiro',
-      'tecnico_seguranca',
-      'mestre_obra',
-      'operador',
-      'sinaleiro',
-      'construtora',
-      'sst',
-    ].includes(papel)
+    const isLadoCliente = isPapelLadoCliente(papel)
 
     if (isLadoCliente && !construtoraAlvoId) {
       setErroModal(
@@ -453,63 +449,17 @@ export function ModalNovoUsuario({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {/* LADO ALTGRUAS */}
-                    {isAdmin && (
-                      <>
-                        <SelectItem value="admin">
-                          1. Administrador (Acesso global total AltGruas)
-                        </SelectItem>
-                        <SelectItem value="gestor">
-                          2. Gestor (Lado AltGruas: cadastra empresas, técnicos e visualiza o que
-                          cadastrar)
-                        </SelectItem>
-                      </>
-                    )}
-                    <SelectItem value="tecnico_manutencao">
-                      Técnico especialista de manutenção (Executa serviços em campo e check-in/out)
-                    </SelectItem>
-                    <SelectItem value="tecnico_diagnostico">
-                      Técnico de diagnóstico e avaliação de risco (Avalia risco e Matriz POP NeRo)
-                    </SelectItem>
-                    {/* LADO CLIENTE - apenas para Admin Geral */}
-                    {isAdmin && (
-                      <>
-                        <SelectItem value="representante_legal">
-                          Representante legal (Dono da conta cliente no app, aprova solicitações)
-                        </SelectItem>
-                        <SelectItem value="engenheiro">
-                          Engenheiro (Valida e assina documentos, relatórios e laudos)
-                        </SelectItem>
-                        <SelectItem value="tecnico_seguranca">
-                          Técnico de segurança do trabalho (Acompanha SST e desvios)
-                        </SelectItem>
-                        <SelectItem value="mestre_obra">
-                          Mestre de obra (Recebe técnico na obra e assina relatórios)
-                        </SelectItem>
-                        <SelectItem value="operador">
-                          Operador de equipamento (Checklist diário pré-operação e horímetro)
-                        </SelectItem>
-                        <SelectItem value="sinaleiro">
-                          Sinaleiro (Sinalização e comunicação na operação)
-                        </SelectItem>
-                      </>
-                    )}
+                    {OPCOES_PAPEIS_SISTEMA.filter((op) => isAdmin || !op.apenasAdmin).map((op) => (
+                      <SelectItem key={op.valor} value={op.valor}>
+                        {op.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
 
               {/* Se o perfil for do lado cliente, permite vincular à construtora */}
-              {[
-                'representante_legal',
-                'engenheiro',
-                'tecnico_seguranca',
-                'mestre_obra',
-                'operador',
-                'sinaleiro',
-                'construtora',
-                'gestor',
-                'sst',
-              ].includes(papel) && (
+              {isPapelLadoCliente(papel) && (
                 <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200/80 space-y-2">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-bold text-amber-900">

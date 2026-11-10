@@ -273,6 +273,100 @@ export function isPapelLadoCliente(papel?: string | null): boolean {
   return (PAPEIS_LADO_CLIENTE as readonly string[]).includes(papel)
 }
 
+export interface OpcaoPapelUsuario {
+  valor: PapelUsuario
+  label: string
+  labelCurto: string
+  descricao: string
+  lado: 'altgruas' | 'cliente'
+  apenasAdmin?: boolean
+}
+
+export const OPCOES_PAPEIS_SISTEMA: readonly OpcaoPapelUsuario[] = [
+  // LADO ALTGRUAS
+  {
+    valor: 'admin',
+    label: '1. Administrador (Acesso global total AltGruas)',
+    labelCurto: '1. Administrador',
+    descricao: 'Acesso global total AltGruas',
+    lado: 'altgruas',
+    apenasAdmin: true,
+  },
+  {
+    valor: 'gestor',
+    label: '2. Gestor (Lado AltGruas: cadastra empresas, técnicos e visualiza o que cadastrar)',
+    labelCurto: '2. Gestor',
+    descricao: 'Lado AltGruas: cadastra empresas, técnicos e visualiza o que cadastrar',
+    lado: 'altgruas',
+    apenasAdmin: true,
+  },
+  {
+    valor: 'tecnico_manutencao',
+    label: '3. Técnico especialista de manutenção (Executa serviços em campo e check-in/out)',
+    labelCurto: '3. Técnico especialista de manutenção',
+    descricao: 'Executa serviços em campo e check-in/out',
+    lado: 'altgruas',
+    apenasAdmin: false,
+  },
+  {
+    valor: 'tecnico_diagnostico',
+    label: '4. Técnico de diagnóstico e avaliação de risco (Avalia risco e Matriz POP NeRo)',
+    labelCurto: '4. Técnico de diagnóstico e avaliação de risco',
+    descricao: 'Avalia risco e Matriz POP NeRo',
+    lado: 'altgruas',
+    apenasAdmin: false,
+  },
+  // LADO CLIENTE
+  {
+    valor: 'representante_legal',
+    label: '4. Representante legal (Dono da conta cliente no app, aprova solicitações)',
+    labelCurto: '4. Representante legal',
+    descricao: 'Dono da conta cliente no app, aprova solicitações',
+    lado: 'cliente',
+    apenasAdmin: true,
+  },
+  {
+    valor: 'engenheiro',
+    label: '5. Engenheiro (Valida e assina documentos, relatórios e laudos)',
+    labelCurto: '5. Engenheiro',
+    descricao: 'Valida e assina documentos, relatórios e laudos',
+    lado: 'cliente',
+    apenasAdmin: true,
+  },
+  {
+    valor: 'tecnico_seguranca',
+    label: '6. Técnico de segurança do trabalho (Acompanha SST e desvios)',
+    labelCurto: '6. Técnico de segurança do trabalho',
+    descricao: 'Acompanha SST e desvios',
+    lado: 'cliente',
+    apenasAdmin: true,
+  },
+  {
+    valor: 'mestre_obra',
+    label: '7. Mestre de obra (Recebe técnico na obra e assina relatórios)',
+    labelCurto: '7. Mestre de obra',
+    descricao: 'Recebe técnico na obra e assina relatórios',
+    lado: 'cliente',
+    apenasAdmin: true,
+  },
+  {
+    valor: 'operador',
+    label: '8. Operador de equipamento (Checklist diário pré-operação e horímetro)',
+    labelCurto: '8. Operador de equipamento',
+    descricao: 'Checklist diário pré-operação e horímetro',
+    lado: 'cliente',
+    apenasAdmin: true,
+  },
+  {
+    valor: 'sinaleiro',
+    label: '9. Sinaleiro (Sinalização e comunicação na operação)',
+    labelCurto: '9. Sinaleiro',
+    descricao: 'Sinalização e comunicação na operação',
+    lado: 'cliente',
+    apenasAdmin: true,
+  },
+] as const
+
 export function obterLabelPapelOuCargo(papel?: string | null): string {
   if (!papel) return ''
   switch (papel) {

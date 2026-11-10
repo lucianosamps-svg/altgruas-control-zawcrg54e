@@ -28,7 +28,13 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
-import { PerfilUsuario, PapelUsuario, Construtora } from '@/types/prontuario'
+import {
+  PerfilUsuario,
+  PapelUsuario,
+  Construtora,
+  OPCOES_PAPEIS_SISTEMA,
+  isPapelLadoCliente,
+} from '@/types/prontuario'
 import { useApp } from '@/context/AppContext'
 import {
   cadastrarUsuarioPeloAdmin,
@@ -631,18 +637,8 @@ export default function Usuarios() {
       const alvo = usuarios.find((u) => u.id === userId)
       const nomeFinal = dadosUsuario?.nome || alvo?.nome || 'Usuário'
       const emailFinal = dadosUsuario?.email || alvo?.email || ''
-      const isLadoCliente = [
-        'representante_legal',
-        'engenheiro',
-        'tecnico_seguranca',
-        'mestre_obra',
-        'operador',
-        'sinaleiro',
-        'construtora',
-        'gestor',
-        'sst',
-      ].includes(novoPapelVal)
-      const cidFinal = isLadoCliente
+      const ehCliente = isPapelLadoCliente(novoPapelVal)
+      const cidFinal = ehCliente
         ? novoConstrutoraIdVal !== undefined
           ? novoConstrutoraIdVal
           : alvo?.construtoraId || null
@@ -670,7 +666,9 @@ export default function Usuarios() {
         ? getPapelLabel(novoPapelVal)
         : novoPapelVal === 'admin'
           ? 'Administrador AltGruas'
-          : 'Técnico AltGruas'
+          : novoPapelVal === 'gestor'
+            ? 'Gestor AltGruas'
+            : 'Técnico AltGruas'
 
       // Usar upsert para garantir que contas criadas sem perfil agora recebam um perfil em public.profiles
       const { error } = await (supabase as any).from('profiles').upsert(
@@ -1144,24 +1142,11 @@ export default function Usuarios() {
                   <SelectContent>
                     <SelectItem value="all">Todos os perfis</SelectItem>
                     <SelectItem value="sem_perfil">Sem perfil (pendente)</SelectItem>
-                    {/* Perfis AltGruas */}
-                    <SelectItem value="admin">1. Administrador</SelectItem>
-                    <SelectItem value="gestor">2. Gestor</SelectItem>
-                    <SelectItem value="tecnico_manutencao">
-                      3. Técnico especialista de manutenção
-                    </SelectItem>
-                    <SelectItem value="tecnico_diagnostico">
-                      4. Técnico de diagnóstico e avaliação de risco
-                    </SelectItem>
-                    {/* 6 Perfis Cliente */}
-                    <SelectItem value="representante_legal">4. Representante legal</SelectItem>
-                    <SelectItem value="engenheiro">5. Engenheiro</SelectItem>
-                    <SelectItem value="tecnico_seguranca">
-                      6. Técnico de segurança do trabalho
-                    </SelectItem>
-                    <SelectItem value="mestre_obra">7. Mestre de obra</SelectItem>
-                    <SelectItem value="operador">8. Operador de equipamento</SelectItem>
-                    <SelectItem value="sinaleiro">9. Sinaleiro</SelectItem>
+                    {OPCOES_PAPEIS_SISTEMA.map((op) => (
+                      <SelectItem key={op.valor} value={op.valor}>
+                        {op.labelCurto}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -1284,27 +1269,11 @@ export default function Usuarios() {
                                         Definir perfil abaixo...
                                       </SelectItem>
                                     )}
-                                    {/* 3 Perfis AltGruas */}
-                                    <SelectItem value="admin">1. Administrador</SelectItem>
-                                    <SelectItem value="tecnico_manutencao">
-                                      2. Técnico especialista de manutenção
-                                    </SelectItem>
-                                    <SelectItem value="tecnico_diagnostico">
-                                      3. Técnico de diagnóstico e avaliação de risco
-                                    </SelectItem>
-                                    {/* 6 Perfis Cliente */}
-                                    <SelectItem value="representante_legal">
-                                      4. Representante legal
-                                    </SelectItem>
-                                    <SelectItem value="engenheiro">5. Engenheiro</SelectItem>
-                                    <SelectItem value="tecnico_seguranca">
-                                      6. Técnico de segurança do trabalho
-                                    </SelectItem>
-                                    <SelectItem value="mestre_obra">7. Mestre de obra</SelectItem>
-                                    <SelectItem value="operador">
-                                      8. Operador de equipamento
-                                    </SelectItem>
-                                    <SelectItem value="sinaleiro">9. Sinaleiro</SelectItem>
+                                    {OPCOES_PAPEIS_SISTEMA.map((op) => (
+                                      <SelectItem key={op.valor} value={op.valor}>
+                                        {op.labelCurto}
+                                      </SelectItem>
+                                    ))}
                                   </SelectContent>
                                 </Select>
                               </div>
@@ -1314,16 +1283,7 @@ export default function Usuarios() {
                           </td>
 
                           <td className="py-3.5 px-6 text-slate-600">
-                            {u.papel === 'construtora' ||
-                            u.papel === 'representante_legal' ||
-                            u.papel === 'engenheiro' ||
-                            u.papel === 'tecnico_seguranca' ||
-                            u.papel === 'mestre_obra' ||
-                            u.papel === 'operador' ||
-                            u.papel === 'sinaleiro' ||
-                            u.papel === 'gestor' ||
-                            u.papel === 'sst' ||
-                            u.construtoraId ? (
+                            {isPapelLadoCliente(u.papel) || u.construtoraId ? (
                               <div className="flex items-center gap-2">
                                 {u.construtoraId ? (
                                   <button
