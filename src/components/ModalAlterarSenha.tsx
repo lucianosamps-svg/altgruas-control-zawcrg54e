@@ -138,8 +138,8 @@ export function ModalAlterarSenha({ open, onOpenChange }: ModalAlterarSenhaProps
             <div>
               <h3 className="text-base font-bold text-slate-900">Senha Atualizada!</h3>
               <p className="text-xs text-slate-600 max-w-sm mx-auto mt-1 leading-relaxed">
-                Sua senha foi redefinida no Supabase com sucesso. Você pode continuar usando o
-                aplicativo normalmente com sua nova credencial.
+                Sua senha foi alterada com sucesso. No próximo login, use a nova senha que você
+                acabou de cadastrar.
               </p>
             </div>
             <Button

@@ -614,7 +614,7 @@ export default function Login() {
                         }}
                         className="text-[11px] font-semibold text-[#0F4C5C] hover:text-[#FF8C42] hover:underline transition-colors"
                       >
-                        Esqueceu a senha?
+                        Esqueci minha senha
                       </button>
                     )}
                     {isBootstrapMode && (
