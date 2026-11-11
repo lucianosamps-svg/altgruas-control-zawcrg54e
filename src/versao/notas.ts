@@ -1,0 +1,86 @@
+/**
+ * REGRA PERMANENTE DO DONO DO PRODUTO (AltGruas Control):
+ * =======================================================
+ * A CADA PUBLICAÇÃO / RELEASE DE NOVA VERSÃO:
+ * 1. O desenvolvedor DEVE atualizar a constante VERSAO_ATUAL neste arquivo (ex: '0.0.195').
+ * 2. O desenvolvedor DEVE adicionar as notas da nova versão no topo do array HISTORICO_NOTAS_VERSAO,
+ *    descrevendo em português simples O QUE MUDOU para o usuário.
+ * 3. Mantenha também sincronizado o arquivo public/version.json e package.json ("version").
+ *
+ * O aviso de atualização do app consulta este arquivo central e exibe o que foi atualizado
+ * para todo usuário que abre o app com uma versão mais recente do que a última que ele já viu.
+ */
+
+export interface NotaVersao {
+  versao: string
+  data: string
+  titulo: string
+  resumo: string
+  mudancas: string[]
+}
+
+/**
+ * Versão atual publicada do AltGruas Control
+ */
+export const VERSAO_ATUAL = '0.0.194'
+
+/**
+ * Histórico de notas de versão em português.
+ * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
+ */
+export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.194',
+    data: '10/11/2026',
+    titulo: 'Novidades da versão 0.0.194',
+    resumo:
+      'Ajustes na gestão de usuários da AltGruas: papel Gestor liberado na edição e badge corrigido na listagem.',
+    mudancas: [
+      "Corrigido: ao editar um usuário na lista de Usuários, a opção 'Gestor' agora aparece na lista de papéis — cadastro, edição e seletor da tabela usam a mesma lista.",
+      'Corrigido: badge do papel exibido corretamente na listagem de usuários.',
+    ],
+  },
+  {
+    versao: '0.0.193',
+    data: '10/11/2026',
+    titulo: 'Novidades da versão 0.0.193',
+    resumo:
+      'Troca de senha self-service e link de recuperação de acesso sem depender de suporte manual.',
+    mudancas: [
+      "Novo: 'Alterar senha' no menu do usuário para qualquer usuário logado trocar a própria senha com segurança.",
+      "Novo: 'Esqueci minha senha' na tela de login para solicitar e-mail de recuperação de acesso.",
+    ],
+  },
+  {
+    versao: '0.0.187',
+    data: '06/11/2026',
+    titulo: 'Redefinição de senha de usuários por admin/gestor',
+    resumo:
+      'Administradores e gestores da AltGruas agora têm o botão "Redefinir senha" para redefinir o acesso quando o usuário perde a credencial.',
+    mudancas: [
+      'Novo botão "Redefinir senha" na lista de usuários (visível para admin e gestor da AltGruas).',
+      'Modal seguro com mínimo de 6 caracteres e confirmação visual.',
+      'A senha atual nunca é exibida em tela — apenas substituída pela nova.',
+    ],
+  },
+  {
+    versao: '0.0.186',
+    data: '05/11/2026',
+    titulo: 'Contrato de 12 meses e transparência na vigência',
+    resumo:
+      'Prazo mínimo de 12 meses visível no checkout, termos de uso e painel, com cobrança mensal por boleto ou PIX.',
+    mudancas: [
+      'Checkout com bloco do prazo mínimo de 12 meses e aceite explícito obrigatório.',
+      'Painel administrativo com coluna de vigência, meses restantes e aviso prévio.',
+      'Termos de Uso 2.1 com regras claras de rescisão antecipada sem multa.',
+    ],
+  },
+]
+
+/**
+ * Retorna as notas de uma versão específica ou da versão atual se não for informada.
+ */
+export function obterNotasVersaoAtual(versao?: string): NotaVersao | undefined {
+  const alvo = (versao || VERSAO_ATUAL).replace(/^v/i, '').trim()
+  return HISTORICO_NOTAS_VERSAO.find((n) => n.versao.replace(/^v/i, '').trim() === alvo)
+}

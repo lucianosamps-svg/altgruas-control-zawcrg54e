@@ -1,19 +1,26 @@
 // Gerenciamento e detecção de atualizações do AltGruas Control
-// Suporta detecção via Service Worker (PWA) e verificação periódica de /version.json com cache-busting
-// Implementa proteção estrita anti-loop de reload e comparação semver
-// Disponibiliza as notas de atualização (o que mudou) da versão detectada
+// Suporta:
+// 1. Detecção pós-deploy da versão atual em execução vs. última versão vista pelo usuário (localStorage)
+// 2. Detecção de nova versão remota via /version.json com cache-busting
+// 3. Detecção via Service Worker (PWA instalado e navegador)
+// 4. Notas da versão centralizadas em src/versao/notas.ts e public/version.json
 import {
   APP_VERSION,
+  APP_VERSION_HIGHLIGHTS,
+  APP_VERSION_SUMMARY,
   obterNotasVersao,
   type ItemHistoricoVersao,
   type VersaoInfo,
 } from '@/config/version'
+import { obterNotasVersaoAtual } from '@/versao/notas'
+
+export type UpdateReason = 'post_deploy' | 'version_check' | 'sw'
 
 export interface AppUpdateState {
   hasUpdate: boolean
   latestVersion?: string
   currentVersion: string
-  reason?: 'sw' | 'version_check'
+  reason?: UpdateReason
   title?: string
   summary?: string
   highlights?: string[]
@@ -21,21 +28,19 @@ export interface AppUpdateState {
 
 type UpdateListener = (state: AppUpdateState) => void
 
-const STORAGE_KEY_APPLIED = 'altgruas_applied_update_version'
-const STORAGE_KEY_DISMISSED = 'altgruas_dismissed_update_version'
-const STORAGE_KEY_ATTEMPT_TIME = 'altgruas_update_attempt_timestamp'
+// Chaves de armazenamento local
+export const STORAGE_KEY_LAST_SEEN = 'altgruas_last_seen_version'
+export const STORAGE_KEY_APPLIED = 'altgruas_applied_update_version'
+export const STORAGE_KEY_DISMISSED = 'altgruas_dismissed_update_version'
+export const STORAGE_KEY_ATTEMPT_TIME = 'altgruas_update_attempt_timestamp'
 
 let updateListeners: Set<UpdateListener> = new Set()
 let waitingServiceWorker: ServiceWorker | null = null
-let hasUpdateDetected = false
-let detectedVersion = ''
-let detectedTitle = ''
-let detectedSummary = ''
-let detectedHighlights: string[] = []
+let currentUpdateState: AppUpdateState | null = null
 let isApplyingUpdate = false
 
 /**
- * Compara duas versões em formato semver (ex: "0.0.104" vs "0.0.103")
+ * Compara duas versões em formato semver (ex: "0.0.194" vs "0.0.187")
  * Retorna:
  *  > 0 se vA > vB
  *  < 0 se vA < vB
@@ -60,7 +65,7 @@ export function compareSemver(vA: string, vB: string): number {
 }
 
 /**
- * Verifica se a versão remota é genuinamente mais nova que a em execução
+ * Verifica se a versão remota/nova é genuinamente mais nova que a versão de referência
  */
 export function isNewerVersion(
   remoteVersion: string,
@@ -71,35 +76,61 @@ export function isNewerVersion(
 }
 
 /**
- * Verifica se uma versão ou atualização já foi aceita/tentada recentemente
- * para evitar loop de prompt no reload
+ * Retorna a última versão vista/dispensada pelo usuário
+ */
+export function getLastSeenVersion(): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    return (
+      localStorage.getItem(STORAGE_KEY_LAST_SEEN) ||
+      localStorage.getItem(STORAGE_KEY_DISMISSED) ||
+      null
+    )
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Registra que o usuário visualizou/dispensou uma versão específica
+ */
+export function markVersionDismissed(version: string) {
+  if (typeof window === 'undefined' || !version) return
+  try {
+    localStorage.setItem(STORAGE_KEY_LAST_SEEN, version)
+    localStorage.setItem(STORAGE_KEY_DISMISSED, version)
+  } catch (err) {
+    console.debug('[Update] Falha ao salvar dispensa no localStorage:', err)
+  }
+}
+
+/**
+ * Verifica se o aviso para esta versão deve ser suprimido (já visto ou dispensado)
  */
 export function isVersionSuppressed(versionToCheck?: string): boolean {
-  if (typeof window === 'undefined') return false
+  if (typeof window === 'undefined' || !versionToCheck) return false
 
   try {
-    const applied = localStorage.getItem(STORAGE_KEY_APPLIED)
+    const lastSeen = localStorage.getItem(STORAGE_KEY_LAST_SEEN)
     const dismissed = localStorage.getItem(STORAGE_KEY_DISMISSED)
+    const applied = localStorage.getItem(STORAGE_KEY_APPLIED)
+
+    // Se o usuário já viu/dispensou esta versão ou uma mais recente
+    if (lastSeen && compareSemver(versionToCheck, lastSeen) <= 0) {
+      return true
+    }
+    if (dismissed && compareSemver(versionToCheck, dismissed) <= 0) {
+      return true
+    }
+    if (applied && compareSemver(versionToCheck, applied) <= 0) {
+      return true
+    }
+
+    // Proteção preventiva anti-loop caso tenha havido tentativa de reload nos últimos 45s
     const attemptTimeStr = localStorage.getItem(STORAGE_KEY_ATTEMPT_TIME)
-
-    // Se a versão verificada for igual ou menor à já aplicada pelo usuário
-    if (applied && versionToCheck && compareSemver(versionToCheck, applied) <= 0) {
-      return true
-    }
-
-    // Se o usuário dispensou essa versão explicitamente
-    if (dismissed && versionToCheck && compareSemver(versionToCheck, dismissed) <= 0) {
-      return true
-    }
-
-    // Se houve tentativa de atualização nos últimos 60 segundos para esta mesma sessão/URL
-    // e o código ainda está na mesma versão (cache teimoso pós-reload), suprime o prompt
-    // para não enlouquecer o usuário em loop infinito.
     if (attemptTimeStr) {
       const attemptTime = parseInt(attemptTimeStr, 10)
-      const now = Date.now()
-      if (now - attemptTime < 60_000) {
-        console.warn('[Update] Supressão preventiva de prompt de update pós-reload recente.')
+      if (Date.now() - attemptTime < 45_000) {
         return true
       }
     }
@@ -110,31 +141,29 @@ export function isVersionSuppressed(versionToCheck?: string): boolean {
   return false
 }
 
-export function markVersionDismissed(version: string) {
-  try {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_KEY_DISMISSED, version)
+/**
+ * Dispara atualização para todos os ouvintes inscritos
+ */
+function emitState(state: AppUpdateState) {
+  currentUpdateState = state
+  updateListeners.forEach((fn) => {
+    try {
+      fn(state)
+    } catch (err) {
+      console.warn('[Update] Erro no listener de atualização:', err)
     }
-  } catch (err) {
-    console.debug('[Update] Falha ao salvar dispensa no localStorage:', err)
-  }
+  })
 }
 
+/**
+ * Inscreve um componente para receber o estado de atualização
+ */
 export function subscribeAppUpdate(listener: UpdateListener): () => void {
   updateListeners.add(listener)
 
-  if (hasUpdateDetected) {
-    const targetVer = detectedVersion || undefined
-    if (!isVersionSuppressed(targetVer)) {
-      listener({
-        hasUpdate: true,
-        latestVersion: targetVer,
-        currentVersion: APP_VERSION,
-        reason: waitingServiceWorker ? 'sw' : 'version_check',
-        title: detectedTitle || undefined,
-        summary: detectedSummary || undefined,
-        highlights: detectedHighlights.length > 0 ? detectedHighlights : undefined,
-      })
+  if (currentUpdateState && currentUpdateState.hasUpdate) {
+    if (!isVersionSuppressed(currentUpdateState.latestVersion)) {
+      listener(currentUpdateState)
     }
   }
 
@@ -143,81 +172,120 @@ export function subscribeAppUpdate(listener: UpdateListener): () => void {
   }
 }
 
+/**
+ * Notifica que há uma atualização disponível (seja nova versão remota, SW ou pós-deploy)
+ */
 export function notifyUpdateAvailable(opts?: {
   version?: string
   worker?: ServiceWorker
-  reason?: 'sw' | 'version_check'
+  reason?: UpdateReason
   title?: string
   summary?: string
   highlights?: string[]
 }) {
-  const targetVer = opts?.version || detectedVersion
+  const reason: UpdateReason = opts?.reason || (opts?.worker ? 'sw' : 'version_check')
+  const targetVer = (opts?.version || APP_VERSION).trim()
 
-  // Se tiver versão explícita, só notifica se ela for estritamente MAIOR que a versão atual do app
-  if (targetVer && !isNewerVersion(targetVer, APP_VERSION)) {
-    console.log(
-      `[Update] Versão informada (${targetVer}) não é superior à em execução (${APP_VERSION}). Ignorando prompt.`,
-    )
-    return
-  }
-
-  // Verifica se está suprimido (já aplicado ou loop pós-reload)
-  if (isVersionSuppressed(targetVer)) {
-    console.log('[Update] Atualização suprimida para evitar loop repetido para versão:', targetVer)
-    return
-  }
-
-  hasUpdateDetected = true
   if (opts?.worker) {
     waitingServiceWorker = opts.worker
   }
-  if (opts?.version) {
-    detectedVersion = opts.version
+
+  // Se a razão for 'version_check', só notifica se targetVer > APP_VERSION
+  if (reason === 'version_check' && !isNewerVersion(targetVer, APP_VERSION)) {
+    return
   }
 
-  // Se o chamador forneceu título, resumo ou destaques, salva
-  if (opts?.title) detectedTitle = opts.title
-  if (opts?.summary) detectedSummary = opts.summary
-  if (opts?.highlights && opts.highlights.length > 0) detectedHighlights = opts.highlights
+  // Se a versão já foi vista/dispensada pelo usuário, não reabre
+  if (isVersionSuppressed(targetVer)) {
+    return
+  }
 
-  // Se não vieram notas no opts (ex: detectado via Service Worker antes da checagem json),
-  // tenta consultar o histórico estático ou busca assíncrona do /version.json
-  if (!detectedHighlights.length && targetVer) {
-    const notasEstaticas: ItemHistoricoVersao | undefined = obterNotasVersao(targetVer)
-    if (notasEstaticas) {
-      if (!detectedTitle && notasEstaticas.title) detectedTitle = notasEstaticas.title
-      if (!detectedSummary && notasEstaticas.summary) detectedSummary = notasEstaticas.summary
-      if (notasEstaticas.highlights && notasEstaticas.highlights.length > 0) {
-        detectedHighlights = notasEstaticas.highlights
+  // Procura notas para a versão alvo
+  let title = opts?.title
+  let summary = opts?.summary
+  let highlights = opts?.highlights
+
+  if (!highlights || highlights.length === 0) {
+    const notaTs = obterNotasVersaoAtual(targetVer)
+    if (notaTs) {
+      title = title || notaTs.titulo
+      summary = summary || notaTs.resumo
+      highlights = notaTs.mudancas
+    } else {
+      const notaEstatica: ItemHistoricoVersao | undefined = obterNotasVersao(targetVer)
+      if (notaEstatica) {
+        title = title || notaEstatica.title
+        summary = summary || notaEstatica.summary
+        highlights = notaEstatica.highlights
       }
     }
   }
 
-  const state: AppUpdateState = {
-    hasUpdate: true,
-    latestVersion: detectedVersion || opts?.version,
-    currentVersion: APP_VERSION,
-    reason: opts?.reason || (waitingServiceWorker ? 'sw' : 'version_check'),
-    title: detectedTitle || undefined,
-    summary: detectedSummary || undefined,
-    highlights: detectedHighlights.length > 0 ? detectedHighlights : undefined,
+  // Fallback caso ainda não tenha encontrado
+  if (!highlights || highlights.length === 0) {
+    highlights = APP_VERSION_HIGHLIGHTS
+  }
+  if (!summary) {
+    summary = APP_VERSION_SUMMARY
+  }
+  if (!title) {
+    title = `Novidade na versão ${targetVer}`
   }
 
-  updateListeners.forEach((fn) => {
-    try {
-      fn(state)
-    } catch (err) {
-      console.warn('[Update] Erro no listener de atualização:', err)
-    }
-  })
+  const newState: AppUpdateState = {
+    hasUpdate: true,
+    latestVersion: targetVer,
+    currentVersion: APP_VERSION,
+    reason,
+    title,
+    summary,
+    highlights,
+  }
 
-  // Se ainda faltam notas detalhadas e foi disparado via SW sem versão ou dados, busca /version.json
-  if ((!detectedHighlights.length || !detectedVersion) && typeof window !== 'undefined') {
-    fetchVersaoJsonSilencioso()
+  emitState(newState)
+}
+
+/**
+ * Checagem pós-deploy executada no carregamento inicial da aplicação.
+ * Se a versão atual (APP_VERSION) for mais recente que a última versão vista pelo usuário
+ * guardada no localStorage, exibe o aviso com as notas do que mudou!
+ */
+export function verificarVersaoAposDeploy() {
+  if (typeof window === 'undefined') return
+
+  try {
+    const lastSeen = getLastSeenVersion()
+
+    // Se o usuário nunca viu nenhuma versão ou se a versão do app é superior à vista
+    if (!lastSeen) {
+      // Primeira vez que o usuário abre o app após a implementação ou novo dispositivo.
+      // Exibe as novidades da versão atual para dar boas-vindas com as notas!
+      notifyUpdateAvailable({
+        version: APP_VERSION,
+        reason: 'post_deploy',
+      })
+      return
+    }
+
+    if (compareSemver(APP_VERSION, lastSeen) > 0) {
+      // O app foi atualizado para uma versão mais nova! Mostra o aviso com o que mudou.
+      console.log(
+        `[Update] Versão nova pós-deploy detectada: ${APP_VERSION} (última vista: ${lastSeen})`,
+      )
+      notifyUpdateAvailable({
+        version: APP_VERSION,
+        reason: 'post_deploy',
+      })
+    }
+  } catch (err) {
+    console.debug('[Update] Erro ao verificar versão pós-deploy:', err)
   }
 }
 
-async function fetchVersaoJsonSilencioso() {
+/**
+ * Busca o arquivo /version.json com cache-busting agressivo
+ */
+async function fetchVersaoJsonSilencioso(): Promise<VersaoInfo | null> {
   try {
     const res = await fetch(`/version.json?_t=${Date.now()}`, {
       cache: 'no-store',
@@ -226,92 +294,38 @@ async function fetchVersaoJsonSilencioso() {
         Pragma: 'no-cache',
       },
     })
-    if (!res.ok) return
-    const data = (await res.json()) as VersaoInfo
-    if (data?.version) {
-      const vRemota = data.version.trim()
-      let mudou = false
-      if (!detectedVersion || isNewerVersion(vRemota, detectedVersion)) {
-        detectedVersion = vRemota
-        mudou = true
-      }
-      if (data.title && !detectedTitle) {
-        detectedTitle = data.title
-        mudou = true
-      }
-      if (data.summary && !detectedSummary) {
-        detectedSummary = data.summary
-        mudou = true
-      }
-      if (Array.isArray(data.highlights) && data.highlights.length > 0) {
-        detectedHighlights = data.highlights
-        mudou = true
-      }
-
-      if (mudou && hasUpdateDetected) {
-        const state: AppUpdateState = {
-          hasUpdate: true,
-          latestVersion: detectedVersion,
-          currentVersion: APP_VERSION,
-          reason: waitingServiceWorker ? 'sw' : 'version_check',
-          title: detectedTitle || undefined,
-          summary: detectedSummary || undefined,
-          highlights: detectedHighlights.length > 0 ? detectedHighlights : undefined,
-        }
-        updateListeners.forEach((fn) => {
-          try {
-            fn(state)
-          } catch {
-            // ignora
-          }
-        })
-      }
-    }
+    if (!res.ok) return null
+    return (await res.json()) as VersaoInfo
   } catch {
-    // ignora falha de rede
-  }
-}
-
-// Limpeza de cache pós-atualização bem-sucedida: se a versão em execução já alcançou a aplicada, limpa chaves temporárias
-if (typeof window !== 'undefined') {
-  try {
-    const applied = localStorage.getItem(STORAGE_KEY_APPLIED)
-    if (applied && compareSemver(APP_VERSION, applied) >= 0) {
-      localStorage.removeItem(STORAGE_KEY_APPLIED)
-      localStorage.removeItem(STORAGE_KEY_ATTEMPT_TIME)
-    }
-  } catch {
-    // ignora
+    return null
   }
 }
 
 /**
  * Aplica a nova versão de forma confiável e robusta:
- * 1. Registra no localStorage a versão que o usuário aceitou atualizar e o timestamp (proteção anti-loop)
+ * 1. Registra no localStorage a versão que o usuário aceitou atualizar e o timestamp
  * 2. Envia SKIP_WAITING para o Service Worker ativo ou em espera
- * 3. Se houver registration, desregistra ou força update para não servir index.html antigo
- * 4. Limpa todos os caches (window.caches)
- * 5. Força reload com cache-busting (?v_upd=TIMESTAMP)
+ * 3. Limpa caches locais (window.caches)
+ * 4. Força reload com cache-busting (?v_upd=TIMESTAMP)
  */
 export async function aplicarAtualizacao() {
   if (isApplyingUpdate) return
   isApplyingUpdate = true
 
-  console.log('[Update] Aplicando atualização para nova versão...')
+  const targetVer = currentUpdateState?.latestVersion || APP_VERSION
 
-  const targetVer = detectedVersion || APP_VERSION
-
-  // 1. Armazena a versão aceita e timestamp para que, mesmo se o reload vier com cache antigo, não fique em loop
   try {
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_KEY_APPLIED, targetVer)
+      localStorage.setItem(STORAGE_KEY_LAST_SEEN, targetVer)
+      localStorage.setItem(STORAGE_KEY_DISMISSED, targetVer)
       localStorage.setItem(STORAGE_KEY_ATTEMPT_TIME, Date.now().toString())
     }
   } catch (err) {
     console.debug('[Update] Falha ao gravar no localStorage:', err)
   }
 
-  // 2. Comunicar com Service Worker para ativar imediatamente
+  // Comunica com Service Worker
   try {
     if (waitingServiceWorker) {
       waitingServiceWorker.postMessage({ type: 'SKIP_WAITING' })
@@ -331,7 +345,7 @@ export async function aplicarAtualizacao() {
     console.warn('[Update] Erro ao comunicar SKIP_WAITING com Service Worker:', err)
   }
 
-  // 3. Limpar caches do navegador (window.caches)
+  // Limpa caches do navegador
   try {
     if (typeof window !== 'undefined' && 'caches' in window) {
       const cacheKeys = await window.caches.keys()
@@ -344,26 +358,12 @@ export async function aplicarAtualizacao() {
           }
         }),
       )
-      console.log('[Update] Caches locais limpos com sucesso.')
     }
   } catch (err) {
     console.warn('[Update] Erro ao limpar caches:', err)
   }
 
-  // 4. Se a versão continuar presa por SW antigo, tentar unregister para garantir novo fetch do bundle
-  try {
-    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      const registrations = await navigator.serviceWorker.getRegistrations()
-      for (const reg of registrations) {
-        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' })
-        if (reg.active) reg.active.postMessage({ type: 'SKIP_WAITING' })
-      }
-    }
-  } catch (err) {
-    console.debug('[Update] Falha no ciclo complementar de SW:', err)
-  }
-
-  // 5. Força reload com cache busting na URL para que o navegador busque o HTML e bundles atualizados
+  // Força reload com cache-busting na URL
   setTimeout(() => {
     try {
       const url = new URL(window.location.href)
@@ -372,60 +372,55 @@ export async function aplicarAtualizacao() {
     } catch {
       window.location.reload()
     }
-  }, 200)
+  }, 150)
 }
 
-// Inicia verificação periódica leve de versão (/version.json)
+/**
+ * Inicia a verificação de versão:
+ * 1. Imediatamente checa se a versão atual em execução é nova para o usuário (pós-deploy)
+ * 2. Em seguida e periodicamente, busca /version.json para saber se há release mais recente no servidor
+ */
 export function iniciarVerificacaoVersao() {
   if (typeof window === 'undefined') return
 
-  const checar = async () => {
-    try {
-      // Busca o version.json com timestamp e headers agressivos de bypass de cache
-      const res = await fetch(`/version.json?_t=${Date.now()}`, {
-        cache: 'no-store',
-        headers: {
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-          Pragma: 'no-cache',
-        },
+  // 1. Checagem pós-deploy logo na abertura (1 segundo após carregar)
+  setTimeout(() => {
+    verificarVersaoAposDeploy()
+  }, 800)
+
+  // 2. Checagem de arquivo remoto /version.json
+  const checarRemoto = async () => {
+    const data = await fetchVersaoJsonSilencioso()
+    if (!data?.version) return
+
+    const remoteVersion = data.version.trim()
+    if (isNewerVersion(remoteVersion, APP_VERSION)) {
+      console.log(
+        `[Update] Nova versão remota identificada: ${remoteVersion} (atual em execução: ${APP_VERSION})`,
+      )
+      notifyUpdateAvailable({
+        version: remoteVersion,
+        reason: 'version_check',
+        title: data.title,
+        summary: data.summary,
+        highlights: data.highlights,
       })
-      if (!res.ok) return
-      const data = (await res.json()) as VersaoInfo
-      const remoteVersion = data?.version
-      if (remoteVersion && typeof remoteVersion === 'string') {
-        const currentVersion = APP_VERSION
-        // Compara com semver: só notifica se remoteVersion for estritamente MAIOR que currentVersion
-        if (isNewerVersion(remoteVersion, currentVersion)) {
-          console.log(
-            `[Update] Nova versão identificada: ${remoteVersion} (atual em execução: ${currentVersion})`,
-          )
-          notifyUpdateAvailable({
-            version: remoteVersion.trim(),
-            reason: 'version_check',
-            title: data.title,
-            summary: data.summary,
-            highlights: data.highlights,
-          })
-        }
-      }
-    } catch {
-      // Silencioso em caso de offline ou falha transitória
     }
   }
 
-  // Executa checagem inicial após 3 segundos do carregamento da aplicação
-  setTimeout(checar, 3000)
+  // Executa checagem remota após 3 segundos
+  setTimeout(checarRemoto, 3000)
 
   // Checa periodicamente a cada 15 minutos
-  setInterval(checar, 15 * 60 * 1000)
+  setInterval(checarRemoto, 15 * 60 * 1000)
 
-  // Checa quando o app volta para foco/visibilidade (usuário volta ao app)
+  // Checa quando o app volta para foco ou visibilidade
   window.addEventListener('focus', () => {
-    checar()
+    checarRemoto()
   })
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-      checar()
+      checarRemoto()
     }
   })
 }

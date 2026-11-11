@@ -15,16 +15,15 @@ import {
   markVersionDismissed,
   type AppUpdateState,
 } from '@/services/appUpdateService'
-import { APP_VERSION } from '@/config/version'
 
 /**
- * Banner / Card Universal de Nova Versão Disponível
- * - Funciona em TODAS as rotas, autenticado ou não (inclusive /login, /termos, /solicitar-acesso, /portal)
- * - Visual com as cores oficiais AltGruas (#002B49 e #EA6A1E), discreto mas de destaque imediato
- * - Mostra O QUE MUDOU (notas da versão) em linguagem clara de produto/usuário em português
- * - Permite atualização imediata em 1 clique com limpeza de cache e recarregamento seguro
- * - Permite dispensar / fechar o aviso para continuar o trabalho
- * - Protegido contra loop de repetição após o reload
+ * Banner / Card Universal de Aviso de Atualização
+ * - Aparece quando a versão publicada é mais nova que a que o usuário já viu
+ * - Não intrusivo: fica posicionado no canto inferior, permitindo continuar usando o app normalmente
+ * - Mostra: "Novidade na versão X.Y.Z", resumo e a lista do que foi atualizado (notas em português)
+ * - Botão "Entendi" para dispensar e registrar no localStorage que essa versão já foi vista
+ * - Se houver service worker esperando ativação ou nova versão no servidor, botão "Atualizar agora" recarrega
+ * - Estilo visual oficial AltGruas: azul institucional (#002B49), laranja de destaque (#EA6A1E), Inter, cards arredondados
  */
 export function BannerAtualizacaoApp() {
   const [updateState, setUpdateState] = useState<AppUpdateState | null>(null)
@@ -49,7 +48,7 @@ export function BannerAtualizacaoApp() {
     return null
   }
 
-  const handleDispensar = () => {
+  const handleEntendi = () => {
     setDispensado(true)
     if (updateState?.latestVersion) {
       markVersionDismissed(updateState.latestVersion)
@@ -62,16 +61,19 @@ export function BannerAtualizacaoApp() {
     await aplicarAtualizacao()
   }
 
-  const versaoExibicao = updateState.latestVersion ? `v${updateState.latestVersion}` : 'Nova versão'
+  const versaoAlvo = updateState.latestVersion || updateState.currentVersion
+  const versaoExibicao = versaoAlvo ? `v${versaoAlvo.replace(/^v/i, '')}` : 'Nova versão'
   const temDestaques = Array.isArray(updateState.highlights) && updateState.highlights.length > 0
+  const titulo = updateState.title || `Novidade na versão ${versaoExibicao}`
   const resumo =
-    updateState.summary ||
-    'Melhorias de desempenho, estabilidade e usabilidade para o seu dia a dia.'
-  const titulo = updateState.title || 'Nova versão disponível!'
+    updateState.summary || 'Confira o que foi aprimorado no AltGruas Control nesta publicação.'
+
+  // Se a razão for 'version_check' ou 'sw', o bundle atual ainda não está na versão remota
+  const requerRecarregar = updateState.reason === 'sw' || updateState.reason === 'version_check'
 
   return (
     <aside
-      aria-label="Atualização disponível com notas da versão"
+      aria-label="Aviso de atualização com notas da versão"
       className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 pointer-events-auto animate-fade-in-up"
     >
       <div className="bg-[#002B49] text-white p-3.5 sm:p-4 rounded-2xl shadow-2xl border-2 border-[#EA6A1E] flex flex-col gap-3 backdrop-blur-md">
@@ -92,9 +94,9 @@ export function BannerAtualizacaoApp() {
             </div>
           </div>
           <button
-            onClick={handleDispensar}
+            onClick={handleEntendi}
             aria-label="Fechar aviso de atualização"
-            title="Lembrar mais tarde"
+            title="Entendi"
             className="text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
@@ -134,36 +136,41 @@ export function BannerAtualizacaoApp() {
 
         {/* Rodapé de Ações */}
         <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
-          <span className="text-[11px] text-slate-300 font-mono">Atual: v{APP_VERSION}</span>
+          <span className="text-[11px] text-slate-300 font-mono">
+            AltGruas Control {versaoExibicao}
+          </span>
 
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
               size="sm"
-              onClick={handleDispensar}
+              onClick={handleEntendi}
               disabled={atualizando}
-              className="text-xs text-white/80 hover:text-white hover:bg-white/10 h-8 px-2.5"
+              className="text-xs text-white/90 hover:text-white hover:bg-white/10 h-8 px-3 font-semibold"
             >
-              Lembrar depois
+              Entendi
             </Button>
-            <Button
-              size="sm"
-              onClick={handleAtualizar}
-              disabled={atualizando}
-              className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-8 px-3.5 shadow-md flex items-center gap-1.5 focus:ring-2 focus:ring-[#EA6A1E]/50"
-            >
-              {atualizando ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Atualizando...</span>
-                </>
-              ) : (
-                <>
-                  <ArrowUpCircle className="w-3.5 h-3.5" />
-                  <span>Atualizar agora</span>
-                </>
-              )}
-            </Button>
+
+            {requerRecarregar && (
+              <Button
+                size="sm"
+                onClick={handleAtualizar}
+                disabled={atualizando}
+                className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs h-8 px-3.5 shadow-md flex items-center gap-1.5 focus:ring-2 focus:ring-[#EA6A1E]/50"
+              >
+                {atualizando ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Atualizando...</span>
+                  </>
+                ) : (
+                  <>
+                    <ArrowUpCircle className="w-3.5 h-3.5" />
+                    <span>Recarregar</span>
+                  </>
+                )}
+              </Button>
+            )}
           </div>
         </div>
       </div>

@@ -1,18 +1,36 @@
 {
-  "version": "0.0.187",
-  "buildDate": "06/11/2026",
-  "title": "Redefinição de senha: admin/gestor define nova senha do usuário com segurança",
-  "summary": "Na página de Usuários, administradores e gestores da AltGruas agora têm o botão \"Redefinir senha\" para definir uma nova senha quando o usuário perde o acesso. Por segurança, a senha atual nunca é exibida — é apenas substituída pela nova, que vale no próximo login.",
+  "version": "0.0.194",
+  "buildDate": "10/11/2026",
+  "title": "Novidades da versão 0.0.194",
+  "summary": "Ajustes na gestão de usuários da AltGruas: papel Gestor liberado na edição e badge corrigido na listagem.",
   "highlights": [
-    "Novo botão \"Redefinir senha\" na lista de usuários (visível apenas para admin e gestor da AltGruas)",
-    "Modal para digitar a nova senha, com mínimo de 6 caracteres e erro claro se estiver fraca",
-    "Campo opcional para repetir a nova senha e conferir a digitação",
-    "Confirmação clara: \"Senha atualizada — vale no próximo login\"",
-    "A senha atual de nenhum usuário é exibida em qualquer tela — só é possível definir uma nova",
-    "A troca acontece no servidor (Supabase Auth), sem expor credenciais no navegador"
+    "Corrigido: ao editar um usuário na lista de Usuários, a opção 'Gestor' agora aparece na lista de papéis — cadastro, edição e seletor da tabela usam a mesma lista.",
+    "Corrigido: badge do papel exibido corretamente na listagem de usuários.",
+    "Novo: 'Alterar senha' no menu do usuário e 'Esqueci minha senha' na tela de login."
   ],
-  "changelog": "v0.0.187 — \"Redefinição de senha\". Na página de Usuários, administradores e gestores da AltGruas ganharam o botão \"Redefinir senha\" para cada usuário da lista. Ao clicar, um modal pede a nova senha (mínimo de 6 caracteres, com erro claro se estiver fraca) e um campo opcional para repetir e conferir a digitação; ao salvar, o app confirma com \"Senha atualizada — vale no próximo login\". A troca acontece no servidor, pelo Supabase Auth, com verificação de permissão: apenas admin e gestor da AltGruas podem executar, e ninguém redefine a própria senha por esse caminho. Por decisão de segurança, a senha atual de nenhum usuário é exibida em qualquer tela — senhas ficam armazenadas criptografadas e só é possível definir uma nova. v0.0.186 — \"Contrato de 12 meses\". A licença do AltGruas Control passa a declarar em todo lugar que a cobrança é mensal, por boleto ou PIX, mas o contrato tem prazo mínimo de 12 meses. No checkout, um bloco âmbar explica o prazo e exige aceite explícito por caixa de seleção: o botão de contratar só libera depois de marcado, e o serviço recusa o registro sem ele. A etapa de pagamento deixou de falar só em PIX de 'cobrança piloto' e agora apresenta boleto e PIX como as duas formas do ciclo mensal, mostrando a data-limite do prazo mínimo. No painel administrativo, a tabela de empresas licenciadas ganhou a coluna de vigência com fim do prazo mínimo, meses restantes e aviso prévio; o botão de cancelar, que antes fazia um UPDATE direto de status, agora explica o prazo mínimo e chama a função de rescisão antecipada, que calcula meses restantes, multa (zero) e a data efetiva do encerramento após os 30 dias de aviso prévio. Os Termos de Uso sobem para a versão 2.1 com a cláusula 8 inteira dedicada ao tema — vigência mínima de 12 meses, boleto ou PIX, rescisão sem multa com aviso prévio de 30 dias, setup não devolvido e renovação livre depois do prazo — o que obriga o reaceite de todos os usuários no próximo acesso. A apresentação comercial (/apresentacao-comercial) imprimia a tabela de preços substituída em 26/10 (R$ 199, R$ 59/eq, R$ 49/eq, R$ 39–49): foi corrigida para a tabela vigente de R$ 590 / R$ 1.290 / R$ 2.190, com setup de R$ 2.900, opcionais de marca própria e o bloco de vigência mínima. No banco, a licença ganhou prazo_minimo_meses, data_fim_minimo, aviso_previo_dias, multa_rescisao_percentual e setup_devolvivel, calculados por trigger.",
+  "changelog": "v0.0.194 — Corrigido: ao editar um usuário na lista de Usuários, a opção 'Gestor' agora aparece na lista de papéis — cadastro, edição e seletor da tabela usam a mesma lista. Corrigido: badge do papel exibido corretamente na listagem de usuários. v0.0.193 — Novo: 'Alterar senha' no menu do usuário e 'Esqueci minha senha' na tela de login.",
   "history": [
+    {
+      "version": "0.0.194",
+      "date": "10/11/2026",
+      "title": "Novidades da versão 0.0.194",
+      "summary": "Ajustes na gestão de usuários da AltGruas: papel Gestor liberado na edição e badge corrigido na listagem.",
+      "highlights": [
+        "Corrigido: ao editar um usuário na lista de Usuários, a opção 'Gestor' agora aparece na lista de papéis — cadastro, edição e seletor da tabela usam a mesma lista.",
+        "Corrigido: badge do papel exibido corretamente na listagem de usuários.",
+        "Novo: 'Alterar senha' no menu do usuário e 'Esqueci minha senha' na tela de login."
+      ]
+    },
+    {
+      "version": "0.0.193",
+      "date": "10/11/2026",
+      "title": "Novidades da versão 0.0.193",
+      "summary": "Troca de senha self-service e link de recuperação de acesso sem depender de suporte manual.",
+      "highlights": [
+        "Novo: 'Alterar senha' no menu do usuário para qualquer usuário logado trocar a própria senha com segurança.",
+        "Novo: 'Esqueci minha senha' na tela de login para solicitar e-mail de recuperação de acesso."
+      ]
+    },
     {
       "version": "0.0.187",
       "date": "06/11/2026",
@@ -52,132 +70,6 @@
         "No computador, segurar o mouse sobre a tabela e arrastar para o lado também desloca o conteúdo",
         "Cliques em botões e links continuam funcionando normalmente",
         "No celular (PWA) o gesto lateral com o dedo sobre tabelas largas fica garantido"
-      ]
-    },
-    {
-      "version": "0.0.184",
-      "date": "05/11/2026",
-      "title": "Barra de rolagem aparece na hora certa, desde a abertura da página",
-      "summary": "Barra vertical e horizontal visíveis desde a abertura da página, antes de rolar qualquer coisa; fim da barra duplicada no Windows.",
-      "highlights": [
-        "Ao abrir qualquer página, a barra vertical já está visível no canto direito da tela",
-        "Barra horizontal aparece na base da tela quando há conteúdo mais largo que a tela",
-        "No computador (Windows) a barra não fica mais duplicada nem some",
-        "No celular (PWA) a indicação permanente nasce junto com a página",
-        "Corrige o caso de conteúdo que chega depois: a barra é recalculada e aparece sozinha"
-      ]
-    },
-    {
-      "version": "0.0.182",
-      "date": "04/11/2026",
-      "title": "Barras de rolagem sempre visíveis no celular e no computador",
-      "summary": "Barras de rolagem vertical e horizontal sempre visíveis em todas as páginas, sem desaparecer ao terminar de rolar.",
-      "highlights": [
-        "Barra de rolagem vertical sempre visível em qualquer página",
-        "Barra de rolagem horizontal sempre visível onde há conteúdo mais largo que a tela",
-        "No celular (PWA) a indicação de posição da rolagem fica permanente",
-        "Indicação persistente também em modais e no menu lateral",
-        "Nada mudou na rolagem em si: toque, deslize e scroll continuam como antes"
-      ]
-    },
-    {
-      "version": "0.0.181",
-      "date": "07/11/2026",
-      "title": "Papel do usuário agora aparece correto na lista de usuários",
-      "summary": "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na lista de usuários.",
-      "highlights": [
-        "Usuário cadastrado como Gestor agora aparece como \"Gestor\" na página de usuários",
-        "Cada perfil exibido na listagem corresponde ao papel realmente escolhido no cadastro",
-        "Usuários já existentes continuam aparecendo com os papéis corretos",
-        "Mesma correção aplicada ao convite, à ficha do usuário e ao modal de link de ativação"
-      ]
-    },
-    {
-      "version": "0.0.180",
-      "date": "07/11/2026",
-      "title": "Página Sobre e Termos de Uso com a titularidade oficial",
-      "summary": "A página de Direitos Autorais virou o documento oficial \"Sobre e Termos de Uso\" da FATOR 4.7 LTDA.",
-      "highlights": [
-        "Nova página \"Sobre e Termos de Uso\" substitui a antiga página de Direitos Autorais",
-        "Titularidade oficial: FATOR 4.7 LTDA — CNPJ 26.639.736/0001-06",
-        "Seções navegáveis: Sobre, Identificação, Titularidade, Condições de Uso e Contato",
-        "Botão para copiar o CNPJ e canal de contato do Plantão AltGruas na seção Contato",
-        "Mesmo padrão visual do app (azul-petróleo, Inter e cards)"
-      ]
-    },
-    {
-      "version": "0.0.179",
-      "date": "05/11/2026",
-      "title": "Vídeo da galeria do celular pode ser anexado",
-      "summary": "Técnico em campo agora consegue anexar vídeo escolhido da galeria do celular.",
-      "highlights": [
-        "Botão \"Escolher vídeo\" ao anexar mídia no registro de evento e no atendimento de campo",
-        "O vídeo entra com data/hora e geolocalização do momento do registro",
-        "O vídeo aparece tocando direto no registro/atendimento",
-        "Vídeos de até 100 MB são aceitos",
-        "Funciona no navegador e no app instalado (PWA); offline sobe quando a internet volta"
-      ]
-    },
-    {
-      "version": "0.0.178",
-      "date": "05/11/2026",
-      "title": "Fotos da galeria do celular agora podem ser anexadas",
-      "summary": "Técnico em campo agora consegue escolher fotos direto da galeria do celular.",
-      "highlights": [
-        "Botão \"Escolher da galeria\" ao anexar fotos no registro de evento e no atendimento de campo",
-        "A foto escolhida entra com data/hora e geolocalização do momento do registro",
-        "Seleção múltipla de fotos da galeria permitida",
-        "Tirar foto pela câmera continua funcionando como antes",
-        "Funciona no navegador e no app instalado (PWA) no celular"
-      ]
-    },
-    {
-      "version": "0.0.177",
-      "date": "04/11/2026",
-      "title": "Instalação do app fixa no dashboard de todos os perfis",
-      "summary": "Novo card fixo de instalação do AltGruas Control no dashboard de todos os perfis.",
-      "highlights": [
-        "Card fixo de instalação do app no dashboard de todos os perfis",
-        "Botão \"Instalar agora\" dispara o prompt nativo do navegador quando disponível",
-        "Quem já tem o app instalado continua vendo o card, com orientação para reinstalar",
-        "Sem suporte ao prompt (ex.: iPhone), aparece o passo a passo manual",
-        "Acesso rápido pela tela inicial com funcionamento offline para uso em campo"
-      ]
-    },
-    {
-      "version": "0.0.176",
-      "date": "03/11/2026",
-      "title": "Editar e cancelar agendamentos da agenda",
-      "summary": "Todo agendamento da agenda agora tem ações de Editar e Cancelar/Excluir.",
-      "highlights": [
-        "Botões Editar e Cancelar em cada agendamento da lista de atendimentos e da agenda",
-        "Edição completa do agendamento: data, horário, técnico, obra, equipamento, tipo, prioridade",
-        "Cancelamento com confirmação e mensagem clara de sucesso",
-        "Erros de gravação exibidos em português no formato \"Erro ao salvar: motivo\"",
-        "A lista reflete na hora o estado real do banco, sem dado fantasma"
-      ]
-    },
-    {
-      "version": "0.0.175",
-      "date": "02/11/2026",
-      "title": "Escopo de visão de equipamentos restrito por construtora no Portal",
-      "summary": "Perfis do portal (representante legal, engenheiro) agora veem apenas os equipamentos da própria construtora.",
-      "highlights": [
-        "Perfis do portal agora veem apenas os equipamentos da própria construtora",
-        "Listagem em /portal/equipamentos exibe exclusivamente equipamentos da construtora vinculada",
-        "Acesso negado garantido na abertura direta ou QR de equipamentos de terceiros",
-        "Política RLS no banco reforçada garantindo proteção no nível dos dados"
-      ]
-    },
-    {
-      "version": "0.0.168",
-      "date": "02/11/2026",
-      "title": "Gestor com acesso completo às ferramentas no lado AltGruas",
-      "summary": "Gestor agora tem acesso completo às ferramentas, vendo apenas o que ele mesmo cadastra.",
-      "highlights": [
-        "Mesma navegação do Administrador no lado AltGruas com escopo de dados restrito",
-        "Acesso liberado a Solicitações, Agenda, Documentos/Contratos, Locações, Relatório de Locações, Rastreabilidade QR e POPs",
-        "Políticas RLS aplicadas para isolar registros do gestor em locações, chamados, agenda e relatórios"
       ]
     }
   ]
