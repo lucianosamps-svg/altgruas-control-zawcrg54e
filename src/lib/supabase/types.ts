@@ -1085,36 +1085,48 @@ export type Database = {
           created_at: string | null
           criado_por_id: string | null
           data_hora: string | null
+          duracao_segundos: number | null
           evento_id: string | null
           id: string
           latitude: number | null
           legenda: string | null
           local: string
           longitude: number | null
+          nome_arquivo: string | null
+          tamanho_bytes: number | null
+          tipo_midia: string | null
         }
         Insert: {
           arquivo_url: string
           created_at?: string | null
           criado_por_id?: string | null
           data_hora?: string | null
+          duracao_segundos?: number | null
           evento_id?: string | null
           id?: string
           latitude?: number | null
           legenda?: string | null
           local?: string
           longitude?: number | null
+          nome_arquivo?: string | null
+          tamanho_bytes?: number | null
+          tipo_midia?: string | null
         }
         Update: {
           arquivo_url?: string
           created_at?: string | null
           criado_por_id?: string | null
           data_hora?: string | null
+          duracao_segundos?: number | null
           evento_id?: string | null
           id?: string
           latitude?: number | null
           legenda?: string | null
           local?: string
           longitude?: number | null
+          nome_arquivo?: string | null
+          tamanho_bytes?: number | null
+          tipo_midia?: string | null
         }
         Relationships: [
           {

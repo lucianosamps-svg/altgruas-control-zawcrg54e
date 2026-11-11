@@ -18,6 +18,7 @@ import {
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
 import {
   carregarAgendamento,
+  carregarRelatorio,
   iniciarAtendimento,
   marcarEmDeslocamento,
   salvarRascunhoAtendimento,
@@ -308,7 +309,7 @@ export default function AtendimentoDetalhe() {
 
         // Persiste imediatamente no agendamento para não perder se o técnico sair da tela
         try {
-          await salvarRascunhoAtendimento(ag.id, checklist, fotosAtualizadas, observacoes)
+          await salvarRascunhoAtendimento(ag.id, checklist, fotosAtualizadas)
         } catch (errDraft) {
           console.warn('Erro ao salvar rascunho de fotos no agendamento:', errDraft)
         }
@@ -333,7 +334,7 @@ export default function AtendimentoDetalhe() {
     setFotos(atualizadas)
     if (ag) {
       try {
-        await salvarRascunhoAtendimento(ag.id, checklist, atualizadas, observacoes)
+        await salvarRascunhoAtendimento(ag.id, checklist, atualizadas)
       } catch (errDraft) {
         console.warn('Erro ao atualizar rascunho após remover foto:', errDraft)
       }
@@ -361,7 +362,7 @@ export default function AtendimentoDetalhe() {
 
       // Persiste imediatamente no agendamento
       try {
-        await salvarRascunhoAtendimento(ag.id, checklist, fotosAtualizadas, observacoes)
+        await salvarRascunhoAtendimento(ag.id, checklist, fotosAtualizadas)
       } catch (errDraft) {
         console.warn('Erro ao salvar rascunho de vídeo no agendamento:', errDraft)
       }
