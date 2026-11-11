@@ -58,8 +58,9 @@ export function ModalNovaObraRapida({ open, onOpenChange, onSucesso }: ModalNova
         cliente: clienteFinal,
         construtoraId: construtoraId || undefined,
         endereco: endereco.trim() || 'Santa Catarina - SC',
-        contato: contato.trim() || '(47) 99675-5038',
-        responsavelTecnico: responsavelTecnico.trim() || profile?.nome || 'AltGruas Gestão',
+        contato: contato.trim() || undefined,
+        // Regra permanente: nenhum cadastro é atribuído a quem o criou. Sem RT informado, fica vazio.
+        responsavelTecnico: responsavelTecnico.trim(),
         dataInicio: new Date().toISOString().split('T')[0],
       })
 
