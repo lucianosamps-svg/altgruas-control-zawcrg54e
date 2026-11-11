@@ -127,22 +127,35 @@ export async function uploadVideoAtendimento(
   const client = supabase as any
   const { error: errUpload } = await client.storage.from(BUCKET).upload(caminho, file, {
     contentType: file.type || 'video/mp4',
-    upsert: false,
+    upsert: true,
   })
 
   if (errUpload) {
+    console.error('Falha no upload do vídeo para storage:', errUpload)
     throw new Error(
-      `Não foi possível enviar o vídeo: ${errUpload.message || 'verifique a conexão'}`,
+      `Não foi possível enviar o vídeo "${file.name}": ${errUpload.message || 'verifique a conexão e permissões'}`,
     )
   }
 
   const { data: pub } = client.storage.from(BUCKET).getPublicUrl(caminho)
   const url: string = pub?.publicUrl || ''
 
+  if (!url) {
+    throw new Error('Não foi possível obter a URL pública do vídeo enviado.')
+  }
+
   const duracao = await lerDuracao(file)
+  const videoId =
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+          const r = (Math.random() * 16) | 0
+          const v = c === 'x' ? r : (r & 0x3) | 0x8
+          return v.toString(16)
+        })
 
   const foto: EventoFoto = {
-    id: `video-${agora.getTime()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: videoId,
     url,
     legenda: ctx.legenda || '',
     dataHora: ctx.dataHora || agora.toISOString(),

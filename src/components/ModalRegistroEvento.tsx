@@ -608,39 +608,32 @@ export const ModalRegistroEvento: React.FC<ModalRegistroEventoProps> = ({
           // DICA CONTEXTUAL: Primeira foto anexada
           dispararDicaContextual('foto_anexada_tecnico')
         } else {
-          // Modo Online: tenta upload direto para o Supabase Storage
+          // Modo Online: tenta upload direto para o Supabase Storage (bucket fotos)
           const { url, error } = await uploadArquivoSupabase(file, 'fotos')
-          const finalUrl = error ? dataUrl : url
+          if (error || !url) {
+            console.error('Falha no upload da foto para o storage:', error)
+            toast.error(
+              `Erro no envio da foto "${file.name}". O arquivo não pôde ser gravado na nuvem. Verifique sua conexão e tente novamente.`,
+              { duration: 6000 },
+            )
+            continue
+          }
 
           const novaFoto: EventoFoto = {
             id: fotoId,
-            url: finalUrl,
+            url,
             legenda: fotoLegenda.trim() || `Registro fotográfico (${file.name})`,
             dataHora: nowStr,
             latitude: Number(lat.toFixed(6)),
             longitude: Number(lng.toFixed(6)),
             local: localTexto,
+            tipoMidia: 'foto',
+            nomeArquivo: file.name,
+            tamanhoBytes: file.size,
           }
           // DICA CONTEXTUAL: Primeira foto anexada
           dispararDicaContextual('foto_anexada_tecnico')
           setFotos((prev) => [...prev, novaFoto])
-
-          // Se deu erro de storage, guarda também no buffer local para resincronizar
-          if (error) {
-            setFotosLocaisBuffer((prev) => [
-              ...prev,
-              {
-                id: fotoId,
-                nome: file.name,
-                dataUrl,
-                legenda: novaFoto.legenda,
-                dataHora: nowStr,
-                latitude: novaFoto.latitude,
-                longitude: novaFoto.longitude,
-                local: localTexto,
-              },
-            ])
-          }
         }
       }
       toast.success(

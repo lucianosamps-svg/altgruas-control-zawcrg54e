@@ -92,20 +92,30 @@ export function gerarRelatorioAtendimentoHtml(
   const galeria =
     rel.fotos.length > 0
       ? `
-    <div class="secao">4. Registro fotográfico (${rel.qtdFotos || rel.fotos.length} foto${(rel.qtdFotos || rel.fotos.length) > 1 ? 's' : ''})</div>
+    <div class="secao">4. Registro de evidências (${rel.qtdFotos || rel.fotos.length} registro${(rel.qtdFotos || rel.fotos.length) > 1 ? 's' : ''})</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       ${rel.fotos
-        .map(
-          (f) => `
+        .map((f) => {
+          const ehVideo =
+            f.tipoMidia === 'video' || /\.(mp4|mov|webm|3gp|3gpp)(\?.*)?$/i.test(f.url || '')
+          return `
         <div style="border:1px solid #E2E8F0;border-radius:4px;overflow:hidden;break-inside:avoid;">
-          <img src="${esc(f.url)}" style="width:100%;height:105px;object-fit:cover;display:block;background:#F1F5F9;" alt="" />
+          ${
+            ehVideo
+              ? `<div style="width:100%;height:105px;background:#0F172A;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:8px;text-align:center;">
+                  <span style="font-size:16pt;line-height:1;">🎬</span>
+                  <span style="font-size:8pt;font-weight:700;margin-top:4px;color:#F8FAFC;">Evidência em vídeo</span>
+                  <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" style="font-size:7pt;color:#38BDF8;text-decoration:underline;margin-top:3px;word-break:break-all;">Abrir arquivo</a>
+                </div>`
+              : `<img src="${esc(f.url)}" style="width:100%;height:105px;object-fit:cover;display:block;background:#F1F5F9;" alt="" />`
+          }
           ${
             f.legenda
               ? `<div style="font-size:7.5pt;color:#475569;padding:3px 5px;background:#F8FAFC;">${esc(f.legenda)}</div>`
               : ''
           }
-        </div>`,
-        )
+        </div>`
+        })
         .join('')}
     </div>`
       : ''

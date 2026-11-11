@@ -247,31 +247,28 @@ export async function uploadArquivoSupabase(
   pasta: 'fotos' | 'documentos' = 'documentos',
 ): Promise<{ url: string; error: any }> {
   try {
-    const ext = file.name.split('.').pop() || 'bin'
     const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
+    const bucket = pasta === 'fotos' ? 'fotos' : 'altgruas-arquivos'
     const fileName = `${pasta}/${Date.now()}_${cleanName}`
 
-    const { error: uploadError } = await supabase.storage
-      .from('altgruas-arquivos')
-      .upload(fileName, file, {
-        cacheControl: '3600',
-        upsert: true,
-      })
+    const { error: uploadError } = await supabase.storage.from(bucket).upload(fileName, file, {
+      cacheControl: '3600',
+      upsert: true,
+    })
 
     if (uploadError) {
-      console.warn('Erro ao fazer upload para storage:', uploadError)
-      // Fallback para URL local caso storage falhe
-      return { url: URL.createObjectURL(file), error: uploadError }
+      console.error('Erro ao fazer upload para storage:', uploadError)
+      return { url: '', error: uploadError }
     }
 
     const {
       data: { publicUrl },
-    } = supabase.storage.from('altgruas-arquivos').getPublicUrl(fileName)
+    } = supabase.storage.from(bucket).getPublicUrl(fileName)
 
     return { url: publicUrl, error: null }
   } catch (err) {
     console.error('Erro na chamada de upload:', err)
-    return { url: URL.createObjectURL(file), error: err }
+    return { url: '', error: err }
   }
 }
 
@@ -744,6 +741,7 @@ export async function carregarEventos(): Promise<Evento[]> {
     for (const f of fotosData) {
       if (!f.evento_id) continue
       const list = fotosMap.get(f.evento_id) || []
+      const ehVideo = /\.(mp4|mov|webm|3gp|3gpp)(\?.*)?$/i.test(f.arquivo_url || '')
       list.push({
         id: f.id,
         url: f.arquivo_url,
@@ -752,6 +750,7 @@ export async function carregarEventos(): Promise<Evento[]> {
         latitude: Number(f.latitude) || 0,
         longitude: Number(f.longitude) || 0,
         local: f.local || '',
+        tipoMidia: ehVideo ? 'video' : 'foto',
       })
       fotosMap.set(f.evento_id, list)
     }
@@ -875,20 +874,45 @@ export async function salvarEvento(evento: Evento): Promise<Evento> {
 
   // Salvar fotos vinculadas se houver
   if (evento.fotos && evento.fotos.length > 0) {
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
     for (const foto of evento.fotos) {
+      if (!foto.url) continue
+      const idValido =
+        foto.id && UUID_REGEX.test(foto.id)
+          ? foto.id
+          : typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+                const r = (Math.random() * 16) | 0
+                const v = c === 'x' ? r : (r & 0x3) | 0x8
+                return v.toString(16)
+              })
+
+      let isoDataHora = new Date().toISOString()
+      if (foto.dataHora) {
+        const parsed = Date.parse(foto.dataHora)
+        if (!isNaN(parsed)) {
+          isoDataHora = new Date(parsed).toISOString()
+        }
+      }
+
       const fotoPayload = {
-        id: foto.id,
+        id: idValido,
         evento_id: evento.id,
         arquivo_url: foto.url,
         legenda: foto.legenda || null,
-        data_hora: foto.dataHora || new Date().toISOString(),
-        latitude: typeof foto.latitude === 'number' ? foto.latitude : -23.55052,
-        longitude: typeof foto.longitude === 'number' ? foto.longitude : -46.633308,
+        data_hora: isoDataHora,
+        latitude: typeof foto.latitude === 'number' && !isNaN(foto.latitude) ? foto.latitude : null,
+        longitude:
+          typeof foto.longitude === 'number' && !isNaN(foto.longitude) ? foto.longitude : null,
         local: foto.local || 'Registro de Campo',
       }
       const { error: ftError } = await client.from('fotos').upsert(fotoPayload)
       if (ftError) {
-        console.error('Erro ao salvar foto:', ftError)
+        console.error('Erro ao salvar foto vinculada ao evento:', ftError)
+        throw new Error(
+          `Falha ao salvar foto do evento: ${ftError.message || 'verifique a conexão'}`,
+        )
       }
     }
   }

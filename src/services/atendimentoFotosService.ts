@@ -100,24 +100,39 @@ export async function uploadFotoAtendimento(
   const client = supabase as any
   const { error: errUpload } = await client.storage.from(BUCKET).upload(caminho, blob, {
     contentType: 'image/jpeg',
-    upsert: false,
+    upsert: true,
   })
 
   if (errUpload) {
-    throw new Error(`Não foi possível enviar a foto: ${errUpload.message || 'verifique a conexão'}`)
+    console.error('Falha no upload da foto:', errUpload)
+    throw new Error(
+      `Não foi possível enviar a foto "${file.name}": ${errUpload.message || 'verifique a conexão'}`,
+    )
   }
 
   const { data: pub } = client.storage.from(BUCKET).getPublicUrl(caminho)
   const url: string = pub?.publicUrl || ''
 
+  const fotoId =
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+          const r = (Math.random() * 16) | 0
+          const v = c === 'x' ? r : (r & 0x3) | 0x8
+          return v.toString(16)
+        })
+
   const foto: EventoFoto = {
-    id: `foto-${agora.getTime()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: fotoId,
     url,
     legenda: ctx.legenda || '',
     dataHora: agora.toISOString(),
     latitude: ctx.latitude || 0,
     longitude: ctx.longitude || 0,
     local: ctx.local || '',
+    tipoMidia: 'foto',
+    nomeArquivo: file.name,
+    tamanhoBytes: file.size,
   }
 
   const tamanhoOriginal = file.size

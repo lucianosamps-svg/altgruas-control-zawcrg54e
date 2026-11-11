@@ -274,31 +274,54 @@ export default function RelatorioAtendimentoPage() {
         </Card>
       )}
 
-      {/* Fotos */}
+      {/* Fotos e Vídeos */}
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Camera className="h-4 w-4 text-blue-600" />
-            Fotos ({rel.qtdFotos || rel.fotos.length})
+            Evidências registradas ({rel.qtdFotos || rel.fotos.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {rel.fotos.length === 0 ? (
             <p className="text-sm text-slate-500 text-center py-3">
-              Nenhuma foto registrada neste atendimento.
+              Nenhuma evidência (foto/vídeo) registrada neste atendimento.
             </p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {rel.fotos.map((f) => (
-                <div key={f.id} className="border rounded-lg overflow-hidden">
-                  <img
-                    src={f.url}
-                    alt={f.legenda || 'Foto do atendimento'}
-                    className="w-full aspect-video object-cover bg-slate-100"
-                  />
-                  {f.legenda && <p className="text-xs text-slate-600 p-1.5">{f.legenda}</p>}
-                </div>
-              ))}
+              {rel.fotos.map((f, i) => {
+                const ehVideo =
+                  f.tipoMidia === 'video' || /\.(mp4|mov|webm|3gp|3gpp)(\?.*)?$/i.test(f.url || '')
+                return (
+                  <div
+                    key={f.id || i}
+                    className="border rounded-lg overflow-hidden bg-slate-50 flex flex-col"
+                  >
+                    {ehVideo ? (
+                      <div className="relative w-full aspect-video bg-slate-900 flex flex-col items-center justify-center text-white">
+                        <video
+                          src={f.url}
+                          controls
+                          className="w-full h-full object-cover"
+                          preload="metadata"
+                        />
+                      </div>
+                    ) : (
+                      <a href={f.url} target="_blank" rel="noopener noreferrer" className="block">
+                        <img
+                          src={f.url}
+                          alt={f.legenda || 'Foto do atendimento'}
+                          className="w-full aspect-video object-cover bg-slate-100 hover:opacity-90 transition-opacity"
+                          loading="lazy"
+                        />
+                      </a>
+                    )}
+                    {f.legenda && (
+                      <p className="text-xs text-slate-600 p-1.5 bg-white">{f.legenda}</p>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           )}
         </CardContent>

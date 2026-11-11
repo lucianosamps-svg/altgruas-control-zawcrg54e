@@ -122,7 +122,20 @@ export default function AtendimentoDetalhe() {
       if (dados) {
         setObservacoes(dados.observacoesIniciais || '')
         setResponsavelObra(dados.obraResponsavel || '')
-        setFotos(dados.fotos || [])
+
+        // Se houver relatório finalizado vinculado, prioriza fotos do relatório caso agendamento não tenha
+        let fotosIniciais = dados.fotos || []
+        if (dados.relatorioId && fotosIniciais.length === 0) {
+          try {
+            const rel = await carregarRelatorio(dados.relatorioId)
+            if (rel?.fotos && rel.fotos.length > 0) {
+              fotosIniciais = rel.fotos
+            }
+          } catch (errRel) {
+            console.warn('Erro ao carregar fotos do relatório vinculado:', errRel)
+          }
+        }
+        setFotos(fotosIniciais)
 
         // Descobre o tipo do equipamento para escolher o checklist certo
         let tipo: TipoEquipamento = 'grua_torre_fixa'
@@ -268,31 +281,63 @@ export default function AtendimentoDetalhe() {
     setEnviandoFoto(true)
     try {
       const novas: EventoFoto[] = []
+      let errosQtd = 0
       for (let i = 0; i < arquivos.length; i++) {
-        const { foto, aviso } = await uploadFotoAtendimento(arquivos[i], {
-          agendamentoId: ag.id,
-          legenda: arquivos.length === 1 ? novaFotoLegenda.trim() : '',
-          local: ag.obraNome || '',
-          latitude: ag.checkin?.latitude,
-          longitude: ag.checkin?.longitude,
-        })
-        novas.push(foto)
-        if (aviso) console.info(aviso)
+        try {
+          const { foto, aviso } = await uploadFotoAtendimento(arquivos[i], {
+            agendamentoId: ag.id,
+            legenda: arquivos.length === 1 ? novaFotoLegenda.trim() : '',
+            local: ag.obraNome || '',
+            latitude: ag.checkin?.latitude,
+            longitude: ag.checkin?.longitude,
+          })
+          novas.push(foto)
+          if (aviso) console.info(aviso)
+        } catch (errFoto: any) {
+          errosQtd++
+          console.error(`Erro ao enviar foto "${arquivos[i].name}":`, errFoto)
+          toast.error(
+            `Falha no upload de "${arquivos[i].name}": ${errFoto?.message || 'erro de rede'}`,
+          )
+        }
       }
-      setFotos((prev) => [...prev, ...novas])
-      setNovaFotoLegenda('')
-      toast.success(
-        novas.length === 1 ? 'Foto anexada ao atendimento.' : `${novas.length} fotos anexadas.`,
-      )
+      if (novas.length > 0) {
+        const fotosAtualizadas = [...fotos, ...novas]
+        setFotos(fotosAtualizadas)
+        setNovaFotoLegenda('')
+
+        // Persiste imediatamente no agendamento para não perder se o técnico sair da tela
+        try {
+          await salvarRascunhoAtendimento(ag.id, checklist, fotosAtualizadas, observacoes)
+        } catch (errDraft) {
+          console.warn('Erro ao salvar rascunho de fotos no agendamento:', errDraft)
+        }
+
+        toast.success(
+          novas.length === 1
+            ? 'Foto anexada e salva no atendimento.'
+            : `${novas.length} fotos anexadas e salvas.`,
+        )
+      } else if (errosQtd > 0) {
+        toast.error('Nenhuma foto pôde ser enviada. Verifique sua conexão e tente novamente.')
+      }
     } catch (err: any) {
-      toast.error(err?.message || 'Não foi possível enviar a foto.')
+      toast.error(err?.message || 'Não foi possível processar o envio das fotos.')
     } finally {
       setEnviandoFoto(false)
     }
   }
 
-  const removerFoto = (fotoId: string) => {
-    setFotos((prev) => prev.filter((f) => f.id !== fotoId))
+  const removerFoto = async (fotoId: string) => {
+    const atualizadas = fotos.filter((f) => f.id !== fotoId)
+    setFotos(atualizadas)
+    if (ag) {
+      try {
+        await salvarRascunhoAtendimento(ag.id, checklist, atualizadas, observacoes)
+      } catch (errDraft) {
+        console.warn('Erro ao atualizar rascunho após remover foto:', errDraft)
+      }
+    }
   }
 
   const anexarVideo = async () => {
@@ -304,16 +349,26 @@ export default function AtendimentoDetalhe() {
     try {
       const { foto, aviso } = await uploadVideoAtendimento(arquivo, {
         agendamentoId: ag.id,
-        legenda: novaFotoLegenda.trim(),
+        legenda: novaFotoLegenda.trim() || `Vídeo da inspeção (${arquivo.name})`,
         local: ag.obraNome || '',
         latitude: ag.checkin?.latitude,
         longitude: ag.checkin?.longitude,
       })
-      setFotos((prev) => [...prev, foto])
+      const fotosAtualizadas = [...fotos, foto]
+      setFotos(fotosAtualizadas)
       setNovaFotoLegenda('')
       if (aviso) console.info(aviso)
-      toast.success('Vídeo anexado ao atendimento.')
+
+      // Persiste imediatamente no agendamento
+      try {
+        await salvarRascunhoAtendimento(ag.id, checklist, fotosAtualizadas, observacoes)
+      } catch (errDraft) {
+        console.warn('Erro ao salvar rascunho de vídeo no agendamento:', errDraft)
+      }
+
+      toast.success('Vídeo anexado e salvo no atendimento.')
     } catch (err: any) {
+      console.error('Erro no upload de vídeo:', err)
       toast.error(err?.message || 'Não foi possível enviar o vídeo.')
     } finally {
       setEnviandoVideo(false)
