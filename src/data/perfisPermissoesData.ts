@@ -71,8 +71,6 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Alertas',
       'Rastreabilidade QR',
       'Relatórios NR 18/35',
-      'POPs NeRo',
-      'Matriz POP NeRo',
       'Usuários',
     ],
   },
@@ -95,7 +93,6 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Alertas',
       'Rastreabilidade QR',
       'Relatórios NR 18/35',
-      'POPs NeRo',
     ],
   },
   {
@@ -103,7 +100,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     numero: 4,
     nome: 'Técnico de diagnóstico e avaliação de risco',
     lado: 'altgruas',
-    descricao: 'Avalia risco, cria e gerencia alertas, mantém a Matriz POP NeRo.',
+    descricao: 'Avalia risco, cria e gerencia alertas de manutenção.',
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
@@ -117,8 +114,6 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Alertas',
       'Rastreabilidade QR',
       'Relatórios NR 18/35',
-      'POPs NeRo',
-      'Matriz POP NeRo',
     ],
   },
   {
@@ -140,7 +135,6 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Alertas',
       'Rastreabilidade QR',
       'Relatórios NR 18/35',
-      'POPs NeRo',
       'Usuários',
     ],
   },
@@ -149,7 +143,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     numero: 6,
     nome: 'Engenheiro',
     lado: 'cliente',
-    descricao: 'Responsável técnico, valida e assina documentos, relatórios e POPs.',
+    descricao: 'Responsável técnico, valida e assina documentos e relatórios.',
     modulosPermitidos: [
       'Dashboard',
       'Solicitações',
@@ -160,8 +154,6 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Alertas',
       'Rastreabilidade QR',
       'Relatórios NR 18/35',
-      'POPs NeRo',
-      'Matriz POP NeRo',
     ],
   },
   {
@@ -179,8 +171,6 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Alertas',
       'Rastreabilidade QR',
       'Relatórios NR 18/35',
-      'POPs NeRo',
-      'Matriz POP NeRo',
     ],
   },
   {
@@ -199,7 +189,6 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Alertas',
       'Rastreabilidade QR',
       'Relatórios NR 18/35',
-      'POPs NeRo',
     ],
   },
   {
@@ -208,13 +197,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     nome: 'Operador de equipamento',
     lado: 'cliente',
     descricao: 'Preenche checklist pré-operacional diário antes do içamento.',
-    modulosPermitidos: [
-      'Dashboard',
-      'Documentos & Contrato',
-      'Equipamentos',
-      'Locações',
-      'POPs NeRo',
-    ],
+    modulosPermitidos: ['Dashboard', 'Documentos & Contrato', 'Equipamentos', 'Locações'],
   },
   {
     id: 'sinaleiro',
@@ -222,13 +205,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     nome: 'Sinaleiro / Amarrador',
     lado: 'cliente',
     descricao: 'Confere plano de içamento, amarrações e apoia o operador na carga.',
-    modulosPermitidos: [
-      'Dashboard',
-      'Documentos & Contrato',
-      'Equipamentos',
-      'Locações',
-      'POPs NeRo',
-    ],
+    modulosPermitidos: ['Dashboard', 'Documentos & Contrato', 'Equipamentos', 'Locações'],
   },
 ]
 

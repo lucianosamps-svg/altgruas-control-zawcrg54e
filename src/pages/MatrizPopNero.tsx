@@ -50,7 +50,8 @@ import { toast } from 'sonner'
 
 export default function MatrizPopNero() {
   const { popsNeRo, recarregarPopsNeRo } = useApp()
-  const { canAcessarMatrizPop, canManageFleet } = useAuth()
+  const { isAdmin, canManageFleet } = useAuth()
+  const canAcessarMatrizPop = isAdmin
 
   // Estado para modal de edição de revisão (Admin / Gestor)
   const [popEditando, setPopEditando] = useState<PopNeRoItem | null>(null)
@@ -160,10 +161,10 @@ export default function MatrizPopNero() {
         <div className="space-y-1">
           <h3 className="text-lg font-bold text-slate-900">Acesso Restrito à Matriz NeRo</h3>
           <p className="text-xs text-slate-500 leading-relaxed">
-            A consulta e gestão da Matriz POP NeRo (56 POPs com Potencial de Acidente) é reservada a
-            Técnicos de Diagnóstico e Avaliação de Risco, Gestores de Frota e Administradores.
+            A visualização das correlações entre tipos de evento, POPs e procedimentos é restrita
+            exclusivamente a administradores da AltGruas.
           </p>
-        </div>
+        </div>{' '}
         <Button
           onClick={() => window.history.back()}
           className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"

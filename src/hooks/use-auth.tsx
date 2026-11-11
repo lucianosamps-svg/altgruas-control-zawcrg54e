@@ -583,7 +583,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const canRegistrarDesvioPlanoAcao = canRegistrarDesviosOrientar || isAdmin || isEngenheiro
   const canInterromperOperacao =
     isTecnicoSeguranca || isEngenheiro || isOperador || isSinaleiro || isAdmin
-  const canAcessarMatrizPop = modulosPermitidos.includes('Matriz POP NeRo')
+  // Matriz NeRo e POPs NeRo são de acesso estrito e exclusivo a administradores (papel 'admin' da AltGruas)
+  const canAcessarMatrizPop = isAdmin
   const canAcessarPainelSolicitacoes = modulosPermitidos.includes('Solicitações')
   const canAcessarDocumentosContratos =
     isAdmin ||

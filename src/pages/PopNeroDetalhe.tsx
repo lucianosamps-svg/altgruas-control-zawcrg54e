@@ -43,7 +43,8 @@ export default function PopNeroDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { popsNeRo, recarregarPopsNeRo, isOnline } = useApp()
-  const { canAcessarMatrizPop, canManageFleet } = useAuth()
+  const { isAdmin, canManageFleet } = useAuth()
+  const canAcessarMatrizPop = isAdmin
 
   // Localiza o POP pelo número ou código
   const popAtual = useMemo(() => {
@@ -196,8 +197,8 @@ export default function PopNeroDetalhe() {
         <div className="space-y-1">
           <h3 className="text-lg font-bold text-slate-900">Acesso Restrito ao POP</h3>
           <p className="text-xs text-slate-500 leading-relaxed">
-            A consulta ao procedimento operacional padrão é reservada a Técnicos de Diagnóstico,
-            Gestores, Administradores e Profissionais de SST.
+            A consulta ao procedimento operacional padrão é restrita exclusivamente a
+            administradores da AltGruas.
           </p>
         </div>
         <Button

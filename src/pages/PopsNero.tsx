@@ -33,7 +33,8 @@ import { Card, CardContent } from '@/components/ui/card'
 export default function PopsNero() {
   const navigate = useNavigate()
   const { popsNeRo } = useApp()
-  const { canAcessarMatrizPop } = useAuth()
+  const { isAdmin } = useAuth()
+  const canAcessarMatrizPop = isAdmin
 
   // Estados de Filtro e Busca
   const [busca, setBusca] = useState('')
@@ -103,9 +104,8 @@ export default function PopsNero() {
         <div className="space-y-1">
           <h3 className="text-lg font-bold text-slate-900">Acesso Restrito aos POPs NeRo</h3>
           <p className="text-xs text-slate-500 leading-relaxed">
-            A consulta técnica aos Procedimentos Operacionais Padrão (Diagnóstico, Avaliação de
-            Risco e Soluções NeRo) é restrita a Administradores, Gestores de Frota, Técnicos de
-            Diagnóstico e Profissionais de SST.
+            A consulta ao catálogo de Procedimentos Operacionais Padrão (Diagnóstico, Avaliação de
+            Risco e Soluções NeRo) é restrita exclusivamente a administradores da AltGruas.
           </p>
         </div>
         <Button

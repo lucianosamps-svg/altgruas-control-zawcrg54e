@@ -237,9 +237,9 @@ function ModelosEquipamentoRoute({ children }: { children: React.ReactElement })
   return children
 }
 
-// Guard para rota da Matriz POP NeRo (admin, gestor, técnico de diagnóstico, SST, engenheiro)
+// Guard para rota da Matriz POP NeRo (exclusivo para administrador AltGruas)
 function MatrizPopRoute({ children }: { children: React.ReactElement }) {
-  const { canAcessarMatrizPop, isLadoCliente, hasProfile, loading } = useAuth()
+  const { isAdmin, isLadoCliente, hasProfile, loading } = useAuth()
 
   if (loading) return null
 
@@ -251,16 +251,16 @@ function MatrizPopRoute({ children }: { children: React.ReactElement }) {
     return <Navigate to="/portal" replace />
   }
 
-  if (!canAcessarMatrizPop) {
+  if (!isAdmin) {
     return <AcessoNegado moduloNome="Matriz POP NeRo" />
   }
 
   return children
 }
 
-// Guard para rota de POPs NeRo (/pops-nero)
+// Guard para rota de POPs NeRo (/pops-nero) (exclusivo para administrador AltGruas)
 function PopsNeroRoute({ children }: { children: React.ReactElement }) {
-  const { canAcessarModulo, isLadoCliente, hasProfile, loading } = useAuth()
+  const { isAdmin, isLadoCliente, hasProfile, loading } = useAuth()
 
   if (loading) return null
 
@@ -272,7 +272,7 @@ function PopsNeroRoute({ children }: { children: React.ReactElement }) {
     return <Navigate to="/portal" replace />
   }
 
-  if (!canAcessarModulo('POPs NeRo')) {
+  if (!isAdmin) {
     return <AcessoNegado moduloNome="POPs NeRo" />
   }
 

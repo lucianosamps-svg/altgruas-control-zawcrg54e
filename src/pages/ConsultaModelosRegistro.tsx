@@ -40,7 +40,8 @@ export default function ConsultaModelosRegistro() {
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const { popsNeRo } = useApp()
-  const { canAcessarMatrizPop } = useAuth()
+  const { isAdmin } = useAuth()
+  const canAcessarMatrizPop = isAdmin
 
   // Parâmetros de URL: tipo de registro e POP de origem (se vindo de um POP)
   const tipoParam = searchParams.get('tipo') || 'checklist-pre-operacao'
@@ -88,8 +89,7 @@ export default function ConsultaModelosRegistro() {
           </h3>
           <p className="text-xs text-slate-500 leading-relaxed">
             A consulta técnica aos modelos normativos dos 10 tipos de registro do ecossistema NeRo é
-            restrita a Administradores, Gestores de Frota, Técnicos de Diagnóstico e Profissionais
-            de SST.
+            restrita exclusivamente a administradores da AltGruas.
           </p>
         </div>
         <Button

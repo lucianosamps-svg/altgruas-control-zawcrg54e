@@ -356,15 +356,6 @@ export default function Layout({ children }: LayoutProps) {
         // Permitido para representante legal
         return
       }
-      if (
-        (currentPath === '/pops-nero' || currentPath.startsWith('/pops-nero/')) &&
-        canAcessarModulo('POPs NeRo')
-      ) {
-        return
-      }
-      if (currentPath === '/matriz-pop' && canAcessarModulo('Matriz POP NeRo')) {
-        return
-      }
       // Contratação da licença: rota do lado cliente, fora do prefixo /portal.
       if (currentPath === '/checkout-whitelabel' && canAcessarModulo('Licença do App')) {
         return
