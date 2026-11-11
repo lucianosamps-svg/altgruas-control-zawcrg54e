@@ -209,20 +209,36 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
   },
 ]
 
-// Mapeia perfis legados para a nova taxonomia v2
+// Mapeia perfis legados para a nova taxonomia v2.
+// Importante para o escopo do lado cliente: normalizamos separadores (espaço,
+// hífen) e aceitamos variantes legadas — um papel salvo como "representante
+// legal" (com espaço) ou "rep_legal" PRECISA resolver para representante_legal,
+// senão o filtro de escopo o trata como perfil interno e ele vê dados de todas
+// as construtoras (bug do vazamento de obras).
 export const normalizarPerfil = (papel?: string | null): PerfilId => {
   if (!papel) return 'operador'
-  const p = papel.toLowerCase().trim()
-  if (p === 'admin') return 'admin'
-  if (p === 'gestor') return 'gestor'
+  const p = papel
+    .toLowerCase()
+    .trim()
+    .replace(/[\s-]+/g, '_')
+    .replace(/[^a-z_]/g, '')
+  if (p === 'admin' || p === 'administrador' || p === 'administrator') return 'admin'
+  if (p === 'gestor' || p === 'gestor_altgruas') return 'gestor'
   if (p === 'tecnico_manutencao' || p === 'tecnico') return 'tecnico_manutencao'
   if (p === 'tecnico_diagnostico') return 'tecnico_diagnostico'
-  if (p === 'representante_legal' || p === 'construtora') return 'representante_legal'
+  if (
+    p === 'representante_legal' ||
+    p === 'representantelegal' ||
+    p === 'rep_legal' ||
+    p === 'representante' ||
+    p === 'construtora'
+  )
+    return 'representante_legal'
   if (p === 'engenheiro') return 'engenheiro'
   if (p === 'tecnico_seguranca' || p === 'sst') return 'tecnico_seguranca'
   if (p === 'mestre_obra') return 'mestre_obra'
   if (p === 'operador') return 'operador'
-  if (p === 'sinaleiro') return 'sinaleiro'
+  if (p === 'sinaleiro' || p === 'amarrador') return 'sinaleiro'
   return 'operador'
 }
 

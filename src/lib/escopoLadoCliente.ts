@@ -1,4 +1,4 @@
-// Escopo de acesso do lado cliente (v1)
+// Escopo de acesso do lado cliente (v2)
 //
 // Regra: o papel 'representante_legal' (lado construtora) só pode ver os dados
 // da própria construtora — obras, equipamentos, eventos, documentos,
@@ -10,6 +10,12 @@
 // Importante: o escopo considera o papel REAL do usuário (perfilReal), não o
 // perfil efetivo do seletor. Assim, quando o admin simula o perfil
 // "representante legal" para testes, ele continua vendo tudo.
+//
+// v2 (fail-safe): a decisão de escopar NÃO depende mais de reconhecer
+// exatamente o papel 'representante_legal'. Qualquer papel NÃO listado como
+// interno é tratado como lado cliente e escopado. Assim, uma variante nova ou
+// mal digitada de papel no banco nunca escapa para a visão global — o pior
+// caso é uma lista vazia, nunca "todas as obras do sistema".
 import type {
   Construtora,
   Documento,
@@ -30,15 +36,27 @@ export interface EscopoCliente {
   usuarioId: string | null
 }
 
-/** Define se o usuário logado tem visão interna (AltGruas) ou escopada (cliente). */
+/** Perfis internos AltGruas com visão global (lado AltGruas). */
+const PERFIS_INTERNOS: PerfilId[] = ['admin', 'gestor', 'tecnico_manutencao', 'tecnico_diagnostico']
+
+/**
+ * Define se o usuário logado tem visão interna (AltGruas) ou escopada (cliente).
+ *
+ * Fail-safe: só é 'interno' quem está explicitamente na lista de perfis
+ * AltGruas. Engenheiro também mantém visão ampla (funções de validação que a
+ * matriz atribui a ele hoje). Qualquer outro perfil — incluindo papéis
+ * desconhecidos, nulos ou variantes de 'representante legal' — é escopado.
+ */
 export function construirEscopoCliente(
   perfilReal?: PerfilId | null,
   empresaVinculadaId?: string | null,
   usuarioId?: string | null,
 ): EscopoCliente {
-  if (perfilReal !== 'representante_legal') {
+  if ((perfilReal && PERFIS_INTERNOS.includes(perfilReal)) || perfilReal === 'engenheiro') {
     return { tipo: 'interno', construtoraId: null, usuarioId: usuarioId || null }
   }
+  // Lado cliente (representante legal, técnico de segurança, mestre de obra,
+  // operador, sinaleiro) OU papel desconhecido/nulo: SEMPRE escopado.
   return {
     tipo: 'escopado',
     construtoraId: empresaVinculadaId || null,
