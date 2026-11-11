@@ -36,8 +36,10 @@ export function ModalNovaObraRapida({ open, onOpenChange, onSucesso }: ModalNova
   const [cliente, setCliente] = useState('')
   const [endereco, setEndereco] = useState('')
   const [contato, setContato] = useState('')
-  const [responsavelTecnico, setResponsavelTecnico] = useState(profile?.nome || 'AltGruas Gestão')
+  // Regra de produto (v0.0.200): quem cadastra não vira responsável pela obra.
+  const [responsavelTecnico, setResponsavelTecnico] = useState('')
   const [salvando, setSalvando] = useState(false)
+  void profile
 
   const handleSalvar = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -173,7 +175,7 @@ export function ModalNovaObraRapida({ open, onOpenChange, onSucesso }: ModalNova
               <Input
                 value={responsavelTecnico}
                 onChange={(e) => setResponsavelTecnico(e.target.value)}
-                placeholder="Engenheiro ou supervisor"
+                placeholder="RT do canteiro (opcional)"
                 className="mt-1 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl"
               />
             </div>

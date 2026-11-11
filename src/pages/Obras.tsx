@@ -44,7 +44,10 @@ export default function Obras() {
   } = useApp()
   const { profile, canManageFleet, isAdmin } = useAuth()
 
-  const responsavelPadrao = profile?.nome || 'AltGruas Gestão'
+  // Regra de produto (v0.0.200): o nome de quem CADASTRA nunca vira responsável
+  // pelo cadastro. O RT de uma obra é o responsável técnico do canteiro
+  // (informado manualmente), não o admin/gestor que criou o registro.
+  const responsavelPadrao = ''
 
   const [modalObraAberto, setModalObraAberto] = useState(false)
   const [obraEmEdicao, setObraEmEdicao] = useState<Obra | null>(null)
@@ -134,7 +137,7 @@ export default function Obras() {
         construtoraId: construtoraId || undefined,
         endereco: endereco.trim() || 'São Paulo - SP',
         contato: contato.trim() || '(11) 98000-0000',
-        responsavelTecnico: responsavelTecnico.trim() || responsavelPadrao || 'AltGruas Gestão',
+        responsavelTecnico: responsavelTecnico.trim(),
         dataInicio: dataInicio || obraEmEdicao.dataInicio,
       })
 
@@ -359,8 +362,10 @@ export default function Obras() {
                       </span>
                       <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
                         <HardHat className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        {/* Autoria do cadastro nunca aparece como responsabilidade:
+                            sem RT informado, o vínculo válido é a construtora. */}
                         <span className="truncate">
-                          RT: {obra.responsavelTecnico || 'Não atribuído'}
+                          RT: {obra.responsavelTecnico || `Vinculada à ${construtoraNome}`}
                         </span>
                         {obra.contato && <span>· Tel: {obra.contato}</span>}
                       </span>
@@ -554,7 +559,7 @@ export default function Obras() {
               <Input
                 value={responsavelTecnico}
                 onChange={(e) => setResponsavelTecnico(e.target.value)}
-                placeholder="Nome do engenheiro / CREA"
+                placeholder="Nome do RT da obra (opcional)"
                 className="mt-1 text-xs"
               />
             </div>

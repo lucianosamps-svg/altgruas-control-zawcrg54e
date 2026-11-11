@@ -426,10 +426,17 @@ export default function Clientes() {
                             <span>Contato: {obra.contato}</span>
                           </span>
                         )}
-                        {obra.responsavelTecnico && (
+                        {obra.responsavelTecnico ? (
                           <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
                             <Users className="w-3 h-3 text-slate-400 shrink-0" />
                             <span className="truncate">RT: {obra.responsavelTecnico}</span>
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                            <Building2 className="w-3 h-3 text-slate-400 shrink-0" />
+                            <span className="truncate">
+                              Vinculada a: {construtoraNome || obra.cliente}
+                            </span>
                           </span>
                         )}
                       </span>

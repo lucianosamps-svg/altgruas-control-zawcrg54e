@@ -90,9 +90,6 @@ export default function Equipamentos() {
   const [paginaAtual, setPaginaAtual] = useState<number>(1)
   const itensPorPagina = 10
 
-  // Responsável logado
-  const responsavelPadrao = profile?.nome || 'AltGruas Gestão'
-
   // Modal Gerenciar Fabricantes
   const [modalFabricantesOpen, setModalFabricantesOpen] = useState(false)
   const [nomeNovoFabModal, setNomeNovoFabModal] = useState('')
@@ -116,7 +113,7 @@ export default function Equipamentos() {
   const [novoStatus, setNovoStatus] = useState<StatusEquipamento>('em_obra')
   const [novaObraId, setNovaObraId] = useState('')
   const [buscaObraSelect, setBuscaObraSelect] = useState('')
-  const [novoResponsavel, setNovoResponsavel] = useState(responsavelPadrao)
+  const [novoResponsavel, setNovoResponsavel] = useState('')
   const [novoHorimetro, setNovoHorimetro] = useState(0)
 
   // Proprietário do equipamento (AltGruas / Construtora / Locadora)
@@ -160,7 +157,7 @@ export default function Equipamentos() {
     setNovoStatus(eq.status || 'em_obra')
     setNovaObraId(eq.obraId || '')
     setBuscaObraSelect('')
-    setNovoResponsavel(eq.responsavelTecnico || profile?.nome || responsavelPadrao)
+    setNovoResponsavel(eq.responsavelTecnico || '')
     setNovoHorimetro(eq.horasUso || 0)
     setMostrarCriarObraRapida(false)
     setNomeNovaObra('')
@@ -206,7 +203,7 @@ export default function Equipamentos() {
     setNovoStatus('em_obra')
     setNovaObraId('')
     setBuscaObraSelect('')
-    setNovoResponsavel(profile?.nome || responsavelPadrao)
+    setNovoResponsavel('')
     setNovoHorimetro(0)
     setMostrarCriarObraRapida(false)
     setNomeNovaObra('')
@@ -482,7 +479,7 @@ export default function Equipamentos() {
           construtoraId: construtoraNovaObraId || undefined,
           endereco: enderecoNovaObra.trim() || 'Endereço a definir',
           contato: constrAlvo?.telefone || '(11) 90000-0000',
-          responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
+          responsavelTecnico: novoResponsavel.trim(),
           dataInicio: new Date().toISOString().split('T')[0],
         })
         finalObraId = novaObra.id
@@ -501,7 +498,7 @@ export default function Equipamentos() {
           anoFabricacao: Number(novoAno) || new Date().getFullYear(),
           status: novoStatus,
           obraId: finalObraId || '',
-          responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
+          responsavelTecnico: novoResponsavel.trim(),
           horasUso: Number(novoHorimetro) || 0,
           proprietarioTipo: novoProprietarioTipo,
           proprietarioClienteId: novoProprietarioClienteId || undefined,
@@ -527,7 +524,7 @@ export default function Equipamentos() {
           anoFabricacao: Number(novoAno) || new Date().getFullYear(),
           status: novoStatus,
           obraId: finalObraId || '',
-          responsavelTecnico: novoResponsavel.trim() || responsavelPadrao,
+          responsavelTecnico: novoResponsavel.trim(),
           horasUso: Number(novoHorimetro) || 0,
           proprietarioTipo: novoProprietarioTipo,
           proprietarioClienteId: novoProprietarioClienteId || undefined,
@@ -574,7 +571,7 @@ export default function Equipamentos() {
           anoFabricacao: Number(novoAno) || new Date().getFullYear(),
           status: novoStatus,
           obraId: finalObraId || '',
-          responsavelTecnico: novoResponsavel.trim() || responsavelPadrao || 'AltGruas Gestão',
+          responsavelTecnico: novoResponsavel.trim(),
           horasUso: Number(novoHorimetro) || 0,
           proprietarioTipo: novoProprietarioTipo,
           proprietarioClienteId: novoProprietarioClienteId || undefined,
@@ -807,9 +804,7 @@ export default function Equipamentos() {
                               setNovoStatus(eq.status)
                               setNovaObraId(eq.obraId || '')
                               setBuscaObraSelect('')
-                              setNovoResponsavel(
-                                eq.responsavelTecnico || profile?.nome || responsavelPadrao,
-                              )
+                              setNovoResponsavel(eq.responsavelTecnico || '')
                               setMostrarCriarObraRapida(false)
                               setModalNovoOpen(true)
                             }}
@@ -1441,7 +1436,7 @@ export default function Equipamentos() {
               <Input
                 value={novoResponsavel}
                 onChange={(e) => setNovoResponsavel(e.target.value)}
-                placeholder="Nome do engenheiro / gestor"
+                placeholder="Nome do RT do canteiro (opcional)"
                 className="mt-1 text-xs"
               />
             </div>

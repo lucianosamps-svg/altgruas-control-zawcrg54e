@@ -448,7 +448,11 @@ export default function EquipamentoDetalhe() {
             </div>
             <p className="text-slate-500">
               Responsável Técnico:{' '}
-              <strong className="text-slate-800">{equipamento.responsavelTecnico}</strong>
+              <strong className="text-slate-800">
+                {/* Autoria do cadastro nunca vira responsabilidade: sem RT
+                    informado, o vínculo válido é a construtora. */}
+                {equipamento.responsavelTecnico || 'Vínculo via construtora/obra'}
+              </strong>
             </p>
             <p className="text-slate-500">
               Capacidade: <strong className="text-slate-800">{equipamento.capacidadeCarga}</strong>{' '}

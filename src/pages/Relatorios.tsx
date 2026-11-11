@@ -354,7 +354,11 @@ export default function Relatorios() {
               <p className="text-slate-500">
                 Responsável Técnico:{' '}
                 <strong className="text-slate-900">
-                  {equipamentoSelecionado?.responsavelTecnico || 'AltGruas Gestão'}
+                  {/* Autoria do cadastro nunca vira responsabilidade: sem RT
+                      informado, o vínculo válido é a construtora/obra. */}
+                  {equipamentoSelecionado?.responsavelTecnico ||
+                    obraSelecionada?.cliente ||
+                    'Vínculo via construtora/obra'}
                 </strong>
               </p>
             </div>
@@ -656,7 +660,7 @@ export default function Relatorios() {
                 <p className="font-black text-slate-900 text-[11px] line-clamp-1">
                   {validadoEngenheiro
                     ? profile?.nome || 'Engenheiro Responsável'
-                    : obraSelecionada?.responsavelTecnico || 'Engenheiro Responsável Técnico'}
+                    : obraSelecionada?.responsavelTecnico || 'Aguardando RT designado'}
                 </p>
                 <p className="text-slate-500 text-[10px] uppercase font-bold">Engenheiro (CREA)</p>
                 {validadoEngenheiro ? (
