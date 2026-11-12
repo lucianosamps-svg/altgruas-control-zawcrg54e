@@ -290,6 +290,10 @@ CREATE POLICY "clientes_carteira_admin_update" ON public.clientes
 --    vw_canais_resumo      -> uma linha por canal comercial (tela /gestores)
 --    vw_gestor_carteira    -> carteira + repasse por gestor (tela /gestor)
 -- ---------------------------------------------------------------------------
+-- ATENÇÃO: views em Postgres rodam com os privilégios do DONO e, por padrão,
+-- IGNORAM o RLS das tabelas de base. Sem o filtro explícito abaixo, um gestor
+-- logado leria a carteira e o repasse de todos os outros. O WHERE por
+-- current_user_role()/auth.uid() é obrigatório.
 CREATE OR REPLACE VIEW public.vw_canais_resumo AS
 SELECT
   p.id                                   AS profile_id,
@@ -305,6 +309,7 @@ SELECT
 FROM public.profiles p
 LEFT JOIN public.clientes c ON c.gestor_parceiro_id = p.id
 WHERE p.papel = 'gestor'
+  AND (public.current_user_role() = 'admin' OR p.id = auth.uid())
 GROUP BY p.id, p.nome, p.email, p.canal_tipo, p.regiao_atuacao, p.ufs_atuacao, p.percentual_comissao;
 
 CREATE OR REPLACE VIEW public.vw_gestor_carteira AS
@@ -319,9 +324,10 @@ SELECT
   p.nome            AS gestor_nome,
   p.regiao_atuacao  AS gestor_regiao,
   p.percentual_comissao AS gestor_percentual,
-  (c.valor_mensal_servico * p.percentual_comissao / 100.0) AS repasse_cliente
+  (c.valor_mensal_servico * COALESCE(p.percentual_comissao, 0) / 100.0) AS repasse_cliente
 FROM public.clientes c
-LEFT JOIN public.profiles p ON p.id = c.gestor_parceiro_id;
+LEFT JOIN public.profiles p ON p.id = c.gestor_parceiro_id
+WHERE public.current_user_role() = 'admin' OR c.gestor_parceiro_id = auth.uid();
 
 GRANT SELECT ON public.vw_canais_resumo TO authenticated;
 GRANT SELECT ON public.vw_gestor_carteira TO authenticated;
