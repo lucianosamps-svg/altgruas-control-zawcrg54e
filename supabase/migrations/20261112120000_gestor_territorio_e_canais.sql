@@ -196,18 +196,22 @@ CREATE POLICY "documentos_carteira_gestor_select" ON public.documentos
     )
   );
 
+-- fotos NÃO tem equipamento_id: ela se liga ao equipamento pelo evento.
 DROP POLICY IF EXISTS "fotos_carteira_gestor_select" ON public.fotos;
 CREATE POLICY "fotos_carteira_gestor_select" ON public.fotos
   FOR SELECT TO authenticated
   USING (
     public.is_gestor_parceiro()
-    AND equipamento_id IN (
-      SELECT e.id FROM public.equipamentos e
-      WHERE e.proprietario_cliente_id IN (SELECT public.gestor_carteira_ids())
-         OR e.obra_atual_id IN (
-           SELECT o.id FROM public.obras o
-           WHERE COALESCE(o.cliente_id, o.construtora_id) IN (SELECT public.gestor_carteira_ids())
-         )
+    AND evento_id IN (
+      SELECT ev.id FROM public.eventos ev
+      WHERE ev.equipamento_id IN (
+        SELECT e.id FROM public.equipamentos e
+        WHERE e.proprietario_cliente_id IN (SELECT public.gestor_carteira_ids())
+           OR e.obra_atual_id IN (
+             SELECT o.id FROM public.obras o
+             WHERE COALESCE(o.cliente_id, o.construtora_id) IN (SELECT public.gestor_carteira_ids())
+           )
+      )
     )
   );
 
