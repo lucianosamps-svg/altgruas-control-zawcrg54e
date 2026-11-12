@@ -1,11 +1,13 @@
 {
-  "version": "0.0.197",
+  "version": "0.0.198",
   "buildDate": "12/11/2026",
-  "title": "Correção: acesso restrito indevido",
-  "summary": "Corrigido o erro que mostrava 'Conta sem perfil definido' para administradores e demais perfis.",
+  "title": "Gestor entra direto na própria gestão",
+  "summary": "O gestor parceiro abre o app na página do território dele, com menu enxuto; o perfil Gestor saiu da simulação de login.",
   "highlights": [
+    "Corrigido: gestor parceiro entra direto em 'Minha gestão' — antes caía num dashboard vazio e parecia que o app não abria.",
+    "Corrigido: menu do gestor enxuto (só a gestão do território), sem telas de operação que abriam vazias.",
+    "Corrigido: o perfil 'Gestor' saiu do seletor de simulação — ele é parceiro de outro território, não perfil interno da AltGruas.",
     "Corrigido: admin, gestor, técnico e cliente voltaram a entrar normalmente no app.",
-    "Causa: a leitura do perfil passou a ter duas ligações possíveis com a tabela de clientes e a consulta ficou ambígua; agora a ligação correta é indicada explicitamente.",
     "Novo: cada gestor tem território (UF) e o selo aparece no perfil — 'Gestor · SP', 'White label · GO/DF/TO'.",
     "Novo: 'Minha gestão' — o gestor vê só a carteira e o repasse do território dele.",
     "Novo: 'Canais e territórios' (administrador) — todos os territórios, a carteira de cada um e o repasse do mês.",

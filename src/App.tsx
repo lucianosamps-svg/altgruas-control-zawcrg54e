@@ -100,7 +100,7 @@ function InternoRoute({ children, modulo }: { children: React.ReactElement; modu
 // Exibe a Capa de Boas-Vindas antes do Dashboard para TODOS os perfis (admin, técnicos, cliente)
 // a menos que o usuário tenha marcado "não mostrar novamente" e não tenha ?verCapa=true
 function IndexRoute() {
-  const { isLadoCliente, hasProfile, user } = useAuth()
+  const { isLadoCliente, hasProfile, user, perfilReal } = useAuth()
   const location = useLocation()
   const [mostrarCapa, setMostrarCapa] = useState(() => !devePularCapa(user?.id))
 
@@ -127,6 +127,14 @@ function IndexRoute() {
   if (isLadoCliente) {
     return <Navigate to="/portal" replace />
   }
+
+  // Gestor = parceiro comercial de outro território. Ele não tem dashboard de
+  // operação: como ele não vê nenhum cadastro da AltGruas, a home ficava vazia e
+  // parecia que o app não abria. A casa dele é a página do território.
+  if (perfilReal === 'gestor') {
+    return <Navigate to="/gestor" replace />
+  }
+
   return <Index />
 }
 

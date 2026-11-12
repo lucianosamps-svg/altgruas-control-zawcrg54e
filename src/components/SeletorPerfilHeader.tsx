@@ -18,7 +18,10 @@ export function SeletorPerfilHeader() {
   const perfilAtual = PERFIS_SISTEMA.find((p) => p.id === perfilEfetivoId) || PERFIS_SISTEMA[0]
   const [modalVerPerfilAberto, setModalVerPerfilAberto] = useState(false)
 
-  const perfisAltgruas = PERFIS_SISTEMA.filter((p) => p.lado === 'altgruas')
+  // 'gestor' NÃO entra na simulação: ele não é perfil do lado AltGruas, é PARCEIRO
+  // COMERCIAL de outro território. Simulá-lo não faz sentido — o escopo de dados
+  // usa o papel REAL, então o admin continuaria vendo tudo e o teste mentiria.
+  const perfisAltgruas = PERFIS_SISTEMA.filter((p) => p.lado === 'altgruas' && p.id !== 'gestor')
   const perfisCliente = PERFIS_SISTEMA.filter((p) => p.lado === 'cliente')
 
   return (
@@ -112,7 +115,7 @@ export function SeletorPerfilHeader() {
               </div>
 
               <DropdownMenuLabel className="text-[10px] uppercase tracking-wider font-extrabold text-[#004A99] px-2 py-1">
-                Lado AltGruas (3)
+                Lado AltGruas ({perfisAltgruas.length})
               </DropdownMenuLabel>
               {perfisAltgruas.map((perfil) => (
                 <DropdownMenuItem
@@ -150,7 +153,7 @@ export function SeletorPerfilHeader() {
               <DropdownMenuSeparator className="my-1.5" />
 
               <DropdownMenuLabel className="text-[10px] uppercase tracking-wider font-extrabold text-[#F48024] px-2 py-1">
-                Lado Cliente (6)
+                Lado Cliente ({perfisCliente.length})
               </DropdownMenuLabel>
               {perfisCliente.map((perfil) => (
                 <DropdownMenuItem

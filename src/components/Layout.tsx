@@ -94,6 +94,7 @@ export default function Layout({ children }: LayoutProps) {
     signOut,
     isAdmin,
     isGestor,
+    perfilReal,
     isConstrutora,
     isLadoCliente,
     isOperadorOuSinaleiro,
@@ -349,7 +350,13 @@ export default function Layout({ children }: LayoutProps) {
     },
   ]
 
+  // Um gestor parceiro NÃO é equipe interna: ele não tem operação da AltGruas para
+  // ver. Menu enxuto de propósito — só a gestão do território dele. Sem isso ele
+  // abria telas vazias e parecia que o app estava quebrado.
+  const MENU_DO_GESTOR = ['Área Comercial', 'VerCapa']
+
   const navItems = todosItensMenu.filter((item) => {
+    if (perfilReal === 'gestor') return MENU_DO_GESTOR.includes(item.nomeMatriz)
     // Se for rota exclusiva do portal, só mostra para o lado cliente
     if (item.path.startsWith('/portal') && !isLadoCliente) return false
 

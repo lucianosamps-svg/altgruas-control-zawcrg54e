@@ -30,6 +30,18 @@ export const VERSAO_ATUAL = '0.0.195'
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
   {
+    versao: '0.0.198',
+    data: '12/11/2026',
+    titulo: 'Gestor entra direto na própria gestão',
+    resumo:
+      'O gestor parceiro abre o app na página do território dele, com menu enxuto; o perfil Gestor saiu da simulação de login.',
+    mudancas: [
+      'Corrigido: gestor parceiro entra direto em "Minha gestão" — antes caía num dashboard vazio e parecia que o app não abria.',
+      'Corrigido: menu do gestor enxuto (só a gestão do território), sem telas de operação que abriam vazias.',
+      'Corrigido: o perfil "Gestor" saiu do seletor de simulação — ele é parceiro de outro território, não perfil interno da AltGruas.',
+    ],
+  },
+  {
     versao: '0.0.197',
     data: '12/11/2026',
     titulo: 'Correção: acesso restrito indevido',
