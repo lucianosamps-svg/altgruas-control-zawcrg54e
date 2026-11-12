@@ -30,6 +30,17 @@ export const VERSAO_ATUAL = '0.0.195'
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
   {
+    versao: '0.0.197',
+    data: '12/11/2026',
+    titulo: 'Correção: acesso restrito indevido',
+    resumo:
+      'Corrigido o erro que mostrava "Conta sem perfil definido" para administradores e demais perfis.',
+    mudancas: [
+      'Corrigido: admin, gestor, técnico e cliente voltaram a entrar normalmente no app.',
+      'Causa: a leitura do perfil passou a ter duas ligações possíveis com a tabela de clientes e a consulta ficou ambígua; agora a ligação correta é indicada explicitamente.',
+    ],
+  },
+  {
     versao: '0.0.195',
     data: '12/11/2026',
     titulo: 'Novidades da versão 0.0.195',

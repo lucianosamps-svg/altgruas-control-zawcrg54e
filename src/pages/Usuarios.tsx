@@ -213,7 +213,7 @@ export default function Usuarios() {
       // 2. Fallback caso a RPC não esteja disponível: busca profiles com join em clientes
       const { data, error } = await (supabase as any)
         .from('profiles')
-        .select('*, clientes(id, razao_social, nome_fantasia)')
+        .select('*, clientes!profiles_cliente_id_fkey(id, razao_social, nome_fantasia)')
         .order('created_at', { ascending: true })
 
       if (error) {

@@ -181,10 +181,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const fetchProfile = useCallback(async (userId: string, userEmail?: string) => {
     try {
       const client = supabase as any
-      // Busca perfil com join em clientes (unificado)
+      // Busca perfil com join em clientes (unificado).
+      //
+      // A relação PRECISA ser nomeada como `clientes!profiles_cliente_id_fkey`:
+      // existem DUAS ligações entre profiles e clientes
+      // (profiles.cliente_id -> clientes.id e clientes.gestor_parceiro_id -> profiles.id),
+      // e o PostgREST devolve erro de relação ambígua ("more than one relationship")
+      // quando o embed é escrito só como `clientes`. O erro fazia o fetchProfile
+      // cair no ramo de conta sem perfil e a tela mostrar
+      // "Conta sem perfil definido" para admin e gestor.
       const { data, error } = await client
         .from('profiles')
-        .select('*, clientes(id, razao_social, nome_fantasia)')
+        .select('*, clientes!profiles_cliente_id_fkey(id, razao_social, nome_fantasia)')
         .eq('id', userId)
         .maybeSingle()
 

@@ -1,9 +1,11 @@
 {
-  "version": "0.0.195",
+  "version": "0.0.197",
   "buildDate": "12/11/2026",
-  "title": "Novidades da versão 0.0.195",
-  "summary": "O app agora sabe de onde cada gestor é gestor: território no perfil, página própria para o gestor e painel de canais para o administrador.",
+  "title": "Correção: acesso restrito indevido",
+  "summary": "Corrigido o erro que mostrava 'Conta sem perfil definido' para administradores e demais perfis.",
   "highlights": [
+    "Corrigido: admin, gestor, técnico e cliente voltaram a entrar normalmente no app.",
+    "Causa: a leitura do perfil passou a ter duas ligações possíveis com a tabela de clientes e a consulta ficou ambígua; agora a ligação correta é indicada explicitamente.",
     "Novo: cada gestor tem território (UF) e o selo aparece no perfil — 'Gestor · SP', 'White label · GO/DF/TO'.",
     "Novo: 'Minha gestão' — o gestor vê só a carteira e o repasse do território dele.",
     "Novo: 'Canais e territórios' (administrador) — todos os territórios, a carteira de cada um e o repasse do mês.",
@@ -13,6 +15,16 @@
   ],
   "changelog": "v0.0.195 — Território do gestor: selo no perfil, tela 'Minha gestão' com a carteira do território e painel 'Canais e territórios' do administrador. Três tipos de canal: própria (SC), gestor comissionado (Ivan 50%, demais 40%) e white label (mensalidade fixa, sem comissão). O gestor deixa de ver a operação inteira — o recorte é aplicado no banco. A UF das construtoras foi preenchida a partir do endereço. v0.0.194 — Corrigido: ao editar um usuário na lista de Usuários, a opção 'Gestor' agora aparece na lista de papéis — cadastro, edição e seletor da tabela usam a mesma lista. Corrigido: badge do papel exibido corretamente na listagem de usuários.",
   "history": [
+    {
+      "version": "0.0.197",
+      "date": "12/11/2026",
+      "title": "Correção: acesso restrito indevido",
+      "summary": "Corrigido o erro que mostrava 'Conta sem perfil definido' para administradores e demais perfis.",
+      "highlights": [
+        "Corrigido: admin, gestor, técnico e cliente voltaram a entrar normalmente no app.",
+        "Causa: a leitura do perfil passou a ter duas ligações possíveis com a tabela de clientes e a consulta ficou ambígua; agora a ligação correta é indicada explicitamente."
+      ]
+    },
     {
       "version": "0.0.195",
       "date": "12/11/2026",
