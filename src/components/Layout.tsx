@@ -33,6 +33,8 @@ import {
   Compass,
   Search,
   Sparkles,
+  MapPin,
+  Target,
 } from 'lucide-react'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { ModalTutorialOnboarding } from '@/components/ModalTutorialOnboarding'
@@ -48,6 +50,9 @@ import { carregarBrandPorCliente, type BrandPortal } from '@/services/whitelabel
 import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import { ModalAlterarSenha } from '@/components/ModalAlterarSenha'
 import { ModalNotasVersao } from '@/components/ModalNotasVersao'
+import { BadgeTerritorio } from '@/components/BadgeTerritorio'
+import { carregarMeuCanal } from '@/services/canaisService'
+import type { CanalResumo } from '@/types/canais'
 import logoAltGruasControl from '@/assets/imagemgerada1792255941688-6ee2c.png'
 import { toast } from 'sonner'
 import {
@@ -139,6 +144,19 @@ export default function Layout({ children }: LayoutProps) {
 
   // Nome e papel do usuário logado
   const nomeExibicao = profile?.nome || 'Usuário AltGruas'
+
+  // Território do gestor: responde "de onde ele é gestor?" em todo lugar onde o
+  // perfil aparece. Só carrega para papel 'gestor' — admin e técnico não têm.
+  // (usa profile.papel e não perfilEfetivoId para não depender de declaração posterior)
+  const [meuCanal, setMeuCanal] = useState<CanalResumo | null>(null)
+  const ehPapelGestor = profile?.papel === 'gestor'
+  useEffect(() => {
+    if (!profile?.id || !ehPapelGestor) {
+      setMeuCanal(null)
+      return
+    }
+    carregarMeuCanal(profile.id).then(setMeuCanal)
+  }, [profile?.id, ehPapelGestor])
   const iniciais =
     nomeExibicao
       .split(' ')
@@ -207,6 +225,21 @@ export default function Layout({ children }: LayoutProps) {
       nomeMatriz: 'Clientes',
       path: '/clientes',
       icon: Building2,
+    },
+    {
+      // Painel do administrador: um cartão por território e a carteira de cada um.
+      // Nome de matriz próprio para não colidir com 'Área Comercial' do gestor.
+      label: 'Canais e territórios',
+      nomeMatriz: 'Canais e territórios',
+      path: '/gestores',
+      icon: MapPin,
+    },
+    {
+      // Página do gestor: só o território dele.
+      label: 'Minha gestão',
+      nomeMatriz: 'Área Comercial',
+      path: '/gestor',
+      icon: Target,
     },
     {
       // O cliente tem a própria tela de atendimentos no portal (relatórios de
@@ -556,6 +589,7 @@ export default function Layout({ children }: LayoutProps) {
                 <p className="text-[11px] text-[#F48024] font-bold uppercase tracking-wider truncate">
                   {perfilEfetivoId.replace('_', ' ')}
                 </p>
+                {meuCanal && <BadgeTerritorio canal={meuCanal} tamanho="sm" className="mt-0.5" />}
               </div>
             </button>
 
@@ -752,6 +786,9 @@ export default function Layout({ children }: LayoutProps) {
                     <p className="text-[10px] text-[#F48024] font-bold uppercase tracking-wider truncate">
                       {perfilEfetivoId.replace('_', ' ')}
                     </p>
+                    {meuCanal && (
+                      <BadgeTerritorio canal={meuCanal} tamanho="sm" className="mt-0.5" />
+                    )}
                   </div>
                 </button>
                 <button

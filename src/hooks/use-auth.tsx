@@ -68,6 +68,10 @@ interface AuthContextType {
   isSinaleiro: boolean // 9. Sinaleiro
   // Compatibilidade legada
   isGestor: boolean
+  /** Papel REAL do usuário é 'gestor' (parceiro comercial de região). */
+  isGestorParceiroReal: boolean
+  /** Região de atuação cadastrada no perfil do parceiro comercial. */
+  regiaoAtuacao: string | null
   isTecnico: boolean
   isConstrutora: boolean
   isOperadorOuSinaleiro: boolean
@@ -515,6 +519,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const perfilReal = normalizarPerfil(profile?.papel)
   const isAdminReal = perfilReal === 'admin'
   const canSimularPerfis = isAdminReal
+  // Parceiro comercial de região (papel 'gestor' redefinido): escopado pela
+  // carteira de construtoras vinculadas a ele pelo admin.
+  const isGestorParceiroReal = perfilReal === 'gestor'
+  const regiaoAtuacao = (profile as any)?.regiao_atuacao || null
 
   // Se a conta não for admin real, qualquer simulação persistida é descartada
   useEffect(() => {
@@ -634,6 +642,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isOperador,
       isSinaleiro,
       isGestor,
+      isGestorParceiroReal,
+      regiaoAtuacao,
       isTecnico,
       isConstrutora,
       isOperadorOuSinaleiro,
@@ -700,6 +710,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       isOperador,
       isSinaleiro,
       isGestor,
+      isGestorParceiroReal,
+      regiaoAtuacao,
       isTecnico,
       isConstrutora,
       isOperadorOuSinaleiro,

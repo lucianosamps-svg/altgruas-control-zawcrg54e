@@ -65,6 +65,8 @@ import RastreabilidadeQR from '@/pages/RastreabilidadeQR'
 import EquipamentoTagPublica from '@/pages/EquipamentoTagPublica'
 import AjudaFaq from '@/pages/AjudaFaq'
 import ApresentacaoComercial from '@/pages/ApresentacaoComercial'
+import Gestores from '@/pages/Gestores'
+import MinhaGestao from '@/pages/MinhaGestao'
 import { OnboardingProvider } from '@/context/OnboardingContext'
 import { ShieldCheck, Loader2 } from 'lucide-react'
 
@@ -208,6 +210,26 @@ function AdminOnlyRoute({ children }: { children: React.ReactElement }) {
       <AcessoNegado
         moduloNome="Apresentação Comercial"
         mensagem="Esta apresentação é reservada à administração AltGruas."
+      />
+    )
+  }
+
+  return children
+}
+
+// Guard do painel de CANAIS E TERRITÓRIOS (/gestores): só administrador.
+// O gestor tem a própria página (/gestor) e não vê a carteira dos outros.
+function AdminGestoresRoute({ children }: { children: React.ReactElement }) {
+  const { isAdmin, hasProfile, loading } = useAuth()
+
+  if (loading) return null
+  if (!hasProfile) return <TelaSemPerfil />
+
+  if (!isAdmin) {
+    return (
+      <AcessoNegado
+        moduloNome="Canais e territórios"
+        mensagem="A visão de todos os territórios é reservada à administração."
       />
     )
   }
@@ -673,6 +695,22 @@ const App = () => (
                 <InternoRoute modulo="Locações">
                   <RelatorioLocacoes />
                 </InternoRoute>
+              }
+            />
+            <Route
+              path="/gestor"
+              element={
+                <InternoRoute modulo="Área Comercial">
+                  <MinhaGestao />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/gestores"
+              element={
+                <AdminGestoresRoute>
+                  <Gestores />
+                </AdminGestoresRoute>
               }
             />
             <Route

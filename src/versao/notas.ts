@@ -22,13 +22,28 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.194'
+export const VERSAO_ATUAL = '0.0.195'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.195',
+    data: '12/11/2026',
+    titulo: 'Novidades da versão 0.0.195',
+    resumo:
+      'O app agora sabe de onde cada gestor é gestor: território no perfil, página própria para o gestor e painel de canais para o administrador.',
+    mudancas: [
+      'Novo: cada gestor tem território (UF) e o selo aparece no perfil — "Gestor · SP", "White label · GO/DF/TO".',
+      'Novo: "Minha gestão" — o gestor vê só a carteira e o repasse do território dele.',
+      'Novo: "Canais e territórios" (administrador) — todos os territórios, a carteira de cada um e o repasse do mês.',
+      'Novo: três tipos de canal — operação própria (SC), gestor comissionado (Ivan 50%, demais 40%) e white label (mensalidade fixa, sem comissão).',
+      'Corrigido: o gestor deixa de enxergar a operação inteira da AltGruas; o recorte é aplicado no banco de dados.',
+      'A UF das construtoras passou a ser preenchida a partir do endereço já cadastrado.',
+    ],
+  },
   {
     versao: '0.0.194',
     data: '10/11/2026',

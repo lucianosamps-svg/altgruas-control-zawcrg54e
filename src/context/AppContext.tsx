@@ -200,12 +200,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // construtora. Papéis internos AltGruas continuam vendo tudo.
   // Usa o perfil REAL do usuário (perfilReal, não o efetivo do seletor), para
   // que a simulação de perfis do admin continue vendo tudo.
-  const { profile, perfilReal, user } = useAuth()
+  const { profile, perfilReal, user, isGestorParceiroReal } = useAuth()
   const empresaVinculadaId = profile?.clienteId || profile?.construtoraId || null
+
+  // Carteira do parceiro comercial (papel 'gestor'): construtoras vinculadas a
+  // ele pelo admin (clientes.gestor_parceiro_id). Só é buscada quando o papel
+  // REAL é gestor — e rebuscada quando o admin altera a carteira do parceiro.
+  const [carteiraGestorIds, setCarteiraGestorIds] = useState<string[]>([])
+  useEffect(() => {
+    let ativo = true
+    if (!isGestorParceiroReal || !user?.id) {
+      setCarteiraGestorIds([])
+      return
+    }
+    supabase
+      .from('clientes')
+      .select('id')
+      .eq('gestor_parceiro_id', user.id)
+      .then(({ data }: { data: { id: string }[] | null }) => {
+        if (ativo && data) setCarteiraGestorIds(data.map((r) => r.id))
+        if (ativo && !data) setCarteiraGestorIds([])
+      })
+    return () => {
+      ativo = false
+    }
+  }, [isGestorParceiroReal, user?.id])
+
   const escopoLadoCliente = useMemo(
-    () => construirEscopoCliente(perfilReal, empresaVinculadaId, user?.id || null),
-    [perfilReal, empresaVinculadaId, user?.id],
+    () =>
+      construirEscopoCliente(perfilReal, empresaVinculadaId, user?.id || null, carteiraGestorIds),
+    [perfilReal, empresaVinculadaId, user?.id, carteiraGestorIds],
   )
+  // Recarrega as listas globais quando a carteira do parceiro muda
+  const recarregarDadosEscopo = useCallback(() => {
+    carregarConstrutoras().then((c) => c && setConstrutoras(c))
+    carregarObras().then((o) => o && setObras(o))
+    carregarEquipamentos().then((e) => e && setEquipamentos(e))
+  }, [])
   const dadosEscopados = useMemo(
     () =>
       aplicarEscopoCliente(escopoLadoCliente, {
@@ -375,6 +406,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isMounted = false
     }
   }, [])
+
+  // Parceiro comercial: quando a carteira dele muda (admin vincula/desvincula
+  // construtoras), recarrega as listas para o novo escopo.
+  useEffect(() => {
+    if (isGestorParceiroReal && escopoLadoCliente.carteiraGestorIds.length > 0) {
+      recarregarDadosEscopo()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [escopoLadoCliente.carteiraGestorIds.join(',')])
 
   // Gerenciamento das Solicitações de Serviço
   const recarregarSolicitacoes = useCallback(async () => {
