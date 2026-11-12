@@ -1,9 +1,14 @@
 {
-  "version": "0.0.198",
+  "version": "0.0.199",
   "buildDate": "12/11/2026",
-  "title": "Gestor entra direto na própria gestão",
-  "summary": "O gestor parceiro abre o app na página do território dele, com menu enxuto; o perfil Gestor saiu da simulação de login.",
+  "title": "Fotos do atendimento não se perdem mais",
+  "summary": "Corrigido: as fotos subiam para o servidor mas não eram vinculadas ao atendimento, e o relatório saía sem imagem.",
   "highlights": [
+    "Corrigido: a foto passa a ser vinculada ao atendimento no momento em que sobe — antes o vínculo podia falhar em silêncio.",
+    "Corrigido: quando a gravação falha, o técnico recebe um aviso claro em vez de achar que a foto foi salva.",
+    "Corrigido: salvar fotos não sobrescreve mais o checklist que o técnico acabou de preencher.",
+    "Corrigido: foto sem endereço de acesso agora dá erro visível, em vez de ser gravada em branco.",
+    "Recuperadas 13 fotos de um atendimento de 10/11 que tinha ido para o relatório sem nenhuma imagem.",
     "Corrigido: gestor parceiro entra direto em 'Minha gestão' — antes caía num dashboard vazio e parecia que o app não abria.",
     "Corrigido: menu do gestor enxuto (só a gestão do território), sem telas de operação que abriam vazias.",
     "Corrigido: o perfil 'Gestor' saiu do seletor de simulação — ele é parceiro de outro território, não perfil interno da AltGruas.",

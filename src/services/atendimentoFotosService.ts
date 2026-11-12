@@ -113,6 +113,14 @@ export async function uploadFotoAtendimento(
   const { data: pub } = client.storage.from(BUCKET).getPublicUrl(caminho)
   const url: string = pub?.publicUrl || ''
 
+  // Se o arquivo subiu mas a URL pública não veio, isso é erro de configuração do
+  // bucket (público/RLS). Falhar aqui, alto, é melhor que gravar foto sem URL.
+  if (!url) {
+    throw new Error(
+      `A foto "${file.name}" subiu mas não recebeu URL pública. Verifique se o bucket "${BUCKET}" está público.`,
+    )
+  }
+
   const fotoId =
     typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()

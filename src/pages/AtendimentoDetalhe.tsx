@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -91,6 +91,14 @@ export default function AtendimentoDetalhe() {
   const [ag, setAg] = useState<Agendamento | null>(null)
   const [tipoEquipamento, setTipoEquipamento] = useState<TipoEquipamento>('grua_torre_fixa')
   const [checklist, setChecklist] = useState<ItemChecklistPreenchido[]>([])
+  // Espelho do checklist em ref: o auto-save das fotos acontece dentro de um
+  // callback que pode rodar com o `checklist` de um render anterior. Sem a ref,
+  // salvar as fotos regravava um checklist desatualizado por cima do que o
+  // técnico acabou de preencher.
+  const checklistRef = useRef<ItemChecklistPreenchido[]>([])
+  useEffect(() => {
+    checklistRef.current = checklist
+  }, [checklist])
   const [fotos, setFotos] = useState<EventoFoto[]>([])
   const [observacoes, setObservacoes] = useState('')
   const [responsavelObra, setResponsavelObra] = useState('')
@@ -265,10 +273,12 @@ export default function AtendimentoDetalhe() {
     if (!ag) return
     setProcessando(true)
     try {
-      await salvarRascunhoAtendimento(ag.id, checklist, fotos)
-      if (!silencioso) toast.success('Progresso salvo. Pode fechar o app sem perder.')
-    } catch {
-      if (!silencioso) toast.error('Não foi possível salvar o progresso.')
+      const r = await salvarRascunhoAtendimento(ag.id, checklist, fotos)
+      if (!r.ok) {
+        toast.error(`Não foi possível salvar o progresso: ${r.erro || 'erro desconhecido'}`)
+      } else if (!silencioso) {
+        toast.success('Progresso salvo. Pode fechar o app sem perder.')
+      }
     } finally {
       setProcessando(false)
     }
@@ -307,18 +317,24 @@ export default function AtendimentoDetalhe() {
         setFotos(fotosAtualizadas)
         setNovaFotoLegenda('')
 
-        // Persiste imediatamente no agendamento para não perder se o técnico sair da tela
-        try {
-          await salvarRascunhoAtendimento(ag.id, checklist, fotosAtualizadas)
-        } catch (errDraft) {
-          console.warn('Erro ao salvar rascunho de fotos no agendamento:', errDraft)
-        }
+        // Persiste imediatamente no agendamento para não perder se o técnico sair da tela.
+        // Se falhar, o técnico PRECISA saber: a foto já subiu para o servidor, mas ainda
+        // não está vinculada ao atendimento — e sem o vínculo ela não entra no relatório.
+        // Usa o estado mais recente do checklist via ref para não gravar checklist velho.
+        const r = await salvarRascunhoAtendimento(ag.id, checklistRef.current, fotosAtualizadas)
 
-        toast.success(
-          novas.length === 1
-            ? 'Foto anexada e salva no atendimento.'
-            : `${novas.length} fotos anexadas e salvas.`,
-        )
+        if (!r.ok) {
+          toast.error(
+            `${novas.length} foto(s) enviadas, mas NÃO foram vinculadas ao atendimento. ` +
+              'Toque em "Salvar progresso" antes de fechar o app — se o erro repetir, avise o suporte.',
+          )
+        } else {
+          toast.success(
+            novas.length === 1
+              ? 'Foto anexada e salva no atendimento.'
+              : `${novas.length} fotos anexadas e salvas.`,
+          )
+        }
       } else if (errosQtd > 0) {
         toast.error('Nenhuma foto pôde ser enviada. Verifique sua conexão e tente novamente.')
       }

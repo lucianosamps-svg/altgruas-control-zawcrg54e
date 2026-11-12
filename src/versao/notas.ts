@@ -30,6 +30,20 @@ export const VERSAO_ATUAL = '0.0.195'
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
   {
+    versao: '0.0.199',
+    data: '12/11/2026',
+    titulo: 'Fotos do atendimento não se perdem mais',
+    resumo:
+      'Corrigido: as fotos subiam para o servidor mas não eram vinculadas ao atendimento, e o relatório saía sem imagem.',
+    mudancas: [
+      'Corrigido: a foto passa a ser vinculada ao atendimento no momento em que sobe — antes o vínculo podia falhar em silêncio.',
+      'Corrigido: quando a gravação falha, o técnico recebe um aviso claro em vez de achar que a foto foi salva.',
+      'Corrigido: salvar fotos não sobrescreve mais o checklist que o técnico acabou de preencher.',
+      'Corrigido: foto sem endereço de acesso agora dá erro visível, em vez de ser gravada em branco.',
+      'Recuperadas 13 fotos de um atendimento de 10/11 que tinha ido para o relatório sem nenhuma imagem.',
+    ],
+  },
+  {
     versao: '0.0.198',
     data: '12/11/2026',
     titulo: 'Gestor entra direto na própria gestão',

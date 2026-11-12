@@ -276,18 +276,33 @@ export async function marcarEmDeslocamento(agendamentoId: string): Promise<void>
   if (error) throw new Error(error.message)
 }
 
-/** Salva o progresso do checklist/fotos sem finalizar (evita perder trabalho). */
+/**
+ * Salva o progresso do checklist/fotos sem finalizar (evita perder trabalho).
+ *
+ * IMPORTANTE: esta função NÃO pode engolir o erro. Antes ela apenas fazia
+ * console.warn, então quando o UPDATE falhava (RLS, rede, sessão expirada) a
+ * foto já estava no Storage mas o vínculo com o atendimento nunca era gravado —
+ * e ao reabrir a tela a lista voltava vazia. O técnico tirava 27 fotos e o
+ * relatório saía sem nenhuma.
+ *
+ * Agora devolve { ok } e a tela mostra o aviso quando falha.
+ */
 export async function salvarRascunhoAtendimento(
   agendamentoId: string,
   checklist: ItemChecklistPreenchido[],
   fotos: EventoFoto[],
-): Promise<void> {
+): Promise<{ ok: boolean; erro?: string }> {
   const client = supabase as any
   const { error } = await client
     .from('agendamentos')
     .update({ checklist, fotos })
     .eq('id', agendamentoId)
-  if (error) console.warn('Não foi possível salvar o rascunho do atendimento:', error.message)
+
+  if (error) {
+    console.error('Falha ao salvar o rascunho do atendimento:', error.message)
+    return { ok: false, erro: error.message }
+  }
+  return { ok: true }
 }
 
 export async function cancelarAgendamento(id: string, motivo: string): Promise<void> {
