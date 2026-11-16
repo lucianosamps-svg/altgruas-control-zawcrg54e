@@ -22,14 +22,18 @@ import { useAuth } from '@/hooks/use-auth'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { ModuloObraPainel } from '@/components/ModuloObraPainel'
 
 export default function PortalObraDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { getObraById, equipamentos, eventos, alertasAtivos } = useApp()
-  const { profile } = useAuth()
+  const { profile, isEngenheiro, isRepresentanteLegal, isMestreObra } = useAuth()
 
   const obra = id ? getObraById(id) : undefined
+
+  // Quem cria a obra do lado da construtora também pode configurar a régua de prazo.
+  const podeConfigurarPrazo = Boolean(isEngenheiro || isRepresentanteLegal || isMestreObra)
 
   // Validação de acesso da construtora logada
   const empresaId = profile?.clienteId || profile?.construtoraId
@@ -178,6 +182,15 @@ export default function PortalObraDetalhe() {
             </p>
           </div>
         </div>
+      </div>
+
+      {/* MÓDULO OBRA — PRAZO DA OBRA */}
+      <div className="space-y-3">
+        <h3 className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+          <Layers className="w-5 h-5 text-[#FF8C42]" />
+          Prazo da Obra
+        </h3>
+        <ModuloObraPainel obraId={obra.id} escopo="portal" podeConfigurar={podeConfigurarPrazo} />
       </div>
 
       {/* SEÇÃO 1: EQUIPAMENTOS ALOCADOS NA OBRA */}

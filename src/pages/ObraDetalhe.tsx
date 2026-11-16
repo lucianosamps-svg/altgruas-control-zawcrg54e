@@ -33,6 +33,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { ModuloObraPainel } from '@/components/ModuloObraPainel'
 
 export default function ObraDetalhe() {
   const { id } = useParams<{ id: string }>()
@@ -276,6 +277,15 @@ export default function ObraDetalhe() {
         </div>
       </div>
 
+      {/* MÓDULO OBRA — ACOMPANHAMENTO DE PRAZO */}
+      <div className="space-y-3">
+        <h3 className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
+          <Layers className="w-5 h-5 text-[#FF8C42]" />
+          Prazo da Obra
+        </h3>
+        <ModuloObraPainel obraId={obra.id} escopo="interno" podeConfigurar={true} />
+      </div>
+
       {/* SEÇÃO 1: EQUIPAMENTOS ALOCADOS NA OBRA */}
       <div className="space-y-3">
         <h3 className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
@@ -328,8 +338,8 @@ export default function ObraDetalhe() {
                   </div>
 
                   <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#FF8C42]">
-                    <span>Ver Ficha do Equipamento</span>
-                    <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    <span>Ver ficha completa</span>
+                    <ChevronRight className="w-4 h-4" />
                   </div>
                 </CardContent>
               </Card>
@@ -338,11 +348,11 @@ export default function ObraDetalhe() {
         )}
       </div>
 
-      {/* SEÇÃO 2: TIMELINE COMPACTA DE EVENTOS AGREGADOS DA OBRA */}
-      <div className="space-y-3 pt-2">
+      {/* SEÇÃO 2: HISTÓRICO DA OBRA */}
+      <div className="space-y-3">
         <h3 className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
-          <History className="w-5 h-5 text-[#0F4C5C]" />
-          Histórico de Eventos e Serviços no Canteiro
+          <History className="w-5 h-5 text-[#FF8C42]" />
+          Histórico de Serviços no Canteiro
         </h3>
 
         {eventosAgregados.length === 0 ? (
@@ -350,267 +360,146 @@ export default function ObraDetalhe() {
             Nenhum evento registrado nos equipamentos desta obra.
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 divide-y divide-slate-100 space-y-4">
-            {eventosAgregados.map((evt) => {
-              const eq = equipamentos.find((e) => e.id === evt.equipamentoId)
-              return (
-                <div
-                  key={evt.id}
-                  className="pt-3 first:pt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-slate-900 text-sm">{evt.titulo}</span>
-                      <Badge variant="outline" className="text-[10px] font-semibold text-slate-600">
-                        {evt.tipo}
-                      </Badge>
-                      <span className="text-slate-400 font-medium">
-                        {new Date(evt.data).toLocaleDateString('pt-BR')}
-                      </span>
-                    </div>
-                    <p className="text-slate-600 line-clamp-1">{evt.descricao}</p>
-                    <div className="text-slate-500 text-[11px]">
-                      Equipamento:{' '}
-                      <strong className="text-slate-700">
-                        {eq?.fabricante} {eq?.modelo} ({eq?.numeroSerie})
-                      </strong>{' '}
-                      · Técnico: <strong>{evt.tecnico}</strong>
-                    </div>
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
+            {eventosAgregados.slice(0, 20).map((evt) => (
+              <div
+                key={evt.id}
+                className="p-4 flex flex-col sm:flex-row sm:items-center gap-2 justify-between"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-slate-900 text-xs">{evt.titulo}</span>
+                    <Badge variant="outline" className="text-[10px] font-semibold text-slate-600">
+                      {evt.tipo.replace(/_/g, ' ')}
+                    </Badge>
+                    <span className="text-slate-400 text-[11px]">
+                      {new Date(evt.data).toLocaleDateString('pt-BR')}
+                    </span>
                   </div>
-
-                  <div className="sm:text-right shrink-0">
-                    {evt.custo > 0 && (
-                      <span className="font-bold text-emerald-700 block">
-                        R$ {evt.custo.toLocaleString('pt-BR')}
-                      </span>
-                    )}
-                    <button
-                      onClick={() => navigate(`/equipamentos/${evt.equipamentoId}`)}
-                      className="text-[#0F4C5C] hover:text-[#FF8C42] font-semibold underline text-[11px]"
-                    >
-                      Acessar Ficha
-                    </button>
-                  </div>
+                  <p className="text-slate-600 text-[11px] line-clamp-2">{evt.descricao}</p>
                 </div>
-              )
-            })}
+                <span className="text-[11px] text-slate-500 shrink-0">{evt.tecnico}</span>
+              </div>
+            ))}
           </div>
         )}
       </div>
 
       {/* MODAL EDITAR OBRA */}
       <Dialog open={modalEditarOpen} onOpenChange={setModalEditarOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-lg bg-white rounded-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-[#0F4C5C] flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-[#FF8C42]" />
+            <DialogTitle className="text-base font-black text-slate-900 uppercase tracking-tight">
               Editar Obra
             </DialogTitle>
-            <DialogDescription>
-              Edite as informações cadastrais e o vínculo com construtora desta obra.
+            <DialogDescription className="text-xs text-slate-500">
+              Atualize os dados do canteiro. O prazo da obra é configurado no painel de
+              acompanhamento.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 py-2 text-xs">
             <div>
-              <Label className="text-xs font-semibold text-slate-700">Nome da Obra *</Label>
+              <Label className="text-xs font-bold text-slate-700">Nome da Obra</Label>
               <Input
                 value={editNome}
                 onChange={(e) => setEditNome(e.target.value)}
-                placeholder="Ex: Residencial Alto das Palmeiras"
-                className="mt-1 text-xs"
+                className="mt-1 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl"
               />
             </div>
-
             <div>
-              <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold text-slate-700">
-                  Construtora Cadastrada
-                </Label>
-                <span className="text-[10px] text-slate-400">Vínculo para o Portal</span>
-              </div>
-              <select
-                value={editConstrutoraId}
-                onChange={(e) => {
-                  const val = e.target.value
-                  setEditConstrutoraId(val)
-                  const match = construtoras.find((c) => c.id === val)
-                  if (match) {
-                    setEditCliente(match.nome)
-                    if (match.contato && !editContato) setEditContato(match.contato)
-                  }
-                }}
-                className="mt-1 w-full h-9 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs shadow-sm focus:border-[#0F4C5C] focus:outline-none"
-              >
-                <option value="">Selecione ou digite abaixo manualmente...</option>
-                {construtoras.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <Label className="text-xs font-semibold text-slate-700">
-                Nome do Cliente / Construtora *
-              </Label>
+              <Label className="text-xs font-bold text-slate-700">Construtora</Label>
               <Input
                 value={editCliente}
                 onChange={(e) => setEditCliente(e.target.value)}
-                placeholder="Ex: Construtora Cyrela / Mendes & Cia"
-                className="mt-1 text-xs"
+                className="mt-1 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl"
               />
             </div>
-
             <div>
-              <Label className="text-xs font-semibold text-slate-700">Endereço Completo</Label>
+              <Label className="text-xs font-bold text-slate-700">Endereço</Label>
               <Input
                 value={editEndereco}
                 onChange={(e) => setEditEndereco(e.target.value)}
-                placeholder="Ex: Av. Nações Unidas, 1200 - Pinheiros, São Paulo - SP"
-                className="mt-1 text-xs"
+                className="mt-1 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl"
               />
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs font-semibold text-slate-700">Contato no Canteiro</Label>
+                <Label className="text-xs font-bold text-slate-700">Contato</Label>
                 <Input
                   value={editContato}
                   onChange={(e) => setEditContato(e.target.value)}
-                  placeholder="Ex: (11) 98765-4321"
-                  className="mt-1 text-xs"
+                  className="mt-1 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl"
                 />
               </div>
-
               <div>
-                <Label className="text-xs font-semibold text-slate-700">Data de Início</Label>
+                <Label className="text-xs font-bold text-slate-700">Responsável Técnico</Label>
                 <Input
-                  type="date"
-                  value={editDataInicio}
-                  onChange={(e) => setEditDataInicio(e.target.value)}
-                  className="mt-1 text-xs"
+                  value={editResponsavelTecnico}
+                  onChange={(e) => setEditResponsavelTecnico(e.target.value)}
+                  className="mt-1 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl"
                 />
               </div>
             </div>
-
             <div>
-              <Label className="text-xs font-semibold text-slate-700">Responsável Técnico</Label>
+              <Label className="text-xs font-bold text-slate-700">Início da Mobilização</Label>
               <Input
-                value={editResponsavelTecnico}
-                onChange={(e) => setEditResponsavelTecnico(e.target.value)}
-                placeholder="Nome do engenheiro / CREA"
-                className="mt-1 text-xs"
+                type="date"
+                value={editDataInicio}
+                onChange={(e) => setEditDataInicio(e.target.value)}
+                className="mt-1 h-9 text-xs bg-slate-50 border-slate-200 rounded-xl"
               />
             </div>
           </div>
 
-          <DialogFooter className="border-t pt-3 flex items-center justify-between">
-            {isAdmin ? (
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                onClick={() => {
-                  setModalEditarOpen(false)
-                  setModalExcluirOpen(true)
-                }}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold"
-              >
-                <Trash2 className="w-3.5 h-3.5 mr-1" />
-                Excluir Obra
-              </Button>
-            ) : (
-              <div />
-            )}
-
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setModalEditarOpen(false)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={handleSalvarEdicao}
-                className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold"
-              >
-                Salvar Alterações
-              </Button>
-            </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* DIÁLOGO DE CONFIRMAÇÃO DE EXCLUSÃO (EXCLUSIVO ADMIN) */}
-      <Dialog
-        open={modalExcluirOpen}
-        onOpenChange={(aberto) => {
-          if (!aberto && !excluindo) setModalExcluirOpen(false)
-        }}
-      >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-2">
-              <ShieldAlert className="w-6 h-6" />
-            </div>
-            <DialogTitle className="text-lg font-bold text-slate-900">
-              Excluir Obra Cadastrada?
-            </DialogTitle>
-            <DialogDescription className="text-xs text-slate-600 pt-1 leading-relaxed space-y-2">
-              <span className="block font-semibold text-slate-800">
-                Você está prestes a excluir permanentemente a obra{' '}
-                <strong className="text-red-700">"{obra?.nome}"</strong>.
-              </span>
-              <span className="block text-slate-600">
-                Esta ação é definitiva e não pode ser desfeita. Apenas usuários com papel de{' '}
-                <strong>Administrador</strong> têm autorização para realizar esta operação.
-              </span>
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-amber-950">
-              <AlertTriangle className="w-4 h-4 text-[#FF8C42] shrink-0" />
-              <span>O que acontecerá com os registros vinculados:</span>
-            </div>
-            <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-900 pl-1">
-              <li>
-                <strong>{equipamentosDaObra.length} equipamento(s)</strong> atualmente alocado(s)
-                neste canteiro ficarão <strong>sem obra atribuída</strong> na frota (desvinculados
-                com segurança).
-              </li>
-              <li>
-                <strong>Nenhum dado do equipamento será perdido:</strong> todos os eventos técnicos,
-                manutenções, checklists, laudos, documentos e fotos vinculados aos equipamentos
-                permanecem integralmente preservados no histórico.
-              </li>
-            </ul>
-          </div>
-
-          <DialogFooter className="border-t pt-3 gap-2 sm:gap-0">
+          <DialogFooter className="gap-2">
             <Button
-              type="button"
               variant="outline"
               size="sm"
-              disabled={excluindo}
-              onClick={() => setModalExcluirOpen(false)}
+              onClick={() => setModalEditarOpen(false)}
+              className="text-xs h-9 rounded-xl"
             >
               Cancelar
             </Button>
             <Button
-              type="button"
+              onClick={handleSalvarEdicao}
               size="sm"
-              disabled={excluindo}
-              onClick={handleConfirmarExclusao}
-              className="bg-red-600 hover:bg-red-700 text-white font-bold"
+              className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white font-bold text-xs h-9 rounded-xl"
             >
-              {excluindo ? 'Excluindo...' : 'Confirmar Exclusão'}
+              Salvar Alterações
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL EXCLUIR OBRA */}
+      <Dialog open={modalExcluirOpen} onOpenChange={setModalExcluirOpen}>
+        <DialogContent className="sm:max-w-md bg-white rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-base font-black text-red-700 uppercase tracking-tight flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5" /> Excluir Obra
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-600">
+              Esta ação remove a obra <strong>{obra.nome}</strong> definitivamente. Equipamentos e
+              histórico são preservados, mas deixam de estar vinculados a este canteiro.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setModalExcluirOpen(false)}
+              className="text-xs h-9 rounded-xl"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleConfirmarExclusao}
+              disabled={excluindo}
+              size="sm"
+              className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs h-9 rounded-xl"
+            >
+              {excluindo ? 'Excluindo…' : 'Excluir definitivamente'}
             </Button>
           </DialogFooter>
         </DialogContent>

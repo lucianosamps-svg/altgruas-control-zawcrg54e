@@ -81,6 +81,9 @@ export interface Fabricante {
   updatedAt?: string
 }
 
+/** Régua de medição do prazo da obra (módulo Obra). */
+export type ReguaObra = 'laje' | 'paletes' | 'acabamento'
+
 export interface Obra {
   id: string
   nome: string
@@ -93,6 +96,11 @@ export interface Obra {
   responsavel?: string
   status?: string // 'em_andamento' | 'concluida' | 'planejamento'
   dataInicio?: string
+  // Módulo Obra — acompanhamento de prazo
+  pavimentos?: number | null
+  passoAscensao?: number
+  dataDesmontagem?: string | null
+  kpiObra?: ReguaObra
 }
 
 export type TipoEvento =
@@ -179,8 +187,8 @@ export interface PopAssociado {
   codigo: string
   titulo: string
   categoria: string
-  revisao?: string // ex: "Rev. 01"
-  dataRevisao?: string // YYYY-MM-DD
+  revisao?: string
+  dataRevisao?: string
 }
 
 export interface GovernancaDocumental {
