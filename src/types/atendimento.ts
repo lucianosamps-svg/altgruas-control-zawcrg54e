@@ -45,7 +45,10 @@ export interface Agendamento {
   obraContato: string
   obraResponsavel: string
   tecnico: string
-  tecnicoId?: string | null
+  tecnicoId: string | null
+  tecnicosIds?: string[]
+  tecnicosNomes?: string[]
+  equipeIds?: string[]
   status: StatusAgendamento
   prioridade: PrioridadeAgendamento
   solicitacaoId?: string | null

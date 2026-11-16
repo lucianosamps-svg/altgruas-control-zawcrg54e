@@ -36,6 +36,7 @@ import {
   ModalCancelarAgendamento,
   ModalExcluirAgendamento,
 } from '@/components/ModalAcoesAgendamento'
+import SeletorTecnicosEquipes from '@/components/SeletorTecnicosEquipes'
 import { useAuth } from '@/hooks/use-auth'
 import { carregarEquipamentosSimples, type EquipamentoSimples } from '@/services/locacoesService'
 import type { Agendamento, PrioridadeAgendamento } from '@/types/atendimento'
@@ -107,7 +108,8 @@ export default function Atendimentos() {
   const [tipoServico, setTipoServico] = useState<string>(TIPOS_SERVICO_CAMPO[0])
   const [obraId, setObraId] = useState('')
   const [equipamentoId, setEquipamentoId] = useState('nenhum')
-  const [tecnicoId, setTecnicoId] = useState('')
+  const [tecnicosIds, setTecnicosIds] = useState<string[]>([])
+  const [equipesIds, setEquipesIds] = useState<string[]>([])
   const [prioridade, setPrioridade] = useState<PrioridadeAgendamento>('normal')
   const [observacoes, setObservacoes] = useState('')
   const [salvando, setSalvando] = useState(false)
@@ -163,7 +165,8 @@ export default function Atendimentos() {
     setTipoServico(TIPOS_SERVICO_CAMPO[0])
     setObraId('')
     setEquipamentoId('nenhum')
-    setTecnicoId('')
+    setTecnicosIds([])
+    setEquipesIds([])
     setPrioridade('normal')
     setObservacoes('')
     setAberto(true)
@@ -174,12 +177,13 @@ export default function Atendimentos() {
       toast.error('Selecione a obra — o técnico precisa do endereço.')
       return
     }
-    if (!tecnicoId) {
-      toast.error('Selecione o técnico responsável.')
+    if (tecnicosIds.length === 0 && equipesIds.length === 0) {
+      toast.error('Selecione ao menos um técnico ou uma equipe.')
       return
     }
     const obra = obras.find((o) => o.id === obraId)
-    const tecnico = tecnicos.find((t) => t.id === tecnicoId)
+    const tecnicosEscalados = tecnicos.filter((t) => tecnicosIds.includes(t.id))
+    const tecnicoPrincipal = tecnicosEscalados[0]
     const equipamento = equipamentos.find((e) => e.id === equipamentoId)
 
     setSalvando(true)
@@ -195,8 +199,11 @@ export default function Atendimentos() {
         obraResponsavel: obra?.responsavel || '',
         equipamentoId: equipamentoId === 'nenhum' ? null : equipamentoId,
         equipamentoCodigo: equipamento ? `${equipamento.fabricante} ${equipamento.modelo}` : '',
-        tecnico: tecnico?.nome || '',
-        tecnicoId,
+        tecnico: tecnicoPrincipal?.nome || '',
+        tecnicoId: tecnicoPrincipal?.id || null,
+        tecnicosIds,
+        tecnicosNomes: tecnicosEscalados.map((t) => t.nome),
+        equipeIds: equipesIds,
         prioridade,
         observacoesIniciais: observacoes,
       })
@@ -352,7 +359,12 @@ export default function Atendimentos() {
                         </span>
                         <span className="flex items-center gap-1">
                           <Truck className="h-3.5 w-3.5" />
-                          {a.tecnico || 'sem técnico'}
+                          {[
+                            ...new Set([
+                              ...(a.tecnicosNomes || []),
+                              ...(a.tecnico ? [a.tecnico] : []),
+                            ]),
+                          ].join(', ') || 'sem técnico'}
                         </span>
                         {a.equipamentoCodigo && (
                           <span className="flex items-center gap-1">
@@ -517,27 +529,13 @@ export default function Atendimentos() {
               </Select>
             </div>
 
-            <div>
-              <Label>Técnico responsável</Label>
-              <Select value={tecnicoId} onValueChange={setTecnicoId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o técnico" />
-                </SelectTrigger>
-                <SelectContent>
-                  {tecnicos.length === 0 ? (
-                    <SelectItem value="__vazio" disabled>
-                      Nenhum técnico cadastrado
-                    </SelectItem>
-                  ) : (
-                    tecnicos.map((t) => (
-                      <SelectItem key={t.id} value={t.id}>
-                        {t.nome}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+            <SeletorTecnicosEquipes
+              tecnicos={tecnicos}
+              selecionados={tecnicosIds}
+              onSelecionadosChange={setTecnicosIds}
+              equipesSelecionadas={equipesIds}
+              onEquipesSelecionadasChange={setEquipesIds}
+            />
 
             <div>
               <Label>Prioridade</Label>

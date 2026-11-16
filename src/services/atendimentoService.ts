@@ -17,6 +17,7 @@ import type {
   PrioridadeAgendamento,
 } from '@/types/atendimento'
 import { calcularDuracao, horaAgora } from '@/types/atendimento'
+import type { EquipeTecnicos } from '@/services/equipesService'
 
 // ---------------------------------------------------------------- mapeadores
 
@@ -37,6 +38,9 @@ const mapAgendamento = (row: any): Agendamento => ({
   obraResponsavel: row.obra_responsavel || '',
   tecnico: row.tecnico || '',
   tecnicoId: row.tecnico_id ?? null,
+  tecnicosIds: Array.isArray(row.tecnicos_ids) ? (row.tecnicos_ids as string[]) : [],
+  tecnicosNomes: Array.isArray(row.tecnicos_nomes) ? (row.tecnicos_nomes as string[]) : [],
+  equipeIds: Array.isArray(row.equipe_ids) ? (row.equipe_ids as string[]) : [],
   status: (row.status as StatusAgendamento) || 'Agendado',
   prioridade: (row.prioridade as PrioridadeAgendamento) || 'normal',
   solicitacaoId: row.solicitacao_id ?? null,
@@ -109,18 +113,48 @@ export async function carregarAgenda(data?: string): Promise<Agendamento[]> {
   }
 }
 
-/** Atendimentos do técnico logado (o RLS já filtra, mas o filtro ajuda a UI). */
+/**
+ * Atendimentos do técnico logado. A tarefa é "dele" quando ele é o técnico
+ * principal OU está na seleção de técnicos OU pertence a uma equipe escalada
+ * (equipes carregadas uma vez e resolvidas em memória — o volume é pequeno).
+ */
 export async function carregarMinhaAgenda(tecnicoId?: string): Promise<Agendamento[]> {
   try {
     const client = supabase as any
-    let q = client.from('agendamentos').select('*').order('data', { ascending: true })
-    if (tecnicoId) q = q.eq('tecnico_id', tecnicoId)
-    const { data: rows, error } = await q
+    const { data: rows, error } = await client
+      .from('agendamentos')
+      .select('*')
+      .order('data', { ascending: true })
     if (error) {
       console.error('Erro ao carregar minha agenda:', error.message)
       return []
     }
-    return (rows || []).map(mapAgendamento)
+    if (!tecnicoId) return (rows || []).map(mapAgendamento)
+
+    let equipesDoTecnico: string[] = []
+    try {
+      const { data: membros } = await client
+        .from('equipe_membros')
+        .select('equipe_id')
+        .eq('tecnico_id', tecnicoId)
+      equipesDoTecnico = (membros || []).map((m: any) => m.equipe_id)
+    } catch {
+      // sem a tabela de equipes, o filtro cai para o técnico principal
+    }
+
+    const ehMeu = (row: any): boolean => {
+      if (row.tecnico_id === tecnicoId) return true
+      if (Array.isArray(row.tecnicos_ids) && row.tecnicos_ids.includes(tecnicoId)) return true
+      if (
+        equipesDoTecnico.length > 0 &&
+        Array.isArray(row.equipe_ids) &&
+        row.equipe_ids.some((eid: string) => equipesDoTecnico.includes(eid))
+      )
+        return true
+      return false
+    }
+
+    return (rows || []).filter(ehMeu).map(mapAgendamento)
   } catch (err) {
     console.error('Falha ao carregar minha agenda:', err)
     return []
@@ -220,6 +254,19 @@ export async function criarAgendamento(payload: NovoAgendamentoPayload): Promise
       obra_responsavel: payload.obraResponsavel || '',
       tecnico: payload.tecnico || '',
       tecnico_id: payload.tecnicoId || null,
+      tecnicos_ids:
+        payload.tecnicosIds && payload.tecnicosIds.length > 0
+          ? payload.tecnicosIds
+          : payload.tecnicoId
+            ? [payload.tecnicoId]
+            : [],
+      tecnicos_nomes:
+        payload.tecnicosNomes && payload.tecnicosNomes.length > 0
+          ? payload.tecnicosNomes
+          : payload.tecnico
+            ? [payload.tecnico]
+            : [],
+      equipe_ids: payload.equipeIds || [],
       prioridade: payload.prioridade || 'normal',
       solicitacao_id: payload.solicitacaoId || null,
       observacoes_iniciais: payload.observacoesIniciais || '',
@@ -327,6 +374,9 @@ export interface AtualizarAgendamentoPayload {
   equipamentoCodigo: string
   tecnico: string
   tecnicoId: string | null
+  tecnicosIds?: string[]
+  tecnicosNomes?: string[]
+  equipeIds?: string[]
   prioridade: PrioridadeAgendamento
   observacoesIniciais: string
 }
@@ -356,6 +406,19 @@ export async function atualizarAgendamento(
       obra_responsavel: payload.obraResponsavel || '',
       tecnico: payload.tecnico || '',
       tecnico_id: payload.tecnicoId || null,
+      tecnicos_ids:
+        payload.tecnicosIds && payload.tecnicosIds.length > 0
+          ? payload.tecnicosIds
+          : payload.tecnicoId
+            ? [payload.tecnicoId]
+            : [],
+      tecnicos_nomes:
+        payload.tecnicosNomes && payload.tecnicosNomes.length > 0
+          ? payload.tecnicosNomes
+          : payload.tecnico
+            ? [payload.tecnico]
+            : [],
+      equipe_ids: payload.equipeIds || [],
       prioridade: payload.prioridade || 'normal',
       observacoes_iniciais: payload.observacoesIniciais || '',
     })

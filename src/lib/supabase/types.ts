@@ -9,6 +9,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      _t2: {
+        Row: {
+          etapa: string | null
+          resultado: string | null
+        }
+        Insert: {
+          etapa?: string | null
+          resultado?: string | null
+        }
+        Update: {
+          etapa?: string | null
+          resultado?: string | null
+        }
+        Relationships: []
+      }
       agendamentos: {
         Row: {
           assinatura_responsavel: string
@@ -394,6 +409,13 @@ export type Database = {
             referencedRelation: 'clientes'
             referencedColumns: ['id']
           },
+          {
+            foreignKeyName: 'assinaturas_whitelabel_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'vw_gestor_carteira'
+            referencedColumns: ['cliente_id']
+          },
         ]
       }
       auditoria_acessos: {
@@ -459,6 +481,7 @@ export type Database = {
           criado_por_id: string | null
           email: string | null
           endereco: string | null
+          gestor_parceiro_id: string | null
           id: string
           nome_fantasia: string | null
           portal_brand_cor: string | null
@@ -469,7 +492,9 @@ export type Database = {
           status_comercial: string
           telefone: string | null
           tipo: string
+          uf: string | null
           updated_at: string
+          valor_mensal_servico: number
         }
         Insert: {
           cliente_base?: boolean
@@ -479,6 +504,7 @@ export type Database = {
           criado_por_id?: string | null
           email?: string | null
           endereco?: string | null
+          gestor_parceiro_id?: string | null
           id?: string
           nome_fantasia?: string | null
           portal_brand_cor?: string | null
@@ -489,7 +515,9 @@ export type Database = {
           status_comercial?: string
           telefone?: string | null
           tipo: string
+          uf?: string | null
           updated_at?: string
+          valor_mensal_servico?: number
         }
         Update: {
           cliente_base?: boolean
@@ -499,6 +527,7 @@ export type Database = {
           criado_por_id?: string | null
           email?: string | null
           endereco?: string | null
+          gestor_parceiro_id?: string | null
           id?: string
           nome_fantasia?: string | null
           portal_brand_cor?: string | null
@@ -509,9 +538,26 @@ export type Database = {
           status_comercial?: string
           telefone?: string | null
           tipo?: string
+          uf?: string | null
           updated_at?: string
+          valor_mensal_servico?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'clientes_gestor_parceiro_id_fkey'
+            columns: ['gestor_parceiro_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'clientes_gestor_parceiro_id_fkey'
+            columns: ['gestor_parceiro_id']
+            isOneToOne: false
+            referencedRelation: 'vw_canais_resumo'
+            referencedColumns: ['profile_id']
+          },
+        ]
       }
       construtoras: {
         Row: {
@@ -525,6 +571,7 @@ export type Database = {
           demo_ativado_em: string | null
           email: string | null
           endereco: string | null
+          gestor_parceiro_id: string | null
           id: string
           nome: string
           perfil_acesso: string | null
@@ -543,6 +590,7 @@ export type Database = {
           demo_ativado_em?: string | null
           email?: string | null
           endereco?: string | null
+          gestor_parceiro_id?: string | null
           id?: string
           nome: string
           perfil_acesso?: string | null
@@ -561,6 +609,7 @@ export type Database = {
           demo_ativado_em?: string | null
           email?: string | null
           endereco?: string | null
+          gestor_parceiro_id?: string | null
           id?: string
           nome?: string
           perfil_acesso?: string | null
@@ -945,6 +994,13 @@ export type Database = {
             referencedRelation: 'clientes'
             referencedColumns: ['id']
           },
+          {
+            foreignKeyName: 'equipamentos_proprietario_cliente_id_fkey'
+            columns: ['proprietario_cliente_id']
+            isOneToOne: false
+            referencedRelation: 'vw_gestor_carteira'
+            referencedColumns: ['cliente_id']
+          },
         ]
       }
       eventos: {
@@ -1241,6 +1297,13 @@ export type Database = {
             referencedColumns: ['id']
           },
           {
+            foreignKeyName: 'locacoes_cliente_locatario_id_fkey'
+            columns: ['cliente_locatario_id']
+            isOneToOne: false
+            referencedRelation: 'vw_gestor_carteira'
+            referencedColumns: ['cliente_id']
+          },
+          {
             foreignKeyName: 'locacoes_equipamento_id_fkey'
             columns: ['equipamento_id']
             isOneToOne: false
@@ -1489,10 +1552,14 @@ export type Database = {
           contato: string | null
           created_at: string | null
           criado_por_id: string | null
+          data_desmontagem: string | null
           data_inicio: string | null
           endereco: string | null
           id: string
+          kpi_obra: string | null
           nome: string
+          passo_ascensao: number | null
+          pavimentos: number | null
           responsavel: string | null
           responsavel_tecnico: string | null
           status: string | null
@@ -1505,10 +1572,14 @@ export type Database = {
           contato?: string | null
           created_at?: string | null
           criado_por_id?: string | null
+          data_desmontagem?: string | null
           data_inicio?: string | null
           endereco?: string | null
           id?: string
+          kpi_obra?: string | null
           nome: string
+          passo_ascensao?: number | null
+          pavimentos?: number | null
           responsavel?: string | null
           responsavel_tecnico?: string | null
           status?: string | null
@@ -1521,10 +1592,14 @@ export type Database = {
           contato?: string | null
           created_at?: string | null
           criado_por_id?: string | null
+          data_desmontagem?: string | null
           data_inicio?: string | null
           endereco?: string | null
           id?: string
+          kpi_obra?: string | null
           nome?: string
+          passo_ascensao?: number | null
+          pavimentos?: number | null
           responsavel?: string | null
           responsavel_tecnico?: string | null
           status?: string | null
@@ -1537,6 +1612,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: 'clientes'
             referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'obras_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'vw_gestor_carteira'
+            referencedColumns: ['cliente_id']
           },
         ]
       }
@@ -1739,6 +1821,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          canal_tipo: string
           cargo_funcao: string | null
           cliente_id: string | null
           construtora_id: string | null
@@ -1749,10 +1832,14 @@ export type Database = {
           nome: string
           obra_designada_id: string | null
           papel: string
+          percentual_comissao: number
+          regiao_atuacao: string
+          ufs_atuacao: string[]
           updated_at: string
           vinculo_tipo: string | null
         }
         Insert: {
+          canal_tipo?: string
           cargo_funcao?: string | null
           cliente_id?: string | null
           construtora_id?: string | null
@@ -1763,10 +1850,14 @@ export type Database = {
           nome?: string
           obra_designada_id?: string | null
           papel?: string
+          percentual_comissao?: number
+          regiao_atuacao?: string
+          ufs_atuacao?: string[]
           updated_at?: string
           vinculo_tipo?: string | null
         }
         Update: {
+          canal_tipo?: string
           cargo_funcao?: string | null
           cliente_id?: string | null
           construtora_id?: string | null
@@ -1777,6 +1868,9 @@ export type Database = {
           nome?: string
           obra_designada_id?: string | null
           papel?: string
+          percentual_comissao?: number
+          regiao_atuacao?: string
+          ufs_atuacao?: string[]
           updated_at?: string
           vinculo_tipo?: string | null
         }
@@ -1787,6 +1881,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: 'clientes'
             referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'profiles_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'vw_gestor_carteira'
+            referencedColumns: ['cliente_id']
           },
           {
             foreignKeyName: 'profiles_obra_designada_id_fkey'
@@ -2142,6 +2243,13 @@ export type Database = {
             referencedColumns: ['id']
           },
           {
+            foreignKeyName: 'solicitacoes_servico_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'vw_gestor_carteira'
+            referencedColumns: ['cliente_id']
+          },
+          {
             foreignKeyName: 'solicitacoes_servico_equipamento_id_fkey'
             columns: ['equipamento_id']
             isOneToOne: false
@@ -2397,8 +2505,55 @@ export type Database = {
         }
         Relationships: []
       }
+      vw_canais_resumo: {
+        Row: {
+          canal_tipo: string | null
+          construtoras: number | null
+          email: string | null
+          mrr_territorio: number | null
+          nome: string | null
+          percentual_comissao: number | null
+          profile_id: string | null
+          regiao_atuacao: string | null
+          repasse_mensal: number | null
+          ufs_atuacao: string[] | null
+        }
+        Relationships: []
+      }
+      vw_gestor_carteira: {
+        Row: {
+          cliente_id: string | null
+          gestor_nome: string | null
+          gestor_parceiro_id: string | null
+          gestor_percentual: number | null
+          gestor_regiao: string | null
+          nome_fantasia: string | null
+          razao_social: string | null
+          repasse_cliente: number | null
+          status_comercial: string | null
+          uf: string | null
+          valor_mensal_servico: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'clientes_gestor_parceiro_id_fkey'
+            columns: ['gestor_parceiro_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'clientes_gestor_parceiro_id_fkey'
+            columns: ['gestor_parceiro_id']
+            isOneToOne: false
+            referencedRelation: 'vw_canais_resumo'
+            referencedColumns: ['profile_id']
+          },
+        ]
+      }
     }
     Functions: {
+      _r2: { Args: { e: string; r: string }; Returns: undefined }
       admin_delete_user: { Args: { target_user_id: string }; Returns: Json }
       baixar_pagamento_asaas: {
         Args: {
@@ -2444,10 +2599,12 @@ export type Database = {
         Args: { p_desconto?: number; p_marca: boolean; p_qtd: number }
         Returns: number
       }
+      gestor_carteira_ids: { Args: never; Returns: string[] }
       has_any_user: { Args: never; Returns: boolean }
       is_altgruas_billing: { Args: never; Returns: boolean }
       is_altgruas_team: { Args: never; Returns: boolean }
       is_gestor_altgruas: { Args: never; Returns: boolean }
+      is_gestor_parceiro: { Args: never; Returns: boolean }
       is_meu_registro: { Args: { p_criado_por: string }; Returns: boolean }
       is_modelo_equipe_altgruas: { Args: never; Returns: boolean }
       is_modelo_gestor_tecnico: { Args: never; Returns: boolean }
