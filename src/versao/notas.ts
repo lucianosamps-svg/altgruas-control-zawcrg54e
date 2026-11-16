@@ -22,13 +22,27 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.219'
+export const VERSAO_ATUAL = '0.0.221'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.221',
+    data: '16/11/2026',
+    titulo: 'Atendimento concluído: corrigir data/hora agora é só do admin',
+    resumo:
+      'Novo botão "Editar data/hora" para o administrador corrigir data, horário e horas de chegada/saída de um atendimento já finalizado — o relatório e a agenda acompanham. E as alterações depois da conclusão ficaram restritas ao admin.',
+    mudancas: [
+      "Novo: no atendimento finalizado, o administrador tem o botão 'Editar data/hora' — ajusta data, horário previsto e horas de chegada/saída, com a duração recalculada.",
+      'O relatório vinculado e a agenda do técnico passam a mostrar imediatamente a data/hora corrigida.',
+      'Regra nova: anexar fotos ou vídeos num atendimento já concluído agora é exclusividade do administrador — antes gestor e técnico participante também podiam.',
+      'Corrigido: num atendimento concluído sem observações, o texto de instrução do campo (que parecia conteúdo) não aparece mais.',
+      'Cliente (representante legal) continua só visualizando — nenhuma ação de edição ou anexo depois da conclusão.',
+    ],
+  },
   {
     versao: '0.0.219',
     data: '16/11/2026',

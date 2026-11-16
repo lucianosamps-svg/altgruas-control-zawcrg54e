@@ -408,20 +408,24 @@ export default function Atendimentos() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuItem onClick={() => setEmEdicao(a)}>
-                              <Pencil className="h-4 w-4 mr-2" /> Editar
-                            </DropdownMenuItem>
+                            {!finalizado && (
+                              <DropdownMenuItem onClick={() => setEmEdicao(a)}>
+                                <Pencil className="h-4 w-4 mr-2" /> Editar
+                              </DropdownMenuItem>
+                            )}
                             {!finalizado && (
                               <DropdownMenuItem onClick={() => setEmCancelamento(a)}>
                                 <XSquare className="h-4 w-4 mr-2" /> Cancelar agendamento
                               </DropdownMenuItem>
                             )}
-                            <DropdownMenuItem
-                              onClick={() => setEmExclusao(a)}
-                              className="text-red-600 focus:text-red-700"
-                            >
-                              <Trash2 className="h-4 w-4 mr-2" /> Excluir
-                            </DropdownMenuItem>
+                            {!finalizado && isAdmin && (
+                              <DropdownMenuItem
+                                onClick={() => setEmExclusao(a)}
+                                className="text-red-600 focus:text-red-700"
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}

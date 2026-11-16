@@ -32,6 +32,7 @@ import {
   ModalEditarAgendamento,
   ModalCancelarAgendamento,
 } from '@/components/ModalAcoesAgendamento'
+import { ModalEditarDataHoraAtendimento } from '@/components/ModalEditarDataHoraAtendimento'
 import { useAuth } from '@/hooks/use-auth'
 import { carregarEquipamentosSimples, type EquipamentoSimples } from '@/services/locacoesService'
 import {
@@ -42,7 +43,6 @@ import {
 import { escolherVideo, uploadVideoAtendimento } from '@/services/atendimentoVideosService'
 import {
   anexarMidiasAoAtendimento,
-  podeAnexarMidiasConcluido,
   type AlvoAnexoMidiaRef,
 } from '@/services/anexarMidiasAtendimento'
 
@@ -195,19 +195,14 @@ export default function AtendimentoDetalhe() {
   const emAtendimento = statusNorm === 'em atendimento'
   const finalizado = statusNorm === 'finalizado'
 
-  // Anexar mídias depois da conclusão: técnico que participou do atendimento
-  // ou lado AltGruas (admin/gestor). Representante legal/cliente não edita.
-  const podeAnexar = useMemo(
-    () =>
-      !isLadoCliente &&
-      podeAnexarMidiasConcluido({
-        isAdmin,
-        isGestor,
-        usuarioId: user?.id,
-        ag: ag ? { tecnicoId: ag.tecnicoId, tecnicosIds: ag.tecnicosIds } : null,
-      }),
-    [isAdmin, isGestor, isLadoCliente, user?.id, ag?.tecnicoId, ag?.tecnicosIds],
-  )
+  // Anexar mídias depois da conclusão: SOMENTE o admin (regra geral
+  // pós-conclusão v0.0.221). Gestor, técnico participante e lado cliente
+  // (representante legal) apenas visualizam o atendimento concluído.
+  const podeAnexar = isAdmin && !isLadoCliente
+
+  // Editar data/hora de atendimento JÁ FINALIZADO: exclusivo do admin.
+  const podeEditarDataHora = isAdmin && finalizado
+  const [modalEditarDataHora, setModalEditarDataHora] = useState(false)
 
   // Carrega as listas de apoio só quando um modal de edição vai abrir (leve).
   const abrirEdicao = async () => {
@@ -644,11 +639,22 @@ export default function AtendimentoDetalhe() {
                 </Button>
               )}
               {finalizado && (
-                <Button asChild variant="outline" className="gap-2">
-                  <Link to={`/atendimentos/${ag.id}/relatorio`}>
-                    <FileText className="h-4 w-4" /> Ver relatório
-                  </Link>
-                </Button>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Button asChild variant="outline" className="gap-2">
+                    <Link to={`/atendimentos/${ag.id}/relatorio`}>
+                      <FileText className="h-4 w-4" /> Ver relatório
+                    </Link>
+                  </Button>
+                  {podeEditarDataHora && (
+                    <Button
+                      variant="outline"
+                      onClick={() => setModalEditarDataHora(true)}
+                      className="gap-2"
+                    >
+                      <Clock className="h-4 w-4" /> Editar data/hora
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
           )}
@@ -751,7 +757,7 @@ export default function AtendimentoDetalhe() {
         </CardHeader>
         <CardContent className="space-y-3">
           {/* Anexar depois: o atendimento já foi concluído, mas ficou sem foto/vídeo
-              (ex.: bug antigo do fluxo QR). Técnico que participou ou admin/gestor. */}
+              (ex.: bug antigo do fluxo QR). Exclusivo do admin (v0.0.221). */}
           {finalizado && podeAnexar && (
             <div className="space-y-2 p-3 bg-blue-50/60 border border-blue-200 rounded-lg">
               <p className="text-xs font-medium text-blue-800">
@@ -899,9 +905,16 @@ export default function AtendimentoDetalhe() {
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value)}
             disabled={!emAtendimento}
-            placeholder="O que foi feito, o que encontrou, o que precisa voltar..."
+            placeholder={
+              emAtendimento
+                ? 'O que foi feito, o que encontrou, o que precisa voltar...'
+                : undefined
+            }
             rows={4}
           />
+          {!emAtendimento && !observacoes.trim() && (
+            <p className="text-sm text-slate-400 mt-1.5">—</p>
+          )}
           {emAtendimento && (
             <div className="flex justify-end mt-3">
               <Button
@@ -922,6 +935,24 @@ export default function AtendimentoDetalhe() {
       {/* Ações de manutenção do agendamento */}
       {(isAdmin || isGestor) && ag && (
         <>
+          <ModalEditarDataHoraAtendimento
+            agendamento={modalEditarDataHora ? ag : null}
+            isAdmin={isAdmin}
+            onClose={() => setModalEditarDataHora(false)}
+            onSalvo={async (atualizado) => {
+              setModalEditarDataHora(false)
+              setAg(atualizado)
+              // Recarrega o atendimento e o relatório vinculado do banco para
+              // refletir a nova data/hora em tudo (duração, agenda, relatório).
+              if (id) {
+                const dados = await carregarAgendamento(id)
+                if (dados) {
+                  setAg(dados)
+                  setObservacoes(dados.observacoesIniciais || '')
+                }
+              }
+            }}
+          />
           <ModalEditarAgendamento
             agendamento={modalEditar ? ag : null}
             listas={listas}

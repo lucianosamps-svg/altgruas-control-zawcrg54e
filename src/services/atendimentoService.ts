@@ -551,6 +551,69 @@ export async function finalizarAtendimento(
   return mapRelatorio(rel)
 }
 
+export interface AtualizarDataHoraConcluidoPayload {
+  data: string
+  horario: string
+  checkinHora?: string
+  checkoutHora?: string
+}
+
+/**
+ * EDITAR DATA/HORA de um atendimento JÁ FINALIZADO — exclusividade do admin.
+ * Atualiza data/horario no agendamento e sincroniza o relatório vinculado
+ * (data, checkin_hora, checkout_hora e duração recalculada).
+ */
+export async function atualizarDataHoraAtendimentoConcluido(
+  id: string,
+  payload: AtualizarDataHoraConcluidoPayload,
+): Promise<Agendamento> {
+  const client = supabase as any
+
+  if (!id) throw new Error('Atendimento não informado.')
+  if (!payload.data || !payload.horario) {
+    throw new Error('Informe a data e o horário do atendimento.')
+  }
+
+  const { data: agAtualizado, error: erroAg } = await client
+    .from('agendamentos')
+    .update({ data: payload.data, horario: payload.horario })
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (erroAg || !agAtualizado) {
+    throw new Error(
+      traduzirErroAgendamento(erroAg || { message: 'Registro não devolvido.' }, 'salvar'),
+    )
+  }
+
+  const relatorioId = (agAtualizado as { relatorio_id?: string | null }).relatorio_id
+  if (!relatorioId) return mapAgendamento(agAtualizado)
+
+  const payloadRelatorio: Record<string, unknown> = { data: payload.data }
+  if (payload.checkinHora !== undefined) payloadRelatorio.checkin_hora = payload.checkinHora
+  if (payload.checkoutHora !== undefined) payloadRelatorio.checkout_hora = payload.checkoutHora
+  if (payload.checkinHora !== undefined || payload.checkoutHora !== undefined) {
+    payloadRelatorio.duracao = calcularDuracao(
+      payload.checkinHora ?? '',
+      payload.checkoutHora ?? '',
+    )
+  }
+
+  const { error: erroRel } = await client
+    .from('relatorios_atendimento')
+    .update(payloadRelatorio)
+    .eq('id', relatorioId)
+    .select()
+    .single()
+
+  if (erroRel) {
+    throw new Error(traduzirErroAgendamento(erroRel, 'salvar'))
+  }
+
+  return mapAgendamento(agAtualizado)
+}
+
 // ------------------------------------------------------------- listas apoio
 
 export interface ObraParaAgenda {

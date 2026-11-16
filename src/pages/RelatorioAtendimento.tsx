@@ -328,7 +328,7 @@ export default function RelatorioAtendimentoPage() {
       </Card>
 
       {/* Observações */}
-      {rel.observacoes && (
+      {rel.observacoes?.trim() && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base">Observações</CardTitle>

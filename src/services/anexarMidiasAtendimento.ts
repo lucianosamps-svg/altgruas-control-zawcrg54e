@@ -151,17 +151,20 @@ export async function anexarMidiasAoAtendimento(opcoes: {
   return { adicionadas, avisos }
 }
 
-/** Quem pode anexar em atendimento concluído: lado AltGruas (admin/gestor) ou o técnico que participou. */
+/**
+ * Quem pode anexar em atendimento concluído: SOMENTE o admin.
+ *
+ * REGRA GERAL PÓS-CONCLUSÃO (v0.0.221): toda alteração em atendimento/relatório
+ * já concluído é exclusiva do admin — gestor, técnico participante e lado
+ * cliente (representante legal) apenas visualizam. A assinatura mantém os
+ * parâmetros antigos para não quebrar chamadas existentes; isGestor e os dados
+ * do técnico são ignorados de propósito.
+ */
 export function podeAnexarMidiasConcluido(opcoes: {
   isAdmin: boolean
-  isGestor: boolean
+  isGestor?: boolean
   usuarioId?: string | null
-  ag: { tecnicoId?: string | null; tecnicosIds?: string[] | null } | null
+  ag?: { tecnicoId?: string | null; tecnicosIds?: string[] | null } | null
 }): boolean {
-  if (opcoes.isAdmin || opcoes.isGestor) return true
-  if (!opcoes.usuarioId || !opcoes.ag) return false
-  return (
-    opcoes.ag.tecnicoId === opcoes.usuarioId ||
-    (Array.isArray(opcoes.ag.tecnicosIds) && opcoes.ag.tecnicosIds.includes(opcoes.usuarioId))
-  )
+  return !!opcoes?.isAdmin
 }

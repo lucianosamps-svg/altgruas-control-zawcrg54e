@@ -1,16 +1,29 @@
 {
-  "version": "0.0.219",
+  "version": "0.0.221",
   "buildDate": "16/11/2026",
-  "title": "Anexar evidências depois: seletor e envio agora em uma única vez",
-  "summary": "Corrigido: ao anexar fotos ou vídeos num atendimento já concluído, o seletor de arquivos abria duas vezes e a mídia subia em dobro. Agora abre uma vez, sobe uma vez e entra no agendamento e no relatório — sem duplicar.",
+  "title": "Atendimento concluído: corrigir data/hora agora é só do admin",
+  "summary": "Novo botão \"Editar data/hora\" para o administrador corrigir data, horário e horas de chegada/saída de um atendimento já finalizado — o relatório e a agenda acompanham. E as alterações depois da conclusão ficaram restritas ao admin.",
   "highlights": [
-    "Corrigido: o seletor de arquivos abre uma única vez ao anexar mídia num atendimento concluído.",
-    "Corrigido: cada foto/vídeo é enviada ao servidor uma única vez — antes subia em dobro.",
-    "Novo: a mesma mídia nunca aparece duas vezes na galeria do atendimento, mesmo se tentar anexar o arquivo de novo.",
-    "O selo 'Anexada depois' continua marcando no app e no PDF o que foi incluído após a conclusão."
+    "Novo: no atendimento finalizado, o administrador tem o botão 'Editar data/hora' — ajusta data, horário previsto e horas de chegada/saída, com a duração recalculada.",
+    "O relatório vinculado e a agenda do técnico passam a mostrar imediatamente a data/hora corrigida.",
+    "Regra nova: anexar fotos ou vídeos num atendimento já concluído agora é exclusividade do administrador — antes gestor e técnico participante também podiam.",
+    "Corrigido: num atendimento concluído sem observações, o texto de instrução do campo (que parecia conteúdo) não aparece mais.",
+    "Cliente (representante legal) continua só visualizando — nenhuma ação de edição ou anexo depois da conclusão."
   ],
-  "changelog": "v0.0.219 — Anexar evidências ao atendimento concluído: seletor abre uma única vez e cada foto/vídeo sobe uma única vez; o resultado é gravado no agendamento e no relatório numa única passada; URL repetida não entra duas vezes na galeria.",
+  "changelog": "v0.0.221 — Editar data/hora de atendimento finalizado (exclusivo do admin, com duração recalculada e relatório sincronizado); anexar evidências pós-conclusão restrito ao admin; instrução do campo de observações não aparece mais em atendimento concluído sem observações.",
   "history": [
+    {
+      "version": "0.0.219",
+      "date": "16/11/2026",
+      "title": "Anexar evidências depois: seletor e envio agora em uma única vez",
+      "summary": "Corrigido: ao anexar fotos ou vídeos num atendimento já concluído, o seletor de arquivos abria duas vezes e a mídia subia em dobro. Agora abre uma vez, sobe uma vez e entra no agendamento e no relatório — sem duplicar.",
+      "highlights": [
+        "Corrigido: o seletor de arquivos abre uma única vez ao anexar mídia num atendimento concluído.",
+        "Corrigido: cada foto/vídeo é enviada ao servidor uma única vez — antes subia em dobro.",
+        "Novo: a mesma mídia nunca aparece duas vezes na galeria do atendimento, mesmo se tentar anexar o arquivo de novo.",
+        "O selo 'Anexada depois' continua marcando no app e no PDF o que foi incluído após a conclusão."
+      ]
+    },
     {
       "version": "0.0.214",
       "date": "16/11/2026",
