@@ -22,13 +22,30 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.195'
+export const VERSAO_ATUAL = '0.0.213'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.213',
+    data: '16/11/2026',
+    titulo: 'Módulo Obra: o prazo da obra medido pela ascensão da grua',
+    resumo:
+      'Cada obra agora mostra se vai entregar no prazo: lajes vencidas, desvio em dias, projeção de término e contagem regressiva da desmontagem — sem ninguém digitar no canteiro.',
+    mudancas: [
+      "Novo: painel 'Prazo da Obra' dentro da obra, no app interno e no portal da construtora.",
+      'Novo: quatro números — lajes vencidas / total, desvio acumulado em dias, projeção de término e dias até a desmontagem.',
+      'Novo: linha do tempo das ascensões, com a data agendada e a data em que a equipe fez check-in no canteiro.',
+      'Novo: o construtor escolhe a régua da obra — laje (estrutura), paletes içados (fechamento) ou acabamento (ambiente/apto).',
+      'Novo: quatro campos de configuração na obra — pavimentos, passo da ascensão, data da desmontagem e régua.',
+      'A posição da obra nasce do serviço: o planejado é o agendamento, o realizado é o check-in. Ninguém no canteiro preenche nada.',
+      "O app não inventa: quando não há ascensão há mais de 21 dias, mostra 'sem ascensão registrada desde…' em vez de projetar com dado velho.",
+      'Corrigido: salvar a configuração da obra avisa quando o banco bloqueia, em vez de parecer que salvou.',
+    ],
+  },
   {
     versao: '0.0.199',
     data: '12/11/2026',

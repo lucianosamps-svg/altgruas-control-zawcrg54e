@@ -1,27 +1,33 @@
 {
-  "version": "0.0.199",
-  "buildDate": "12/11/2026",
-  "title": "Fotos do atendimento não se perdem mais",
-  "summary": "Corrigido: as fotos subiam para o servidor mas não eram vinculadas ao atendimento, e o relatório saía sem imagem.",
+  "version": "0.0.213",
+  "buildDate": "16/11/2026",
+  "title": "Módulo Obra: o prazo da obra medido pela ascensão da grua",
+  "summary": "Cada obra agora mostra se vai entregar no prazo: lajes vencidas, desvio em dias, projeção de término e contagem regressiva da desmontagem — sem ninguém digitar no canteiro.",
   "highlights": [
-    "Corrigido: a foto passa a ser vinculada ao atendimento no momento em que sobe — antes o vínculo podia falhar em silêncio.",
-    "Corrigido: quando a gravação falha, o técnico recebe um aviso claro em vez de achar que a foto foi salva.",
-    "Corrigido: salvar fotos não sobrescreve mais o checklist que o técnico acabou de preencher.",
-    "Corrigido: foto sem endereço de acesso agora dá erro visível, em vez de ser gravada em branco.",
-    "Recuperadas 13 fotos de um atendimento de 10/11 que tinha ido para o relatório sem nenhuma imagem.",
-    "Corrigido: gestor parceiro entra direto em 'Minha gestão' — antes caía num dashboard vazio e parecia que o app não abria.",
-    "Corrigido: menu do gestor enxuto (só a gestão do território), sem telas de operação que abriam vazias.",
-    "Corrigido: o perfil 'Gestor' saiu do seletor de simulação — ele é parceiro de outro território, não perfil interno da AltGruas.",
-    "Corrigido: admin, gestor, técnico e cliente voltaram a entrar normalmente no app.",
-    "Novo: cada gestor tem território (UF) e o selo aparece no perfil — 'Gestor · SP', 'White label · GO/DF/TO'.",
-    "Novo: 'Minha gestão' — o gestor vê só a carteira e o repasse do território dele.",
-    "Novo: 'Canais e territórios' (administrador) — todos os territórios, a carteira de cada um e o repasse do mês.",
-    "Novo: três tipos de canal — operação própria (SC), gestor comissionado (Ivan 50%, demais 40%) e white label (mensalidade fixa, sem comissão).",
-    "Corrigido: o gestor deixa de enxergar a operação inteira da AltGruas; o recorte é aplicado no banco de dados.",
-    "A UF das construtoras passou a ser preenchida a partir do endereço já cadastrado."
+    "Novo: painel 'Prazo da Obra' dentro da obra, no app interno e no portal da construtora.",
+    "Novo: quatro números — lajes vencidas / total, desvio acumulado em dias, projeção de término e dias até a desmontagem.",
+    "Novo: linha do tempo das ascensões, com a data agendada e a data em que a equipe fez check-in no canteiro.",
+    "Novo: o construtor escolhe a régua da obra — laje (estrutura), paletes içados (fechamento) ou acabamento (ambiente/apto).",
+    "Novo: quatro campos de configuração na obra — pavimentos, passo da ascensão, data da desmontagem e régua.",
+    "A posição da obra nasce do serviço: o planejado é o agendamento, o realizado é o check-in. Ninguém no canteiro preenche nada.",
+    "O app não inventa: quando não há ascensão há mais de 21 dias, mostra 'sem ascensão registrada desde…' em vez de projetar com dado velho.",
+    "Corrigido: salvar a configuração da obra avisa quando o banco bloqueia, em vez de parecer que salvou."
   ],
-  "changelog": "v0.0.195 — Território do gestor: selo no perfil, tela 'Minha gestão' com a carteira do território e painel 'Canais e territórios' do administrador. Três tipos de canal: própria (SC), gestor comissionado (Ivan 50%, demais 40%) e white label (mensalidade fixa, sem comissão). O gestor deixa de ver a operação inteira — o recorte é aplicado no banco. A UF das construtoras foi preenchida a partir do endereço. v0.0.194 — Corrigido: ao editar um usuário na lista de Usuários, a opção 'Gestor' agora aparece na lista de papéis — cadastro, edição e seletor da tabela usam a mesma lista. Corrigido: badge do papel exibido corretamente na listagem de usuários.",
+  "changelog": "v0.0.213 — Módulo Obra: painel de prazo com lajes vencidas, desvio acumulado, projeção de término e contagem regressiva da desmontagem; linha do tempo das ascensões (agendado x check-in); régua configurável por obra (laje, paletes, acabamento); quatro campos de configuração na obra. O dado nasce da ascensão da grua, sem apontamento no canteiro.",
   "history": [
+    {
+      "version": "0.0.199",
+      "date": "12/11/2026",
+      "title": "Fotos do atendimento não se perdem mais",
+      "summary": "Corrigido: as fotos subiam para o servidor mas não eram vinculadas ao atendimento, e o relatório saía sem imagem.",
+      "highlights": [
+        "Corrigido: a foto passa a ser vinculada ao atendimento no momento em que sobe — antes o vínculo podia falhar em silêncio.",
+        "Corrigido: quando a gravação falha, o técnico recebe um aviso claro em vez de achar que a foto foi salva.",
+        "Corrigido: salvar fotos não sobrescreve mais o checklist que o técnico acabou de preencher.",
+        "Corrigido: foto sem endereço de acesso agora dá erro visível, em vez de ser gravada em branco.",
+        "Recuperadas 13 fotos de um atendimento de 10/11 que tinha ido para o relatório sem nenhuma imagem."
+      ]
+    },
     {
       "version": "0.0.197",
       "date": "12/11/2026",
@@ -35,77 +41,14 @@
     {
       "version": "0.0.195",
       "date": "12/11/2026",
-      "title": "Novidades da versão 0.0.195",
+      "title": "Território do gestor e painel de canais",
       "summary": "O app agora sabe de onde cada gestor é gestor: território no perfil, página própria para o gestor e painel de canais para o administrador.",
       "highlights": [
         "Novo: cada gestor tem território (UF) e o selo aparece no perfil — 'Gestor · SP', 'White label · GO/DF/TO'.",
         "Novo: 'Minha gestão' — o gestor vê só a carteira e o repasse do território dele.",
         "Novo: 'Canais e territórios' (administrador) — todos os territórios, a carteira de cada um e o repasse do mês.",
         "Novo: três tipos de canal — operação própria (SC), gestor comissionado (Ivan 50%, demais 40%) e white label (mensalidade fixa, sem comissão).",
-        "Corrigido: o gestor deixa de enxergar a operação inteira da AltGruas; o recorte é aplicado no banco de dados.",
-        "A UF das construtoras passou a ser preenchida a partir do endereço já cadastrado."
-      ]
-    },
-    {
-      "version": "0.0.194",
-      "date": "10/11/2026",
-      "title": "Novidades da versão 0.0.194",
-      "summary": "Ajustes na gestão de usuários da AltGruas: papel Gestor liberado na edição e badge corrigido na listagem.",
-      "highlights": [
-        "Corrigido: ao editar um usuário na lista de Usuários, a opção 'Gestor' agora aparece na lista de papéis — cadastro, edição e seletor da tabela usam a mesma lista.",
-        "Corrigido: badge do papel exibido corretamente na listagem de usuários.",
-        "Novo: 'Alterar senha' no menu do usuário e 'Esqueci minha senha' na tela de login."
-      ]
-    },
-    {
-      "version": "0.0.193",
-      "date": "10/11/2026",
-      "title": "Novidades da versão 0.0.193",
-      "summary": "Troca de senha self-service e link de recuperação de acesso sem depender de suporte manual.",
-      "highlights": [
-        "Novo: 'Alterar senha' no menu do usuário para qualquer usuário logado trocar a própria senha com segurança.",
-        "Novo: 'Esqueci minha senha' na tela de login para solicitar e-mail de recuperação de acesso."
-      ]
-    },
-    {
-      "version": "0.0.187",
-      "date": "06/11/2026",
-      "title": "Redefinição de senha: admin/gestor define nova senha do usuário com segurança",
-      "summary": "Botão \"Redefinir senha\" na lista de usuários para admin e gestor da AltGruas; senha atual nunca é exibida, apenas substituída.",
-      "highlights": [
-        "Botão \"Redefinir senha\" na lista de usuários (visível apenas para admin e gestor da AltGruas)",
-        "Modal com nova senha (mínimo 6 caracteres, erro claro se fraca) e confirmação opcional",
-        "Confirmação \"Senha atualizada — vale no próximo login\"",
-        "A senha atual de nenhum usuário é exibida em qualquer tela",
-        "Troca feita no servidor (Supabase Auth) com verificação de permissão"
-      ]
-    },
-    {
-      "version": "0.0.186",
-      "date": "05/11/2026",
-      "title": "Contrato de 12 meses explícito: cobrança mensal em boleto ou PIX, saída sem multa",
-      "summary": "Prazo mínimo de 12 meses visível no checkout, nos termos e no painel; cobrança mensal por boleto ou PIX; rescisão sem multa com aviso prévio de 30 dias. Apresentação comercial corrigida para a tabela de preços vigente.",
-      "highlights": [
-        "Checkout: bloco do prazo mínimo de 12 meses e caixa de aceite obrigatória",
-        "Cobrança mensal em boleto ou PIX, com as duas opções explicadas na tela",
-        "Painel administrativo: coluna de vigência com fim do prazo mínimo e meses restantes",
-        "Cancelamento antes dos 12 meses avisa o prazo e registra rescisão com aviso prévio de 30 dias",
-        "Termos de Uso 2.1 com a cláusula 8 de vigência mínima e rescisão (reaceite obrigatório)",
-        "Apresentação comercial corrigida: tabela de preços estava desatualizada (R$ 199/59/49/39-49)",
-        "FAQ do administrador explica a diferença entre cobrança mensal e prazo do contrato"
-      ]
-    },
-    {
-      "version": "0.0.185",
-      "date": "04/11/2026",
-      "title": "Puxar a tela pro lado: barra horizontal na base, sempre alcançável",
-      "summary": "Barra horizontal visível e arrastável na base da tela desde a abertura; no computador, arrastar com o mouse sobre tabelas largas desloca o conteúdo.",
-      "highlights": [
-        "A barra horizontal fica visível na base da tela desde a abertura da página, mesmo quando a tabela está abaixo da dobra",
-        "Arrastar a barra da base desloca o conteúdo de verdade, no computador e no celular",
-        "No computador, segurar o mouse sobre a tabela e arrastar para o lado também desloca o conteúdo",
-        "Cliques em botões e links continuam funcionando normalmente",
-        "No celular (PWA) o gesto lateral com o dedo sobre tabelas largas fica garantido"
+        "Corrigido: o gestor deixa de enxergar a operação inteira da AltGruas; o recorte é aplicado no banco de dados."
       ]
     }
   ]
