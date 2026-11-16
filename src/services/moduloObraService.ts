@@ -118,6 +118,40 @@ export function formatar(isoData: string | null): string {
 
 // ---------------------------------------------------------------- leitura
 
+/** Configuração do módulo Obra de uma obra. */
+export async function carregarConfigObra(obraId: string): Promise<ConfigObra> {
+  const padrao: ConfigObra = {
+    pavimentos: null,
+    passoAscensao: 3,
+    dataDesmontagem: null,
+    kpiObra: 'laje',
+  }
+  try {
+    const client = supabase as any
+    const { data, error } = await client
+      .from('obras')
+      .select('pavimentos, passo_ascensao, data_desmontagem, kpi_obra')
+      .eq('id', obraId)
+      .maybeSingle()
+
+    if (error) {
+      console.error('Erro ao carregar configuração da obra:', error.message)
+      return padrao
+    }
+    if (!data) return padrao
+
+    return {
+      pavimentos: data.pavimentos ?? null,
+      passoAscensao: data.passo_ascensao ?? 3,
+      dataDesmontagem: data.data_desmontagem ?? null,
+      kpiObra: (data.kpi_obra as ReguaObra) || 'laje',
+    }
+  } catch (err) {
+    console.error('Falha ao carregar configuração da obra:', err)
+    return padrao
+  }
+}
+
 /** Ascensões registradas para uma obra, com o desvio de cada uma. */
 export async function carregarAscensoesObra(
   obraId: string,
@@ -158,28 +192,44 @@ export async function carregarAscensoesObra(
   }
 }
 
-/** Grava a configuração do módulo Obra na tabela `obras`. */
+/**
+ * Grava a configuração do módulo Obra na tabela `obras`.
+ * Devolve { ok, erro } para a tela conseguir avisar em vez de falhar em silêncio.
+ */
 export async function salvarConfigObra(
   obraId: string,
   config: Partial<ConfigObra>,
-): Promise<boolean> {
+): Promise<{ ok: boolean; erro?: string }> {
   try {
     const client = supabase as any
-    const payload: any = { updated_at: new Date().toISOString() }
+
+    const payload: Record<string, unknown> = { updated_at: new Date().toISOString() }
     if (config.pavimentos !== undefined) payload.pavimentos = config.pavimentos
     if (config.passoAscensao !== undefined) payload.passo_ascensao = config.passoAscensao
-    if (config.dataDesmontagem !== undefined) payload.data_desmontagem = config.dataDesmontagem
+    if (config.dataDesmontagem !== undefined) {
+      payload.data_desmontagem = config.dataDesmontagem || null
+    }
     if (config.kpiObra !== undefined) payload.kpi_obra = config.kpiObra
 
-    const { error } = await client.from('obras').update(payload).eq('id', obraId)
+    const { data, error } = await client.from('obras').update(payload).eq('id', obraId).select('id')
+
     if (error) {
       console.error('Erro ao salvar configuração da obra:', error.message)
-      return false
+      return { ok: false, erro: error.message }
     }
-    return true
+
+    // RLS pode bloquear sem devolver erro: nenhuma linha volta e nada foi gravado.
+    if (!data || (Array.isArray(data) && data.length === 0)) {
+      return {
+        ok: false,
+        erro: 'A obra não foi atualizada. Verifique sua permissão sobre esta obra.',
+      }
+    }
+
+    return { ok: true }
   } catch (err) {
     console.error('Falha ao salvar configuração da obra:', err)
-    return false
+    return { ok: false, erro: 'Falha inesperada ao salvar a configuração.' }
   }
 }
 

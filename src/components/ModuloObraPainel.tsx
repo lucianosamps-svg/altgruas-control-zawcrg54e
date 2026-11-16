@@ -9,10 +9,10 @@ import {
   Settings2,
   Info,
 } from 'lucide-react'
-import { supabase } from '@/lib/supabase/client'
 import {
   calcularResumoObra,
   carregarAscensoesObra,
+  carregarConfigObra,
   salvarConfigObra,
   farolPrazo,
   fraseResumo,
@@ -37,9 +37,9 @@ import { toast } from 'sonner'
 
 interface ModuloObraPainelProps {
   obraId: string
-  /** 'portal' = lado construtora (só leitura). 'interno' = AltGruas (pode configurar). */
+  /** 'portal' = lado construtora (leitura; configura se tiver permissão). */
   escopo?: 'interno' | 'portal'
-  /** Colaboradores do lado cliente que podem configurar a obra (engenheiro, RT, mestre). */
+  /** Quem pode configurar a régua e os prazos da obra. */
   podeConfigurar?: boolean
 }
 
@@ -68,7 +68,6 @@ export function ModuloObraPainel({
   })
   const [ascensoes, setAscensoes] = useState<AscensaoObra[]>([])
 
-  // form
   const [fPavimentos, setFPavimentos] = useState('')
   const [fPasso, setFPasso] = useState('3')
   const [fDesmontagem, setFDesmontagem] = useState('')
@@ -77,23 +76,7 @@ export function ModuloObraPainel({
   async function carregar() {
     setCarregando(true)
     try {
-      const client = supabase as any
-      const { data, error } = await client
-        .from('obras')
-        .select('pavimentos, passo_ascensao, data_desmontagem, kpi_obra')
-        .eq('id', obraId)
-        .maybeSingle()
-
-      if (error) {
-        console.error('Erro ao carregar configuração da obra:', error.message)
-      }
-
-      const cfg: ConfigObra = {
-        pavimentos: data?.pavimentos ?? null,
-        passoAscensao: data?.passo_ascensao ?? 3,
-        dataDesmontagem: data?.data_desmontagem ?? null,
-        kpiObra: (data?.kpi_obra as ReguaObra) || 'laje',
-      }
+      const cfg = await carregarConfigObra(obraId)
       setConfig(cfg)
       setFPavimentos(cfg.pavimentos != null ? String(cfg.pavimentos) : '')
       setFPasso(String(cfg.passoAscensao))
@@ -129,7 +112,7 @@ export function ModuloObraPainel({
     }
 
     setSalvando(true)
-    const ok = await salvarConfigObra(obraId, {
+    const res = await salvarConfigObra(obraId, {
       pavimentos: pav,
       passoAscensao: passo,
       dataDesmontagem: fDesmontagem || null,
@@ -137,8 +120,8 @@ export function ModuloObraPainel({
     })
     setSalvando(false)
 
-    if (!ok) {
-      toast.error('Não foi possível salvar a configuração da obra.')
+    if (!res.ok) {
+      toast.error(res.erro || 'Não foi possível salvar a configuração da obra.')
       return
     }
     toast.success('Configuração da obra salva.')
@@ -155,8 +138,6 @@ export function ModuloObraPainel({
       </div>
     )
   }
-
-  const haAscensao = resumo.ascensoesExecutadas > 0
 
   return (
     <div className="space-y-4">
@@ -175,12 +156,10 @@ export function ModuloObraPainel({
               </span>
             </div>
             <p className={`text-sm font-semibold leading-snug ${cor.txt}`}>{fraseResumo(resumo)}</p>
-            {resumo.regua && (
-              <p className="text-[11px] text-slate-500">
-                Régua desta obra: <strong>{ROTULO_REGUA[resumo.regua]}</strong> ·{' '}
-                {DESCRICAO_REGUA[resumo.regua]}
-              </p>
-            )}
+            <p className="text-[11px] text-slate-500">
+              Régua desta obra: <strong>{ROTULO_REGUA[resumo.regua]}</strong> ·{' '}
+              {DESCRICAO_REGUA[resumo.regua]}
+            </p>
           </div>
           {podeEditar && (
             <Button
@@ -227,8 +206,8 @@ export function ModuloObraPainel({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-white">
-                  <SelectItem value="2">2 lajes por ascensão</SelectItem>
                   <SelectItem value="3">3 lajes por ascensão</SelectItem>
+                  <SelectItem value="2">2 lajes por ascensão</SelectItem>
                   <SelectItem value="1">1 laje por ascensão</SelectItem>
                 </SelectContent>
               </Select>
@@ -305,7 +284,7 @@ export function ModuloObraPainel({
           <p className="text-[10px] text-slate-400 mt-1">
             {resumo.lajesTotais == null
               ? 'Informe os pavimentos'
-              : 'Lajes que já passaram do prazo sem subir'}
+              : 'Lajes que passaram do prazo sem subir'}
           </p>
         </div>
 
@@ -466,7 +445,6 @@ export function ModuloObraPainel({
           <p className="text-[11px] text-slate-500 leading-relaxed">
             O planejado é a data agendada; o realizado é o check-in da equipe no canteiro. A obra
             não precisa apontar nada — o registro nasce do serviço da AltGruas.
-            {!haAscensao && ' A projeção aparece a partir da primeira ascensão executada.'}
           </p>
         </div>
       </div>
