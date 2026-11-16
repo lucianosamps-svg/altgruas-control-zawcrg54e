@@ -22,13 +22,26 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.214'
+export const VERSAO_ATUAL = '0.0.219'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.219',
+    data: '16/11/2026',
+    titulo: 'Anexar evidências depois: seletor e envio agora em uma única vez',
+    resumo:
+      'Corrigido: ao anexar fotos ou vídeos num atendimento já concluído, o seletor de arquivos abria duas vezes e a mídia subia em dobro. Agora abre uma vez, sobe uma vez e entra no agendamento e no relatório — sem duplicar.',
+    mudancas: [
+      'Corrigido: o seletor de arquivos abre uma única vez ao anexar mídia num atendimento concluído.',
+      'Corrigido: cada foto/vídeo é enviada ao servidor uma única vez — antes subia em dobro.',
+      'Novo: a mesma mídia nunca aparece duas vezes na galeria do atendimento, mesmo se tentar anexar o arquivo de novo.',
+      'O selo "Anexada depois" continua marcando no app e no PDF o que foi incluído após a conclusão.',
+    ],
+  },
   {
     versao: '0.0.214',
     data: '16/11/2026',

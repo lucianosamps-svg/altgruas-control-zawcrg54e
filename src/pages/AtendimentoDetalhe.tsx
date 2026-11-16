@@ -43,7 +43,7 @@ import { escolherVideo, uploadVideoAtendimento } from '@/services/atendimentoVid
 import {
   anexarMidiasAoAtendimento,
   podeAnexarMidiasConcluido,
-  type AlvoAnexoMidia,
+  type AlvoAnexoMidiaRef,
 } from '@/services/anexarMidiasAtendimento'
 
 import {
@@ -369,29 +369,22 @@ export default function AtendimentoDetalhe() {
   // URL pública), gravado com MERGE — não apaga nem sobrescreve o que já existia.
   // Tenta gravar no relatório vinculado e no agendamento, para a galeria do
   // relatório e as telas que leem o jsonb do agendamento mostrarem as novas fotos.
+  // UM único seletor, UM único upload por arquivo — o serviço aplica o merge no
+  // agendamento e no relatório vinculado numa única passada (sem re-upload).
   const anexarDepois = async (modo: ModoCapturaFoto | 'video') => {
     if (!ag) return
     setAnexandoDepois(true)
     try {
-      const alvos: { alvo: AlvoAnexoMidia; idAlvo: string }[] = [
-        { alvo: 'agendamento', idAlvo: ag.id },
-      ]
+      const alvos: AlvoAnexoMidiaRef[] = [{ alvo: 'agendamento', idAlvo: ag.id }]
       if (ag.relatorioId) alvos.push({ alvo: 'relatorio', idAlvo: ag.relatorioId })
 
-      let adicionadas = 0
-      const avisos: string[] = []
-      for (const a of alvos) {
-        const r = await anexarMidiasAoAtendimento({
-          alvo: a.alvo,
-          idAlvo: a.idAlvo,
-          idAgendamento: ag.id,
-          modo,
-          legenda: novaFotoLegenda,
-          anexadoPorNome: user?.user_metadata?.nome || user?.email || undefined,
-        })
-        adicionadas = r.adicionadas
-        avisos.push(...r.avisos)
-      }
+      const { adicionadas, avisos } = await anexarMidiasAoAtendimento({
+        alvos,
+        idAgendamento: ag.id,
+        modo,
+        legenda: novaFotoLegenda,
+        anexadoPorNome: user?.user_metadata?.nome || user?.email || undefined,
+      })
       avisos.forEach((av) => console.info(av))
 
       // Recarrega do banco para refletir o merge (antigas + novas).

@@ -3,6 +3,11 @@
 // bucket "fotos", URL pública gravada no jsonb). Faz MERGE: as mídias novas
 // entram junto das antigas, nunca apagam nem sobrescrevem o que já existia.
 // Registros legados (base64/string) continuam visíveis via normalizarFotos().
+//
+// SEPARAÇÃO UPLOAD x GRAVAÇÃO: o seletor de arquivos abre UMA única vez e cada
+// arquivo sobe UMA única vez para o bucket. Depois do upload, o resultado é
+// aplicado (merge) em todos os alvos informados — agendamento e relatório
+// vinculado — numa única passada. Nunca chamar a função uma vez por alvo.
 import { supabase } from '@/lib/supabase/client'
 import type { EventoFoto } from '@/types/prontuario'
 import { normalizarFotos } from '@/types/rastreabilidade'
@@ -16,6 +21,11 @@ import { carregarAgendamento } from '@/services/atendimentoService'
 
 export type AlvoAnexoMidia = 'agendamento' | 'relatorio'
 
+export interface AlvoAnexoMidiaRef {
+  alvo: AlvoAnexoMidia
+  idAlvo: string
+}
+
 /** Lê o jsonb fotos atual, já normalizado (aceita legado base64/string). */
 async function lerFotosAtuais(alvo: AlvoAnexoMidia, id: string): Promise<EventoFoto[]> {
   const client = supabase as any
@@ -25,14 +35,36 @@ async function lerFotosAtuais(alvo: AlvoAnexoMidia, id: string): Promise<EventoF
   return normalizarFotos(data?.fotos ?? null)
 }
 
-/** Faz o merge no banco: antigas + novas (UPDATE numa linha, sem apagar nada). */
-async function mesclarFotos(alvo: AlvoAnexoMidia, id: string, novas: EventoFoto[]): Promise<void> {
-  if (novas.length === 0) return
+/** URL estável de uma foto, para comparar duplicatas (jsonb legado ou novo). */
+function chaveUrl(f: EventoFoto): string {
+  return (f.url || '').trim()
+}
+
+/**
+ * Faz o merge no banco: antigas + novas (UPDATE numa linha, sem apagar nada).
+ * A mesma URL nunca entra duas vezes na galeria: mídia que já existe no alvo
+ * (legado string/URL ou objeto) é ignorada, mesmo se a URL vier de outro alvo.
+ */
+async function mesclarFotos(
+  alvo: AlvoAnexoMidia,
+  id: string,
+  novas: EventoFoto[],
+): Promise<number> {
+  if (novas.length === 0) return 0
   const client = supabase as any
   const tabela = alvo === 'relatorio' ? 'relatorios_atendimento' : 'agendamentos'
 
   const atuais = await lerFotosAtuais(alvo, id)
-  const mescladas = [...atuais, ...novas]
+  const urlsExistentes = new Set(atuais.map(chaveUrl).filter(Boolean))
+  const novasDeVerdade = novas.filter((f) => {
+    const url = chaveUrl(f)
+    if (!url || urlsExistentes.has(url)) return false
+    urlsExistentes.add(url)
+    return true
+  })
+  if (novasDeVerdade.length === 0) return 0
+
+  const mescladas = [...atuais, ...novasDeVerdade]
 
   const patch: Record<string, unknown> = { fotos: mescladas }
   if (alvo === 'relatorio') {
@@ -42,6 +74,7 @@ async function mesclarFotos(alvo: AlvoAnexoMidia, id: string, novas: EventoFoto[
 
   const { error } = await client.from(tabela).update(patch).eq('id', id)
   if (error) throw new Error('Não foi possível salvar as mídias no atendimento.')
+  return novasDeVerdade.length
 }
 
 /** Contexto (obra/geolocalização) do agendamento, para preencher as mídias. */
@@ -55,21 +88,25 @@ async function contextoDoAgendamento(idAgendamento: string) {
 }
 
 /**
- * Abre o seletor, faz upload ao bucket "fotos" e grava MERGE no atendimento.
+ * Anexa mídias a um atendimento concluído com UM único seletor e UM único
+ * upload por arquivo, aplicando o merge em TODOS os alvos de uma vez.
  * @param modo 'camera' | 'galeria' | 'video'
+ * @param alvos lista de alvos (agendamento e/ou relatório vinculado)
  */
 export async function anexarMidiasAoAtendimento(opcoes: {
-  alvo: AlvoAnexoMidia
-  idAlvo: string
+  alvos: AlvoAnexoMidiaRef[]
   idAgendamento: string
   modo: ModoCapturaFoto | 'video'
   legenda?: string
   anexadoPorNome?: string
 }): Promise<{ adicionadas: number; avisos: string[] }> {
-  const { alvo, idAlvo, idAgendamento, modo } = opcoes
+  const { alvos, idAgendamento, modo } = opcoes
   const avisos: string[] = []
-  const novas: EventoFoto[] = []
+  if (alvos.length === 0) return { adicionadas: 0, avisos }
+
+  // ── FASE 1 · UPLOAD: seletor abre uma única vez, cada arquivo sobe uma vez. ──
   const ctx = await contextoDoAgendamento(idAgendamento)
+  const novas: EventoFoto[] = []
 
   if (modo === 'video') {
     const arquivo = await escolherVideo()
@@ -105,8 +142,13 @@ export async function anexarMidiasAoAtendimento(opcoes: {
     f.anexadoPorNome = opcoes.anexadoPorNome
   })
 
-  await mesclarFotos(alvo, idAlvo, novas)
-  return { adicionadas: novas.length, avisos }
+  // ── FASE 2 · MERGE: mesmo resultado aplicado em todos os alvos, sem re-upload. ──
+  let adicionadas = 0
+  for (const { alvo, idAlvo } of alvos) {
+    adicionadas += await mesclarFotos(alvo, idAlvo, novas)
+  }
+
+  return { adicionadas, avisos }
 }
 
 /** Quem pode anexar em atendimento concluído: lado AltGruas (admin/gestor) ou o técnico que participou. */

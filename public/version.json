@@ -1,20 +1,32 @@
 {
-  "version": "0.0.214",
+  "version": "0.0.219",
   "buildDate": "16/11/2026",
-  "title": "Módulo Obra: o prazo da obra medido pela ascensão da grua",
-  "summary": "Cada obra agora mostra se vai entregar no prazo: lajes vencidas, desvio em dias, projeção de término e contagem regressiva da desmontagem — sem ninguém digitar no canteiro.",
+  "title": "Anexar evidências depois: seletor e envio agora em uma única vez",
+  "summary": "Corrigido: ao anexar fotos ou vídeos num atendimento já concluído, o seletor de arquivos abria duas vezes e a mídia subia em dobro. Agora abre uma vez, sobe uma vez e entra no agendamento e no relatório — sem duplicar.",
   "highlights": [
-    "Novo: painel 'Prazo da Obra' dentro da obra, no app interno e no portal da construtora.",
-    "Novo: quatro números — lajes vencidas / total, desvio acumulado em dias, projeção de término e dias até a desmontagem.",
-    "Novo: linha do tempo das ascensões, com a data agendada e a data em que a equipe fez check-in no canteiro.",
-    "Novo: o construtor escolhe a régua da obra — laje (estrutura), paletes içados (fechamento) ou acabamento (ambiente/apto).",
-    "Novo: quatro campos de configuração na obra — pavimentos, passo da ascensão, data da desmontagem e régua.",
-    "A posição da obra nasce do serviço: o planejado é o agendamento, o realizado é o check-in. Ninguém no canteiro preenche nada.",
-    "O app não inventa: quando não há ascensão há mais de 21 dias, mostra 'sem ascensão registrada desde…' em vez de projetar com dado velho.",
-    "Corrigido: salvar a configuração da obra avisa quando o banco bloqueia, em vez de parecer que salvou."
+    "Corrigido: o seletor de arquivos abre uma única vez ao anexar mídia num atendimento concluído.",
+    "Corrigido: cada foto/vídeo é enviada ao servidor uma única vez — antes subia em dobro.",
+    "Novo: a mesma mídia nunca aparece duas vezes na galeria do atendimento, mesmo se tentar anexar o arquivo de novo.",
+    "O selo 'Anexada depois' continua marcando no app e no PDF o que foi incluído após a conclusão."
   ],
-  "changelog": "v0.0.214 — Módulo Obra: painel de prazo com lajes vencidas, desvio acumulado, projeção de término e contagem regressiva da desmontagem; linha do tempo das ascensões (agendado x check-in); régua configurável por obra (laje, paletes, acabamento); quatro campos de configuração na obra. O dado nasce da ascensão da grua, sem apontamento no canteiro.",
+  "changelog": "v0.0.219 — Anexar evidências ao atendimento concluído: seletor abre uma única vez e cada foto/vídeo sobe uma única vez; o resultado é gravado no agendamento e no relatório numa única passada; URL repetida não entra duas vezes na galeria.",
   "history": [
+    {
+      "version": "0.0.214",
+      "date": "16/11/2026",
+      "title": "Módulo Obra: o prazo da obra medido pela ascensão da grua",
+      "summary": "Cada obra agora mostra se vai entregar no prazo: lajes vencidas, desvio em dias, projeção de término e contagem regressiva da desmontagem — sem ninguém digitar no canteiro.",
+      "highlights": [
+        "Novo: painel 'Prazo da Obra' dentro da obra, no app interno e no portal da construtora.",
+        "Novo: quatro números — lajes vencidas / total, desvio acumulado em dias, projeção de término e dias até a desmontagem.",
+        "Novo: linha do tempo das ascensões, com a data agendada e a data em que a equipe fez check-in no canteiro.",
+        "Novo: o construtor escolhe a régua da obra — laje (estrutura), paletes içados (fechamento) ou acabamento (ambiente/apto).",
+        "Novo: quatro campos de configuração na obra — pavimentos, passo da ascensão, data da desmontagem e régua.",
+        "A posição da obra nasce do serviço: o planejado é o agendamento, o realizado é o check-in. Ninguém no canteiro preenche nada.",
+        "O app não inventa: quando não há ascensão há mais de 21 dias, mostra 'sem ascensão registrada desde…' em vez de projetar com dado velho.",
+        "Corrigido: salvar a configuração da obra avisa quando o banco bloqueia, em vez de parecer que salvou."
+      ]
+    },
     {
       "version": "0.0.199",
       "date": "12/11/2026",
