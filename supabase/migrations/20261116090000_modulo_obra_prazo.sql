@@ -1,13 +1,10 @@
-// Migration: módulo Obra — régua de prazo na tabela `obras`.
-// Histórico do schema: registrar os campos aqui mantém o rastro do módulo.
-//
-// Colunas adicionadas (16/11/2026):
-//   pavimentos        integer  — total de lajes da torre
-//   passo_ascensao    integer  — lajes por ascensão (default 3)
-//   data_desmontagem  date     — prazo contratado da grua (contagem regressiva)
-//   kpi_obra          text     — régua escolhida: laje | paletes | acabamento
-//
-// Aplicada em 16/11/2026 no Supabase nmmxqkoshmazdqqzxsml via MCP.
+-- Módulo Obra: régua de prazo na tabela `obras`.
+--
+-- Colunas adicionadas (16/11/2026):
+--   pavimentos        integer  — total de lajes da torre
+--   passo_ascensao    integer  — lajes por ascensão (default 3)
+--   data_desmontagem  date     — prazo contratado da grua (contagem regressiva)
+--   kpi_obra          text     — régua escolhida: laje | paletes | acabamento
 
 ALTER TABLE public.obras
   ADD COLUMN IF NOT EXISTS pavimentos integer,
@@ -16,9 +13,9 @@ ALTER TABLE public.obras
   ADD COLUMN IF NOT EXISTS kpi_obra text DEFAULT 'laje';
 
 COMMENT ON COLUMN public.obras.pavimentos IS 'Total de pavimentos (lajes) previstos na torre.';
-COMMENT ON COLUMN public.obras.passo_ascensao IS 'Quantas lajes sobem por ascensão da grua (2 ou 3 no método usual).';
+COMMENT ON COLUMN public.obras.passo_ascensao IS 'Quantas lajes sobem por ascensao da grua (2 ou 3 no metodo usual).';
 COMMENT ON COLUMN public.obras.data_desmontagem IS 'Data contratada de desmontagem da grua: alimenta a contagem regressiva.';
-COMMENT ON COLUMN public.obras.kpi_obra IS 'Régua escolhida pelo construtor: laje | paletes | acabamento.';
+COMMENT ON COLUMN public.obras.kpi_obra IS 'Regua escolhida pelo construtor: laje | paletes | acabamento.';
 
 DO $$
 BEGIN
