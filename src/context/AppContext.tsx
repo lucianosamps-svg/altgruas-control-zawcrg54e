@@ -27,6 +27,7 @@ import {
   AtualizarStatusSolicitacaoParams,
 } from '@/services/solicitacoesService'
 import { carregarPopsNeRo } from '@/services/popNeroService'
+import { supabase } from '@/lib/supabase/client'
 import { MATRIZ_POP_NERO_DATA } from '@/data/matrizPopNeroData'
 import { DEFAULT_ALERTA_CONFIG } from '@/data/mockData'
 import {

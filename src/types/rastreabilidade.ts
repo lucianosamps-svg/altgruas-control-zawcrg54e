@@ -1,6 +1,35 @@
+import type { EventoFoto } from '@/types/prontuario'
+
 export interface ItemChecklistRastreabilidade {
   item: string
   status: 'Conforme' | 'Não conforme'
+}
+
+/**
+ * Normaliza o jsonb `fotos` para EventoFoto (objeto com url do bucket).
+ * Registros antigos gravados como string (base64 ou URL solta) continuam visíveis.
+ */
+export function normalizarFotos(valor: unknown): EventoFoto[] {
+  if (!Array.isArray(valor)) return []
+  return valor
+    .map((item, i): EventoFoto | null => {
+      if (typeof item === 'string') {
+        return {
+          id: `legado-${i}`,
+          url: item,
+          dataHora: '',
+          latitude: 0,
+          longitude: 0,
+          local: '',
+          tipoMidia: 'foto',
+        }
+      }
+      if (item && typeof item === 'object' && typeof (item as any).url === 'string') {
+        return item as EventoFoto
+      }
+      return null
+    })
+    .filter((f): f is EventoFoto => f !== null)
 }
 
 export interface CheckinInfo {
@@ -42,7 +71,7 @@ export interface AgendamentoServico {
   checkin?: CheckinInfo | null
   checkout?: CheckoutInfo | null
   checklist?: ItemChecklistRastreabilidade[]
-  fotos?: string[]
+  fotos?: EventoFoto[]
   relatorioId?: string | null
   criadoOffline?: boolean
   createdAt?: string
@@ -71,7 +100,7 @@ export interface RelatorioAtendimento {
   duracao: string
   localizacao: string
   checklist: ItemChecklistRastreabilidade[]
-  fotos?: string[]
+  fotos?: EventoFoto[]
   qtdFotos: number
   observacoes: string
   responsavelObra: string

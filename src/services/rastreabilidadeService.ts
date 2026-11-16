@@ -3,6 +3,7 @@ import {
   AgendamentoServico,
   RelatorioAtendimento,
   ItemChecklistRastreabilidade,
+  normalizarFotos,
 } from '@/types/rastreabilidade'
 
 const STORAGE_AGENDA_KEY = 'altgruas_offline_agenda_v1'
@@ -40,7 +41,7 @@ export async function carregarAgendamentos(): Promise<AgendamentoServico[]> {
         checkin: row.checkin || null,
         checkout: row.checkout || null,
         checklist: row.checklist || [],
-        fotos: row.fotos || [],
+        fotos: normalizarFotos(row.fotos),
         relatorioId: row.relatorio_id || null,
         criadoOffline: row.criado_offline || false,
         createdAt: row.created_at,
@@ -159,7 +160,7 @@ export async function carregarRelatoriosAtendimento(): Promise<RelatorioAtendime
         duracao: row.duracao || '',
         localizacao: row.localizacao || '',
         checklist: row.checklist || [],
-        fotos: row.fotos || [],
+        fotos: normalizarFotos(row.fotos),
         qtdFotos: row.qtd_fotos || 0,
         observacoes: row.observacoes || '',
         responsavelObra: row.responsavel_obra || '',

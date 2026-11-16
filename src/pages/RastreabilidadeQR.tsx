@@ -58,8 +58,15 @@ import {
   salvarRelatorioAtendimento,
   sincronizarRastreabilidadeOffline,
 } from '@/services/rastreabilidadeService'
-import { Equipamento, TipoEquipamento, StatusEquipamento, Evento } from '@/types/prontuario'
+import {
+  Equipamento,
+  TipoEquipamento,
+  StatusEquipamento,
+  Evento,
+  EventoFoto,
+} from '@/types/prontuario'
 import { verificarNumeroSerieExistente } from '@/services/prontuarioService'
+import { comprimirImagem, uploadFotoAtendimento } from '@/services/atendimentoFotosService'
 
 export function RastreabilidadeQR() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -140,7 +147,8 @@ export function RastreabilidadeQR() {
   const [execChecklist, setExecChecklist] = useState<{ [key: string]: boolean }>({})
   const [execObs, setExecObs] = useState('')
   const [execResponsavelObra, setExecResponsavelObra] = useState('')
-  const [execFotos, setExecFotos] = useState<string[]>([])
+  const [execFotos, setExecFotos] = useState<EventoFoto[]>([])
+  const [enviandoFotos, setEnviandoFotos] = useState(false)
   const [tempoDecorridoSec, setTempoDecorridoSec] = useState(0)
   const timerRef = useRef<any>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -551,24 +559,70 @@ export function RastreabilidadeQR() {
     setExecChecklist(novoMap)
   }
 
-  // Upload real de fotos (via camera / galeria / arquivo)
-  const handleUploadFotoExecucao = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files
-    if (!files || files.length === 0) return
+  // Upload real de fotos de execução: sobe para o bucket `fotos` do Supabase Storage
+  // (mesma via do fluxo principal de atendimento) e guarda só a URL no jsonb.
+  // Sem agendamento real no banco (registro local/offline), cai na pasta `eventos`.
+  const handleUploadFotoExecucao = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (files.length === 0) return
 
-    Array.from(files).forEach((file) => {
-      const reader = new FileReader()
-      reader.onload = (uploadEvent) => {
-        const dataUrl = uploadEvent.target?.result as string
-        if (dataUrl) {
-          setExecFotos((prev) => [...prev, dataUrl])
+    const apt = modalExecucaoAgendamento
+    const podeEnviar =
+      !!apt && !modoOfflineSimulado && navigator.onLine && !apt.id.startsWith('local-')
+
+    if (!podeEnviar) {
+      // Sem conexão/registro local: mantém o comportamento offline — a foto fica
+      // no registro local e sobe na sincronização (sem base64 no jsonb do banco).
+      toast.warning(
+        'Sem conexão com o servidor: a foto fica registrada localmente e sobe na sincronização.',
+      )
+    }
+
+    setEnviandoFotos(true)
+    try {
+      for (const file of files) {
+        try {
+          if (podeEnviar) {
+            const { foto, aviso } = await uploadFotoAtendimento(file, {
+              agendamentoId: apt!.id,
+              legenda: `Evidência de execução — ${apt!.codigo || apt!.obraNome}`,
+            })
+            setExecFotos((prev) => [...prev, foto])
+            if (aviso) toast.info(aviso)
+          } else {
+            // Offline/registro local: comprime e usa dataURL só no cache local,
+            // sem gravar base64 no banco quando sincronizar.
+            const blob = await comprimirImagem(file)
+            const dataUrl = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader()
+              reader.onload = () => resolve(reader.result as string)
+              reader.onerror = () => reject(new Error('Falha ao ler a imagem.'))
+              reader.readAsDataURL(blob)
+            })
+            const fotoLocal: EventoFoto = {
+              id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+              url: dataUrl,
+              dataHora: new Date().toISOString(),
+              latitude: 0,
+              longitude: 0,
+              local: '',
+              tipoMidia: 'foto',
+              nomeArquivo: file.name,
+              tamanhoBytes: blob.size,
+            }
+            setExecFotos((prev) => [...prev, fotoLocal])
+          }
           // DICA CONTEXTUAL: Primeira foto anexada (técnicos AltGruas)
           dispararDicaContextual('foto_anexada_tecnico')
+        } catch (err: any) {
+          console.error('Falha no upload de foto de execução:', err)
+          toast.error(err?.message || `Não foi possível enviar a foto "${file.name}".`)
         }
       }
-      reader.readAsDataURL(file)
-    })
-    e.target.value = ''
+    } finally {
+      setEnviandoFotos(false)
+    }
   }
 
   // ============================================
@@ -2182,19 +2236,30 @@ export function RastreabilidadeQR() {
 
                 {execFotos.length > 0 && (
                   <div className="flex items-center gap-2 flex-wrap pt-1">
-                    {execFotos.map((fotoUrl, idx) => (
+                    {execFotos.map((foto, idx) => (
                       <div
-                        key={idx}
+                        key={foto.id || idx}
                         className="w-16 h-16 rounded-lg overflow-hidden border border-slate-200 relative group shrink-0"
                       >
-                        <img
-                          src={fotoUrl}
-                          alt={`Evidência ${idx + 1}`}
-                          className="w-full h-full object-cover"
-                        />
+                        {foto.tipoMidia === 'video' ? (
+                          <video
+                            src={foto.url}
+                            muted
+                            playsInline
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src={foto.url}
+                            alt={`Evidência ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
                         <button
                           type="button"
-                          onClick={() => setExecFotos((prev) => prev.filter((_, i) => i !== idx))}
+                          onClick={() =>
+                            setExecFotos((prev) => prev.filter((f) => f.id !== foto.id))
+                          }
                           className="absolute inset-0 bg-rose-900/70 text-white font-bold text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                           Remover
@@ -2406,13 +2471,26 @@ export function RastreabilidadeQR() {
                       Evidências Fotográficas ({modalRelatorioDetalhe.fotos.length})
                     </h5>
                     <div className="flex items-center gap-2 flex-wrap">
-                      {modalRelatorioDetalhe.fotos.map((url, i) => (
-                        <img
-                          key={i}
-                          src={url}
-                          alt={`Evidência ${i + 1}`}
-                          className="w-16 h-16 object-cover rounded-lg border border-slate-200"
-                        />
+                      {modalRelatorioDetalhe.fotos.map((foto, i) => (
+                        <div
+                          key={foto.id || i}
+                          className="w-16 h-16 object-cover rounded-lg border border-slate-200 overflow-hidden"
+                        >
+                          {foto.tipoMidia === 'video' ? (
+                            <video
+                              src={foto.url}
+                              controls
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <img
+                              src={foto.url}
+                              alt={`Evidência ${i + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                        </div>
                       ))}
                     </div>
                   </div>

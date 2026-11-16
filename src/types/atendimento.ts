@@ -123,6 +123,11 @@ export interface NovoAgendamentoPayload {
   obraResponsavel?: string
   tecnico: string
   tecnicoId?: string | null
+  /** Técnicos escalados (além do principal) — seleção múltipla no agendamento */
+  tecnicosIds?: string[]
+  tecnicosNomes?: string[]
+  /** Equipes escaladas na tarefa */
+  equipeIds?: string[]
   prioridade?: PrioridadeAgendamento
   solicitacaoId?: string | null
   observacoesIniciais?: string

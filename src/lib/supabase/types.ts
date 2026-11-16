@@ -39,6 +39,7 @@ export type Database = {
           data: string
           equipamento_codigo: string
           equipamento_id: string | null
+          equipe_ids: string[]
           finalizado_em: string | null
           fotos: Json | null
           horario: string
@@ -59,6 +60,8 @@ export type Database = {
           status: string
           tecnico: string
           tecnico_id: string | null
+          tecnicos_ids: string[]
+          tecnicos_nomes: string[]
           tipo_servico: string
           updated_at: string
         }
@@ -76,6 +79,7 @@ export type Database = {
           data?: string
           equipamento_codigo?: string
           equipamento_id?: string | null
+          equipe_ids?: string[]
           finalizado_em?: string | null
           fotos?: Json | null
           horario?: string
@@ -96,6 +100,8 @@ export type Database = {
           status?: string
           tecnico?: string
           tecnico_id?: string | null
+          tecnicos_ids?: string[]
+          tecnicos_nomes?: string[]
           tipo_servico: string
           updated_at?: string
         }
@@ -113,6 +119,7 @@ export type Database = {
           data?: string
           equipamento_codigo?: string
           equipamento_id?: string | null
+          equipe_ids?: string[]
           finalizado_em?: string | null
           fotos?: Json | null
           horario?: string
@@ -133,6 +140,8 @@ export type Database = {
           status?: string
           tecnico?: string
           tecnico_id?: string | null
+          tecnicos_ids?: string[]
+          tecnicos_nomes?: string[]
           tipo_servico?: string
           updated_at?: string
         }
@@ -1002,6 +1011,59 @@ export type Database = {
             referencedColumns: ['cliente_id']
           },
         ]
+      }
+      equipe_membros: {
+        Row: {
+          criado_em: string
+          equipe_id: string
+          id: string
+          tecnico_id: string
+        }
+        Insert: {
+          criado_em?: string
+          equipe_id: string
+          id?: string
+          tecnico_id: string
+        }
+        Update: {
+          criado_em?: string
+          equipe_id?: string
+          id?: string
+          tecnico_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'equipe_membros_equipe_id_fkey'
+            columns: ['equipe_id']
+            isOneToOne: false
+            referencedRelation: 'equipes_tecnicos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      equipes_tecnicos: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          descricao: string
+          id: string
+          nome: string
+        }
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string
+          id?: string
+          nome: string
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string
+          id?: string
+          nome?: string
+        }
+        Relationships: []
       }
       eventos: {
         Row: {
