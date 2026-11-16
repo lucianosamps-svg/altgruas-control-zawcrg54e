@@ -131,6 +131,9 @@ export interface EventoFoto {
   nomeArquivo?: string
   tamanhoBytes?: number
   duracaoSegundos?: number
+  // Mídia anexada DEPOIS da conclusão do atendimento (sem refazer o relatório).
+  anexadoDepois?: boolean
+  anexadoPorNome?: string
 }
 
 export type StatusItemChecklist = 'conforme' | 'nao_conforme' | 'nao_se_aplica'

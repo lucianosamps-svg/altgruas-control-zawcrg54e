@@ -40,6 +40,11 @@ import {
   type ModoCapturaFoto,
 } from '@/services/atendimentoFotosService'
 import { escolherVideo, uploadVideoAtendimento } from '@/services/atendimentoVideosService'
+import {
+  anexarMidiasAoAtendimento,
+  podeAnexarMidiasConcluido,
+  type AlvoAnexoMidia,
+} from '@/services/anexarMidiasAtendimento'
 
 import {
   getChecklistTemplatePorTipo,
@@ -86,7 +91,7 @@ const corStatus = (s: string) => {
 export default function AtendimentoDetalhe() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { isAdmin, isGestor } = useAuth()
+  const { user, isAdmin, isGestor, isLadoCliente } = useAuth()
 
   const [ag, setAg] = useState<Agendamento | null>(null)
   const [tipoEquipamento, setTipoEquipamento] = useState<TipoEquipamento>('grua_torre_fixa')
@@ -105,6 +110,7 @@ export default function AtendimentoDetalhe() {
   const [novaFotoLegenda, setNovaFotoLegenda] = useState('')
   const [enviandoFoto, setEnviandoFoto] = useState(false)
   const [enviandoVideo, setEnviandoVideo] = useState(false)
+  const [anexandoDepois, setAnexandoDepois] = useState(false)
   const [carregando, setCarregando] = useState(true)
   const [processando, setProcessando] = useState(false)
   const [tempoDecorrido, setTempoDecorrido] = useState('—')
@@ -188,6 +194,20 @@ export default function AtendimentoDetalhe() {
   const statusNorm = (ag?.status || '').toLowerCase()
   const emAtendimento = statusNorm === 'em atendimento'
   const finalizado = statusNorm === 'finalizado'
+
+  // Anexar mídias depois da conclusão: técnico que participou do atendimento
+  // ou lado AltGruas (admin/gestor). Representante legal/cliente não edita.
+  const podeAnexar = useMemo(
+    () =>
+      !isLadoCliente &&
+      podeAnexarMidiasConcluido({
+        isAdmin,
+        isGestor,
+        usuarioId: user?.id,
+        ag: ag ? { tecnicoId: ag.tecnicoId, tecnicosIds: ag.tecnicosIds } : null,
+      }),
+    [isAdmin, isGestor, isLadoCliente, user?.id, ag?.tecnicoId, ag?.tecnicosIds],
+  )
 
   // Carrega as listas de apoio só quando um modal de edição vai abrir (leve).
   const abrirEdicao = async () => {
@@ -344,6 +364,65 @@ export default function AtendimentoDetalhe() {
       setEnviandoFoto(false)
     }
   }
+
+  // Anexar mídias DEPOIS da conclusão: mesma via do fluxo novo (bucket "fotos",
+  // URL pública), gravado com MERGE — não apaga nem sobrescreve o que já existia.
+  // Tenta gravar no relatório vinculado e no agendamento, para a galeria do
+  // relatório e as telas que leem o jsonb do agendamento mostrarem as novas fotos.
+  const anexarDepois = async (modo: ModoCapturaFoto | 'video') => {
+    if (!ag) return
+    setAnexandoDepois(true)
+    try {
+      const alvos: { alvo: AlvoAnexoMidia; idAlvo: string }[] = [
+        { alvo: 'agendamento', idAlvo: ag.id },
+      ]
+      if (ag.relatorioId) alvos.push({ alvo: 'relatorio', idAlvo: ag.relatorioId })
+
+      let adicionadas = 0
+      const avisos: string[] = []
+      for (const a of alvos) {
+        const r = await anexarMidiasAoAtendimento({
+          alvo: a.alvo,
+          idAlvo: a.idAlvo,
+          idAgendamento: ag.id,
+          modo,
+          legenda: novaFotoLegenda,
+          anexadoPorNome: user?.user_metadata?.nome || user?.email || undefined,
+        })
+        adicionadas = r.adicionadas
+        avisos.push(...r.avisos)
+      }
+      avisos.forEach((av) => console.info(av))
+
+      // Recarrega do banco para refletir o merge (antigas + novas).
+      const atualizado = await carregarAgendamento(ag.id)
+      if (atualizado) setAg(atualizado)
+      let fotosAtualizadas = atualizado?.fotos || []
+      if (ag.relatorioId && fotosAtualizadas.length === 0) {
+        const rel = await carregarRelatorio(ag.relatorioId)
+        if (rel?.fotos?.length) fotosAtualizadas = rel.fotos
+      }
+      setFotos(fotosAtualizadas)
+      setNovaFotoLegenda('')
+
+      if (adicionadas > 0) {
+        toast.success(
+          modo === 'video'
+            ? 'Vídeo anexado ao atendimento.'
+            : adicionadas === 1
+              ? 'Foto anexada ao atendimento.'
+              : `${adicionadas} fotos anexadas ao atendimento.`,
+        )
+      }
+    } catch (err: any) {
+      console.error('Erro ao anexar mídia ao atendimento concluído:', err)
+      toast.error(err?.message || 'Não foi possível anexar a mídia ao atendimento.')
+    } finally {
+      setAnexandoDepois(false)
+    }
+  }
+
+  const anexarVideoDepois = () => anexarDepois('video')
 
   const removerFoto = async (fotoId: string) => {
     const atualizadas = fotos.filter((f) => f.id !== fotoId)
@@ -678,6 +757,53 @@ export default function AtendimentoDetalhe() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
+          {/* Anexar depois: o atendimento já foi concluído, mas ficou sem foto/vídeo
+              (ex.: bug antigo do fluxo QR). Técnico que participou ou admin/gestor. */}
+          {finalizado && podeAnexar && (
+            <div className="space-y-2 p-3 bg-blue-50/60 border border-blue-200 rounded-lg">
+              <p className="text-xs font-medium text-blue-800">
+                Anexar evidências ao atendimento concluído
+              </p>
+              <Input
+                placeholder="Legenda das próximas mídias (opcional)"
+                value={novaFotoLegenda}
+                onChange={(e) => setNovaFotoLegenda(e.target.value)}
+              />
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button
+                  onClick={() => anexarDepois('camera')}
+                  disabled={anexandoDepois}
+                  className="w-full gap-2 flex-1"
+                >
+                  <Camera className="h-5 w-5" />
+                  {anexandoDepois ? 'Enviando foto...' : 'Tirar foto'}
+                </Button>
+                <Button
+                  onClick={() => anexarDepois('galeria')}
+                  disabled={anexandoDepois}
+                  variant="outline"
+                  className="w-full gap-2 flex-1"
+                >
+                  <Images className="h-5 w-5" />
+                  {anexandoDepois ? 'Aguarde...' : 'Escolher da galeria'}
+                </Button>
+                <Button
+                  onClick={anexarVideoDepois}
+                  disabled={anexandoDepois}
+                  variant="outline"
+                  className="w-full gap-2 flex-1"
+                >
+                  <VideoIcon className="h-5 w-5" />
+                  {anexandoDepois ? 'Enviando vídeo...' : 'Escolher vídeo'}
+                </Button>
+              </div>
+              <p className="text-xs text-slate-500 text-center">
+                Mídia anexada depois entra no relatório do atendimento e não altera o que já estava
+                registrado.
+              </p>
+            </div>
+          )}
+
           {emAtendimento && (
             <div className="space-y-2 p-3 bg-slate-50 rounded-lg">
               <Input
@@ -744,6 +870,11 @@ export default function AtendimentoDetalhe() {
                       alt={f.legenda || 'Foto do atendimento'}
                       className="w-full aspect-video object-cover bg-slate-100"
                     />
+                  )}
+                  {f.anexadoDepois && (
+                    <span className="absolute top-1 left-1 bg-blue-600/90 text-white text-[10px] px-1.5 py-0.5 rounded">
+                      Anexada depois
+                    </span>
                   )}
                   {f.legenda && (
                     <p className="text-xs text-slate-600 p-1.5 truncate">{f.legenda}</p>

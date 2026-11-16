@@ -114,6 +114,11 @@ export function gerarRelatorioAtendimentoHtml(
               ? `<div style="font-size:7.5pt;color:#475569;padding:3px 5px;background:#F8FAFC;">${esc(f.legenda)}</div>`
               : ''
           }
+          ${
+            f.anexadoDepois
+              ? `<div style="font-size:7pt;color:#1D4ED8;padding:2px 5px;background:#EFF6FF;border-top:1px solid #DBEAFE;">Anexado depois da conclusão</div>`
+              : ''
+          }
         </div>`
         })
         .join('')}
