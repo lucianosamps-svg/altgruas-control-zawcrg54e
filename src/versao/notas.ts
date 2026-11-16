@@ -2,7 +2,7 @@
  * REGRA PERMANENTE DO DONO DO PRODUTO (AltGruas Control):
  * =======================================================
  * A CADA PUBLICAÇÃO / RELEASE DE NOVA VERSÃO:
- * 1. O desenvolvedor DEVE atualizar a constante VERSAO_ATUAL neste arquivo (ex: '0.0.195').
+ * 1. O desenvolvedor DEVE atualizar a constante VERSAO_ATUAL neste arquivo.
  * 2. O desenvolvedor DEVE adicionar as notas da nova versão no topo do array HISTORICO_NOTAS_VERSAO,
  *    descrevendo em português simples O QUE MUDOU para o usuário.
  * 3. Mantenha também sincronizado o arquivo public/version.json e package.json ("version").
@@ -22,7 +22,7 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.213'
+export const VERSAO_ATUAL = '0.0.214'
 
 /**
  * Histórico de notas de versão em português.
@@ -30,7 +30,7 @@ export const VERSAO_ATUAL = '0.0.213'
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
   {
-    versao: '0.0.213',
+    versao: '0.0.214',
     data: '16/11/2026',
     titulo: 'Módulo Obra: o prazo da obra medido pela ascensão da grua',
     resumo:
@@ -61,18 +61,6 @@ export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
     ],
   },
   {
-    versao: '0.0.198',
-    data: '12/11/2026',
-    titulo: 'Gestor entra direto na própria gestão',
-    resumo:
-      'O gestor parceiro abre o app na página do território dele, com menu enxuto; o perfil Gestor saiu da simulação de login.',
-    mudancas: [
-      'Corrigido: gestor parceiro entra direto em "Minha gestão" — antes caía num dashboard vazio e parecia que o app não abria.',
-      'Corrigido: menu do gestor enxuto (só a gestão do território), sem telas de operação que abriam vazias.',
-      'Corrigido: o perfil "Gestor" saiu do seletor de simulação — ele é parceiro de outro território, não perfil interno da AltGruas.',
-    ],
-  },
-  {
     versao: '0.0.197',
     data: '12/11/2026',
     titulo: 'Correção: acesso restrito indevido',
@@ -86,7 +74,7 @@ export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
   {
     versao: '0.0.195',
     data: '12/11/2026',
-    titulo: 'Novidades da versão 0.0.195',
+    titulo: 'Território do gestor e painel de canais',
     resumo:
       'O app agora sabe de onde cada gestor é gestor: território no perfil, página própria para o gestor e painel de canais para o administrador.',
     mudancas: [
@@ -95,41 +83,17 @@ export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
       'Novo: "Canais e territórios" (administrador) — todos os territórios, a carteira de cada um e o repasse do mês.',
       'Novo: três tipos de canal — operação própria (SC), gestor comissionado (Ivan 50%, demais 40%) e white label (mensalidade fixa, sem comissão).',
       'Corrigido: o gestor deixa de enxergar a operação inteira da AltGruas; o recorte é aplicado no banco de dados.',
-      'A UF das construtoras passou a ser preenchida a partir do endereço já cadastrado.',
-    ],
-  },
-  {
-    versao: '0.0.194',
-    data: '10/11/2026',
-    titulo: 'Novidades da versão 0.0.194',
-    resumo:
-      'Ajustes na gestão de usuários da AltGruas: papel Gestor liberado na edição e badge corrigido na listagem.',
-    mudancas: [
-      "Corrigido: ao editar um usuário na lista de Usuários, a opção 'Gestor' agora aparece na lista de papéis — cadastro, edição e seletor da tabela usam a mesma lista.",
-      'Corrigido: badge do papel exibido corretamente na listagem de usuários.',
     ],
   },
   {
     versao: '0.0.193',
     data: '10/11/2026',
-    titulo: 'Novidades da versão 0.0.193',
+    titulo: 'Troca de senha e recuperação de acesso',
     resumo:
       'Troca de senha self-service e link de recuperação de acesso sem depender de suporte manual.',
     mudancas: [
       "Novo: 'Alterar senha' no menu do usuário para qualquer usuário logado trocar a própria senha com segurança.",
       "Novo: 'Esqueci minha senha' na tela de login para solicitar e-mail de recuperação de acesso.",
-    ],
-  },
-  {
-    versao: '0.0.187',
-    data: '06/11/2026',
-    titulo: 'Redefinição de senha de usuários por admin/gestor',
-    resumo:
-      'Administradores e gestores da AltGruas agora têm o botão "Redefinir senha" para redefinir o acesso quando o usuário perde a credencial.',
-    mudancas: [
-      'Novo botão "Redefinir senha" na lista de usuários (visível para admin e gestor da AltGruas).',
-      'Modal seguro com mínimo de 6 caracteres e confirmação visual.',
-      'A senha atual nunca é exibida em tela — apenas substituída pela nova.',
     ],
   },
   {

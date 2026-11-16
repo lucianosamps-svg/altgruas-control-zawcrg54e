@@ -1,5 +1,5 @@
 {
-  "version": "0.0.213",
+  "version": "0.0.214",
   "buildDate": "16/11/2026",
   "title": "Módulo Obra: o prazo da obra medido pela ascensão da grua",
   "summary": "Cada obra agora mostra se vai entregar no prazo: lajes vencidas, desvio em dias, projeção de término e contagem regressiva da desmontagem — sem ninguém digitar no canteiro.",
@@ -13,7 +13,7 @@
     "O app não inventa: quando não há ascensão há mais de 21 dias, mostra 'sem ascensão registrada desde…' em vez de projetar com dado velho.",
     "Corrigido: salvar a configuração da obra avisa quando o banco bloqueia, em vez de parecer que salvou."
   ],
-  "changelog": "v0.0.213 — Módulo Obra: painel de prazo com lajes vencidas, desvio acumulado, projeção de término e contagem regressiva da desmontagem; linha do tempo das ascensões (agendado x check-in); régua configurável por obra (laje, paletes, acabamento); quatro campos de configuração na obra. O dado nasce da ascensão da grua, sem apontamento no canteiro.",
+  "changelog": "v0.0.214 — Módulo Obra: painel de prazo com lajes vencidas, desvio acumulado, projeção de término e contagem regressiva da desmontagem; linha do tempo das ascensões (agendado x check-in); régua configurável por obra (laje, paletes, acabamento); quatro campos de configuração na obra. O dado nasce da ascensão da grua, sem apontamento no canteiro.",
   "history": [
     {
       "version": "0.0.199",
