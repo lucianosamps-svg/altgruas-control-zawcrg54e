@@ -346,6 +346,15 @@ export default function Layout({ children }: LayoutProps) {
       icon: Users,
     },
     {
+      // EXCLUSIVO DO ADMIN: painel para logar nas contas dedicadas de simulação
+      // e avaliar o que cada perfil vê e acessa. O guard da rota (/simulacao-perfis)
+      // também bloqueia qualquer papel que não seja admin.
+      label: 'Simulação de Perfis',
+      nomeMatriz: 'Simulação de Perfis',
+      path: '/simulacao-perfis',
+      icon: ShieldCheck,
+    },
+    {
       label: 'Ver Capa',
       nomeMatriz: 'VerCapa',
       path: isLadoCliente ? '/portal?verCapa=true' : '/?verCapa=true',
@@ -360,6 +369,8 @@ export default function Layout({ children }: LayoutProps) {
 
   const navItems = todosItensMenu.filter((item) => {
     if (perfilReal === 'gestor') return MENU_DO_GESTOR.includes(item.nomeMatriz)
+    // Painel de Simulação de Perfis: exclusivo do admin (nem o gestor vê).
+    if (item.nomeMatriz === 'Simulação de Perfis') return isAdmin
     // Se for rota exclusiva do portal, só mostra para o lado cliente
     if (item.path.startsWith('/portal') && !isLadoCliente) return false
 

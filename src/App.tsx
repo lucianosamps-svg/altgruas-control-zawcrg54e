@@ -67,6 +67,7 @@ import AjudaFaq from '@/pages/AjudaFaq'
 import ApresentacaoComercial from '@/pages/ApresentacaoComercial'
 import Gestores from '@/pages/Gestores'
 import MinhaGestao from '@/pages/MinhaGestao'
+import SimulacaoPerfis from '@/pages/SimulacaoPerfis'
 import { OnboardingProvider } from '@/context/OnboardingContext'
 import { ShieldCheck, Loader2 } from 'lucide-react'
 
@@ -238,6 +239,26 @@ function AdminGestoresRoute({ children }: { children: React.ReactElement }) {
       <AcessoNegado
         moduloNome="Canais e territórios"
         mensagem="A visão de todos os territórios é reservada à administração."
+      />
+    )
+  }
+
+  return children
+}
+
+// Guard EXCLUSIVO do Painel de Simulação de Perfis: só o administrador.
+// Qualquer outro perfil (inclusive gestor) recebe AcessoNegado.
+function AdminSimulacaoRoute({ children }: { children: React.ReactElement }) {
+  const { isAdmin, hasProfile, loading } = useAuth()
+
+  if (loading) return null
+  if (!hasProfile) return <TelaSemPerfil />
+
+  if (!isAdmin) {
+    return (
+      <AcessoNegado
+        moduloNome="Simulação de Perfis"
+        mensagem="Este painel é exclusivo da administração AltGruas."
       />
     )
   }
@@ -719,6 +740,14 @@ const App = () => (
                 <AdminGestoresRoute>
                   <Gestores />
                 </AdminGestoresRoute>
+              }
+            />
+            <Route
+              path="/simulacao-perfis"
+              element={
+                <AdminSimulacaoRoute>
+                  <SimulacaoPerfis />
+                </AdminSimulacaoRoute>
               }
             />
             <Route
