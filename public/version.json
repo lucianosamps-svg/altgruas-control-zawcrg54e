@@ -1,16 +1,28 @@
 {
-  "version": "0.0.222",
-  "buildDate": "16/11/2026",
-  "title": "Meu Perfil Técnico: o administrador volta a ver todos os técnicos",
-  "summary": "Corrigido: ao abrir \"Meu Perfil Técnico\" como administrador, aparecia apenas 1 técnico. Agora a tela lista todos os técnicos cadastrados e permite abrir a ficha completa de qualquer um.",
+  "version": "0.0.226",
+  "buildDate": "17/11/2026",
+  "title": "Construtora com múltiplos gestores e painel de gestão no menu",
+  "summary": "No cadastro de construtora agora é possível escolher um ou mais gestores parceiros — a gestão vale pelo lugar da obra, não pelo CNPJ de quem constrói. O administrador ganhou o painel 'Ver como gestor' no menu e os avisos de upgrade voltaram aos recursos premium do portal.",
   "highlights": [
-    "Corrigido: o administrador vê TODOS os técnicos cadastrados em 'Meu Perfil Técnico' — antes aparecia só o primeiro da lista.",
-    "Novo: seletor de técnicos no topo da tela — clique num técnico para ver a ficha completa dele (contato, currículo, agenda e certificados).",
-    "A agenda da tela passa a mostrar os atendimentos do técnico selecionado (quando ele está vinculado a um usuário), em vez de sempre os do usuário logado.",
-    "Técnico logado continua vendo somente o próprio perfil, como antes."
+    "Novo: no cadastro/edição de construtora, multi-seleção de gestores parceiros — a carteira do gestor segue a OBRA, não o CNPJ da construtora. Quando o próprio gestor cadastra, ele já entra na gestão automaticamente.",
+    "Novo: menu 'Ver como gestor' para o administrador — escolhe o gestor no seletor e acompanha a carteira dele em modo somente-leitura.",
+    "Novo: avisos de upgrade com os contatos do Plantão AltGruas nos recursos premium do portal (indicadores avançados, gestão NeRo, multiobra e banner de demonstração).",
+    "Corrigido: carregamento do app — as áreas de cadastro (usuários, obras, equipamentos) voltaram ao menu do administrador."
   ],
-  "changelog": "v0.0.222 — 'Meu Perfil Técnico' do admin lista todos os técnicos cadastrados, com seletor para abrir a ficha de cada um; agenda da tela segue o técnico selecionado; técnico logado segue vendo só o próprio perfil.",
+  "changelog": "v0.0.226 — construtora com multi-seleção de gestores (gestão pela obra, não pelo CNPJ); admin com 'Ver como gestor' no menu em somente-leitura; avisos de upgrade com contatos do Plantão AltGruas nos recursos premium do portal; correção do carregamento que tirava as áreas de cadastro do menu.",
   "history": [
+    {
+      "version": "0.0.222",
+      "date": "16/11/2026",
+      "title": "Meu Perfil Técnico: o administrador volta a ver todos os técnicos",
+      "summary": "Corrigido: ao abrir \"Meu Perfil Técnico\" como administrador, aparecia apenas 1 técnico. Agora a tela lista todos os técnicos cadastrados e permite abrir a ficha completa de qualquer um.",
+      "highlights": [
+        "Corrigido: o administrador vê TODOS os técnicos cadastrados em 'Meu Perfil Técnico' — antes aparecia só o primeiro da lista.",
+        "Novo: seletor de técnicos no topo da tela — clique num técnico para ver a ficha completa dele (contato, currículo, agenda e certificados).",
+        "A agenda da tela passa a mostrar os atendimentos do técnico selecionado (quando ele está vinculado a um usuário), em vez de sempre os do usuário logado.",
+        "Técnico logado continua vendo somente o próprio perfil, como antes."
+      ]
+    },
     {
       "version": "0.0.219",
       "date": "16/11/2026",

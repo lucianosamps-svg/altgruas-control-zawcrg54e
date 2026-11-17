@@ -17,6 +17,7 @@ import {
 import { EstadoDemoConstrutora, CONTATO_PLANTAO_ALTGRUAS } from '@/services/politicaUsoService'
 import { ModalPoliticaUso } from '@/components/ModalPoliticaUso'
 import { ModalSolicitarCotacao } from './ModalSolicitarCotacao'
+import { AvisoUpgrade } from '@/components/AvisoUpgrade'
 
 interface BannerModoDemoPortalProps {
   estadoDemo: EstadoDemoConstrutora
@@ -198,6 +199,15 @@ export function BannerModoDemoPortal({
                   )}
                 </p>
               </div>
+
+              {/* Bloco de upgrade: contato direto com o Plantão AltGruas
+                  (cobrança manual no piloto — sem checkout). */}
+              <AvisoUpgrade
+                compacto
+                titulo="Ampliar o plano e liberar todos os recursos"
+                descricao="Multiobra, indicadores avançados e integração NeRo são liberados na conversão da conta — feita diretamente com o Plantão AltGruas."
+                recurso="Conversão da demonstração"
+              />
 
               <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-600">
                 <span className="inline-flex items-center gap-1 font-semibold text-[#002B49]">

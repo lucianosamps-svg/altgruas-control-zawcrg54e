@@ -33,6 +33,7 @@ import { CardListagemPadrao } from '@/components/CardListagemPadrao'
 import { BannerComercialPortal } from '@/components/portal/BannerComercialPortal'
 import { CardInstalacaoApp } from '@/components/CardInstalacaoApp'
 import { BannerModoDemoPortal } from '@/components/portal/BannerModoDemoPortal'
+import { AvisoUpgrade } from '@/components/AvisoUpgrade'
 import { avaliarStatusConstrutora, CONTATO_PLANTAO_ALTGRUAS } from '@/services/politicaUsoService'
 import { Lock, Sparkles } from 'lucide-react'
 
@@ -403,6 +404,12 @@ export default function PortalDashboard() {
               Frota atual: <strong>{totalEquipamentos}/1 equipamento</strong>
             </div>
           </div>
+          <AvisoUpgrade
+            compacto
+            titulo="Liberar Indicadores Avançados e Gestão NeRo"
+            descricao="No piloto, a ampliação do plano é combinada diretamente com o Plantão AltGruas — sem checkout automático."
+            recurso="Indicadores Avançados e Gestão Integrada NeRo"
+          />
         </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
@@ -549,6 +556,12 @@ export default function PortalDashboard() {
               No Modo Demonstração, o acesso concentra-se em 1 equipamento alocado. O painel
               unificado multiobra é reservado aos clientes da base e pacotes NeRo.
             </p>
+            <AvisoUpgrade
+              compacto
+              titulo="Liberar a gestão multiobra"
+              descricao="Fale com o Plantão AltGruas para converter sua conta — todos os dados são preservados."
+              recurso="Gestão Multiobra"
+            />
           </div>
         ) : null}
 

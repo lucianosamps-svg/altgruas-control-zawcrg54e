@@ -22,13 +22,26 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.222'
+export const VERSAO_ATUAL = '0.0.226'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.226',
+    data: '17/11/2026',
+    titulo: 'Construtora com múltiplos gestores e painel de gestão no menu',
+    resumo:
+      "No cadastro de construtora agora é possível escolher um ou mais gestores parceiros — a gestão vale pelo lugar da obra, não pelo CNPJ de quem constrói. O administrador ganhou o painel 'Ver como gestor' no menu e os avisos de upgrade voltaram aos recursos premium do portal.",
+    mudancas: [
+      'Novo: no cadastro/edição de construtora, multi-seleção de gestores parceiros — a carteira do gestor segue a OBRA, não o CNPJ da construtora. Quando o próprio gestor cadastra, ele já entra na gestão automaticamente.',
+      "Novo: menu 'Ver como gestor' para o administrador — escolhe o gestor no seletor e acompanha a carteira dele em modo somente-leitura.",
+      'Novo: avisos de upgrade com os contatos do Plantão AltGruas nos recursos premium do portal (indicadores avançados, gestão NeRo, multiobra e banner de demonstração).',
+      'Corrigido: carregamento do app — as áreas de cadastro (usuários, obras, equipamentos) voltaram ao menu do administrador.',
+    ],
+  },
   {
     versao: '0.0.222',
     data: '16/11/2026',

@@ -236,8 +236,11 @@ export default function Layout({ children }: LayoutProps) {
       icon: MapPin,
     },
     {
-      // Página do gestor: só o território dele.
-      label: 'Minha gestão',
+      // Página do gestor: só o território dele. Para o ADMIN, a mesma rota abre
+      // em modo "ver como gestor" (seletor + somente-leitura) — então o rótulo
+      // muda conforme o papel. NUNCA agrupar 'gestor' com 'representante_legal'
+      // no mesmo case de badge (bug conhecido da v0.0.181).
+      label: perfilReal === 'gestor' ? 'Minha gestão' : 'Ver como gestor',
       nomeMatriz: 'Área Comercial',
       path: '/gestor',
       icon: Target,

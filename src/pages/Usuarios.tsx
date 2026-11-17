@@ -75,6 +75,7 @@ import { ModalDetalhesConstrutora } from '@/components/ModalDetalhesConstrutora'
 import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import { ModalConviteUsuario, ConviteUsuarioTarget } from '@/components/ModalConviteUsuario'
 import { ModalRedefinirSenha } from '@/components/ModalRedefinirSenha'
+import { carregarGestores, type GestorOpcao } from '@/services/carteiraGestorService'
 
 export default function Usuarios() {
   const {
@@ -502,6 +503,8 @@ export default function Usuarios() {
     setFormClienteNero(false)
     setFormDecisaoEncerramento('demonstracao')
     setFormStatusComercial('ativo')
+    setFormConstrutoraGestores([])
+    carregarGestores().then(setGestoresDisponiveis)
     setModalConstrutoraOpen(true)
   }
 
@@ -518,6 +521,8 @@ export default function Usuarios() {
     setFormClienteNero(c.clienteNero ?? false)
     setFormDecisaoEncerramento(c.decisaoEncerramento ?? 'demonstracao')
     setFormStatusComercial(c.statusComercial ?? 'ativo')
+    setFormConstrutoraGestores(c.gestoresIds ?? [])
+    carregarGestores().then(setGestoresDisponiveis)
     setModalConstrutoraOpen(true)
   }
 
@@ -584,6 +589,7 @@ export default function Usuarios() {
           clienteNero: formClienteNero,
           decisaoEncerramento: formDecisaoEncerramento,
           statusComercial: formStatusComercial,
+          gestoresIds: formConstrutoraGestores,
         })
 
         if (atualizada) {
@@ -608,6 +614,7 @@ export default function Usuarios() {
           clienteNero: formClienteNero,
           decisaoEncerramento: formDecisaoEncerramento,
           statusComercial: formStatusComercial,
+          gestoresIds: formConstrutoraGestores,
         })
 
         if (criada) {
@@ -1942,6 +1949,58 @@ export default function Usuarios() {
                 placeholder="Av. Paulista, 1000 - São Paulo/SP"
                 className="mt-1 text-xs h-9"
               />
+            </div>
+
+            {/* SEÇÃO GESTORES DA CARTEIRA — a gestão segue o LUGAR DA OBRA */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div className="flex items-center gap-1.5 font-bold text-xs text-[#0F4C5C]">
+                <Users className="w-4 h-4 text-[#FF8C42]" />
+                <span>Gestores Responsáveis pela Carteira</span>
+              </div>
+              <p className="text-[11px] text-slate-500 leading-snug">
+                A gestão da carteira vale pelo <strong>lugar da obra</strong>, não pelo CNPJ de quem
+                constrói: se a obra está no território do gestor, o acompanhamento é dele — mesmo
+                que a sede da construtora fique em outra região. Quando o próprio gestor faz o
+                cadastro, ele já entra automaticamente na gestão.
+              </p>
+
+              {gestoresDisponiveis.length === 0 ? (
+                <p className="text-[11px] text-slate-400 italic">
+                  Nenhum gestor parceiro cadastrado. Cadastre um usuário com papel "Gestor AltGruas"
+                  na aba Usuários.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  {gestoresDisponiveis.map((g) => {
+                    const marcado = formConstrutoraGestores.includes(g.profileId)
+                    return (
+                      <label
+                        key={g.profileId}
+                        className="flex items-start gap-2 p-2.5 rounded-lg border bg-white cursor-pointer hover:bg-slate-50"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={marcado}
+                          onChange={(e) => {
+                            setFormConstrutoraGestores((prev) =>
+                              e.target.checked
+                                ? [...prev, g.profileId]
+                                : prev.filter((id) => id !== g.profileId),
+                            )
+                          }}
+                          className="mt-0.5 rounded border-slate-300 text-[#0F4C5C] focus:ring-[#0F4C5C]"
+                        />
+                        <div className="text-[11px]">
+                          <span className="font-bold text-slate-900 block">{g.nome}</span>
+                          <span className="text-slate-500 text-[10px]">
+                            {g.regiaoAtuacao || 'território não definido'}
+                          </span>
+                        </div>
+                      </label>
+                    )
+                  })}
+                </div>
+              )}
             </div>
 
             {/* SEÇÃO QUALIFICAÇÃO DO CLIENTE & POLÍTICA DE USO (RESTRITA A ADMIN/GESTOR) */}
