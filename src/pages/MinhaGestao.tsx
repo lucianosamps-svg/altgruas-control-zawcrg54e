@@ -1,90 +1,155 @@
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { BadgeTerritorio } from '@/components/BadgeTerritorio'
 import { useAuth } from '@/hooks/use-auth'
-import { carregarCarteira, carregarCanais } from '@/services/canaisService'
-import { CANAL_LABEL, formatarMoeda, type CanalResumo, type ClienteCarteira } from '@/types/canais'
-import { Building2, Loader2, MapPin, Percent, Wallet } from 'lucide-react'
+import {
+  carregarCarteiraGestor,
+  carregarGestores,
+  type GestorOpcao,
+  type ItemCarteiraGestor,
+} from '@/services/carteiraGestorService'
+import { formatarMoeda } from '@/types/canais'
+import { Building2, Eye, Loader2, MapPin, Percent, Wallet } from 'lucide-react'
 
 /**
- * Página do gestor: só o território dele.
+ * Página do gestor: só a carteira dele.
  *
- * O recorte é do banco (RLS por carteira), não do filtro da tela: mesmo que
- * alguém force a rota, a consulta não devolve construtora de outro gestor.
+ * Fonte: carregarCarteiraGestor → view vw_carteira_gestor. A comissão é
+ * calculada no BANCO a partir de profiles.percentual_comissao — nada de
+ * porcentagem fixa no front.
  *
- * Para o white label (Tec-Grua) não existe repasse — a receita das construtoras
- * é dele e a Fator 4 vive da mensalidade fixa.
+ * Admin usa esta tela em modo "ver como gestor": escolhe o gestor no seletor e
+ * vê a carteira dele SOMENTE-LEITURA (a tela avisa).
  */
 export default function MinhaGestao() {
-  const { profile } = useAuth()
-  const [canal, setCanal] = useState<CanalResumo | null>(null)
-  const [carteira, setCarteira] = useState<ClienteCarteira[]>([])
+  const { profile, isAdmin } = useAuth()
+  const [gestores, setGestores] = useState<GestorOpcao[]>([])
+  const [gestorSelecionado, setGestorSelecionado] = useState<string>('')
+  const [carteira, setCarteira] = useState<ItemCarteiraGestor[]>([])
   const [carregando, setCarregando] = useState(true)
 
+  // Admin: lista de gestores para o seletor. Gestor: fixa no próprio perfil.
   useEffect(() => {
     ;(async () => {
       if (!profile?.id) {
         setCarregando(false)
         return
       }
-      const [canais, ct] = await Promise.all([carregarCanais(), carregarCarteira(profile.id)])
-      setCanal(canais.find((c) => c.profileId === profile.id) || null)
+      if (isAdmin) {
+        const gs = await carregarGestores()
+        setGestores(gs)
+        setGestorSelecionado(gs[0]?.profileId || '')
+      } else {
+        setGestorSelecionado(profile.id)
+      }
+    })()
+  }, [profile?.id, isAdmin])
+
+  // Carteira do gestor escolhido (recorte aplicado no banco, não na tela)
+  useEffect(() => {
+    ;(async () => {
+      if (!gestorSelecionado) {
+        setCarteira([])
+        setCarregando(false)
+        return
+      }
+      setCarregando(true)
+      const ct = await carregarCarteiraGestor(gestorSelecionado)
       setCarteira(ct)
       setCarregando(false)
     })()
-  }, [profile?.id])
+  }, [gestorSelecionado])
 
   if (carregando) {
     return (
       <div className="flex items-center justify-center py-20 text-slate-500 gap-2">
-        <Loader2 className="w-4 h-4 animate-spin" /> Carregando sua gestão...
+        <Loader2 className="w-4 h-4 animate-spin" /> Carregando gestão...
       </div>
     )
   }
 
-  const ehWhiteLabel = canal?.canalTipo === 'whitelabel'
+  const gestorInfo = gestores.find((g) => g.profileId === gestorSelecionado) || null
+  const gestorNome =
+    gestorInfo?.nome || carteira[0]?.gestorNome || (isAdmin ? 'gestor selecionado' : 'você')
   const mrr = carteira.reduce((s, c) => s + c.valorMensalServico, 0)
-  const repasse = ehWhiteLabel ? 0 : (mrr * (canal?.percentualComissao || 0)) / 100
+  const comissao = carteira.reduce((s, c) => s + c.comissaoGestor, 0)
   const ativas = carteira.filter((c) => c.statusComercial === 'ativo').length
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] p-4 md:p-6">
       <div className="mx-auto max-w-5xl space-y-4">
-        {/* Cabeçalho do território */}
+        {/* Cabeçalho */}
         <Card className="border-l-4 border-l-[#FF8C42]">
           <CardHeader className="pb-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-lg font-extrabold text-[#0F4C5C] flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-[#FF8C42]" />
-                  Minha gestão — {canal?.regiaoAtuacao || 'território não definido'}
+                  {isAdmin ? (
+                    <Eye className="w-5 h-5 text-[#FF8C42]" />
+                  ) : (
+                    <MapPin className="w-5 h-5 text-[#FF8C42]" />
+                  )}
+                  {isAdmin ? 'Ver como gestor' : 'Minha gestão'}
+                  {' — '}
+                  {gestorInfo?.regiaoAtuacao ||
+                    carteira[0]?.gestorRegiao ||
+                    'território não definido'}
                 </CardTitle>
                 <p className="text-sm text-slate-500">
-                  {canal ? CANAL_LABEL[canal.canalTipo] : 'Canal não configurado'}{' '}
-                  {!ehWhiteLabel && canal?.percentualComissao
-                    ? `· ${canal.percentualComissao}% da recorrente do território`
-                    : ehWhiteLabel
-                      ? '· receita das construtoras é sua; a Fator 4 recebe mensalidade fixa'
-                      : ''}
+                  {isAdmin
+                    ? `Carteira de ${gestorNome} · somente leitura`
+                    : carteira[0]?.gestorPercentual
+                      ? `Gestor parceiro · ${carteira[0].gestorPercentual}% da recorrente do território`
+                      : 'Gestor parceiro'}
                 </p>
               </div>
-              <BadgeTerritorio canal={canal} />
+              {isAdmin && gestores.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                    Gestor
+                  </span>
+                  <select
+                    value={gestorSelecionado}
+                    onChange={(e) => setGestorSelecionado(e.target.value)}
+                    className="text-xs rounded-lg border border-slate-300 bg-white p-1.5 max-w-[220px]"
+                  >
+                    {gestores.map((g) => (
+                      <option key={g.profileId} value={g.profileId}>
+                        {g.nome}
+                        {g.regiaoAtuacao ? ` · ${g.regiaoAtuacao}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           </CardHeader>
         </Card>
 
-        {!canal && (
+        {/* Aviso de modo visualização (admin vendo a carteira de outro) */}
+        {isAdmin && gestorSelecionado && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-start gap-2">
+            <Eye className="w-4 h-4 shrink-0 mt-0.5 text-[#FF8C42]" />
+            <p>
+              <strong>Modo visualização:</strong> você está vendo a carteira de{' '}
+              <strong>{gestorNome}</strong> em somente leitura. O gestor continua vendo apenas o
+              próprio território quando entra com a conta dele.
+            </p>
+          </div>
+        )}
+
+        {!gestorSelecionado && isAdmin && (
           <Card>
             <CardContent className="py-8 text-center text-sm text-slate-500">
-              Seu território ainda não foi configurado. Fale com o administrador da Fator 4.
+              Nenhum gestor parceiro cadastrado ainda. Cadastre um usuário com papel "Gestor" na aba
+              Usuários.
             </CardContent>
           </Card>
         )}
 
         {/* Indicadores */}
-        {canal && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {gestorSelecionado && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <Card>
               <CardContent className="py-4">
                 <div className="text-[11px] uppercase tracking-wide text-slate-400 font-bold flex items-center gap-1">
@@ -97,7 +162,7 @@ export default function MinhaGestao() {
             <Card>
               <CardContent className="py-4">
                 <div className="text-[11px] uppercase tracking-wide text-slate-400 font-bold flex items-center gap-1">
-                  <Wallet className="w-3 h-3" /> Recorrente do território
+                  <Wallet className="w-3 h-3" /> Recorrente da carteira
                 </div>
                 <div className="text-2xl font-extrabold text-[#0F4C5C]">{formatarMoeda(mrr)}</div>
                 <div className="text-[11px] text-slate-400">
@@ -108,15 +173,13 @@ export default function MinhaGestao() {
             <Card>
               <CardContent className="py-4">
                 <div className="text-[11px] uppercase tracking-wide text-slate-400 font-bold flex items-center gap-1">
-                  <Percent className="w-3 h-3" /> {ehWhiteLabel ? 'Repasse' : 'Seu repasse no mês'}
+                  <Percent className="w-3 h-3" /> Comissão do gestor
                 </div>
                 <div className="text-2xl font-extrabold text-[#FF8C42]">
-                  {ehWhiteLabel ? '—' : formatarMoeda(repasse)}
+                  {formatarMoeda(comissao)}
                 </div>
                 <div className="text-[11px] text-slate-400">
-                  {ehWhiteLabel
-                    ? 'white label: sem comissão'
-                    : `${canal.percentualComissao}% da recorrente`}
+                  calculada no banco pelo percentual do perfil
                 </div>
               </CardContent>
             </Card>
@@ -126,13 +189,15 @@ export default function MinhaGestao() {
         {/* Carteira */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-[#0F4C5C]">Minhas construtoras</CardTitle>
+            <CardTitle className="text-sm text-[#0F4C5C]">
+              {isAdmin ? `Construtoras de ${gestorNome}` : 'Minhas construtoras'}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {carteira.length === 0 ? (
               <p className="text-sm text-slate-500 py-4 text-center">
-                Nenhuma construtora na sua carteira ainda. Assim que a Fator 4 vincular a primeira,
-                ela aparece aqui.
+                Nenhuma construtora na carteira ainda. Assim que a administração vincular a
+                primeira, ela aparece aqui.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -143,7 +208,7 @@ export default function MinhaGestao() {
                       <th className="py-2 pr-3">UF</th>
                       <th className="py-2 pr-3">Situação</th>
                       <th className="py-2 pr-3 text-right">Valor/mês</th>
-                      {!ehWhiteLabel && <th className="py-2 text-right">Repasse</th>}
+                      <th className="py-2 text-right">Comissão</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -166,11 +231,9 @@ export default function MinhaGestao() {
                         <td className="py-2 pr-3 text-right">
                           {formatarMoeda(c.valorMensalServico)}
                         </td>
-                        {!ehWhiteLabel && (
-                          <td className="py-2 text-right font-semibold text-[#FF8C42]">
-                            {formatarMoeda(c.repasseCliente)}
-                          </td>
-                        )}
+                        <td className="py-2 text-right font-semibold text-[#FF8C42]">
+                          {formatarMoeda(c.comissaoGestor)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -181,9 +244,9 @@ export default function MinhaGestao() {
         </Card>
 
         <p className="text-[10px] text-slate-400 leading-relaxed">
-          Você vê apenas as construtoras da sua carteira. O recorte é aplicado no banco de dados,
-          não só na tela. Dados de equipamentos, obras e atendimentos de outras regiões não são
-          acessíveis.
+          A carteira é recortada no banco de dados (view por gestor), não só na tela. A gestão vale
+          pelo lugar da obra: a construtora entra na carteira do gestor da região onde os
+          equipamentos trabalham.
         </p>
       </div>
     </div>
