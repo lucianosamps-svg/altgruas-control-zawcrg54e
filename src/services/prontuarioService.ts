@@ -113,6 +113,11 @@ export async function carregarConstrutoras(): Promise<Construtora[]> {
               : 'demonstracao',
       decisaoEncerramento: 'demonstracao',
       statusComercial: c.status_comercial || 'ativo',
+      gestoresIds: Array.isArray(c.gestores_ids)
+        ? c.gestores_ids
+        : c.gestor_parceiro_id
+          ? [c.gestor_parceiro_id]
+          : [],
       createdAt: c.created_at,
       updatedAt: c.updated_at,
     }
@@ -142,6 +147,8 @@ export async function salvarConstrutora(construtora: {
   demoAtivadoEm?: string
   decisaoEncerramento?: 'demonstracao' | 'suspender'
   statusComercial?: 'ativo' | 'somente_leitura' | 'suspenso'
+  /** Gestores responsáveis pela carteira — gestão segue o lugar da obra, não o CNPJ. */
+  gestoresIds?: string[]
 }): Promise<Construtora | null> {
   const client = supabase as any
   const { data: sessionData } = await supabase.auth.getSession()
@@ -169,6 +176,9 @@ export async function salvarConstrutora(construtora: {
   }
   if (construtora.statusComercial !== undefined) {
     payload.status_comercial = construtora.statusComercial
+  }
+  if (construtora.gestoresIds !== undefined) {
+    payload.gestores_ids = Array.from(new Set((construtora.gestoresIds || []).filter(Boolean)))
   }
 
   if (construtora.id) {
@@ -204,6 +214,11 @@ export async function salvarConstrutora(construtora: {
             : 'demonstracao',
     decisaoEncerramento: 'demonstracao',
     statusComercial: data.status_comercial || 'ativo',
+    gestoresIds: Array.isArray(data.gestores_ids)
+      ? data.gestores_ids
+      : data.gestor_parceiro_id
+        ? [data.gestor_parceiro_id]
+        : [],
     createdAt: data.created_at,
     updatedAt: data.updated_at,
   }

@@ -135,6 +135,10 @@ export default function Usuarios() {
   const [formStatusComercial, setFormStatusComercial] = useState<
     'ativo' | 'somente_leitura' | 'suspenso'
   >('ativo')
+  // Gestores (parceiros comerciais de região) vinculados à carteira da construtora.
+  // A gestão segue o lugar da obra — sede fora da região não decide a carteira.
+  const [formConstrutoraGestores, setFormConstrutoraGestores] = useState<string[]>([])
+  const [gestoresDisponiveis, setGestoresDisponiveis] = useState<GestorOpcao[]>([])
   const [salvandoConstrutora, setSalvandoConstrutora] = useState(false)
 
   // Filtro de perfil de construtoras na aba construtoras

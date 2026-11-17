@@ -25,6 +25,7 @@ import { PopNeRoItem } from '@/types/prontuario'
 import { CATEGORIAS_POP, TIPOS_REGISTRO_NERO } from '@/data/matrizPopNeroData'
 import { normalizarTipoRegistroSlug } from '@/data/modelosRegistroData'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
+import { AvisoUpgrade } from '@/components/AvisoUpgrade'
 import { atualizarRevisaoPop } from '@/services/popNeroService'
 import logoNeRo from '@/assets/logo-nero-c9b53.png'
 import { Input } from '@/components/ui/input'
@@ -154,24 +155,11 @@ export default function MatrizPopNero() {
 
   if (!canAcessarMatrizPop) {
     return (
-      <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4 max-w-lg mx-auto my-12 shadow-sm">
-        <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
-          <ShieldAlert className="w-6 h-6" />
-        </div>
-        <div className="space-y-1">
-          <h3 className="text-lg font-bold text-slate-900">Acesso Restrito à Matriz NeRo</h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            A visualização das correlações entre tipos de evento, POPs e procedimentos é restrita
-            exclusivamente a administradores da AltGruas.
-          </p>
-        </div>{' '}
-        <Button
-          onClick={() => window.history.back()}
-          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"
-        >
-          Voltar para a página anterior
-        </Button>
-      </div>
+      <AvisoUpgrade
+        titulo="Matriz NeRo não liberada"
+        recurso="Matriz NeRo"
+        descricao="A visualização das correlações entre tipos de evento, POPs e procedimentos é exclusividade da equipe AltGruas no plano atual. Fale com a gente para liberar — sem checkout, o contato é direto."
+      />
     )
   }
 

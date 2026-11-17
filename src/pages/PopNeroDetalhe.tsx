@@ -27,6 +27,7 @@ import { useApp } from '@/context/AppContext'
 import { useAuth } from '@/hooks/use-auth'
 import { PopNeRoItem } from '@/types/prontuario'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
+import { AvisoUpgrade } from '@/components/AvisoUpgrade'
 import { atualizarConteudoPop } from '@/services/popNeroService'
 import { uploadArquivoSupabase } from '@/services/prontuarioService'
 import { normalizarTipoRegistroSlug } from '@/data/modelosRegistroData'
@@ -190,24 +191,11 @@ export default function PopNeroDetalhe() {
 
   if (!canAcessarMatrizPop) {
     return (
-      <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4 max-w-lg mx-auto my-12 shadow-sm">
-        <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
-          <ShieldAlert className="w-6 h-6" />
-        </div>
-        <div className="space-y-1">
-          <h3 className="text-lg font-bold text-slate-900">Acesso Restrito ao POP</h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            A consulta ao procedimento operacional padrão é restrita exclusivamente a
-            administradores da AltGruas.
-          </p>
-        </div>
-        <Button
-          onClick={() => navigate('/pops-nero')}
-          className="bg-[#0F4C5C] hover:bg-[#0C3E4B] text-white text-xs font-bold"
-        >
-          Voltar para a lista de POPs
-        </Button>
-      </div>
+      <AvisoUpgrade
+        titulo="Consulta de POP NeRo não liberada"
+        recurso="POPs NeRo"
+        descricao="A consulta ao procedimento operacional padrão é exclusividade da equipe AltGruas no plano atual. Fale com a gente para liberar — sem checkout, o contato é direto."
+      />
     )
   }
 

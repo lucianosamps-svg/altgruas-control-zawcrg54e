@@ -64,6 +64,8 @@ export interface Construtora {
   email?: string
   telefone?: string
   endereco?: string
+  /** Gestores (parceiros comerciais de região) da carteira — gestão pelo lugar da obra. */
+  gestoresIds?: string[]
   clienteBase?: boolean
   clienteNero?: boolean
   demoAtivadoEm?: string
