@@ -57,7 +57,9 @@ const mapearItem = (row: any): ItemCarteiraGestor => ({
  */
 export const carregarCarteiraGestor = async (gestorId?: string): Promise<ItemCarteiraGestor[]> => {
   try {
-    let query = supabase.from('vw_carteira_gestor').select('*')
+    // A view vw_carteira_gestor ainda não está nos tipos gerados do Supabase —
+    // consulta tipada como any até a próxima regeneração de types.ts.
+    let query: any = (supabase as any).from('vw_carteira_gestor').select('*')
     if (gestorId) query = query.eq('gestor_id', gestorId)
     const { data, error } = await query.order('razao_social', { ascending: true })
     if (error) {

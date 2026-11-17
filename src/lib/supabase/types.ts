@@ -422,6 +422,13 @@ export type Database = {
             foreignKeyName: 'assinaturas_whitelabel_cliente_id_fkey'
             columns: ['cliente_id']
             isOneToOne: false
+            referencedRelation: 'vw_carteira_gestor'
+            referencedColumns: ['cliente_id']
+          },
+          {
+            foreignKeyName: 'assinaturas_whitelabel_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
             referencedRelation: 'vw_gestor_carteira'
             referencedColumns: ['cliente_id']
           },
@@ -491,6 +498,7 @@ export type Database = {
           email: string | null
           endereco: string | null
           gestor_parceiro_id: string | null
+          gestores_ids: string[]
           id: string
           nome_fantasia: string | null
           portal_brand_cor: string | null
@@ -514,6 +522,7 @@ export type Database = {
           email?: string | null
           endereco?: string | null
           gestor_parceiro_id?: string | null
+          gestores_ids?: string[]
           id?: string
           nome_fantasia?: string | null
           portal_brand_cor?: string | null
@@ -537,6 +546,7 @@ export type Database = {
           email?: string | null
           endereco?: string | null
           gestor_parceiro_id?: string | null
+          gestores_ids?: string[]
           id?: string
           nome_fantasia?: string | null
           portal_brand_cor?: string | null
@@ -1007,6 +1017,13 @@ export type Database = {
             foreignKeyName: 'equipamentos_proprietario_cliente_id_fkey'
             columns: ['proprietario_cliente_id']
             isOneToOne: false
+            referencedRelation: 'vw_carteira_gestor'
+            referencedColumns: ['cliente_id']
+          },
+          {
+            foreignKeyName: 'equipamentos_proprietario_cliente_id_fkey'
+            columns: ['proprietario_cliente_id']
+            isOneToOne: false
             referencedRelation: 'vw_gestor_carteira'
             referencedColumns: ['cliente_id']
           },
@@ -1362,6 +1379,13 @@ export type Database = {
             foreignKeyName: 'locacoes_cliente_locatario_id_fkey'
             columns: ['cliente_locatario_id']
             isOneToOne: false
+            referencedRelation: 'vw_carteira_gestor'
+            referencedColumns: ['cliente_id']
+          },
+          {
+            foreignKeyName: 'locacoes_cliente_locatario_id_fkey'
+            columns: ['cliente_locatario_id']
+            isOneToOne: false
             referencedRelation: 'vw_gestor_carteira'
             referencedColumns: ['cliente_id']
           },
@@ -1679,6 +1703,13 @@ export type Database = {
             foreignKeyName: 'obras_cliente_id_fkey'
             columns: ['cliente_id']
             isOneToOne: false
+            referencedRelation: 'vw_carteira_gestor'
+            referencedColumns: ['cliente_id']
+          },
+          {
+            foreignKeyName: 'obras_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
             referencedRelation: 'vw_gestor_carteira'
             referencedColumns: ['cliente_id']
           },
@@ -1943,6 +1974,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: 'clientes'
             referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'profiles_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'vw_carteira_gestor'
+            referencedColumns: ['cliente_id']
           },
           {
             foreignKeyName: 'profiles_cliente_id_fkey'
@@ -2308,6 +2346,13 @@ export type Database = {
             foreignKeyName: 'solicitacoes_servico_cliente_id_fkey'
             columns: ['cliente_id']
             isOneToOne: false
+            referencedRelation: 'vw_carteira_gestor'
+            referencedColumns: ['cliente_id']
+          },
+          {
+            foreignKeyName: 'solicitacoes_servico_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
             referencedRelation: 'vw_gestor_carteira'
             referencedColumns: ['cliente_id']
           },
@@ -2579,6 +2624,22 @@ export type Database = {
           regiao_atuacao: string | null
           repasse_mensal: number | null
           ufs_atuacao: string[] | null
+        }
+        Relationships: []
+      }
+      vw_carteira_gestor: {
+        Row: {
+          cliente_id: string | null
+          comissao_gestor: number | null
+          gestor_id: string | null
+          gestor_nome: string | null
+          gestor_percentual: number | null
+          gestor_regiao: string | null
+          nome_fantasia: string | null
+          razao_social: string | null
+          status_comercial: string | null
+          uf: string | null
+          valor_mensal_servico: number | null
         }
         Relationships: []
       }
