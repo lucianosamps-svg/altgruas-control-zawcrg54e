@@ -62,7 +62,7 @@ const corStatus = (s: string) => {
   return 'bg-slate-100 text-slate-700 border-slate-200'
 }
 
-export function CalendarioAgendaTecnico() {
+export function CalendarioAgendaTecnico({ tecnicoId }: { tecnicoId?: string }) {
   const navigate = useNavigate()
   const { user, profile, isTecnico, isAdmin, isGestor } = useAuth()
   const [modo, setModo] = useState<ModoVisao>('dia')
@@ -73,10 +73,12 @@ export function CalendarioAgendaTecnico() {
   const carregarDados = async () => {
     setCarregando(true)
     try {
-      // Se for técnico, busca os dele; se não encontrar ou for admin testando, busca geral
+      // Se for técnico, busca os dele; se não encontrar ou for admin testando, busca geral.
+      // tecnicoId explícito (admin vendo o perfil de um técnico) tem prioridade.
       let items: Agendamento[] = []
-      if (user?.id) {
-        items = await carregarMinhaAgenda(user.id)
+      const alvoId = tecnicoId || user?.id
+      if (alvoId) {
+        items = await carregarMinhaAgenda(alvoId)
       }
       if (items.length === 0) {
         items = await carregarAgenda()
@@ -91,7 +93,8 @@ export function CalendarioAgendaTecnico() {
 
   useEffect(() => {
     carregarDados()
-  }, [user?.id])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, tecnicoId])
 
   // Ações de manutenção (editar/cancelar) — permitidas a Admin e Gestor
   const podeGerenciar = isAdmin || isGestor

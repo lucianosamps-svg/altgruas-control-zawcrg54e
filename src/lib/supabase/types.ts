@@ -2617,6 +2617,7 @@ export type Database = {
     Functions: {
       _r2: { Args: { e: string; r: string }; Returns: undefined }
       admin_delete_user: { Args: { target_user_id: string }; Returns: Json }
+      atendimento_finalizado: { Args: { status: string }; Returns: boolean }
       baixar_pagamento_asaas: {
         Args: {
           p_asaas_payment_id: string

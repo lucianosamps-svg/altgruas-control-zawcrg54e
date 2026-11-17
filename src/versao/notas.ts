@@ -22,13 +22,26 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.221'
+export const VERSAO_ATUAL = '0.0.222'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.222',
+    data: '16/11/2026',
+    titulo: 'Meu Perfil Técnico: o administrador volta a ver todos os técnicos',
+    resumo:
+      'Corrigido: ao abrir "Meu Perfil Técnico" como administrador, aparecia apenas 1 técnico. Agora a tela lista todos os técnicos cadastrados e permite abrir a ficha completa de qualquer um.',
+    mudancas: [
+      "Corrigido: o administrador vê TODOS os técnicos cadastrados em 'Meu Perfil Técnico' — antes aparecia só o primeiro da lista.",
+      'Novo: seletor de técnicos no topo da tela — clique num técnico para ver a ficha completa dele (contato, currículo, agenda e certificados).',
+      'A agenda da tela passa a mostrar os atendimentos do técnico selecionado (quando ele está vinculado a um usuário), em vez de sempre os do usuário logado.',
+      'Técnico logado continua vendo somente o próprio perfil, como antes.',
+    ],
+  },
   {
     versao: '0.0.221',
     data: '16/11/2026',

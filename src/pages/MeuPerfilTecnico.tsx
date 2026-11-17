@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import {
   UserCheck,
   Award,
@@ -25,17 +25,27 @@ import {
   registrarAuditoriaAcesso,
 } from '@/services/documentosContratosService'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 
 export default function MeuPerfilTecnico() {
-  const { user, profile } = useAuth()
+  const { user, profile, isAdmin } = useAuth()
   const [carregando, setCarregando] = useState(true)
-  const [tecnico, setTecnico] = useState<TecnicoPerfil | null>(null)
+  const [listaTecnicos, setListaTecnicos] = useState<TecnicoPerfil[]>([])
+  const [selecionadoId, setSelecionadoId] = useState<string | null>(null)
+  // Admin enxerga TODOS os técnicos cadastrados (seletor abaixo); técnico logado
+  // vê o próprio perfil. Antes o fallback pegava só o 1º da lista, e o admin
+  // via um único técnico.
+  const tecnico = useMemo(
+    () => listaTecnicos.find((t) => t.id === selecionadoId) || null,
+    [listaTecnicos, selecionadoId],
+  )
 
   useEffect(() => {
     async function carregar() {
       setCarregando(true)
       try {
         const todos = await carregarTecnicosPerfis()
+        setListaTecnicos(todos)
         // Procura primeiro pelo user_id vinculado ou pelo email do profile
         let encontrado = todos.find((t) => t.userId && t.userId === user?.id)
         if (!encontrado && user?.email) {
@@ -47,7 +57,7 @@ export default function MeuPerfilTecnico() {
         if (!encontrado && todos.length > 0) {
           encontrado = todos[0]
         }
-        setTecnico(encontrado || null)
+        setSelecionadoId(encontrado?.id || todos[0]?.id || null)
       } catch (err) {
         console.error('Erro ao carregar perfil do técnico:', err)
       } finally {
@@ -79,7 +89,7 @@ export default function MeuPerfilTecnico() {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-slate-500">
         <Loader2 className="w-8 h-8 animate-spin text-[#004A99] mb-3" />
-        <p className="text-xs font-bold">Carregando seu prontuário técnico...</p>
+        <p className="text-xs font-bold">Carregando ficha do técnico...</p>
       </div>
     )
   }
@@ -99,6 +109,44 @@ export default function MeuPerfilTecnico() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto animate-fade-in pb-12">
+      {/* SELETOR: ADMIN VÊ TODOS OS TÉCNICOS CADASTRADOS */}
+      {isAdmin && listaTecnicos.length > 0 && (
+        <Card className="border border-slate-200/80 rounded-2xl bg-white p-4 space-y-3">
+          <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            Técnicos cadastrados ({listaTecnicos.length}) — selecione para ver o perfil completo
+          </h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+            {listaTecnicos.map((t) => {
+              const ativo = t.id === selecionadoId
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSelecionadoId(t.id)}
+                  className={cn(
+                    'text-left p-2.5 rounded-xl border transition-colors',
+                    ativo
+                      ? 'border-[#004A99] bg-blue-50/60 ring-1 ring-[#004A99]/40'
+                      : 'border-slate-200 bg-white hover:bg-slate-50',
+                  )}
+                >
+                  <span className="block text-xs font-bold text-slate-800 truncate">
+                    {t.nomeCompleto}
+                  </span>
+                  <span className="block text-[11px] text-slate-500 capitalize truncate">
+                    {t.funcao}
+                  </span>
+                  {t.certificados?.length ? (
+                    <span className="block text-[10px] text-slate-400">
+                      {t.certificados.length} certificado(s)
+                    </span>
+                  ) : null}
+                </button>
+              )
+            })}
+          </div>
+        </Card>
+      )}
       {/* HEADER DA VISÃO DO TÉCNICO */}
       <div className="bg-[#004A99] rounded-2xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-center gap-6">
         <div className="w-24 h-24 rounded-2xl overflow-hidden bg-white/20 border-2 border-white/40 shrink-0">
@@ -180,14 +228,17 @@ export default function MeuPerfilTecnico() {
         </Card>
       </div>
       {/* AGENDA PESSOAL DO TÉCNICO (DIA / SEMANA / MÊS) */}
-      <CalendarioAgendaTecnico />
+      {isAdmin ? <CalendarioAgendaTecnico /> : <CalendarioAgendaTecnico tecnicoId={tecnico.id} />}
       {/* CERTIFICADOS E TREINAMENTOS NR */}
       <Card className="border border-slate-200/80 rounded-2xl bg-white shadow-sm overflow-hidden">
         <CardHeader className="p-5 pb-3 border-b border-slate-100 flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-sm font-black text-[#004A99] uppercase tracking-wide flex items-center gap-2">
               <Award className="w-4 h-4 text-[#F48024]" />
-              Meus Certificados & Treinamentos ({tecnico.certificados?.length || 0})
+              {isAdmin
+                ? `Certificados & Treinamentos — ${tecnico.nomeCompleto}`
+                : 'Meus Certificados & Treinamentos'}{' '}
+              ({tecnico.certificados?.length || 0})
             </CardTitle>
             <CardDescription className="text-xs text-slate-500">
               Apenas você e as construtoras vinculadas à sua obra têm acesso aos seus certificados
@@ -198,7 +249,9 @@ export default function MeuPerfilTecnico() {
         <CardContent className="p-5 space-y-3">
           {!tecnico.certificados || tecnico.certificados.length === 0 ? (
             <p className="text-xs text-slate-400 italic py-4 text-center">
-              Nenhum certificado registrado no seu perfil.
+              {isAdmin
+                ? `Nenhum certificado registrado para ${tecnico.nomeCompleto.split(' ')[0]}.`
+                : 'Nenhum certificado registrado no seu perfil.'}
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
