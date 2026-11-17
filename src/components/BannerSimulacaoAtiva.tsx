@@ -47,7 +47,7 @@ export function BannerSimulacaoAtiva() {
       <span className="flex flex-wrap items-center gap-2">
         <Eye className="h-4 w-4 shrink-0" />
         <span>
-          Simulando <strong>{ROTULO_PAPEL_SIMULACAO[papel] || papel}</strong>
+          Você está simulando o perfil <strong>{ROTULO_PAPEL_SIMULACAO[papel] || papel}</strong>
         </span>
         <span className="inline-flex items-center gap-1 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
           <ShieldAlert className="h-3 w-3" />
@@ -56,7 +56,7 @@ export function BannerSimulacaoAtiva() {
       </span>
       <Button size="sm" variant="outline" onClick={voltar} disabled={voltando}>
         <LogOut className="mr-2 h-4 w-4" />
-        {voltando ? 'Voltando...' : 'Voltar ao meu perfil'}
+        {voltando ? 'Voltando...' : 'Voltar ao admin'}
       </Button>
     </div>
   )

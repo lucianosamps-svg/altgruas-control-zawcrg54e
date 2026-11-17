@@ -101,9 +101,34 @@ export interface ResultadoSimulacao {
   erro?: string
 }
 
-/** Sai do admin e entra na persona por magic link de uso único. */
-export async function iniciarSimulacao(personaId: string): Promise<ResultadoSimulacao> {
+/** Confere a senha do admin no servidor. Não altera a sessão atual. */
+export async function validarSenhaAdmin(senha: string): Promise<ResultadoSimulacao> {
   try {
+    const resp = await chamarEdge({ action: 'validar_admin', senha })
+    if (!resp?.valido) {
+      return {
+        ok: false,
+        erro: resp?.error || 'Senha do administrador incorreta. Você continua logado como admin.',
+      }
+    }
+    return { ok: true }
+  } catch (e: any) {
+    return { ok: false, erro: e?.message || 'Não foi possível validar a senha.' }
+  }
+}
+
+/**
+ * Valida a senha do admin ANTES do signOut; só então sai do admin e entra na
+ * persona por magic link de uso único. Se a senha estiver errada, nada muda.
+ */
+export async function iniciarSimulacao(
+  personaId: string,
+  senhaAdmin: string,
+): Promise<ResultadoSimulacao> {
+  try {
+    const validacao = await validarSenhaAdmin(senhaAdmin)
+    if (!validacao.ok) return validacao
+
     const { data: sessao } = await supabase.auth.getSession()
     const refresh = sessao?.session?.refresh_token
     if (!refresh) return { ok: false, erro: 'Sessão admin não encontrada.' }

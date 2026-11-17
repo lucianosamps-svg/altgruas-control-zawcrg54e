@@ -4,8 +4,10 @@ import { useToast } from '@/hooks/use-toast'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AlertTriangle, LogIn, RefreshCw, ShieldCheck, Eye, ArrowLeft } from 'lucide-react'
+import { AlertTriangle, LogIn, RefreshCw, ShieldCheck, Eye, ArrowLeft, X } from 'lucide-react'
 import {
   listarPersonas,
   provisionarPersonas,
@@ -22,8 +24,11 @@ export default function SimulacaoPerfis() {
   const [personas, setPersonas] = useState<PersonaSimulacao[]>([])
   const [comConta, setComConta] = useState<string[]>([])
   const [carregando, setCarregando] = useState(true)
-  const [processando, setProcessando] = useState<string | null>(null)
+  const [processando, setProcessando] = useState(false)
   const [preparando, setPreparando] = useState(false)
+  const [alvo, setAlvo] = useState<PersonaSimulacao | null>(null)
+  const [senhaAdmin, setSenhaAdmin] = useState('')
+  const [erroSenha, setErroSenha] = useState<string | null>(null)
 
   const ehAdmin = profile?.papel === 'admin'
   const emSimulacao = sessaoDeSimulacaoAtiva()
@@ -32,7 +37,8 @@ export default function SimulacaoPerfis() {
     setCarregando(true)
     try {
       const r = await listarPersonas()
-      setPersonas(r.personas)
+      // Admin não aparece como perfil a simular: é o próprio perfil de quem simula.
+      setPersonas(r.personas.filter((p) => p.perfil !== 'admin'))
       setComConta(r.comConta)
     } catch (e: any) {
       toast({
@@ -50,25 +56,33 @@ export default function SimulacaoPerfis() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ehAdmin])
 
-  const entrar = async (p: PersonaSimulacao) => {
-    setProcessando(p.id)
+  const cancelarSenha = () => {
+    setAlvo(null)
+    setSenhaAdmin('')
+    setErroSenha(null)
+  }
+
+  const confirmarEntrada = async () => {
+    if (!alvo) return
+    if (!senhaAdmin) {
+      setErroSenha('Digite a sua senha de administrador.')
+      return
+    }
+    setProcessando(true)
+    setErroSenha(null)
     try {
-      const r = await iniciarSimulacao(p.id)
+      const r = await iniciarSimulacao(alvo.id, senhaAdmin)
       if (!r.ok) {
-        toast({
-          title: 'Não foi possível simular',
-          description: r.erro,
-          variant: 'destructive',
-        })
+        // Senha errada ou falha: a sessão de admin continua intacta.
+        setErroSenha(r.erro ?? 'Não foi possível simular.')
+        setSenhaAdmin('')
+      } else {
+        setSenhaAdmin('')
       }
     } catch (e: any) {
-      toast({
-        title: 'Erro ao simular',
-        description: e?.message,
-        variant: 'destructive',
-      })
+      setErroSenha(e?.message || 'Erro ao simular.')
     } finally {
-      setProcessando(null)
+      setProcessando(false)
     }
   }
 
@@ -95,7 +109,7 @@ export default function SimulacaoPerfis() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-amber-500" />
-            Acesso restrito
+            Função não disponível para este perfil
           </CardTitle>
           <CardDescription>
             Apenas o administrador pode acessar o Painel de Simulação de Perfis.
@@ -125,21 +139,21 @@ export default function SimulacaoPerfis() {
           <div className="flex items-start gap-2 rounded-md bg-blue-50 p-3 text-sm text-blue-900">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              Nenhuma senha é usada ou guardada. A entrada é por um{' '}
-              <strong>link de uso único</strong> gerado no servidor, e o retorno ao seu perfil usa a
-              sessão que você já tem. As contas de simulação são <strong>somente leitura</strong>:
-              qualquer tentativa de gravar é bloqueada pelo banco.
+              Para entrar, confirme a <strong>sua senha de administrador</strong>. Ela é conferida
+              no servidor antes de a sessão mudar e não fica guardada no navegador. Se a senha
+              estiver errada, você continua logado como admin. As contas de simulação são{' '}
+              <strong>somente leitura</strong>: qualquer tentativa de gravar é bloqueada pelo banco.
             </p>
           </div>
 
           {emSimulacao && (
             <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
               <div className="text-sm text-amber-900">
-                <strong>Você está simulando:</strong> {emSimulacao}
+                <strong>Você está simulando o perfil:</strong> {emSimulacao}
               </div>
               <Button size="sm" variant="outline" onClick={() => voltarParaAdmin()}>
                 <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-                Voltar ao meu perfil
+                Voltar ao admin
               </Button>
             </div>
           )}
@@ -157,6 +171,48 @@ export default function SimulacaoPerfis() {
           </div>
         </CardContent>
       </Card>
+
+      {alvo && (
+        <Card className="border-primary/40">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center justify-between gap-2 text-base">
+              <span>Simular: {alvo.rotulo}</span>
+              <Button variant="ghost" size="icon" onClick={cancelarSenha} aria-label="Cancelar">
+                <X className="h-4 w-4" />
+              </Button>
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Confirme sua senha de administrador para sair do seu perfil e entrar neste.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="senha-admin-simulacao">Senha do administrador</Label>
+              <Input
+                id="senha-admin-simulacao"
+                type="password"
+                autoComplete="current-password"
+                value={senhaAdmin}
+                onChange={(e) => setSenhaAdmin(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') confirmarEntrada()
+                }}
+                disabled={processando}
+              />
+              {erroSenha && <p className="text-sm text-destructive">{erroSenha}</p>}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={cancelarSenha} disabled={processando}>
+                Cancelar
+              </Button>
+              <Button size="sm" onClick={confirmarEntrada} disabled={processando}>
+                <Eye className="mr-2 h-4 w-4" />
+                {processando ? 'Entrando…' : 'Entrar como este perfil'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {carregando
@@ -192,11 +248,15 @@ export default function SimulacaoPerfis() {
                     <Button
                       className="w-full"
                       size="sm"
-                      disabled={processando === p.id}
-                      onClick={() => entrar(p)}
+                      disabled={processando || !pronto}
+                      onClick={() => {
+                        setAlvo(p)
+                        setSenhaAdmin('')
+                        setErroSenha(null)
+                      }}
                     >
                       <Eye className="mr-2 h-4 w-4" />
-                      {processando === p.id ? 'Entrando…' : 'Ver como este perfil'}
+                      Ver como este perfil
                     </Button>
                   </CardContent>
                 </Card>

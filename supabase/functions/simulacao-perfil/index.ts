@@ -1,19 +1,17 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { corsHeaders } from '../_shared/cors.ts'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, x-supabase-client-platform, apikey, content-type',
+}
 
 /**
  * simulacao-perfil
- * ----------------
- * Só o admin REAL entra em persona. A persona é SOMENTE LEITURA
- * (trava por trigger no banco) e entra por magic link de uso único —
- * a senha dela nunca chega ao navegador.
- *
- * Actions:
- *   list      -> personas cadastradas + quais já têm conta de auth
- *   provision -> cria/garante a conta de auth de cada persona
- *   enter     -> devolve token de magic link para a persona escolhida
- *   exit      -> fecha o log da simulação
+ * Só o admin REAL entra em persona. Persona é SOMENTE LEITURA (trigger no banco)
+ * e entra por magic link de uso único — a senha nunca chega ao navegador.
  */
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
@@ -34,7 +32,6 @@ Deno.serve(async (req: Request) => {
   const authHeader = req.headers.get('Authorization')
   if (!authHeader) return json({ error: 'Token ausente' }, 401)
 
-  // ---- 1. quem está chamando ----
   const caller = createClient(url, anon ?? service, {
     global: { headers: { Authorization: authHeader } },
     auth: { persistSession: false },
@@ -47,7 +44,6 @@ Deno.serve(async (req: Request) => {
 
   const admin = createClient(url, service, { auth: { persistSession: false } })
 
-  // ---- 2. é admin REAL? (persona não pode simular) ----
   const { data: perfilCaller } = await admin
     .from('profiles')
     .select('id, papel, nome, is_persona')
@@ -62,7 +58,30 @@ Deno.serve(async (req: Request) => {
   const action = body?.action as string | undefined
   const app = (body?.app as string) || 'control'
 
-  // ============================ LIST ============================
+  // Confere a senha do admin ANTES de o navegador sair da sessão.
+  // Usa um cliente efêmero (sem persistência): não altera a sessão atual.
+  if (action === 'validar_admin') {
+    const senha = String(body?.senha ?? '')
+    const emailAdmin = (quemPede.email ?? '').toLowerCase()
+    if (!emailAdmin || !senha)
+      return json({ valido: false, error: 'Informe a senha do administrador.' })
+    const efemero = createClient(url, anon ?? service, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    })
+    const { error: errSenha } = await efemero.auth.signInWithPassword({
+      email: emailAdmin,
+      password: senha,
+    })
+    if (errSenha) {
+      return json({
+        valido: false,
+        error:
+          'Senha do administrador incorreta. Nada foi alterado — você continua logado como admin.',
+      })
+    }
+    return json({ valido: true })
+  }
+
   if (action === 'list') {
     const { data: personas, error } = await admin
       .from('personas_simulacao')
@@ -73,12 +92,11 @@ Deno.serve(async (req: Request) => {
 
     if (error) return json({ error: error.message }, 500)
 
-    // descobre quais já têm conta de auth
     const comConta: string[] = []
     for (const p of personas ?? []) {
       if (!p.profile_id) continue
       const { data: u } = await admin.auth.admin.getUserById(p.profile_id)
-      if (u?.user?.email) comConta.push(p.perfil)
+      if (u?.user?.email?.includes('@simulacao.local')) comConta.push(p.perfil)
     }
 
     const { data: abertas } = await admin
@@ -89,16 +107,9 @@ Deno.serve(async (req: Request) => {
       .order('iniciada_em', { ascending: false })
       .limit(1)
 
-    return json({
-      personas: personas ?? [],
-      comConta,
-      simulacaoAberta: abertas?.[0] ?? null,
-    })
+    return json({ personas: personas ?? [], comConta, simulacaoAberta: abertas?.[0] ?? null })
   }
 
-  // ========================= PROVISION =========================
-  // Cria a conta de auth de cada persona. Senha aleatória, descartada:
-  // ninguém entra com senha — só por magic link.
   if (action === 'provision') {
     const { data: personas, error } = await admin
       .from('personas_simulacao')
@@ -113,15 +124,15 @@ Deno.serve(async (req: Request) => {
     for (const p of personas ?? []) {
       const email = `persona-${p.perfil}@simulacao.local`
 
-      // já existe?
-      const { data: existe } = await admin
+      const { data: existente } = await admin
         .from('profiles')
         .select('id, email')
-        .eq('id', p.profile_id)
+        .eq('email', email)
         .maybeSingle()
 
-      if (existe?.email) {
-        resultado.push({ perfil: p.perfil, status: 'já existe', email: existe.email })
+      if (existente?.id) {
+        await admin.from('personas_simulacao').update({ profile_id: existente.id }).eq('id', p.id)
+        resultado.push({ perfil: p.perfil, status: 'já existe', email })
         continue
       }
 
@@ -138,7 +149,6 @@ Deno.serve(async (req: Request) => {
         continue
       }
 
-      // aponta a persona para a conta criada e marca o perfil
       await admin.from('personas_simulacao').update({ profile_id: criado.user.id }).eq('id', p.id)
 
       await admin.from('profiles').upsert(
@@ -147,7 +157,7 @@ Deno.serve(async (req: Request) => {
           email,
           nome: `[Simulação] ${p.rotulo}`,
           papel: p.perfil,
-          vinculo_tipo: 'altgruas',
+          vinculo_tipo: p.cliente_id ? 'construtora' : 'altgruas',
           is_persona: true,
           persona_app: app,
           persona_perfil: p.perfil,
@@ -162,7 +172,6 @@ Deno.serve(async (req: Request) => {
     return json({ ok: true, resultado })
   }
 
-  // =========================== ENTER ===========================
   if (action === 'enter') {
     const personaId = body?.personaId as string | undefined
     if (!personaId) return json({ error: 'personaId obrigatório' }, 400)
@@ -186,8 +195,7 @@ Deno.serve(async (req: Request) => {
     })
     if (errLink) return json({ error: errLink.message }, 500)
 
-    const token = link?.properties?.hashed_token ?? link?.properties?.email_otp ?? null
-
+    const token = link?.properties?.hashed_token ?? null
     if (!token) return json({ error: 'Não foi possível gerar o acesso' }, 500)
 
     await admin.from('simulacoes_log').insert({
@@ -209,7 +217,6 @@ Deno.serve(async (req: Request) => {
     })
   }
 
-  // ============================ EXIT ===========================
   if (action === 'exit') {
     const { data: aberta } = await admin
       .from('simulacoes_log')

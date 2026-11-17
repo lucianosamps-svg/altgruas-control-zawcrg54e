@@ -1855,6 +1855,81 @@ export type Database = {
           },
         ]
       }
+      personas_simulacao: {
+        Row: {
+          app: string
+          ativo: boolean
+          cliente_id: string | null
+          criado_em: string
+          descricao: string | null
+          id: string
+          ordem: number
+          perfil: string
+          profile_id: string
+          rotulo: string
+        }
+        Insert: {
+          app?: string
+          ativo?: boolean
+          cliente_id?: string | null
+          criado_em?: string
+          descricao?: string | null
+          id?: string
+          ordem?: number
+          perfil: string
+          profile_id: string
+          rotulo: string
+        }
+        Update: {
+          app?: string
+          ativo?: boolean
+          cliente_id?: string | null
+          criado_em?: string
+          descricao?: string | null
+          id?: string
+          ordem?: number
+          perfil?: string
+          profile_id?: string
+          rotulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'personas_simulacao_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'clientes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'personas_simulacao_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'vw_carteira_gestor'
+            referencedColumns: ['cliente_id']
+          },
+          {
+            foreignKeyName: 'personas_simulacao_cliente_id_fkey'
+            columns: ['cliente_id']
+            isOneToOne: false
+            referencedRelation: 'vw_gestor_carteira'
+            referencedColumns: ['cliente_id']
+          },
+          {
+            foreignKeyName: 'personas_simulacao_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'personas_simulacao_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'vw_canais_resumo'
+            referencedColumns: ['profile_id']
+          },
+        ]
+      }
       pop_nero: {
         Row: {
           anexo_pdf_nome: string | null
@@ -1923,11 +1998,14 @@ export type Database = {
           criado_por_id: string | null
           email: string
           id: string
+          is_persona: boolean
           nome: string
           obra_designada_id: string | null
           papel: string
           papel_simulado: string | null
           percentual_comissao: number
+          persona_app: string | null
+          persona_perfil: string | null
           regiao_atuacao: string
           ufs_atuacao: string[]
           updated_at: string
@@ -1943,11 +2021,14 @@ export type Database = {
           criado_por_id?: string | null
           email?: string
           id: string
+          is_persona?: boolean
           nome?: string
           obra_designada_id?: string | null
           papel?: string
           papel_simulado?: string | null
           percentual_comissao?: number
+          persona_app?: string | null
+          persona_perfil?: string | null
           regiao_atuacao?: string
           ufs_atuacao?: string[]
           updated_at?: string
@@ -1963,11 +2044,14 @@ export type Database = {
           criado_por_id?: string | null
           email?: string
           id?: string
+          is_persona?: boolean
           nome?: string
           obra_designada_id?: string | null
           papel?: string
           papel_simulado?: string | null
           percentual_comissao?: number
+          persona_app?: string | null
+          persona_perfil?: string | null
           regiao_atuacao?: string
           ufs_atuacao?: string[]
           updated_at?: string
@@ -2170,6 +2254,44 @@ export type Database = {
             columns: ['obra_id']
             isOneToOne: false
             referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      simulacoes_log: {
+        Row: {
+          admin_id: string
+          encerrada_em: string | null
+          id: string
+          iniciada_em: string
+          ip: string | null
+          perfil: string | null
+          persona_id: string | null
+        }
+        Insert: {
+          admin_id: string
+          encerrada_em?: string | null
+          id?: string
+          iniciada_em?: string
+          ip?: string | null
+          perfil?: string | null
+          persona_id?: string | null
+        }
+        Update: {
+          admin_id?: string
+          encerrada_em?: string | null
+          id?: string
+          iniciada_em?: string
+          ip?: string | null
+          perfil?: string | null
+          persona_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'simulacoes_log_persona_id_fkey'
+            columns: ['persona_id']
+            isOneToOne: false
+            referencedRelation: 'personas_simulacao'
             referencedColumns: ['id']
           },
         ]
@@ -2714,6 +2836,7 @@ export type Database = {
       can_ver_epis_modelo: { Args: never; Returns: boolean }
       current_user_construtora_id: { Args: never; Returns: string }
       current_user_role: { Args: never; Returns: string }
+      eh_persona: { Args: never; Returns: boolean }
       fn_licenca_data_fim_minimo: {
         Args: { p_inicio: string; p_meses: number }
         Returns: string
@@ -2760,6 +2883,7 @@ export type Database = {
         }[]
       }
       papel_atual_e_lado_cliente: { Args: never; Returns: boolean }
+      pode_simular: { Args: never; Returns: boolean }
       registrar_rescisao_antecipada: {
         Args: { p_assinatura_id: string; p_motivo?: string }
         Returns: Json
