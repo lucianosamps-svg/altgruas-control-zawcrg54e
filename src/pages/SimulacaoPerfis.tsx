@@ -3,52 +3,40 @@ import { useAuth } from '@/hooks/use-auth'
 import { useToast } from '@/hooks/use-toast'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import { AlertTriangle, LogIn, RefreshCw, ShieldCheck, Eye, ArrowLeft } from 'lucide-react'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { AlertTriangle, LogIn, KeyRound, RefreshCw, Info } from 'lucide-react'
-import {
-  PAPEIS_SIMULAVEIS,
-  ROTULO_PAPEL_SIMULACAO,
-  emailSimulacaoDoPapel,
-  listarContasSimulacao,
-  criarContaSimulacao,
+  listarPersonas,
+  provisionarPersonas,
   iniciarSimulacao,
-  PapelSimulavel,
-  ContaSimulacaoInfo,
+  voltarParaAdmin,
+  sessaoDeSimulacaoAtiva,
+  PersonaSimulacao,
 } from '@/services/simulacaoPerfisService'
 
 export default function SimulacaoPerfis() {
   const { profile } = useAuth()
   const { toast } = useToast()
 
-  const [contas, setContas] = useState<ContaSimulacaoInfo[]>([])
+  const [personas, setPersonas] = useState<PersonaSimulacao[]>([])
+  const [comConta, setComConta] = useState<string[]>([])
   const [carregando, setCarregando] = useState(true)
-  const [papelDialogo, setPapelDialogo] = useState<PapelSimulavel | null>(null)
-  const [senhaSimulacao, setSenhaSimulacao] = useState('')
-  const [senhaAdmin, setSenhaAdmin] = useState('')
-  const [processando, setProcessando] = useState(false)
+  const [processando, setProcessando] = useState<string | null>(null)
+  const [preparando, setPreparando] = useState(false)
 
   const ehAdmin = profile?.papel === 'admin'
+  const emSimulacao = sessaoDeSimulacaoAtiva()
 
-  const recarregar = async () => {
+  const carregar = async () => {
     setCarregando(true)
     try {
-      const lista = await listarContasSimulacao()
-      setContas(lista)
+      const r = await listarPersonas()
+      setPersonas(r.personas)
+      setComConta(r.comConta)
     } catch (e: any) {
       toast({
-        title: 'Erro ao carregar contas de simulação',
+        title: 'Erro ao carregar perfis',
         description: e?.message || 'Tente novamente.',
         variant: 'destructive',
       })
@@ -58,66 +46,46 @@ export default function SimulacaoPerfis() {
   }
 
   useEffect(() => {
-    if (ehAdmin) recarregar()
+    if (ehAdmin) carregar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ehAdmin])
 
-  const contaDoPapel = (papel: PapelSimulavel) => contas.find((c) => c.papel_simulado === papel)
-
-  const abrirDialogo = (papel: PapelSimulavel, jaTemConta: boolean) => {
-    setPapelDialogo(papel)
-    setSenhaSimulacao('')
-    setSenhaAdmin('')
-    if (jaTemConta) {
+  const entrar = async (p: PersonaSimulacao) => {
+    setProcessando(p.id)
+    try {
+      const r = await iniciarSimulacao(p.id)
+      if (!r.ok) {
+        toast({
+          title: 'Não foi possível simular',
+          description: r.erro,
+          variant: 'destructive',
+        })
+      }
+    } catch (e: any) {
       toast({
-        title: 'Conta já criada',
-        description:
-          'Esta conta de simulação já existe. Se esqueceu a senha, redefina-a aqui mesmo para um novo valor.',
+        title: 'Erro ao simular',
+        description: e?.message,
+        variant: 'destructive',
       })
+    } finally {
+      setProcessando(null)
     }
   }
 
-  const confirmarSimulacao = async () => {
-    if (!papelDialogo) return
-    if (senhaSimulacao.length < 8) {
-      toast({
-        title: 'Senha curta demais',
-        description: 'A senha de simulação deve ter no mínimo 8 caracteres.',
-        variant: 'destructive',
-      })
-      return
-    }
-    if (!senhaAdmin) {
-      toast({
-        title: 'Confirme sua senha de admin',
-        description: 'Ela é necessária para você poder voltar ao seu perfil depois.',
-        variant: 'destructive',
-      })
-      return
-    }
-    setProcessando(true)
+  const preparar = async () => {
+    setPreparando(true)
     try {
-      // Cria/atualiza a conta do papel e define a senha escolhida
-      await criarContaSimulacao(papelDialogo, senhaSimulacao)
-      // Troca de sessão: sai do admin, entra na conta do papel
-      const resultado = await iniciarSimulacao(papelDialogo, senhaSimulacao, senhaAdmin)
-      if (!resultado.ok) {
-        toast({
-          title: 'Não foi possível iniciar a simulação',
-          description: resultado.erro,
-          variant: 'destructive',
-        })
-        setProcessando(false)
-        return
-      }
-      // sucesso: a página será recarregada pelo serviço
+      await provisionarPersonas()
+      toast({ title: 'Contas de simulação prontas' })
+      carregar()
     } catch (e: any) {
       toast({
-        title: 'Erro ao preparar simulação',
-        description: e?.message || 'Tente novamente.',
+        title: 'Erro ao preparar contas',
+        description: e?.message,
         variant: 'destructive',
       })
-      setProcessando(false)
+    } finally {
+      setPreparando(false)
     }
   }
 
@@ -137,38 +105,60 @@ export default function SimulacaoPerfis() {
     )
   }
 
+  const faltando = personas.filter((p) => !comConta.includes(p.perfil)).length
+
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <LogIn className="h-5 w-5" />
-            Painel de Simulação de Perfis
+            Simulação de Perfis
           </CardTitle>
           <CardDescription>
-            Estas contas existem <strong>somente</strong> para você, administrador, avaliar o que
-            cada perfil vê e acessa no app. Ao simular, você sai da sua conta e entra de forma
-            automática na conta do perfil escolhido. Nenhum dado aqui substitui as regras de acesso
-            reais de cada perfil — o que você vê é exatamente o que o perfil real vê.
+            Você sai do seu perfil de administrador e entra no perfil escolhido —{' '}
+            <strong>com sessão real</strong>. O que aparecer na tela é exatamente o que aquele
+            perfil vê, inclusive o escopo de dados que as regras de acesso liberam.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-start gap-2 rounded-md bg-blue-50 p-3 text-sm text-blue-800">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" />
+        <CardContent className="space-y-3">
+          <div className="flex items-start gap-2 rounded-md bg-blue-50 p-3 text-sm text-blue-900">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              Antes de simular, confirme sua senha de administrador: ela é usada apenas em memória
-              desta aba para permitir o retorno automático ao seu perfil. Nenhuma senha é gravada em
-              texto no banco nem no armazenamento local.
+              Nenhuma senha é usada ou guardada. A entrada é por um{' '}
+              <strong>link de uso único</strong> gerado no servidor, e o retorno ao seu perfil usa a
+              sessão que você já tem. As contas de simulação são <strong>somente leitura</strong>:
+              qualquer tentativa de gravar é bloqueada pelo banco.
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={recarregar} disabled={carregando}>
-            <RefreshCw className={`mr-2 h-4 w-4 ${carregando ? 'animate-spin' : ''}`} />
-            Atualizar lista
-          </Button>
+
+          {emSimulacao && (
+            <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
+              <div className="text-sm text-amber-900">
+                <strong>Você está simulando:</strong> {emSimulacao}
+              </div>
+              <Button size="sm" variant="outline" onClick={() => voltarParaAdmin()}>
+                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+                Voltar ao meu perfil
+              </Button>
+            </div>
+          )}
+
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={carregar} disabled={carregando}>
+              <RefreshCw className={`mr-2 h-4 w-4 ${carregando ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+            {faltando > 0 && (
+              <Button size="sm" onClick={preparar} disabled={preparando}>
+                Preparar {faltando} conta(s)
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {carregando
           ? Array.from({ length: 6 }).map((_, i) => (
               <Card key={i}>
@@ -179,28 +169,34 @@ export default function SimulacaoPerfis() {
                 </CardContent>
               </Card>
             ))
-          : PAPEIS_SIMULAVEIS.map((papel) => {
-              const conta = contaDoPapel(papel)
-              const temConta = !!conta
+          : personas.map((p) => {
+              const pronto = comConta.includes(p.perfil)
               return (
-                <Card key={papel} className="flex flex-col justify-between">
+                <Card key={p.id} className="flex flex-col justify-between">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-base">{ROTULO_PAPEL_SIMULACAO[papel]}</CardTitle>
-                    <CardDescription className="break-all text-xs">
-                      {emailSimulacaoDoPapel(papel)}
-                    </CardDescription>
+                    <CardTitle className="flex items-center justify-between gap-2 text-base">
+                      <span>{p.rotulo}</span>
+                      {!pronto && (
+                        <Badge variant="secondary" className="shrink-0 text-[10px]">
+                          sem conta
+                        </Badge>
+                      )}
+                    </CardTitle>
+                    {p.descricao && (
+                      <CardDescription className="text-xs leading-snug">
+                        {p.descricao}
+                      </CardDescription>
+                    )}
                   </CardHeader>
-                  <CardContent className="space-y-3">
-                    <Badge variant={temConta ? 'default' : 'secondary'}>
-                      {temConta ? 'Conta de simulação criada' : 'Conta ainda não criada'}
-                    </Badge>
+                  <CardContent>
                     <Button
                       className="w-full"
                       size="sm"
-                      onClick={() => abrirDialogo(papel, temConta)}
+                      disabled={processando === p.id}
+                      onClick={() => entrar(p)}
                     >
-                      <KeyRound className="mr-2 h-4 w-4" />
-                      {temConta ? 'Definir nova senha e simular' : 'Criar conta e simular'}
+                      <Eye className="mr-2 h-4 w-4" />
+                      {processando === p.id ? 'Entrando…' : 'Ver como este perfil'}
                     </Button>
                   </CardContent>
                 </Card>
@@ -208,54 +204,10 @@ export default function SimulacaoPerfis() {
             })}
       </div>
 
-      <Dialog open={!!papelDialogo} onOpenChange={(aberto) => !aberto && setPapelDialogo(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {papelDialogo ? ROTULO_PAPEL_SIMULACAO[papelDialogo] : 'Simular perfil'}
-            </DialogTitle>
-            <DialogDescription>
-              Defina (ou troque) a senha da conta de simulação{' '}
-              <strong>{papelDialogo ? emailSimulacaoDoPapel(papelDialogo) : ''}</strong> e confirme
-              a sua senha de administrador para poder voltar depois. Só você, admin, acessa este
-              painel.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="senha-simulacao">Senha da conta de simulação</Label>
-              <Input
-                id="senha-simulacao"
-                type="password"
-                value={senhaSimulacao}
-                onChange={(e) => setSenhaSimulacao(e.target.value)}
-                placeholder="Mínimo 8 caracteres"
-                autoComplete="new-password"
-              />
-            </div>
-            <Separator />
-            <div className="space-y-2">
-              <Label htmlFor="senha-admin">Sua senha de administrador (para voltar)</Label>
-              <Input
-                id="senha-admin"
-                type="password"
-                value={senhaAdmin}
-                onChange={(e) => setSenhaAdmin(e.target.value)}
-                placeholder="Confirme para permitir o retorno automático"
-                autoComplete="current-password"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPapelDialogo(null)} disabled={processando}>
-              Cancelar
-            </Button>
-            <Button onClick={confirmarSimulacao} disabled={processando}>
-              {processando ? 'Entrando...' : 'Salvar senha e simular'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <p className="text-center text-xs text-muted-foreground">
+        A pessoa simulada é somente leitura. Toda entrada fica registrada na auditoria (quem, qual
+        perfil, quando e de qual IP).
+      </p>
     </div>
   )
 }

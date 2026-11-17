@@ -1,190 +1,135 @@
 // Serviço do Painel de Simulação de Perfis (exclusivo do admin).
-// Cuida das contas dedicadas de simulação e da troca automática de sessão:
-// admin -> conta do perfil (signIn automático) e volta (admin -> perfil).
-// A senha do admin fica só em memória de sessão (sessionStorage cifrável não é
-// necessário: nunca vai para banco nem localStorage) enquanto a simulação dura.
+//
+// SEGURANÇA (revisão 17/11 — substitui a versão que guardava senha):
+//   - a SENHA DO ADMIN nunca é guardada: o retorno usa a sessão capturada
+//     como refresh_token, só em memória do módulo.
+//   - a entrada na persona é por MAGIC LINK de uso único gerado no servidor.
+//     Nenhuma senha trafega pelo navegador.
+//   - a persona é SOMENTE LEITURA: trigger no banco bloqueia INSERT/UPDATE/DELETE.
+//
+// Backend: edge function `simulacao-perfil` (deployada e testada em 17/11).
 
 import { supabase } from '@/lib/supabase/client'
 
-export const PAPEIS_SIMULAVEIS = [
-  'gestor',
-  'representante_legal',
-  'engenheiro',
-  'tecnico_seguranca',
-  'sst',
-  'mestre_obra',
-  'operador',
-  'sinaleiro',
-  'tecnico_manutencao',
-  'tecnico_diagnostico',
-] as const
+export const APP = 'control'
 
-export type PapelSimulavel = (typeof PAPEIS_SIMULAVEIS)[number]
-
-export const ROTULO_PAPEL_SIMULACAO: Record<PapelSimulavel, string> = {
-  gestor: 'Gestor (Administrador Regional)',
-  representante_legal: 'Representante legal da construtora',
+/** Rótulo amigável por perfil (o backend já manda `rotulo`, isto é fallback). */
+export const ROTULO_PAPEL_SIMULACAO: Record<string, string> = {
+  admin: 'Administrador AltGruas',
+  gestor: 'Gestor credenciado',
+  representante_legal: 'Representante legal',
   engenheiro: 'Engenheiro',
-  tecnico_seguranca: 'Técnico de segurança do trabalho',
-  sst: 'Técnico de segurança do trabalho (SST)',
+  tecnico_seguranca: 'Técnico de segurança (SST)',
+  sst: 'Técnico de segurança (SST)',
   mestre_obra: 'Mestre de obra',
-  operador: 'Operador de equipamento',
+  operador: 'Operador de grua',
   sinaleiro: 'Sinaleiro',
-  tecnico_manutencao: 'Técnico especialista de manutenção',
-  tecnico_diagnostico: 'Técnico de diagnóstico e avaliação de risco',
+  tecnico_manutencao: 'Técnico de manutenção',
+  tecnico_diagnostico: 'Técnico de diagnóstico',
 }
 
-// E-mail fixo derivado do papel — o painel nunca pede e-mail, só a senha.
-export function emailSimulacaoDoPapel(papel: PapelSimulavel): string {
-  return `sim.${papel}@altgruas.com.br`
+export interface PersonaSimulacao {
+  id: string
+  perfil: string
+  rotulo: string
+  descricao?: string | null
+  profile_id: string | null
+  cliente_id?: string | null
+  ativo: boolean
+  ordem: number
 }
 
-// ---------- memória de sessão do admin (para voltar automaticamente) ----------
-const CHAVE_ADMIN = 'simulacao_admin_credencial'
+// ---------- sessão do admin em MEMÓRIA (refresh token, nunca senha) ----------
+let refreshTokenAdmin: string | null = null
+let papelEmSimulacao: string | null = null
 
-function guardarCredencialAdmin(email: string, senha: string) {
+export function temSessaoAdminGuardada(): boolean {
+  return !!refreshTokenAdmin
+}
+
+export function limparSessaoAdmin() {
+  refreshTokenAdmin = null
+  papelEmSimulacao = null
+}
+
+export function sessaoDeSimulacaoAtiva(): string | null {
   try {
-    sessionStorage.setItem(CHAVE_ADMIN, JSON.stringify({ email, senha }))
+    return sessionStorage.getItem('simulacao_perfil_ativo')
   } catch {
-    /* sem sessionStorage disponível: voltar pedirá senha novamente */
+    return papelEmSimulacao
   }
 }
 
-export function limparCredencialAdmin() {
-  try {
-    sessionStorage.removeItem(CHAVE_ADMIN)
-  } catch {
-    /* ignore */
-  }
-}
-
-function lerCredencialAdmin(): { email: string; senha: string } | null {
-  try {
-    const bruto = sessionStorage.getItem(CHAVE_ADMIN)
-    if (!bruto) return null
-    const parsed = JSON.parse(bruto)
-    if (parsed?.email && parsed?.senha) return parsed
-    return null
-  } catch {
-    return null
-  }
-}
-
-// ---------- API da edge function ----------
+// ---------- edge function ----------
 async function chamarEdge(payload: Record<string, unknown>): Promise<any> {
   const { data: sessao } = await supabase.auth.getSession()
   const token = sessao?.session?.access_token
   if (!token) throw new Error('Sessão expirada. Faça login novamente.')
 
-  const { data, error } = await supabase.functions.invoke('admin-simulacao-perfis', {
-    body: payload,
+  const { data, error } = await supabase.functions.invoke('simulacao-perfil', {
+    body: { app: APP, ...payload },
     headers: { Authorization: `Bearer ${token}` },
   })
 
   if (error) throw new Error(error.message || 'Falha na comunicação com o servidor.')
+  if (data?.error) throw new Error(data.error)
   return data
 }
 
-export interface ContaSimulacaoInfo {
-  id: string
-  email: string
-  nome: string
-  papel_simulado: PapelSimulavel | null
+export interface RespostaLista {
+  personas: PersonaSimulacao[]
+  comConta: string[]
+  simulacaoAberta: { id: string; perfil: string; iniciada_em: string } | null
 }
 
-export async function listarContasSimulacao(): Promise<ContaSimulacaoInfo[]> {
-  const resp = await chamarEdge({ action: 'listar' })
-  return resp?.contas ?? []
+export async function listarPersonas(): Promise<RespostaLista> {
+  const resp = await chamarEdge({ action: 'list' })
+  return {
+    personas: resp?.personas ?? [],
+    comConta: resp?.comConta ?? [],
+    simulacaoAberta: resp?.simulacaoAberta ?? null,
+  }
 }
 
-/** Cria (ou recupera) a conta de simulação do papel e define a senha do admin. */
-export async function criarContaSimulacao(papel: PapelSimulavel, senha: string): Promise<void> {
-  await chamarEdge({ action: 'garantir', papel, senha })
+/** Garante as contas de auth de todas as personas (senha aleatória, descartada). */
+export async function provisionarPersonas(): Promise<void> {
+  await chamarEdge({ action: 'provision' })
 }
 
-/** Troca a senha da conta de simulação de um papel. */
-export async function trocarSenhaSimulacao(papel: PapelSimulavel, senha: string): Promise<void> {
-  await chamarEdge({ action: 'senha', papel, senha })
-}
-
-/** Verifica se a conta de simulação de um papel já existe. */
-export async function contaSimulacaoExiste(papel: PapelSimulavel): Promise<boolean> {
-  const resp = await chamarEdge({ action: 'verificar', papel })
-  return !!resp?.existe
-}
-
-/**
- * Confere a senha do admin NO SERVIDOR (service role) ANTES de sair da sessão.
- * Assim uma senha digitada errada não desloga o admin: nada é alterado e ele
- * continua logado. A senha nunca é gravada — só conferida como hash.
- */
-export async function validarSenhaAdmin(senhaAdmin: string): Promise<boolean> {
-  const resp = await chamarEdge({ action: 'validar_admin', senha: senhaAdmin })
-  return !!resp?.valido
-}
-
-// ---------- troca de sessão ----------
 export interface ResultadoSimulacao {
   ok: boolean
   erro?: string
 }
 
-/**
- * Valida a senha do admin (guarda só em memória de sessão para poder voltar)
- * e faz signOut + signIn na conta de simulação do papel.
- *
- * A senha do admin é conferida NO SERVIDOR antes de qualquer troca de sessão
- * (edge function, action 'validar_admin'): senha errada NÃO desloga o admin.
- * No RETORNO, o signIn usa a credencial guardada em sessionStorage (apagada ao
- * fechar a aba) — nunca vai para localStorage nem para o banco em texto.
- */
-export async function iniciarSimulacao(
-  papel: PapelSimulavel,
-  senhaSimulacao: string,
-  senhaAdmin: string,
-): Promise<ResultadoSimulacao> {
+/** Sai do admin e entra na persona por magic link de uso único. */
+export async function iniciarSimulacao(personaId: string): Promise<ResultadoSimulacao> {
   try {
-    // 1. Descobrir o e-mail do admin logado (antes de sair da sessão)
-    const { data: userData } = await supabase.auth.getUser()
-    const emailAdmin = userData?.user?.email
-    if (!emailAdmin) return { ok: false, erro: 'Sessão admin não encontrada.' }
+    const { data: sessao } = await supabase.auth.getSession()
+    const refresh = sessao?.session?.refresh_token
+    if (!refresh) return { ok: false, erro: 'Sessão admin não encontrada.' }
+    refreshTokenAdmin = refresh
 
-    // 2. Conferência da senha do admin NO SERVIDOR, antes de qualquer signOut:
-    //    senha errada encerra aqui e a sessão de admin permanece intacta.
-    const senhaOk = await validarSenhaAdmin(senhaAdmin)
-    if (!senhaOk) {
-      return {
-        ok: false,
-        erro: 'Senha do administrador incorreta. Nada foi alterado — você continua logado como admin.',
-      }
-    }
+    const resp = await chamarEdge({ action: 'enter', personaId })
+    const token = resp?.token
+    if (!token) return { ok: false, erro: 'Não foi possível gerar o acesso de simulação.' }
 
-    // 3. Guarda a credencial do admin só em memória da sessão (sessionStorage,
-    //    apagada ao fechar a aba; nunca vai para localStorage nem para o banco).
-    guardarCredencialAdmin(emailAdmin, senhaAdmin)
-
-    // 4. Sai do admin e entra na conta de simulação do perfil.
     await supabase.auth.signOut()
 
-    const emailSim = emailSimulacaoDoPapel(papel)
-    const { error: erroSim } = await supabase.auth.signInWithPassword({
-      email: emailSim,
-      password: senhaSimulacao,
-    })
+    const { error } = await supabase.auth.verifyOtp({ type: 'magiclink', token_hash: token })
 
-    if (erroSim) {
-      // Não conseguiu entrar na conta de simulação: volta para o admin
-      const cred = lerCredencialAdmin()
-      if (cred) {
-        await supabase.auth.signInWithPassword({ email: cred.email, password: cred.senha })
-      }
-      return {
-        ok: false,
-        erro: `Não foi possível entrar na conta de simulação (${erroSim.message}). Você continua como admin.`,
-      }
+    if (error) {
+      await restaurarSessaoAdmin()
+      return { ok: false, erro: `Falha ao entrar na simulação: ${error.message}` }
     }
 
-    // Garante que o app remonte na rota inicial do papel simulado
+    papelEmSimulacao = resp?.perfil ?? null
+    try {
+      sessionStorage.setItem('simulacao_perfil_ativo', resp?.perfil ?? '')
+      sessionStorage.setItem('simulacao_rotulo_ativo', resp?.rotulo ?? '')
+    } catch {
+      /* ignore */
+    }
+
     window.location.href = '/'
     return { ok: true }
   } catch (e: any) {
@@ -192,45 +137,45 @@ export async function iniciarSimulacao(
   }
 }
 
-/** Volta para a conta admin usando a credencial guardada em memória. */
+async function restaurarSessaoAdmin(): Promise<boolean> {
+  if (!refreshTokenAdmin) return false
+  const { error } = await supabase.auth.refreshSession({ refresh_token: refreshTokenAdmin })
+  return !error
+}
+
+/** Volta para o admin usando a sessão em memória (sem senha). */
 export async function voltarParaAdmin(): Promise<ResultadoSimulacao> {
   try {
-    const cred = lerCredencialAdmin()
-    if (!cred) {
-      return { ok: false, erro: 'Credencial do admin não está mais em memória. Faça login manual.' }
+    if (!refreshTokenAdmin) {
+      const { data: sessao } = await supabase.auth.getSession()
+      const refresh = sessao?.session?.refresh_token
+      if (!refresh) {
+        return {
+          ok: false,
+          erro: 'A sessão de administrador não está mais em memória. Faça login novamente.',
+        }
+      }
+      refreshTokenAdmin = refresh
     }
+
     await supabase.auth.signOut()
-    const { error } = await supabase.auth.signInWithPassword({
-      email: cred.email,
-      password: cred.senha,
-    })
+
+    const { error } = await supabase.auth.refreshSession({ refresh_token: refreshTokenAdmin })
     if (error) {
-      limparCredencialAdmin()
+      limparSessaoAdmin()
       return { ok: false, erro: `Falha ao voltar para o admin: ${error.message}` }
     }
-    limparCredencialAdmin()
+
+    try {
+      sessionStorage.removeItem('simulacao_perfil_ativo')
+      sessionStorage.removeItem('simulacao_rotulo_ativo')
+    } catch {
+      /* ignore */
+    }
+    limparSessaoAdmin()
     window.location.href = '/'
     return { ok: true }
   } catch (e: any) {
     return { ok: false, erro: e?.message || 'Erro ao voltar para o admin.' }
-  }
-}
-
-/** A conta de simulação atual tem credencial guardada? (para mostrar banner) */
-export function sessaoDeSimulacaoAtiva(): PapelSimulavel | null {
-  try {
-    const valor = sessionStorage.getItem('simulacao_papel_ativo')
-    return (valor as PapelSimulavel) || null
-  } catch {
-    return null
-  }
-}
-
-export function marcarSimulacaoAtiva(papel: PapelSimulavel | null) {
-  try {
-    if (papel) sessionStorage.setItem('simulacao_papel_ativo', papel)
-    else sessionStorage.removeItem('simulacao_papel_ativo')
-  } catch {
-    /* ignore */
   }
 }
