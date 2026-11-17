@@ -25,7 +25,7 @@ type Papel =
   | 'sst'
 
 interface RequestBody {
-  action: 'garantir' | 'senha' | 'listar' | 'verificar'
+  action: 'garantir' | 'senha' | 'listar' | 'verificar' | 'validar_admin'
   papel?: Papel
   senha?: string
 }
@@ -308,6 +308,38 @@ Deno.serve(async (req: Request) => {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         },
       )
+    }
+
+    // ---------------- validar_admin (confere a senha do admin ANTES do signOut) ----------------
+    if (body.action === 'validar_admin') {
+      const emailAdmin = (callerUser.email || '').toLowerCase()
+      const senhaAdmin = (body.senha || '').trim()
+      if (!emailAdmin || !senhaAdmin) {
+        return new Response(JSON.stringify({ valido: false, error: 'Informe a senha do admin.' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+      // Confere a credencial contra o Auth usando a service role: com a chave de
+      // serviço a resposta NÃO renova a sessão atual (não há risco de logout).
+      const { error: signErr } = await adminClient.auth.signInWithPassword({
+        email: emailAdmin,
+        password: senhaAdmin,
+      })
+      if (signErr) {
+        return new Response(
+          JSON.stringify({
+            valido: false,
+            error:
+              'Senha do administrador incorreta. Nada foi alterado — você continua logado como admin.',
+          }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        )
+      }
+      return new Response(JSON.stringify({ valido: true }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     // ---------------- verificar (se tem conta + senha confere) ----------------

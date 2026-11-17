@@ -22,13 +22,27 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.226'
+export const VERSAO_ATUAL = '0.0.228'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.228',
+    data: '17/11/2026',
+    titulo: 'Simulação de Perfis: o admin entra na visão de cada perfil',
+    resumo:
+      'Novo painel exclusivo do administrador para avaliar o que cada perfil vê no app. Com login e senha criados só para isso, o admin entra na conta do perfil, vê exatamente o que ele vê e volta ao próprio perfil com um clique — sem risco de perder a sessão se errar a senha.',
+    mudancas: [
+      "Novo: painel 'Simulação de Perfis' no menu do administrador — um cartão por perfil (gestor, representante legal, engenheiro, técnicos, operador, sinaleiro e outros).",
+      'Novo: para cada perfil, o admin define a senha da conta de simulação no próprio painel, antes de simular.',
+      "Novo: ao simular, o app avisa com o banner fixo 'Você está simulando o perfil X' e traz o botão para voltar ao perfil de administrador.",
+      'Segurança: a senha do administrador é conferida no servidor ANTES de sair da sessão — senha errada não desloga mais o admin.',
+      'As contas de simulação passam pelas mesmas regras de acesso do perfil real: nada de permissão extra durante a simulação.',
+    ],
+  },
   {
     versao: '0.0.226',
     data: '17/11/2026',

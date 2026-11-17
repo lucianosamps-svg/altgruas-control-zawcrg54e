@@ -50,6 +50,7 @@ import { carregarBrandPorCliente, type BrandPortal } from '@/services/whitelabel
 import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import { ModalAlterarSenha } from '@/components/ModalAlterarSenha'
 import { ModalNotasVersao } from '@/components/ModalNotasVersao'
+import { BannerSimulacaoAtiva } from '@/components/BannerSimulacaoAtiva'
 import { BadgeTerritorio } from '@/components/BadgeTerritorio'
 import { carregarMeuCanal } from '@/services/canaisService'
 import type { CanalResumo } from '@/types/canais'
@@ -841,6 +842,9 @@ export default function Layout({ children }: LayoutProps) {
 
       {/* ÁREA DE CONTEÚDO PRINCIPAL (com offset para a sidebar no desktop) */}
       <div className="flex-1 flex flex-col md:pl-[260px] min-w-0">
+        {/* BANNER DE SIMULAÇÃO DE PERFIS (recurso exclusivo do admin): avisa que
+            a sessão atual é uma conta de simulação e permite voltar ao admin */}
+        <BannerSimulacaoAtiva />
         {/* BARRA SUPERIOR GLOBAL */}
         <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 h-16 px-3 sm:px-4 md:px-8 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">

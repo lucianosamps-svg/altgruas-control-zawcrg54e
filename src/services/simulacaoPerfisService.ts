@@ -113,6 +113,16 @@ export async function contaSimulacaoExiste(papel: PapelSimulavel): Promise<boole
   return !!resp?.existe
 }
 
+/**
+ * Confere a senha do admin NO SERVIDOR (service role) ANTES de sair da sessão.
+ * Assim uma senha digitada errada não desloga o admin: nada é alterado e ele
+ * continua logado. A senha nunca é gravada — só conferida como hash.
+ */
+export async function validarSenhaAdmin(senhaAdmin: string): Promise<boolean> {
+  const resp = await chamarEdge({ action: 'validar_admin', senha: senhaAdmin })
+  return !!resp?.valido
+}
+
 // ---------- troca de sessão ----------
 export interface ResultadoSimulacao {
   ok: boolean
@@ -123,10 +133,10 @@ export interface ResultadoSimulacao {
  * Valida a senha do admin (guarda só em memória de sessão para poder voltar)
  * e faz signOut + signIn na conta de simulação do papel.
  *
- * A validação da senha do admin acontece de verdade no momento do RETORNO
- * (signInWithPassword da credencial guardada). Assim não trocamos a sessão
- * duas vezes aqui: se a senha do admin estiver errada, o "Voltar" falha e o
- * admin simplesmente faz login de novo — sem nunca gravar senha em texto.
+ * A senha do admin é conferida NO SERVIDOR antes de qualquer troca de sessão
+ * (edge function, action 'validar_admin'): senha errada NÃO desloga o admin.
+ * No RETORNO, o signIn usa a credencial guardada em sessionStorage (apagada ao
+ * fechar a aba) — nunca vai para localStorage nem para o banco em texto.
  */
 export async function iniciarSimulacao(
   papel: PapelSimulavel,
@@ -138,6 +148,16 @@ export async function iniciarSimulacao(
     const { data: userData } = await supabase.auth.getUser()
     const emailAdmin = userData?.user?.email
     if (!emailAdmin) return { ok: false, erro: 'Sessão admin não encontrada.' }
+
+    // 2. Conferência da senha do admin NO SERVIDOR, antes de qualquer signOut:
+    //    senha errada encerra aqui e a sessão de admin permanece intacta.
+    const senhaOk = await validarSenhaAdmin(senhaAdmin)
+    if (!senhaOk) {
+      return {
+        ok: false,
+        erro: 'Senha do administrador incorreta. Nada foi alterado — você continua logado como admin.',
+      }
+    }
 
     // 3. Guarda a credencial do admin só em memória da sessão (sessionStorage,
     //    apagada ao fechar a aba; nunca vai para localStorage nem para o banco).

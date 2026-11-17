@@ -1918,6 +1918,7 @@ export type Database = {
           cargo_funcao: string | null
           cliente_id: string | null
           construtora_id: string | null
+          conta_simulacao: boolean
           created_at: string
           criado_por_id: string | null
           email: string
@@ -1925,6 +1926,7 @@ export type Database = {
           nome: string
           obra_designada_id: string | null
           papel: string
+          papel_simulado: string | null
           percentual_comissao: number
           regiao_atuacao: string
           ufs_atuacao: string[]
@@ -1936,6 +1938,7 @@ export type Database = {
           cargo_funcao?: string | null
           cliente_id?: string | null
           construtora_id?: string | null
+          conta_simulacao?: boolean
           created_at?: string
           criado_por_id?: string | null
           email?: string
@@ -1943,6 +1946,7 @@ export type Database = {
           nome?: string
           obra_designada_id?: string | null
           papel?: string
+          papel_simulado?: string | null
           percentual_comissao?: number
           regiao_atuacao?: string
           ufs_atuacao?: string[]
@@ -1954,6 +1958,7 @@ export type Database = {
           cargo_funcao?: string | null
           cliente_id?: string | null
           construtora_id?: string | null
+          conta_simulacao?: boolean
           created_at?: string
           criado_por_id?: string | null
           email?: string
@@ -1961,6 +1966,7 @@ export type Database = {
           nome?: string
           obra_designada_id?: string | null
           papel?: string
+          papel_simulado?: string | null
           percentual_comissao?: number
           regiao_atuacao?: string
           ufs_atuacao?: string[]
