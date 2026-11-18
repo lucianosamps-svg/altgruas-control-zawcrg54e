@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TipoCliente, Cliente } from '@/types/prontuario'
 import { salvarCliente } from '@/services/clientesService'
+import { salvarGestoresDaConstrutora } from '@/services/carteiraGestorService'
+import { useAuth } from '@/hooks/use-auth'
 import { Building2, Truck, HardHat, Check, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -27,6 +29,7 @@ export function ModalNovoClienteEmpresa({
   tipoPredefinido = 'construtora',
   onSucesso,
 }: ModalNovoClienteEmpresaProps) {
+  const { isGestor, user } = useAuth()
   const [tipo, setTipo] = useState<TipoCliente>(tipoPredefinido)
   const [razaoSocial, setRazaoSocial] = useState('')
   const [nomeFantasia, setNomeFantasia] = useState('')
@@ -62,7 +65,14 @@ export function ModalNovoClienteEmpresa({
         email: email.trim() || undefined,
         telefone: telefone.trim() || undefined,
         endereco: endereco.trim() || undefined,
-      })
+      } as any)
+
+      // Se quem cadastrou for gestor comercial, vincula a nova construtora
+      // automaticamente à carteira dele (gestores_ids), garantindo que ela
+      // apareça imediatamente na carteira dele.
+      if (salvo?.id && tipo === 'construtora' && isGestor && user?.id) {
+        await salvarGestoresDaConstrutora(salvo.id, [user.id])
+      }
 
       toast.success(
         `${

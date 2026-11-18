@@ -9,21 +9,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      _t2: {
-        Row: {
-          etapa: string | null
-          resultado: string | null
-        }
-        Insert: {
-          etapa?: string | null
-          resultado?: string | null
-        }
-        Update: {
-          etapa?: string | null
-          resultado?: string | null
-        }
-        Relationships: []
-      }
       agendamentos: {
         Row: {
           assinatura_responsavel: string

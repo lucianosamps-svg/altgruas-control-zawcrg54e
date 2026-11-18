@@ -64,6 +64,12 @@ export const salvarCliente = async (
       payload.criado_por_id = currentUserId
     }
 
+    if ((cliente as any).gestoresIds && Array.isArray((cliente as any).gestoresIds)) {
+      payload.gestores_ids = Array.from(
+        new Set(((cliente as any).gestoresIds || []).filter(Boolean)),
+      )
+    }
+
     if (cliente.id) {
       const { data, error } = await client
         .from('clientes')

@@ -61,6 +61,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     modulosPermitidos: [
       'Área Comercial',
       'Dashboard',
+      'Cadastros',
       'Clientes',
       'Obras',
       'Equipamentos',
