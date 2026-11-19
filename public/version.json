@@ -1,16 +1,44 @@
 {
-  "version": "0.0.226",
-  "buildDate": "17/11/2026",
-  "title": "Construtora com múltiplos gestores e painel de gestão no menu",
-  "summary": "No cadastro de construtora agora é possível escolher um ou mais gestores parceiros — a gestão vale pelo lugar da obra, não pelo CNPJ de quem constrói. O administrador ganhou o painel 'Ver como gestor' no menu e os avisos de upgrade voltaram aos recursos premium do portal.",
+  "version": "0.0.233",
+  "buildDate": "18/11/2026",
+  "title": "Trocou de perfil no topo? Agora é o perfil de verdade",
+  "summary": "O seletor de perfil do topo deixou de ser só um rótulo na tela: ao escolher um perfil, o administrador entra naquele perfil com sessão real, sem tela de login aparecendo, e volta ao seu com um clique. E as abas do menu não somem mais por causa do perfil.",
   "highlights": [
-    "Novo: no cadastro/edição de construtora, multi-seleção de gestores parceiros — a carteira do gestor segue a OBRA, não o CNPJ da construtora. Quando o próprio gestor cadastra, ele já entra na gestão automaticamente.",
-    "Novo: menu 'Ver como gestor' para o administrador — escolhe o gestor no seletor e acompanha a carteira dele em modo somente-leitura.",
-    "Novo: avisos de upgrade com os contatos do Plantão AltGruas nos recursos premium do portal (indicadores avançados, gestão NeRo, multiobra e banner de demonstração).",
-    "Corrigido: carregamento do app — as áreas de cadastro (usuários, obras, equipamentos) voltaram ao menu do administrador."
+    "Corrigido: ao escolher um perfil no seletor do topo, o app entra mesmo naquele perfil. Antes ele trocava só o nome na tela e continuava lendo tudo como administrador — era por isso que o teste 'mentia'.",
+    "Corrigido: a troca é oculta. Você digita sua senha de administrador uma vez, confirma, e o app reabre já naquele perfil — sem tela de login ou logout.",
+    "Corrigido: o botão 'Voltar ao meu perfil' continua funcionando mesmo depois de recarregar a página.",
+    "Regra restaurada: TODA aba do menu fica sempre visível, para todo perfil. O que muda é o conteúdo — a função, a mensagem 'seu perfil não tem acesso a esta função' ou 'faça o upgrade da sua conta'.",
+    "Corrigido: o gestor parceiro voltou a ver Cadastros e as demais abas. Ele não conseguia cadastrar construtora, equipamento nem obra porque o menu dele tinha sido reduzido a dois itens.",
+    "Corrigido: abrir uma aba sem permissão mostra o motivo na própria tela; o app não devolve mais a pessoa para a home sem explicação.",
+    "Removido: o painel 'Simulação de Perfis' da barra lateral. Ele era uma segunda solução para a mesma coisa — o seletor do topo é o caminho oficial e agora funciona de verdade."
   ],
-  "changelog": "v0.0.226 — construtora com multi-seleção de gestores (gestão pela obra, não pelo CNPJ); admin com 'Ver como gestor' no menu em somente-leitura; avisos de upgrade com contatos do Plantão AltGruas nos recursos premium do portal; correção do carregamento que tirava as áreas de cadastro do menu.",
+  "changelog": "v0.0.233 — seletor de perfil do topo passa a trocar a sessão de verdade (troca oculta, sem tela de login); retorno ao admin sobrevive ao reload; abas do menu sempre visíveis com os três estados; gestor recupera Cadastros e demais abas; remoção do painel duplicado de Simulação de Perfis.",
   "history": [
+    {
+      "version": "0.0.228",
+      "date": "17/11/2026",
+      "title": "Simulação de Perfis: o admin entra na visão de cada perfil",
+      "summary": "Novo painel exclusivo do administrador para avaliar o que cada perfil vê no app. Com login e senha criados só para isso, o admin entra na conta do perfil, vê exatamente o que ele vê e volta ao próprio perfil com um clique — sem risco de perder a sessão se errar a senha.",
+      "highlights": [
+        "Novo: painel 'Simulação de Perfis' no menu do administrador — um cartão por perfil (gestor, representante legal, engenheiro, técnicos, operador, sinaleiro e outros).",
+        "Novo: para cada perfil, o admin define a senha da conta de simulação no próprio painel, antes de simular.",
+        "Novo: ao simular, o app avisa com o banner fixo 'Você está simulando o perfil X' e traz o botão para voltar ao perfil de administrador.",
+        "Segurança: a senha do administrador é conferida no servidor ANTES de sair da sessão — senha errada não desloga mais o admin.",
+        "As contas de simulação passam pelas mesmas regras de acesso do perfil real: nada de permissão extra durante a simulação."
+      ]
+    },
+    {
+      "version": "0.0.226",
+      "date": "17/11/2026",
+      "title": "Construtora com múltiplos gestores e painel de gestão no menu",
+      "summary": "No cadastro de construtora agora é possível escolher um ou mais gestores parceiros — a gestão vale pelo lugar da obra, não pelo CNPJ de quem constrói. O administrador ganhou o painel 'Ver como gestor' no menu e os avisos de upgrade voltaram aos recursos premium do portal.",
+      "highlights": [
+        "Novo: no cadastro/edição de construtora, multi-seleção de gestores parceiros — a carteira do gestor segue a OBRA, não o CNPJ da construtora. Quando o próprio gestor cadastra, ele já entra na gestão automaticamente.",
+        "Novo: menu 'Ver como gestor' para o administrador — escolhe o gestor no seletor e acompanha a carteira dele em modo somente-leitura.",
+        "Novo: avisos de upgrade com os contatos do Plantão AltGruas nos recursos premium do portal (indicadores avançados, gestão NeRo, multiobra e banner de demonstração).",
+        "Corrigido: carregamento do app — as áreas de cadastro (usuários, obras, equipamentos) voltaram ao menu do administrador."
+      ]
+    },
     {
       "version": "0.0.222",
       "date": "16/11/2026",
@@ -49,42 +77,6 @@
         "A posição da obra nasce do serviço: o planejado é o agendamento, o realizado é o check-in. Ninguém no canteiro preenche nada.",
         "O app não inventa: quando não há ascensão há mais de 21 dias, mostra 'sem ascensão registrada desde…' em vez de projetar com dado velho.",
         "Corrigido: salvar a configuração da obra avisa quando o banco bloqueia, em vez de parecer que salvou."
-      ]
-    },
-    {
-      "version": "0.0.199",
-      "date": "12/11/2026",
-      "title": "Fotos do atendimento não se perdem mais",
-      "summary": "Corrigido: as fotos subiam para o servidor mas não eram vinculadas ao atendimento, e o relatório saía sem imagem.",
-      "highlights": [
-        "Corrigido: a foto passa a ser vinculada ao atendimento no momento em que sobe — antes o vínculo podia falhar em silêncio.",
-        "Corrigido: quando a gravação falha, o técnico recebe um aviso claro em vez de achar que a foto foi salva.",
-        "Corrigido: salvar fotos não sobrescreve mais o checklist que o técnico acabou de preencher.",
-        "Corrigido: foto sem endereço de acesso agora dá erro visível, em vez de ser gravada em branco.",
-        "Recuperadas 13 fotos de um atendimento de 10/11 que tinha ido para o relatório sem nenhuma imagem."
-      ]
-    },
-    {
-      "version": "0.0.197",
-      "date": "12/11/2026",
-      "title": "Correção: acesso restrito indevido",
-      "summary": "Corrigido o erro que mostrava 'Conta sem perfil definido' para administradores e demais perfis.",
-      "highlights": [
-        "Corrigido: admin, gestor, técnico e cliente voltaram a entrar normalmente no app.",
-        "Causa: a leitura do perfil passou a ter duas ligações possíveis com a tabela de clientes e a consulta ficou ambígua; agora a ligação correta é indicada explicitamente."
-      ]
-    },
-    {
-      "version": "0.0.195",
-      "date": "12/11/2026",
-      "title": "Território do gestor e painel de canais",
-      "summary": "O app agora sabe de onde cada gestor é gestor: território no perfil, página própria para o gestor e painel de canais para o administrador.",
-      "highlights": [
-        "Novo: cada gestor tem território (UF) e o selo aparece no perfil — 'Gestor · SP', 'White label · GO/DF/TO'.",
-        "Novo: 'Minha gestão' — o gestor vê só a carteira e o repasse do território dele.",
-        "Novo: 'Canais e territórios' (administrador) — todos os territórios, a carteira de cada um e o repasse do mês.",
-        "Novo: três tipos de canal — operação própria (SC), gestor comissionado (Ivan 50%, demais 40%) e white label (mensalidade fixa, sem comissão).",
-        "Corrigido: o gestor deixa de enxergar a operação inteira da AltGruas; o recorte é aplicado no banco de dados."
       ]
     }
   ]

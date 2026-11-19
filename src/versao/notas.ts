@@ -22,13 +22,29 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.228'
+export const VERSAO_ATUAL = '0.0.233'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.233',
+    data: '18/11/2026',
+    titulo: 'Trocou de perfil no topo? Agora é o perfil de verdade',
+    resumo:
+      'O seletor de perfil do topo deixou de ser só um rótulo na tela: ao escolher um perfil, o administrador entra naquele perfil com sessão real, sem tela de login aparecendo, e volta ao seu com um clique. E as abas do menu não somem mais por causa do perfil.',
+    mudancas: [
+      "Corrigido: ao escolher um perfil no seletor do topo, o app entra mesmo naquele perfil. Antes ele trocava só o nome na tela e continuava lendo tudo como administrador — era por isso que o teste 'mentia'.",
+      'Corrigido: a troca é oculta. Você digita sua senha de administrador uma vez, confirma, e o app reabre já naquele perfil — sem tela de login ou logout.',
+      "Corrigido: o botão 'Voltar ao meu perfil' continua funcionando mesmo depois de recarregar a página.",
+      'Regra restaurada: TODA aba do menu fica sempre visível, para todo perfil. O que muda é o conteúdo — a função, a mensagem "seu perfil não tem acesso a esta função" ou "faça o upgrade da sua conta".',
+      'Corrigido: o gestor parceiro voltou a ver Cadastros e as demais abas. Ele não conseguia cadastrar construtora, equipamento nem obra porque o menu dele tinha sido reduzido a dois itens.',
+      'Corrigido: abrir uma aba sem permissão mostra o motivo na própria tela; o app não devolve mais a pessoa para a home sem explicação.',
+      "Removido: o painel 'Simulação de Perfis' da barra lateral. Ele era uma segunda solução para a mesma coisa — o seletor do topo é o caminho oficial e agora funciona de verdade.",
+    ],
+  },
   {
     versao: '0.0.228',
     data: '17/11/2026',
