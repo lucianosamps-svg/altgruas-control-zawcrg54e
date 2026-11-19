@@ -10,17 +10,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { ModalVerPerfilAtual } from '@/components/ModalVerPerfilAtual'
 import {
@@ -49,10 +38,8 @@ export function SeletorPerfilHeader() {
   const [perfilSimulando, setPerfilSimulando] = useState<string | null>(() =>
     sessaoDeSimulacaoAtiva(),
   )
-  const [alvo, setAlvo] = useState<PerfilId | null>(null)
-  const [senha, setSenha] = useState('')
+  const [entrandoEm, setEntrandoEm] = useState<PerfilId | null>(null)
   const [erro, setErro] = useState<string | null>(null)
-  const [processando, setProcessando] = useState(false)
   const [voltando, setVoltando] = useState(false)
 
   // A simulação sobrevive ao reload (a troca recarrega a página), então o estado
@@ -70,32 +57,19 @@ export function SeletorPerfilHeader() {
   // de persona, precisa primeiro voltar ao admin.
   const podeUsarSeletor = canSimularPerfis || (simulando && perfilReal === 'admin')
 
-  function abrirDialogo(perfil: PerfilId) {
+  /**
+   * Entra direto no perfil, sem pedir senha (decisão do Samps, 19/11/2026).
+   * A trava é do servidor: a edge function só aceita chamador com
+   * `papel = 'admin'` e `is_persona = false`. Aqui no navegador o clique basta.
+   */
+  async function entrar(perfil: PerfilId) {
     if (perfil === perfilReal) return
-    setAlvo(perfil)
-    setSenha('')
+    setEntrandoEm(perfil)
     setErro(null)
-  }
-
-  function cancelar() {
-    setAlvo(null)
-    setSenha('')
-    setErro(null)
-  }
-
-  async function confirmar() {
-    if (!alvo) return
-    if (!senha) {
-      setErro('Digite a sua senha de administrador.')
-      return
-    }
-    setProcessando(true)
-    setErro(null)
-    const r = await iniciarSimulacaoPorPerfil(alvo, senha)
-    setProcessando(false)
+    const r = await iniciarSimulacaoPorPerfil(perfil)
     if (!r.ok) {
+      setEntrandoEm(null)
       setErro(r.erro || 'Não foi possível simular este perfil.')
-      setSenha('')
       return
     }
     // Sucesso: a página recarrega já no perfil escolhido.
@@ -112,7 +86,6 @@ export function SeletorPerfilHeader() {
 
   const perfisAltgruas = PERFIS_SISTEMA.filter((p) => p.lado === 'altgruas')
   const perfisCliente = PERFIS_SISTEMA.filter((p) => p.lado === 'cliente')
-  const alvoDef = alvo ? PERFIS_SISTEMA.find((p) => p.id === alvo) : null
 
   return (
     <div className="flex items-center gap-2">
@@ -191,9 +164,8 @@ export function SeletorPerfilHeader() {
                 <span>TROCAR DE PERFIL</span>
               </div>
               <p className="text-[11px] text-slate-600 mt-1">
-                Escolha um perfil para entrar nele com sessão real e ver o app exatamente como ele
-                vê. A troca é automática — nada de login aparece. Confirme com a sua senha e volte
-                quando quiser.
+                Clique no perfil para entrar nele com sessão real e ver o app exatamente como ele
+                vê. A troca é imediata — nada de login ou senha aparece. E volte com um clique.
               </p>
             </div>
 
@@ -203,7 +175,8 @@ export function SeletorPerfilHeader() {
             {perfisAltgruas.map((perfil) => (
               <DropdownMenuItem
                 key={perfil.id}
-                onClick={() => abrirDialogo(perfil.id)}
+                onClick={() => entrar(perfil.id)}
+                disabled={entrandoEm !== null}
                 className={`flex items-start justify-between p-2 rounded-md cursor-pointer ${
                   perfilEfetivoId === perfil.id ? 'bg-[#004A99]/10 font-bold' : ''
                 }`}
@@ -241,7 +214,8 @@ export function SeletorPerfilHeader() {
             {perfisCliente.map((perfil) => (
               <DropdownMenuItem
                 key={perfil.id}
-                onClick={() => abrirDialogo(perfil.id)}
+                onClick={() => entrar(perfil.id)}
+                disabled={entrandoEm !== null}
                 className={`flex items-start justify-between p-2 rounded-md cursor-pointer ${
                   perfilEfetivoId === perfil.id ? 'bg-[#F48024]/10 font-bold' : ''
                 }`}
@@ -269,50 +243,21 @@ export function SeletorPerfilHeader() {
         </DropdownMenu>
       )}
 
-      {/* Confirmação da senha do admin: é o único passo visível, e serve para
-          garantir que ninguém troca de perfil numa sessão deixada aberta. */}
-      <Dialog open={Boolean(alvo)} onOpenChange={(v) => !v && cancelar()}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="text-base">Entrar como {alvoDef?.nome}</DialogTitle>
-            <DialogDescription className="text-xs">
-              Confirme a sua senha de administrador. A troca é automática: você não verá tela de
-              login, logout nem nada — o app vai reabrir já com este perfil.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="senha-admin-seletor">Senha do administrador</Label>
-            <Input
-              id="senha-admin-seletor"
-              type="password"
-              autoComplete="current-password"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') confirmar()
-              }}
-              disabled={processando}
-            />
-            {erro && <p className="text-xs text-destructive">{erro}</p>}
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" size="sm" onClick={cancelar} disabled={processando}>
-              Cancelar
-            </Button>
-            <Button size="sm" onClick={confirmar} disabled={processando}>
-              {processando ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando…
-                </>
-              ) : (
-                <>
-                  <Eye className="mr-2 h-4 w-4" /> Entrar como este perfil
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Entrar é um clique só: sem senha. A edge function recusa quem não é
+          admin real, então a trava continua no servidor. */}
+      {erro && (
+        <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-50 border border-rose-300 text-rose-900 text-[11px] font-bold shadow-sm">
+          <span className="truncate max-w-[240px]">{erro}</span>
+          <button
+            type="button"
+            onClick={() => setErro(null)}
+            className="ml-1 px-1 rounded hover:bg-rose-200 text-rose-700"
+            title="Fechar aviso"
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       <ModalVerPerfilAtual open={modalVerPerfilAberto} onOpenChange={setModalVerPerfilAberto} />
     </div>

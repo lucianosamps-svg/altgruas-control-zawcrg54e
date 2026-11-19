@@ -149,18 +149,16 @@ export async function validarSenhaAdmin(senha: string): Promise<ResultadoSimulac
 }
 
 /**
- * Fluxo oculto completo: confere a senha, guarda o retorno para o admin, sai do
- * admin, entra na persona por magic link de uso único e recarrega no perfil.
- * Nenhuma tela de login/logout é exibida ao usuário.
+ * Fluxo oculto completo: guarda o retorno para o admin, sai do admin, entra na
+ * persona por magic link de uso único e recarrega no perfil. Nenhuma tela de
+ * login/logout é exibida ao usuário.
+ *
+ * NÃO pede senha (decisão do Samps, 19/11/2026): clicar já entra. A segurança
+ * não vem do navegador — a edge function recusa qualquer chamador que não seja
+ * `papel = 'admin'` e `is_persona = false`. Pedir a senha só atrapalhava o uso.
  */
-export async function iniciarSimulacao(
-  personaId: string,
-  senhaAdmin: string,
-): Promise<ResultadoSimulacao> {
+export async function iniciarSimulacao(personaId: string): Promise<ResultadoSimulacao> {
   try {
-    const validacao = await validarSenhaAdmin(senhaAdmin)
-    if (!validacao.ok) return validacao
-
     const { data: sessao } = await supabase.auth.getSession()
     const refresh = sessao?.session?.refresh_token
     if (!refresh) return { ok: false, erro: 'Sessão admin não encontrada.' }
@@ -196,10 +194,7 @@ export async function iniciarSimulacao(
  * entra nela pelo fluxo oculto. É isto que faz o seletor do topo funcionar de
  * verdade, em vez de só trocar o rótulo na tela.
  */
-export async function iniciarSimulacaoPorPerfil(
-  perfil: string,
-  senhaAdmin: string,
-): Promise<ResultadoSimulacao> {
+export async function iniciarSimulacaoPorPerfil(perfil: string): Promise<ResultadoSimulacao> {
   try {
     const { personas, comConta } = await listarPersonas()
     const persona = personas.find((p) => p.perfil === perfil)
@@ -212,7 +207,7 @@ export async function iniciarSimulacaoPorPerfil(
         erro: 'A conta de simulação deste perfil ainda não foi preparada. Avise a administração.',
       }
     }
-    return iniciarSimulacao(persona.id, senhaAdmin)
+    return iniciarSimulacao(persona.id)
   } catch (e: any) {
     return { ok: false, erro: e?.message || 'Não foi possível iniciar a simulação.' }
   }
