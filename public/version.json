@@ -1,82 +1,62 @@
 {
-  "version": "0.0.233",
-  "buildDate": "18/11/2026",
-  "title": "Trocou de perfil no topo? Agora é o perfil de verdade",
-  "summary": "O seletor de perfil do topo deixou de ser só um rótulo na tela: ao escolher um perfil, o administrador entra naquele perfil com sessão real, sem tela de login aparecendo, e volta ao seu com um clique. E as abas do menu não somem mais por causa do perfil.",
+  "version": "0.0.236",
+  "buildDate": "19/11/2026",
+  "title": "Trocar de perfil ficou um clique — e a lista de usuários ficou limpa",
+  "summary": "Ao escolher um perfil no seletor do topo, o app entra nele na hora: não pede mais senha. E a lista de Usuários voltou a mostrar apenas as pessoas reais, sem as contas internas de simulação.",
   "highlights": [
-    "Corrigido: ao escolher um perfil no seletor do topo, o app entra mesmo naquele perfil. Antes ele trocava só o nome na tela e continuava lendo tudo como administrador — era por isso que o teste 'mentia'.",
-    "Corrigido: a troca é oculta. Você digita sua senha de administrador uma vez, confirma, e o app reabre já naquele perfil — sem tela de login ou logout.",
-    "Corrigido: o botão 'Voltar ao meu perfil' continua funcionando mesmo depois de recarregar a página.",
-    "Regra restaurada: TODA aba do menu fica sempre visível, para todo perfil. O que muda é o conteúdo — a função, a mensagem 'seu perfil não tem acesso a esta função' ou 'faça o upgrade da sua conta'.",
-    "Corrigido: o gestor parceiro voltou a ver Cadastros e as demais abas. Ele não conseguia cadastrar construtora, equipamento nem obra porque o menu dele tinha sido reduzido a dois itens.",
-    "Corrigido: abrir uma aba sem permissão mostra o motivo na própria tela; o app não devolve mais a pessoa para a home sem explicação.",
-    "Removido: o painel 'Simulação de Perfis' da barra lateral. Ele era uma segunda solução para a mesma coisa — o seletor do topo é o caminho oficial e agora funciona de verdade."
+    "Corrigido: escolher um perfil no seletor do topo agora entra direto, sem pedir senha de administrador. A troca já era segura no servidor — só o administrador real consegue simular —, então a senha só atrapalhava.",
+    "Corrigido: a lista de Usuários não mostra mais as contas de simulação (persona-admin, persona-gestor e as demais). Elas existem só para o seletor de perfil e não são pessoas da operação.",
+    "Corrigido: o perfil 'Gestor' voltou a aparecer no seletor de perfil.",
+    "Novo: a persona de SC passou a se chamar 'Fator 4 (gestor SC)' — é a Fator 4 quem opera o app no estado, como dona da marca, sem repasse."
   ],
-  "changelog": "v0.0.233 — seletor de perfil do topo passa a trocar a sessão de verdade (troca oculta, sem tela de login); retorno ao admin sobrevive ao reload; abas do menu sempre visíveis com os três estados; gestor recupera Cadastros e demais abas; remoção do painel duplicado de Simulação de Perfis.",
+  "changelog": "v0.0.236 — seletor de perfil entra sem senha (trava permanece no servidor); lista de Usuários esconde contas de simulação; persona de SC renomeada para 'Fator 4 (gestor SC)'.",
   "history": [
+    {
+      "version": "0.0.233",
+      "date": "18/11/2026",
+      "title": "Trocou de perfil no topo? Agora é o perfil de verdade",
+      "summary": "O seletor de perfil do topo deixou de ser só um rótulo na tela: ao escolher um perfil, o administrador entra naquele perfil com sessão real, sem tela de login aparecendo, e volta ao seu com um clique. E as abas do menu não somem mais por causa do perfil.",
+      "highlights": [
+        "Corrigido: ao escolher um perfil no seletor do topo, o app entra mesmo naquele perfil. Antes ele trocava só o nome na tela e continuava lendo tudo como administrador.",
+        "Corrigido: o botão 'Voltar ao meu perfil' continua funcionando mesmo depois de recarregar a página.",
+        "Regra restaurada: TODA aba do menu fica sempre visível, para todo perfil. O que muda é o conteúdo — a função, a mensagem 'seu perfil não tem acesso a esta função' ou 'faça o upgrade da sua conta'.",
+        "Corrigido: o gestor parceiro voltou a ver Cadastros e as demais abas.",
+        "Corrigido: abrir uma aba sem permissão mostra o motivo na própria tela; o app não devolve mais a pessoa para a home sem explicação.",
+        "Removido: o painel 'Simulação de Perfis' da barra lateral — o seletor do topo é o caminho oficial."
+      ]
+    },
     {
       "version": "0.0.228",
       "date": "17/11/2026",
       "title": "Simulação de Perfis: o admin entra na visão de cada perfil",
-      "summary": "Novo painel exclusivo do administrador para avaliar o que cada perfil vê no app. Com login e senha criados só para isso, o admin entra na conta do perfil, vê exatamente o que ele vê e volta ao próprio perfil com um clique — sem risco de perder a sessão se errar a senha.",
+      "summary": "Novo painel exclusivo do administrador para avaliar o que cada perfil vê no app.",
       "highlights": [
-        "Novo: painel 'Simulação de Perfis' no menu do administrador — um cartão por perfil (gestor, representante legal, engenheiro, técnicos, operador, sinaleiro e outros).",
-        "Novo: para cada perfil, o admin define a senha da conta de simulação no próprio painel, antes de simular.",
-        "Novo: ao simular, o app avisa com o banner fixo 'Você está simulando o perfil X' e traz o botão para voltar ao perfil de administrador.",
-        "Segurança: a senha do administrador é conferida no servidor ANTES de sair da sessão — senha errada não desloga mais o admin.",
-        "As contas de simulação passam pelas mesmas regras de acesso do perfil real: nada de permissão extra durante a simulação."
+        "Novo: painel 'Simulação de Perfis' no menu do administrador — um cartão por perfil.",
+        "Novo: ao simular, o app avisa com o banner fixo e traz o botão para voltar ao perfil de administrador.",
+        "As contas de simulação passam pelas mesmas regras de acesso do perfil real."
       ]
     },
     {
       "version": "0.0.226",
       "date": "17/11/2026",
       "title": "Construtora com múltiplos gestores e painel de gestão no menu",
-      "summary": "No cadastro de construtora agora é possível escolher um ou mais gestores parceiros — a gestão vale pelo lugar da obra, não pelo CNPJ de quem constrói. O administrador ganhou o painel 'Ver como gestor' no menu e os avisos de upgrade voltaram aos recursos premium do portal.",
+      "summary": "No cadastro de construtora agora é possível escolher um ou mais gestores parceiros — a gestão vale pelo lugar da obra, não pelo CNPJ de quem constrói.",
       "highlights": [
-        "Novo: no cadastro/edição de construtora, multi-seleção de gestores parceiros — a carteira do gestor segue a OBRA, não o CNPJ da construtora. Quando o próprio gestor cadastra, ele já entra na gestão automaticamente.",
-        "Novo: menu 'Ver como gestor' para o administrador — escolhe o gestor no seletor e acompanha a carteira dele em modo somente-leitura.",
-        "Novo: avisos de upgrade com os contatos do Plantão AltGruas nos recursos premium do portal (indicadores avançados, gestão NeRo, multiobra e banner de demonstração).",
-        "Corrigido: carregamento do app — as áreas de cadastro (usuários, obras, equipamentos) voltaram ao menu do administrador."
-      ]
-    },
-    {
-      "version": "0.0.222",
-      "date": "16/11/2026",
-      "title": "Meu Perfil Técnico: o administrador volta a ver todos os técnicos",
-      "summary": "Corrigido: ao abrir \"Meu Perfil Técnico\" como administrador, aparecia apenas 1 técnico. Agora a tela lista todos os técnicos cadastrados e permite abrir a ficha completa de qualquer um.",
-      "highlights": [
-        "Corrigido: o administrador vê TODOS os técnicos cadastrados em 'Meu Perfil Técnico' — antes aparecia só o primeiro da lista.",
-        "Novo: seletor de técnicos no topo da tela — clique num técnico para ver a ficha completa dele (contato, currículo, agenda e certificados).",
-        "A agenda da tela passa a mostrar os atendimentos do técnico selecionado (quando ele está vinculado a um usuário), em vez de sempre os do usuário logado.",
-        "Técnico logado continua vendo somente o próprio perfil, como antes."
-      ]
-    },
-    {
-      "version": "0.0.219",
-      "date": "16/11/2026",
-      "title": "Anexar evidências depois: seletor e envio agora em uma única vez",
-      "summary": "Corrigido: ao anexar fotos ou vídeos num atendimento já concluído, o seletor de arquivos abria duas vezes e a mídia subia em dobro. Agora abre uma vez, sobe uma vez e entra no agendamento e no relatório — sem duplicar.",
-      "highlights": [
-        "Corrigido: o seletor de arquivos abre uma única vez ao anexar mídia num atendimento concluído.",
-        "Corrigido: cada foto/vídeo é enviada ao servidor uma única vez — antes subia em dobro.",
-        "Novo: a mesma mídia nunca aparece duas vezes na galeria do atendimento, mesmo se tentar anexar o arquivo de novo.",
-        "O selo 'Anexada depois' continua marcando no app e no PDF o que foi incluído após a conclusão."
+        "Novo: no cadastro/edição de construtora, multi-seleção de gestores parceiros.",
+        "Novo: menu 'Ver como gestor' para o administrador.",
+        "Corrigido: carregamento do app — as áreas de cadastro voltaram ao menu do administrador."
       ]
     },
     {
       "version": "0.0.214",
       "date": "16/11/2026",
       "title": "Módulo Obra: o prazo da obra medido pela ascensão da grua",
-      "summary": "Cada obra agora mostra se vai entregar no prazo: lajes vencidas, desvio em dias, projeção de término e contagem regressiva da desmontagem — sem ninguém digitar no canteiro.",
+      "summary": "Cada obra agora mostra se vai entregar no prazo: lajes vencidas, desvio em dias, projeção de término e contagem regressiva da desmontagem.",
       "highlights": [
         "Novo: painel 'Prazo da Obra' dentro da obra, no app interno e no portal da construtora.",
         "Novo: quatro números — lajes vencidas / total, desvio acumulado em dias, projeção de término e dias até a desmontagem.",
-        "Novo: linha do tempo das ascensões, com a data agendada e a data em que a equipe fez check-in no canteiro.",
-        "Novo: o construtor escolhe a régua da obra — laje (estrutura), paletes içados (fechamento) ou acabamento (ambiente/apto).",
-        "Novo: quatro campos de configuração na obra — pavimentos, passo da ascensão, data da desmontagem e régua.",
-        "A posição da obra nasce do serviço: o planejado é o agendamento, o realizado é o check-in. Ninguém no canteiro preenche nada.",
-        "O app não inventa: quando não há ascensão há mais de 21 dias, mostra 'sem ascensão registrada desde…' em vez de projetar com dado velho.",
-        "Corrigido: salvar a configuração da obra avisa quando o banco bloqueia, em vez de parecer que salvou."
+        "Novo: o construtor escolhe a régua da obra — laje, paletes içados ou acabamento.",
+        "A posição da obra nasce do serviço: o planejado é o agendamento, o realizado é o check-in."
       ]
     }
   ]

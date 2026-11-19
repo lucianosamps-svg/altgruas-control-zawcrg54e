@@ -22,13 +22,26 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.233'
+export const VERSAO_ATUAL = '0.0.236'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.236',
+    data: '19/11/2026',
+    titulo: 'Trocar de perfil ficou um clique — e a lista de usuários ficou limpa',
+    resumo:
+      'Ao escolher um perfil no seletor do topo, o app entra nele na hora: não pede mais senha. E a lista de Usuários voltou a mostrar apenas as pessoas reais, sem as contas internas de simulação.',
+    mudancas: [
+      'Corrigido: escolher um perfil no seletor do topo agora entra direto, sem pedir senha de administrador. A troca já era segura no servidor — só o administrador real consegue simular —, então a senha só atrapalhava.',
+      'Corrigido: a lista de Usuários não mostra mais as contas de simulação (persona-admin, persona-gestor e as demais). Elas existem só para o seletor de perfil e não são pessoas da operação.',
+      "Corrigido: o perfil 'Gestor' voltou a aparecer no seletor de perfil.",
+      "Novo: a persona de SC passou a se chamar 'Fator 4 (gestor SC)' — é a Fator 4 quem opera o app no estado, como dona da marca, sem repasse.",
+    ],
+  },
   {
     versao: '0.0.233',
     data: '18/11/2026',
