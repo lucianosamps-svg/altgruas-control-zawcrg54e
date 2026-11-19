@@ -64,14 +64,31 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
     lado: 'altgruas',
     descricao:
       'Gestor da marca em outro território: não é funcionário da AltGruas nem perfil com acesso interno. Vende o Control na região dele e recebe percentual da receita recorrente que gerar (Ivan/SP 50%; demais 40%). No white label a receita da construtora é 100% do parceiro. Vê somente a carteira dele.',
+    // O QUE FICA FECHADO PARA O GESTOR (decisão do Samps, 19/11/2026):
+    // Canais e territórios · Peças e Reposição · POPs NeRo · Matriz POP NeRo ·
+    // Marca no Portal · Locações (e o Relatório de Locações, que é o mesmo
+    // assunto) · Licença do App. Todo o resto abre.
+    //
+    // Abrir o menu NÃO abre os dados: o escopo continua limitado ao que o
+    // próprio gestor cadastrou (RLS por `criado_por_id` + carteira). O que
+    // muda aqui é só a aba deixar de responder "sem acesso".
     modulosPermitidos: [
-      'Área Comercial',
       'Dashboard',
+      'Área Comercial',
       'Cadastros',
+      'Solicitações',
+      'Agenda',
+      'Documentos e Contratos',
+      'Meu Perfil Técnico',
       'Clientes',
-      'Obras',
-      'Equipamentos',
       'Atendimentos',
+      'Equipamentos',
+      'Modelos de Equipamento',
+      'Obras',
+      'Alertas',
+      'Rastreabilidade QR',
+      'Relatórios NR 18/35',
+      'Usuários',
     ],
   },
   {
