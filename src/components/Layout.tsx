@@ -319,6 +319,12 @@ export default function Layout({ children }: LayoutProps) {
       badge: alertasAtivos.length > 0 ? alertasAtivos.length : undefined,
     },
     {
+      label: 'Peças e Reposição',
+      nomeMatriz: 'Peças e Reposição',
+      path: '/pecas',
+      icon: Package,
+    },
+    {
       label: 'Rastreabilidade QR',
       nomeMatriz: 'Rastreabilidade QR',
       path: '/rastreabilidade',

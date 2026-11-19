@@ -25,6 +25,7 @@ import SolicitarAcessoPublico from '@/pages/SolicitarAcessoPublico'
 import Index from '@/pages/Index'
 import { TelaSemPerfil } from '@/components/TelaSemPerfil'
 import { AcessoNegado } from '@/components/AcessoNegado'
+import Pecas from '@/pages/Pecas'
 import { AvisoUpgrade } from '@/components/AvisoUpgrade'
 import { estadoDoModulo } from '@/lib/acessoModulos'
 import Equipamentos from '@/pages/Equipamentos'
@@ -755,6 +756,14 @@ const App = () => (
               element={
                 <InternoRoute modulo="Relatórios NR 18/35">
                   <Relatorios />
+                </InternoRoute>
+              }
+            />
+            <Route
+              path="/pecas"
+              element={
+                <InternoRoute modulo="Peças e Reposição">
+                  <Pecas />
                 </InternoRoute>
               }
             />

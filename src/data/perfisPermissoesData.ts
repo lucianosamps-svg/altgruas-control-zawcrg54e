@@ -44,6 +44,7 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Marca no Portal',
       'Obras',
       'Alertas',
+      'Peças e Reposição',
       'Rastreabilidade QR',
       'Relatórios NR 18/35',
       'POPs NeRo',
