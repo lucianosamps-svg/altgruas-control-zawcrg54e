@@ -12,20 +12,37 @@ export const MENSAGEM_WHATSAPP_UPGRADE =
   'Olá, equipe AltGruas! Tenho interesse em ampliar meu plano no AltGruas Control (upgrade de recursos).'
 
 interface AvisoUpgradeProps {
-  titulo: string
-  descricao: string
+  /** Quando informado, o aviso é genérico de um módulo bloqueado por plano. */
+  moduloNome?: string
+  titulo?: string
+  descricao?: string
   recurso?: string
   compacto?: boolean
 }
 
-export function AvisoUpgrade({ titulo, descricao, recurso, compacto }: AvisoUpgradeProps) {
+export function AvisoUpgrade({
+  moduloNome,
+  titulo,
+  descricao,
+  recurso,
+  compacto,
+}: AvisoUpgradeProps) {
+  // Uso como guard de módulo (3º estado da regra de abas): a tela se monta
+  // sozinha a partir do nome do módulo.
+  const tituloFinal = titulo || 'Faça o upgrade da sua conta'
+  const descricaoFinal =
+    descricao ||
+    (moduloNome
+      ? `O módulo "${moduloNome}" não está liberado no seu plano atual. Fale com a equipe AltGruas para ampliar a sua conta e liberar esta função.`
+      : 'Este recurso não está liberado no seu plano atual. Fale com a equipe AltGruas para ampliar a sua conta.')
+  const recursoFinal = recurso || moduloNome
   const contato = CONTATO_FIXO_ALTGRUAS
   const whatsappUrl = `https://wa.me/${contato.whatsappRaw}?text=${encodeURIComponent(
     MENSAGEM_WHATSAPP_UPGRADE,
   )}`
   const telUrl = `tel:${contato.telefoneRaw}`
   const emailUrl = `mailto:${contato.email}?subject=${encodeURIComponent(
-    `[AltGruas Control] Upgrade de plano${recurso ? ` — ${recurso}` : ''}`,
+    `[AltGruas Control] Upgrade de plano${recursoFinal ? ` — ${recursoFinal}` : ''}`,
   )}`
 
   if (compacto) {
@@ -33,9 +50,9 @@ export function AvisoUpgrade({ titulo, descricao, recurso, compacto }: AvisoUpgr
       <div className="rounded-2xl border border-[#EA6A1E]/30 bg-gradient-to-br from-[#EA6A1E]/10 to-[#002B49]/5 p-4 space-y-2">
         <div className="flex items-center gap-2 text-[#002B49]">
           <Sparkles className="w-4 h-4 text-[#EA6A1E] shrink-0" />
-          <p className="text-xs font-bold">{titulo}</p>
+          <p className="text-xs font-bold">{tituloFinal}</p>
         </div>
-        <p className="text-[11px] text-slate-600 leading-relaxed">{descricao}</p>
+        <p className="text-[11px] text-slate-600 leading-relaxed">{descricaoFinal}</p>
         <div className="flex flex-wrap gap-2 pt-1">
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
             <Button
@@ -70,8 +87,8 @@ export function AvisoUpgrade({ titulo, descricao, recurso, compacto }: AvisoUpgr
           <span className="inline-block px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider rounded-full bg-[#EA6A1E]/10 text-[#EA6A1E] border border-[#EA6A1E]/30">
             Recurso não liberado no seu plano
           </span>
-          <h2 className="text-xl font-black text-[#002B49] tracking-tight">{titulo}</h2>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{descricao}</p>
+          <h2 className="text-xl font-black text-[#002B49] tracking-tight">{tituloFinal}</h2>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{descricaoFinal}</p>
         </div>
 
         <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-left space-y-2 text-xs">

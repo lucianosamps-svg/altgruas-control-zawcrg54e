@@ -35,7 +35,9 @@ import {
   Sparkles,
   MapPin,
   Target,
+  Lock,
 } from 'lucide-react'
+import { estadoDoModulo, EstadoModulo } from '@/lib/acessoModulos'
 import { useOnboarding } from '@/context/OnboardingContext'
 import { ModalTutorialOnboarding } from '@/components/ModalTutorialOnboarding'
 import { BalaoDicaContextualGlobal } from '@/components/BalaoDicaContextual'
@@ -347,15 +349,6 @@ export default function Layout({ children }: LayoutProps) {
       icon: Users,
     },
     {
-      // EXCLUSIVO DO ADMIN: painel para logar nas contas dedicadas de simulação
-      // e avaliar o que cada perfil vê e acessa. O guard da rota (/simulacao-perfis)
-      // também bloqueia qualquer papel que não seja admin.
-      label: 'Simulação de Perfis',
-      nomeMatriz: 'Simulação de Perfis',
-      path: '/simulacao-perfis',
-      icon: ShieldCheck,
-    },
-    {
       label: 'Ver Capa',
       nomeMatriz: 'VerCapa',
       path: isLadoCliente ? '/portal?verCapa=true' : '/?verCapa=true',
@@ -363,74 +356,27 @@ export default function Layout({ children }: LayoutProps) {
     },
   ]
 
-  // Um gestor parceiro NÃO é equipe interna: ele não tem operação da AltGruas para
-  // ver. Menu enxuto de propósito — só a gestão do território dele. Sem isso ele
-  // abria telas vazias e parecia que o app estava quebrado.
-  const MENU_DO_GESTOR = ['Área Comercial', 'VerCapa']
+  // REGRA DO SAMPS (18/11/2026): a aba NUNCA some do menu.
+  //
+  // Todo item recebe apenas um ESTADO — funcional, sem acesso ou upgrade — e
+  // continua visível e clicável para todos os perfis. O que muda por perfil é o
+  // conteúdo da página (a função, a mensagem de acesso ou a de upgrade), nunca a
+  // existência da aba.
+  //
+  // O filtro anterior escondia itens por perfil, e o menu do gestor era reduzido
+  // a 'Área Comercial' + 'VerCapa' — por isso ele não tinha como cadastrar
+  // construtora, equipamento ou obra. Era exatamente a queixa.
+  type ItemMenuComEstado = NavMenuItem & { estado: EstadoModulo }
 
-  const navItems = todosItensMenu.filter((item) => {
-    if (perfilReal === 'gestor') return MENU_DO_GESTOR.includes(item.nomeMatriz)
-    // Painel de Simulação de Perfis: exclusivo do admin (nem o gestor vê).
-    if (item.nomeMatriz === 'Simulação de Perfis') return isAdmin
-    // Se for rota exclusiva do portal, só mostra para o lado cliente
-    if (item.path.startsWith('/portal') && !isLadoCliente) return false
+  const navItems: ItemMenuComEstado[] = todosItensMenu.map((item) => ({
+    ...item,
+    estado: estadoDoModulo(item.nomeMatriz, perfilEfetivoId),
+  }))
 
-    // Se for item exclusivo AltGruas interno, não mostra para lado cliente
-    if (
-      isLadoCliente &&
-      (item.nomeMatriz === 'Documentos e Contratos' ||
-        item.nomeMatriz === 'Meu Perfil Técnico' ||
-        item.nomeMatriz === 'Clientes' ||
-        item.nomeMatriz === 'Agenda')
-    ) {
-      return false
-    }
-    // Locações: lado AltGruas usa /locacoes; lado cliente usa /portal/locacoes (path condicional já resolve)
-
-    return item.nomeMatriz === 'VerCapa' || canAcessarModulo(item.nomeMatriz)
-  })
-
-  // Se a rota atual deixar de ser permitida após trocar de perfil (ex: seletor de perfil no topo),
-  // redireciona imediatamente para a home do perfil
-  useEffect(() => {
-    const currentPath = location.pathname
-    if (
-      currentPath === '/login' ||
-      currentPath === '/termos' ||
-      currentPath === '/solicitar-acesso' ||
-      currentPath.startsWith('/e/')
-    ) {
-      return
-    }
-
-    const homePath = isLadoCliente ? '/portal' : '/'
-
-    // Se for rota da construtora tentando acessar interno ou vice-versa
-    if (isLadoCliente && !currentPath.startsWith('/portal') && currentPath !== homePath) {
-      if (currentPath === '/usuarios' && canAcessarModulo('Usuários')) {
-        // Permitido para representante legal
-        return
-      }
-      // Contratação da licença: rota do lado cliente, fora do prefixo /portal.
-      if (currentPath === '/checkout-whitelabel' && canAcessarModulo('Licença do App')) {
-        return
-      }
-      if (currentPath === '/rastreabilidade' && canAcessarModulo('Rastreabilidade QR')) {
-        return
-      }
-      if (
-        currentPath === '/ajuda-faq' ||
-        currentPath === '/privacidade' ||
-        currentPath === '/termos' ||
-        currentPath === '/lgpd' ||
-        currentPath === '/direitos-autorais'
-      ) {
-        return
-      }
-      // Rota não pertencente ao cliente -> redireciona
-      navigate(homePath, { replace: true })
-    }
-  }, [location.pathname, isLadoCliente, canAcessarModulo, navigate])
+  // REGRA DO SAMPS (18/11/2026): o app não expulsa mais ninguém da rota por
+  // causa do perfil. Antes, ao trocar de perfil no seletor, o usuário era jogado
+  // de volta para a home — e o motivo nunca aparecia. Agora cada guard de rota
+  // mostra a função, a mensagem de acesso ou a de upgrade.
 
   // Resultados de busca rápida global
   const searchResults = searchQuery.trim()
@@ -570,20 +516,34 @@ export default function Layout({ children }: LayoutProps) {
                     : 'text-white/80 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <Icon
-                    className={`w-4 h-4 transition-transform group-hover:scale-110 ${
+                    className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
                       isActive ? 'text-[#F48024]' : 'text-white/70'
                     }`}
                   />
-                  <span>{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </div>
 
-                {item.badge !== undefined && (
-                  <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#F48024] text-white shadow-sm animate-pulse">
-                    {item.badge}
-                  </span>
-                )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {item.estado === 'sem_acesso' && (
+                    <Lock
+                      className="w-3.5 h-3.5 text-white/45"
+                      title="Seu perfil não tem acesso a esta função"
+                    />
+                  )}
+                  {item.estado === 'upgrade' && (
+                    <Sparkles
+                      className="w-3.5 h-3.5 text-[#F48024]"
+                      title="Faça o upgrade da sua conta"
+                    />
+                  )}
+                  {item.estado === 'funcional' && item.badge !== undefined && (
+                    <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#F48024] text-white shadow-sm animate-pulse">
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
               </Link>
             )
           })}
@@ -760,15 +720,29 @@ export default function Layout({ children }: LayoutProps) {
                         : 'text-white/80 hover:bg-white/10'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <Icon className="w-4 h-4" />
-                      <span>{item.label}</span>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
                     </div>
-                    {item.badge !== undefined && (
-                      <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#EA6A1E] text-white">
-                        {item.badge}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {item.estado === 'sem_acesso' && (
+                        <Lock
+                          className="w-3.5 h-3.5 text-white/45"
+                          title="Seu perfil não tem acesso a esta função"
+                        />
+                      )}
+                      {item.estado === 'upgrade' && (
+                        <Sparkles
+                          className="w-3.5 h-3.5 text-[#EA6A1E]"
+                          title="Faça o upgrade da sua conta"
+                        />
+                      )}
+                      {item.estado === 'funcional' && item.badge !== undefined && (
+                        <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#EA6A1E] text-white">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
                   </Link>
                 )
               })}

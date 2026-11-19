@@ -49,6 +49,11 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'POPs NeRo',
       'Matriz POP NeRo',
       'Usuários',
+      // Módulos internos que existem no menu do admin e não estavam listados aqui:
+      // sem eles, a regra de "aba sempre visível" marcaria como sem acesso algo
+      // que o admin usa todo dia (Relatório de Locações e Licença do App).
+      'Relatório de Locações',
+      'Licença do App',
     ],
   },
   {

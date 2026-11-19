@@ -539,6 +539,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [profile, isAdminReal, perfilSimulado, setPerfilSimulado])
 
+  // PERFIL EFETIVO: sessão real quando existe, com RECURSO de pré-visualização
+  // em tela (18/11/2026).
+  //
+  // O defeito original era esse seletor trocar SÓ o rótulo e continuar lendo o
+  // perfil do banco como admin. A troca de perfil de verdade agora é feita pelo
+  // serviço de simulação (sai do admin, entra no perfil com sessão real). Este
+  // estado aqui é apenas a pré-visualização de menu dentro da própria sessão do
+  // admin — e por isso NÃO pode valer para nada que dependa da conta.
   const perfilEfetivoId: PerfilId = canSimularPerfis && perfilSimulado ? perfilSimulado : perfilReal
   const perfilSimuladoAtivo = Boolean(
     canSimularPerfis && perfilSimulado && perfilSimulado !== perfilReal,

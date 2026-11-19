@@ -25,6 +25,8 @@ import SolicitarAcessoPublico from '@/pages/SolicitarAcessoPublico'
 import Index from '@/pages/Index'
 import { TelaSemPerfil } from '@/components/TelaSemPerfil'
 import { AcessoNegado } from '@/components/AcessoNegado'
+import { AvisoUpgrade } from '@/components/AvisoUpgrade'
+import { estadoDoModulo } from '@/lib/acessoModulos'
 import Equipamentos from '@/pages/Equipamentos'
 import EquipamentoDetalhe from '@/pages/EquipamentoDetalhe'
 import Obras from '@/pages/Obras'
@@ -67,7 +69,7 @@ import AjudaFaq from '@/pages/AjudaFaq'
 import ApresentacaoComercial from '@/pages/ApresentacaoComercial'
 import Gestores from '@/pages/Gestores'
 import MinhaGestao from '@/pages/MinhaGestao'
-import SimulacaoPerfis from '@/pages/SimulacaoPerfis'
+
 import { OnboardingProvider } from '@/context/OnboardingContext'
 import { ShieldCheck, Loader2 } from 'lucide-react'
 
@@ -75,7 +77,7 @@ import { ShieldCheck, Loader2 } from 'lucide-react'
 // Se for conta sem perfil: bloqueado (ProtectedLayout já intercepta, mas defesa em profundidade)
 // Se for papel do lado cliente ou sem acesso ao módulo, exibe AcessoNegado (ou redireciona ao portal)
 function InternoRoute({ children, modulo }: { children: React.ReactElement; modulo?: string }) {
-  const { isLadoCliente, hasProfile, loading, canAcessarModulo } = useAuth()
+  const { hasProfile, loading, perfilEfetivoId } = useAuth()
 
   if (loading) return null
 
@@ -83,14 +85,14 @@ function InternoRoute({ children, modulo }: { children: React.ReactElement; modu
     return <TelaSemPerfil />
   }
 
-  // Qualquer perfil do lado cliente (representante legal, engenheiro, SST,
-  // mestre de obra, operador, sinaleiro) é mandado para o portal.
-  if (isLadoCliente) {
-    return <Navigate to="/portal" replace />
-  }
-
-  if (modulo && !canAcessarModulo(modulo)) {
-    return <AcessoNegado moduloNome={modulo} />
+  // REGRA DO SAMPS (18/11/2026): NÃO redirecionar mais o lado cliente para fora.
+  // A aba é sempre visível; clicar nela abre esta página e, se o perfil não tem
+  // a função, a própria tela diz isso. Redirecionar escondia o motivo e fazia a
+  // aba parecer quebrada (era o que acontecia com o gestor em Cadastros).
+  if (modulo) {
+    const estado = estadoDoModulo(modulo, perfilEfetivoId)
+    if (estado === 'upgrade') return <AvisoUpgrade moduloNome={modulo} />
+    if (estado === 'sem_acesso') return <AcessoNegado moduloNome={modulo} />
   }
 
   return children
@@ -239,26 +241,6 @@ function AdminGestoresRoute({ children }: { children: React.ReactElement }) {
       <AcessoNegado
         moduloNome="Canais e territórios"
         mensagem="A visão de todos os territórios é reservada à administração."
-      />
-    )
-  }
-
-  return children
-}
-
-// Guard EXCLUSIVO do Painel de Simulação de Perfis: só o administrador.
-// Qualquer outro perfil (inclusive gestor) recebe AcessoNegado.
-function AdminSimulacaoRoute({ children }: { children: React.ReactElement }) {
-  const { isAdmin, hasProfile, loading } = useAuth()
-
-  if (loading) return null
-  if (!hasProfile) return <TelaSemPerfil />
-
-  if (!isAdmin) {
-    return (
-      <AcessoNegado
-        moduloNome="Simulação de Perfis"
-        mensagem="Este painel é exclusivo da administração AltGruas."
       />
     )
   }
@@ -425,7 +407,7 @@ function ConstrutoraPortalRoute({
   children: React.ReactElement
   modulo?: string
 }) {
-  const { isLadoCliente, hasProfile, loading, canAcessarModulo } = useAuth()
+  const { hasProfile, loading, perfilEfetivoId } = useAuth()
 
   if (loading) return null
 
@@ -434,14 +416,15 @@ function ConstrutoraPortalRoute({
   }
 
   // Portal é do lado cliente inteiro — não só do representante legal.
-  // Operador e sinaleiro também são lado cliente e ficavam presos em loop
-  // de redirecionamento quando o guard exigia isConstrutora.
-  if (!isLadoCliente) {
-    return <Navigate to="/" replace />
-  }
-
-  if (modulo && !canAcessarModulo(modulo)) {
-    return <AcessoNegado moduloNome={modulo} />
+  // Operador e sinaleiro também são lado cliente.
+  //
+  // REGRA DO SAMPS (18/11/2026): a aba nunca some e a rota não expulsa o
+  // visitante. Se o perfil não tem a função no portal, a tela diz qual é o
+  // motivo, em vez de jogar a pessoa de volta para a home sem explicação.
+  if (modulo) {
+    const estado = estadoDoModulo(modulo, perfilEfetivoId)
+    if (estado === 'upgrade') return <AvisoUpgrade moduloNome={modulo} />
+    if (estado === 'sem_acesso') return <AcessoNegado moduloNome={modulo} />
   }
 
   return children
@@ -742,14 +725,7 @@ const App = () => (
                 </AdminGestoresRoute>
               }
             />
-            <Route
-              path="/simulacao-perfis"
-              element={
-                <AdminSimulacaoRoute>
-                  <SimulacaoPerfis />
-                </AdminSimulacaoRoute>
-              }
-            />
+
             <Route
               path="/whitelabel"
               element={
