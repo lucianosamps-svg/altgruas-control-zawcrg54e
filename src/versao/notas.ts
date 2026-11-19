@@ -22,7 +22,7 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.236'
+export const VERSAO_ATUAL = '0.0.237'
 
 /**
  * Histórico de notas de versão em português.
@@ -30,7 +30,7 @@ export const VERSAO_ATUAL = '0.0.236'
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
   {
-    versao: '0.0.236',
+    versao: '0.0.237',
     data: '19/11/2026',
     titulo: 'Trocar de perfil ficou um clique — e a lista de usuários ficou limpa',
     resumo:

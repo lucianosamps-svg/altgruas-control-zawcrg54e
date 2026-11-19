@@ -1,5 +1,5 @@
 {
-  "version": "0.0.236",
+  "version": "0.0.237",
   "buildDate": "19/11/2026",
   "title": "Trocar de perfil ficou um clique — e a lista de usuários ficou limpa",
   "summary": "Ao escolher um perfil no seletor do topo, o app entra nele na hora: não pede mais senha. E a lista de Usuários voltou a mostrar apenas as pessoas reais, sem as contas internas de simulação.",
