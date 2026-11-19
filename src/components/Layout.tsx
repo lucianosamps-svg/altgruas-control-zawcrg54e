@@ -36,6 +36,7 @@ import {
   MapPin,
   Target,
   Lock,
+  Package,
 } from 'lucide-react'
 import { estadoDoModulo, EstadoModulo } from '@/lib/acessoModulos'
 import { useOnboarding } from '@/context/OnboardingContext'
