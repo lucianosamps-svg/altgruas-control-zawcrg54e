@@ -213,10 +213,15 @@ export default function Layout({ children }: LayoutProps) {
       path: '/agenda',
       icon: CalendarDays,
     },
+    // UM item só para documentos. Antes existiam dois — "Central de Documentos"
+    // (lado AltGruas, /documentos-contratos) e "Documentos & Contrato" (lado
+    // cliente, /portal/documentos) — e o menu mostrava os dois para todo mundo,
+    // então um deles sempre aparecia sem acesso. É a mesma tela em duas portas:
+    // agora a porta se ajusta ao lado de quem está logado (19/11/2026).
     {
-      label: 'Central de Documentos',
-      nomeMatriz: 'Documentos e Contratos',
-      path: '/documentos-contratos',
+      label: isLadoCliente ? 'Documentos & Contrato' : 'Central de Documentos',
+      nomeMatriz: isLadoCliente ? 'Documentos & Contrato' : 'Documentos e Contratos',
+      path: isLadoCliente ? '/portal/documentos' : '/documentos-contratos',
       icon: FolderLock,
     },
     {
@@ -258,12 +263,6 @@ export default function Layout({ children }: LayoutProps) {
       nomeMatriz: 'Atendimentos',
       path: isLadoCliente ? '/portal/atendimentos' : '/atendimentos',
       icon: CalendarCheck,
-    },
-    {
-      label: 'Documentos & Contrato',
-      nomeMatriz: 'Documentos & Contrato',
-      path: '/portal/documentos',
-      icon: FolderLock,
     },
     {
       label: 'Equipamentos',
