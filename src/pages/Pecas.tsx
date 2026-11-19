@@ -9,6 +9,8 @@ import {
   ExternalLink,
   AlertTriangle,
   CheckCircle2,
+  Pencil,
+  Building2,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -30,6 +32,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from 'sonner'
+import { useAuth } from '@/hooks/use-auth'
 import {
   getFornecedores,
   getPecas,
@@ -38,6 +41,10 @@ import {
   getModelos,
   getEquipamentos,
   registrarTroca,
+  criarPeca,
+  atualizarPeca,
+  criarFornecedor,
+  atualizarFornecedor,
   cruzarVencimento,
   formatarPreco,
   formatarData,
@@ -88,6 +95,114 @@ export default function Pecas() {
   const [trocaPreco, setTrocaPreco] = useState('')
   const [trocaMotivo, setTrocaMotivo] = useState('desgaste')
   const [salvando, setSalvando] = useState(false)
+
+  // Cadastro e edição — só o administrador vê os botões. O banco também barra
+  // (RLS), mas esconder o botão evita a pessoa preencher formulário à toa.
+  const { perfilEfetivoId } = useAuth()
+  const podeEditar = perfilEfetivoId === 'admin'
+
+  const [modalFornecedor, setModalFornecedor] = useState(false)
+  const [editandoForn, setEditandoForn] = useState<Fornecedor | null>(null)
+  const [fNome, setFNome] = useState('')
+  const [fTipo, setFTipo] = useState('fabricante')
+  const [fUf, setFUf] = useState('')
+  const [fCidade, setFCidade] = useState('')
+  const [fSite, setFSite] = useState('')
+  const [fTelefone, setFTelefone] = useState('')
+  const [fEmail, setFEmail] = useState('')
+  const [fObs, setFObs] = useState('')
+
+  const [modalPeca, setModalPeca] = useState(false)
+  const [editandoPeca, setEditandoPeca] = useState<Peca | null>(null)
+  const [pNome, setPNome] = useState('')
+  const [pModelo, setPModelo] = useState('')
+  const [pCategoria, setPCategoria] = useState<CategoriaPeca>('outros')
+  const [pCodigo, setPCodigo] = useState('')
+  const [pEspec, setPEspec] = useState('')
+  const [pPeriodo, setPPeriodo] = useState('')
+  const [pCritica, setPCritica] = useState(false)
+
+  function abrirFornecedor(f?: Fornecedor) {
+    setEditandoForn(f || null)
+    setFNome(f?.nome || '')
+    setFTipo(f?.tipo || 'fabricante')
+    setFUf(f?.uf || '')
+    setFCidade(f?.cidade || '')
+    setFSite(f?.site || '')
+    setFTelefone(f?.telefone || '')
+    setFEmail(f?.email || '')
+    setFObs(f?.observacoes || '')
+    setModalFornecedor(true)
+  }
+
+  function abrirPeca(p?: Peca) {
+    setEditandoPeca(p || null)
+    setPNome(p?.nome || '')
+    setPModelo(p?.modelo_id || '')
+    setPCategoria((p?.categoria as CategoriaPeca) || 'outros')
+    setPCodigo(p?.codigo || '')
+    setPEspec(p?.especificacao || '')
+    setPPeriodo(p?.periodicidade_meses ? String(p.periodicidade_meses) : '')
+    setPCritica(Boolean(p?.critica))
+    setModalPeca(true)
+  }
+
+  async function salvarFornecedor() {
+    if (!fNome.trim()) {
+      toast.error('Informe o nome do fornecedor.')
+      return
+    }
+    setSalvando(true)
+    const dados = {
+      nome: fNome,
+      tipo: fTipo,
+      uf: fUf || null,
+      cidade: fCidade || null,
+      site: fSite || null,
+      telefone: fTelefone || null,
+      email: fEmail || null,
+      observacoes: fObs || null,
+    }
+    const r = editandoForn
+      ? await atualizarFornecedor(editandoForn.id, { ...dados, ativo: editandoForn.ativo ?? true })
+      : await criarFornecedor(dados)
+    setSalvando(false)
+    if (!r.ok) {
+      toast.error(r.erro || 'Não foi possível salvar.')
+      return
+    }
+    toast.success(editandoForn ? 'Fornecedor atualizado.' : 'Fornecedor cadastrado.')
+    setModalFornecedor(false)
+    setFornecedores(await getFornecedores())
+  }
+
+  async function salvarPeca() {
+    if (!pNome.trim()) {
+      toast.error('Informe o nome da peça.')
+      return
+    }
+    setSalvando(true)
+    const dados = {
+      nome: pNome,
+      modelo_id: pModelo || null,
+      categoria: pCategoria,
+      codigo: pCodigo || null,
+      especificacao: pEspec || null,
+      periodicidade_meses: pPeriodo ? Number(pPeriodo) : null,
+      critica: pCritica,
+    }
+    const r = editandoPeca
+      ? await atualizarPeca(editandoPeca.id, { ...dados, ativo: editandoPeca.ativo ?? true })
+      : await criarPeca(dados)
+    setSalvando(false)
+    if (!r.ok) {
+      toast.error(r.erro || 'Não foi possível salvar.')
+      return
+    }
+    toast.success(editandoPeca ? 'Peça atualizada.' : 'Peça cadastrada.')
+    setModalPeca(false)
+    setPecas(await getPecas())
+  }
 
   useEffect(() => {
     let ativo = true
@@ -199,13 +314,35 @@ export default function Pecas() {
               Cada troca registrada alimenta o histórico da máquina.
             </p>
           </div>
-          <Button
-            onClick={() => setModalTroca(true)}
-            className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Registrar troca
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {podeEditar && (
+              <>
+                <Button
+                  onClick={() => abrirFornecedor()}
+                  variant="outline"
+                  className="bg-white/15 hover:bg-white/25 text-white border-white/30 font-bold text-xs"
+                >
+                  <Building2 className="w-4 h-4 mr-1.5" />
+                  Novo fornecedor
+                </Button>
+                <Button
+                  onClick={() => abrirPeca()}
+                  variant="outline"
+                  className="bg-white/15 hover:bg-white/25 text-white border-white/30 font-bold text-xs"
+                >
+                  <Package className="w-4 h-4 mr-1.5" />
+                  Nova peça
+                </Button>
+              </>
+            )}
+            <Button
+              onClick={() => setModalTroca(true)}
+              className="bg-[#EA6A1E] hover:bg-[#DD5D12] text-white font-bold text-xs"
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
+              Registrar troca
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -340,9 +477,21 @@ export default function Pecas() {
                               Para a obra
                             </Badge>
                           )}
-                          <Badge variant="outline" className="text-[9px] font-bold">
-                            {ROTULO_CATEGORIA[p.categoria] || p.categoria}
-                          </Badge>
+                          <div className="flex items-center gap-1">
+                            <Badge variant="outline" className="text-[9px] font-bold">
+                              {ROTULO_CATEGORIA[p.categoria] || p.categoria}
+                            </Badge>
+                            {podeEditar && (
+                              <button
+                                type="button"
+                                onClick={() => abrirPeca(p)}
+                                className="p-1 rounded hover:bg-slate-100 text-slate-500 hover:text-[#004A99]"
+                                title="Editar peça"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
 
@@ -475,9 +624,21 @@ export default function Pecas() {
               <CardContent className="p-3 space-y-1">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-bold text-slate-900">{f.nome}</p>
-                  <Badge variant="outline" className="text-[9px] font-bold capitalize shrink-0">
-                    {f.tipo}
-                  </Badge>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Badge variant="outline" className="text-[9px] font-bold capitalize">
+                      {f.tipo}
+                    </Badge>
+                    {podeEditar && (
+                      <button
+                        type="button"
+                        onClick={() => abrirFornecedor(f)}
+                        className="p-1 rounded hover:bg-slate-100 text-slate-500 hover:text-[#004A99]"
+                        title="Editar fornecedor"
+                      >
+                        <Pencil className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 {(f.cidade || f.uf) && (
                   <p className="text-[11px] text-slate-500">
@@ -609,6 +770,231 @@ export default function Pecas() {
             </Button>
             <Button size="sm" onClick={salvarTroca} disabled={salvando}>
               {salvando ? 'Salvando…' : 'Registrar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* modal: cadastrar/editar fornecedor */}
+      <Dialog open={modalFornecedor} onOpenChange={setModalFornecedor}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-base">
+              {editandoForn ? 'Editar fornecedor' : 'Novo fornecedor'}
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Fabricante, distribuidor ou revenda de peças. Depois de cadastrar, vincule as peças
+              que ele fornece no catálogo.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <div>
+              <label className="text-[11px] font-bold text-slate-700">Nome *</label>
+              <Input
+                value={fNome}
+                onChange={(e) => setFNome(e.target.value)}
+                placeholder="Ex.: Falmag Engenharia"
+                className="text-xs mt-1"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">Tipo</label>
+                <Select value={fTipo} onValueChange={setFTipo}>
+                  <SelectTrigger className="text-xs mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="fabricante">Fabricante</SelectItem>
+                    <SelectItem value="distribuidor">Distribuidor</SelectItem>
+                    <SelectItem value="revenda">Revenda</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">UF</label>
+                <Input
+                  value={fUf}
+                  onChange={(e) => setFUf(e.target.value.toUpperCase().slice(0, 2))}
+                  placeholder="SC"
+                  maxLength={2}
+                  className="text-xs mt-1"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">Cidade</label>
+                <Input
+                  value={fCidade}
+                  onChange={(e) => setFCidade(e.target.value)}
+                  className="text-xs mt-1"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">Telefone</label>
+                <Input
+                  value={fTelefone}
+                  onChange={(e) => setFTelefone(e.target.value)}
+                  placeholder="(00) 00000-0000"
+                  className="text-xs mt-1"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-slate-700">E-mail</label>
+              <Input
+                type="email"
+                value={fEmail}
+                onChange={(e) => setFEmail(e.target.value)}
+                className="text-xs mt-1"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-slate-700">Site</label>
+              <Input
+                value={fSite}
+                onChange={(e) => setFSite(e.target.value)}
+                placeholder="https://"
+                className="text-xs mt-1"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-slate-700">Observações</label>
+              <Input
+                value={fObs}
+                onChange={(e) => setFObs(e.target.value)}
+                placeholder="Ex.: autorizado para manutenção Soima"
+                className="text-xs mt-1"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" size="sm" onClick={() => setModalFornecedor(false)}>
+              Cancelar
+            </Button>
+            <Button size="sm" onClick={salvarFornecedor} disabled={salvando}>
+              {salvando ? 'Salvando…' : 'Salvar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* modal: cadastrar/editar peça */}
+      <Dialog open={modalPeca} onOpenChange={setModalPeca}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-base">
+              {editandoPeca ? 'Editar peça' : 'Nova peça'}
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              A periodicidade, quando preenchida, alimenta o alerta de troca vencida assim que
+              houver a primeira troca registrada.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <div>
+              <label className="text-[11px] font-bold text-slate-700">Nome da peça *</label>
+              <Input
+                value={pNome}
+                onChange={(e) => setPNome(e.target.value)}
+                placeholder="Ex.: Pinhão de acionamento"
+                className="text-xs mt-1"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">Modelo</label>
+                <Select value={pModelo} onValueChange={setPModelo}>
+                  <SelectTrigger className="text-xs mt-1">
+                    <SelectValue placeholder="Serve em qual" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {modelos.map((m) => (
+                      <SelectItem key={m.id} value={m.id}>
+                        {m.fabricante} {m.modelo_comercial}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">Categoria</label>
+                <Select value={pCategoria} onValueChange={(v) => setPCategoria(v as CategoriaPeca)}>
+                  <SelectTrigger className="text-xs mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ORDEM_CATEGORIA.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {ROTULO_CATEGORIA[c]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">Código</label>
+                <Input
+                  value={pCodigo}
+                  onChange={(e) => setPCodigo(e.target.value)}
+                  className="text-xs mt-1"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">Troca a cada (meses)</label>
+                <Input
+                  type="number"
+                  min="1"
+                  value={pPeriodo}
+                  onChange={(e) => setPPeriodo(e.target.value)}
+                  placeholder="Ex.: 24"
+                  className="text-xs mt-1"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-slate-700">Especificação</label>
+              <Input
+                value={pEspec}
+                onChange={(e) => setPEspec(e.target.value)}
+                placeholder="Material, medida, observação técnica"
+                className="text-xs mt-1"
+              />
+            </div>
+
+            <label className="flex items-start gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={pCritica}
+                onChange={(e) => setPCritica(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span className="text-[11px] text-slate-700 leading-snug">
+                <strong>Peça que para a obra</strong> — se faltar, o equipamento não opera.
+              </span>
+            </label>
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" size="sm" onClick={() => setModalPeca(false)}>
+              Cancelar
+            </Button>
+            <Button size="sm" onClick={salvarPeca} disabled={salvando}>
+              {salvando ? 'Salvando…' : 'Salvar'}
             </Button>
           </DialogFooter>
         </DialogContent>

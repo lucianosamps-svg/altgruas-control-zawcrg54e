@@ -278,6 +278,127 @@ export async function criarPeca(dados: {
   }
 }
 
+// ------------------------------------------------------------- fornecedores
+
+export async function criarFornecedor(dados: {
+  nome: string
+  tipo?: string
+  uf?: string | null
+  cidade?: string | null
+  site?: string | null
+  telefone?: string | null
+  whatsapp?: string | null
+  email?: string | null
+  observacoes?: string | null
+}): Promise<{ ok: boolean; erro?: string }> {
+  try {
+    const { error } = await (supabase as any).from('fornecedores').insert({
+      nome: dados.nome.trim(),
+      tipo: dados.tipo || 'fabricante',
+      uf: dados.uf?.trim().toUpperCase() || null,
+      cidade: dados.cidade?.trim() || null,
+      site: dados.site?.trim() || null,
+      telefone: dados.telefone?.trim() || null,
+      whatsapp: dados.whatsapp?.trim() || null,
+      email: dados.email?.trim() || null,
+      observacoes: dados.observacoes?.trim() || null,
+    })
+    if (error) return { ok: false, erro: error.message }
+    return { ok: true }
+  } catch (e: any) {
+    return { ok: false, erro: e?.message || 'Não foi possível cadastrar o fornecedor.' }
+  }
+}
+
+export async function atualizarFornecedor(
+  id: string,
+  dados: {
+    nome: string
+    tipo?: string
+    uf?: string | null
+    cidade?: string | null
+    site?: string | null
+    telefone?: string | null
+    whatsapp?: string | null
+    email?: string | null
+    observacoes?: string | null
+    ativo?: boolean
+  },
+): Promise<{ ok: boolean; erro?: string }> {
+  try {
+    const { data, error } = await (supabase as any)
+      .from('fornecedores')
+      .update({
+        nome: dados.nome.trim(),
+        tipo: dados.tipo || 'fabricante',
+        uf: dados.uf?.trim().toUpperCase() || null,
+        cidade: dados.cidade?.trim() || null,
+        site: dados.site?.trim() || null,
+        telefone: dados.telefone?.trim() || null,
+        whatsapp: dados.whatsapp?.trim() || null,
+        email: dados.email?.trim() || null,
+        observacoes: dados.observacoes?.trim() || null,
+        ativo: dados.ativo ?? true,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select('id')
+    if (error) return { ok: false, erro: error.message }
+    // RLS pode bloquear sem erro: nenhuma linha volta e nada foi gravado.
+    if (!data || data.length === 0) {
+      return { ok: false, erro: 'O fornecedor não foi atualizado. Verifique sua permissão.' }
+    }
+    return { ok: true }
+  } catch (e: any) {
+    return { ok: false, erro: e?.message || 'Não foi possível atualizar o fornecedor.' }
+  }
+}
+
+/** Edita uma peça existente. */
+export async function atualizarPeca(
+  id: string,
+  dados: {
+    nome: string
+    modelo_id?: string | null
+    categoria?: CategoriaPeca
+    codigo?: string | null
+    especificacao?: string | null
+    periodicidade_meses?: number | null
+    critica?: boolean
+    observacoes?: string | null
+    ativo?: boolean
+  },
+): Promise<{ ok: boolean; erro?: string }> {
+  try {
+    const { data, error } = await (supabase as any)
+      .from('pecas')
+      .update({
+        nome: dados.nome.trim(),
+        modelo_id: dados.modelo_id || null,
+        categoria: dados.categoria || 'outros',
+        codigo: dados.codigo?.trim() || null,
+        especificacao: dados.especificacao?.trim() || null,
+        periodicidade_meses:
+          dados.periodicidade_meses === null || dados.periodicidade_meses === undefined
+            ? null
+            : Number(dados.periodicidade_meses),
+        critica: dados.critica ?? false,
+        observacoes: dados.observacoes?.trim() || null,
+        ativo: dados.ativo ?? true,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select('id')
+    if (error) return { ok: false, erro: error.message }
+    if (!data || data.length === 0) {
+      return { ok: false, erro: 'A peça não foi atualizada. Verifique sua permissão.' }
+    }
+    return { ok: true }
+  } catch (e: any) {
+    return { ok: false, erro: e?.message || 'Não foi possível atualizar a peça.' }
+  }
+}
+
 export async function vincularFornecedor(dados: {
   peca_id: string
   fornecedor_id: string
