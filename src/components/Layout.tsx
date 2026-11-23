@@ -37,6 +37,7 @@ import {
   Target,
   Lock,
   Package,
+  LifeBuoy,
 } from 'lucide-react'
 import { estadoDoModulo, EstadoModulo } from '@/lib/acessoModulos'
 import { useOnboarding } from '@/context/OnboardingContext'
@@ -360,6 +361,14 @@ export default function Layout({ children }: LayoutProps) {
       path: isLadoCliente ? '/portal?verCapa=true' : '/?verCapa=true',
       icon: Compass,
     },
+    {
+      // Suporte: canal aberto a todos os perfis. Quem encontrou um problema
+      // precisa de onde falar, mesmo sem acesso a nenhum outro módulo.
+      label: 'Suporte',
+      nomeMatriz: 'Suporte',
+      path: '/suporte',
+      icon: LifeBuoy,
+    },
   ]
 
   // REGRA DO SAMPS (18/11/2026): a aba NUNCA some do menu.
@@ -438,6 +447,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path.startsWith('/pops-nero/')) return 'Procedimento Operacional Padrão'
     if (path === '/modelos-registro') return 'Modelos de Registro NeRo'
     if (path === '/ajuda-faq') return isAdmin ? 'Ajuda & FAQ do Administrador' : 'Ajuda & FAQ'
+    if (path === '/suporte') return 'Suporte'
     return 'AltGruas Control'
   }
 

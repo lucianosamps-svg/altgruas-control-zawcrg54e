@@ -67,6 +67,7 @@ import Solicitacoes from '@/pages/Solicitacoes'
 import RastreabilidadeQR from '@/pages/RastreabilidadeQR'
 import EquipamentoTagPublica from '@/pages/EquipamentoTagPublica'
 import AjudaFaq from '@/pages/AjudaFaq'
+import Suporte from '@/pages/Suporte'
 import ApresentacaoComercial from '@/pages/ApresentacaoComercial'
 import Gestores from '@/pages/Gestores'
 import MinhaGestao from '@/pages/MinhaGestao'
@@ -816,6 +817,7 @@ const App = () => (
               }
             />
             <Route path="/ajuda-faq" element={<AjudaFaq />} />
+            <Route path="/suporte" element={<Suporte />} />
 
             {/* Rotas do Portal da Construtora (Fase 3 - Somente Leitura + Solicitações) */}
             <Route
