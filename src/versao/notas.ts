@@ -22,13 +22,26 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.237'
+export const VERSAO_ATUAL = '0.0.245'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.245',
+    data: '22/11/2026',
+    titulo: 'Aba de Suporte e ícones do app',
+    resumo:
+      'Chegou a aba Suporte: qualquer pessoa relata um problema, envia uma sugestão ou fala de qualquer coisa da operação — e acompanha a resposta no próprio app. Os ícones de instalação também foram refeitos.',
+    mudancas: [
+      'Novo: aba Suporte no menu, aberta a todos os perfis. Escolha o tipo (algo não funcionou, sugestão, elogio ou outro), descreva e, se quiser, anexe um print da tela.',
+      'Novo: ao enviar, o app registra sozinho a tela, o navegador e a versão — você não digita nada técnico.',
+      "Novo: em 'Meus chamados' você acompanha o status (Aberto, Em análise, Resolvido) e lê a resposta da equipe no mesmo lugar.",
+      'Melhorado: os ícones de instalação do app foram gerados nos tamanhos que o Android e o iPhone exigem, com versão própria para o atalho da tela inicial.',
+    ],
+  },
   {
     versao: '0.0.237',
     data: '19/11/2026',
