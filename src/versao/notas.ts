@@ -22,13 +22,25 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.245'
+export const VERSAO_ATUAL = '0.0.247'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.247',
+    data: '24/11/2026',
+    titulo: 'Observações do relatório editáveis pelo administrador',
+    resumo:
+      'O administrador AltGruas agora pode corrigir ou completar as observações do relatório de atendimento mesmo depois de o atendimento ter sido finalizado e o relatório emitido — sem precisar mexer no checklist, nas fotos ou nas assinaturas.',
+    mudancas: [
+      "Novo: no relatório do atendimento técnico, o administrador ganhou o botão 'Editar observações'. Ele abre o campo para edição com botões Salvar e Cancelar e grava direto no relatório.",
+      'Regra mantida: a edição após a conclusão continua exclusiva do administrador — gestor e técnico veem o campo somente leitura.',
+      'Corrigido: para o administrador, o cartão de Observações aparece mesmo quando o relatório foi emitido sem texto, permitindo preencher depois.',
+    ],
+  },
   {
     versao: '0.0.245',
     data: '22/11/2026',

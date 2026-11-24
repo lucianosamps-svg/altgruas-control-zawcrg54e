@@ -3,11 +3,19 @@ import { Link, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
 import { DisclaimerConformidade } from '@/components/DisclaimerConformidade'
-import { carregarAgendamento, carregarRelatorio } from '@/services/atendimentoService'
+import {
+  atualizarObservacoesRelatorio,
+  carregarAgendamento,
+  carregarRelatorio,
+} from '@/services/atendimentoService'
 import { imprimirRelatorioAtendimento } from '@/services/relatorioAtendimentoPdfService'
 import type { Agendamento, RelatorioAtendimento } from '@/types/atendimento'
 import { formatarData, calcularDuracao } from '@/types/atendimento'
+import { useAuth } from '@/hooks/use-auth'
+import { toast } from 'sonner'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -17,7 +25,9 @@ import {
   Clock,
   FileText,
   MapPin,
+  Pencil,
   Printer,
+  Save,
   User,
   Wrench,
   XCircle,
@@ -28,6 +38,14 @@ export default function RelatorioAtendimentoPage() {
   const [ag, setAg] = useState<Agendamento | null>(null)
   const [rel, setRel] = useState<RelatorioAtendimento | null>(null)
   const [carregando, setCarregando] = useState(true)
+  const { isAdmin } = useAuth()
+
+  // EDITAR OBSERVAÇÕES APÓS A EMISSÃO — exclusivo do admin (regra pós-conclusão).
+  // Gestor e técnico veem o campo somente como leitura.
+  const [editandoObservacoes, setEditandoObservacoes] = useState(false)
+  const [textoObservacoes, setTextoObservacoes] = useState('')
+  const [salvandoObservacoes, setSalvandoObservacoes] = useState(false)
+  const podeEditarObservacoes = !!isAdmin && !!rel
 
   useEffect(() => {
     const carregar = async () => {
@@ -328,16 +346,98 @@ export default function RelatorioAtendimentoPage() {
       </Card>
 
       {/* Observações */}
-      {rel.observacoes?.trim() && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Observações</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-slate-700 whitespace-pre-wrap">{rel.observacoes}</p>
-          </CardContent>
-        </Card>
-      )}
+      {(() => {
+        const temTexto = !!rel.observacoes?.trim()
+        // Admin vê o cartão mesmo sem texto, para poder preencher após a emissão.
+        if (!temTexto && !podeEditarObservacoes) return null
+        return (
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center justify-between gap-2 flex-wrap">
+                <span>Observações</span>
+                {podeEditarObservacoes && !editandoObservacoes && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                    onClick={() => {
+                      setTextoObservacoes(rel.observacoes || '')
+                      setEditandoObservacoes(true)
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" /> Editar observações
+                  </Button>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {editandoObservacoes ? (
+                <form
+                  className="space-y-3"
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    if (!rel) return
+                    setSalvandoObservacoes(true)
+                    try {
+                      const atualizado = await atualizarObservacoesRelatorio(
+                        rel.id,
+                        textoObservacoes,
+                      )
+                      setRel(atualizado)
+                      setEditandoObservacoes(false)
+                      toast.success('Observações atualizadas no relatório.')
+                    } catch (err: any) {
+                      toast.error(err?.message || 'Não foi possível salvar as observações.')
+                    } finally {
+                      setSalvandoObservacoes(false)
+                    }
+                  }}
+                >
+                  <div className="space-y-1.5">
+                    <Label htmlFor="observacoes-relatorio">
+                      Observações do relatório (edição do administrador)
+                    </Label>
+                    <Textarea
+                      id="observacoes-relatorio"
+                      value={textoObservacoes}
+                      onChange={(e) => setTextoObservacoes(e.target.value)}
+                      rows={5}
+                      disabled={salvandoObservacoes}
+                      placeholder="Corrija ou complete as observações do atendimento..."
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={salvandoObservacoes}
+                      onClick={() => {
+                        setEditandoObservacoes(false)
+                        setTextoObservacoes(rel.observacoes || '')
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button type="submit" disabled={salvandoObservacoes} className="gap-2">
+                      <Save className="h-4 w-4" />
+                      {salvandoObservacoes ? 'Salvando...' : 'Salvar'}
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <p className="text-sm text-slate-700 whitespace-pre-wrap">
+                  {rel.observacoes?.trim() || '—'}
+                </p>
+              )}
+              {podeEditarObservacoes && !editandoObservacoes && (
+                <p className="text-xs text-slate-400">
+                  Edição após a emissão é exclusiva do administrador AltGruas.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )
+      })()}
 
       {/* Assinaturas */}
       <Card>

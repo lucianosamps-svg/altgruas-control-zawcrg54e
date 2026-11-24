@@ -551,6 +551,32 @@ export async function finalizarAtendimento(
   return mapRelatorio(rel)
 }
 
+/**
+ * EDITAR OBSERVAÇÕES DO RELATÓRIO — exclusividade do admin (regra pós-conclusão
+ * v0.0.247). Permite corrigir/completar o texto de observações de um relatório
+ * já emitido, sem tocar em checklist, fotos ou assinaturas.
+ * A RLS do banco (relatorios_update_escopo) já restringe o UPDATE ao admin.
+ */
+export async function atualizarObservacoesRelatorio(
+  relatorioId: string,
+  observacoes: string,
+): Promise<RelatorioAtendimento> {
+  const client = supabase as any
+  const { data, error } = await client
+    .from('relatorios_atendimento')
+    .update({ observacoes: observacoes.trim() })
+    .eq('id', relatorioId)
+    .select()
+    .single()
+
+  if (error || !data) {
+    throw new Error(
+      traduzirErroAgendamento(error || { message: 'Registro não devolvido.' }, 'salvar'),
+    )
+  }
+  return mapRelatorio(data)
+}
+
 export interface AtualizarDataHoraConcluidoPayload {
   data: string
   horario: string

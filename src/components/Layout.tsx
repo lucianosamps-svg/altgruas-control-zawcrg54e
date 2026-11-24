@@ -543,16 +543,14 @@ export default function Layout({ children }: LayoutProps) {
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   {item.estado === 'sem_acesso' && (
-                    <Lock
-                      className="w-3.5 h-3.5 text-white/45"
-                      title="Seu perfil não tem acesso a esta função"
-                    />
+                    <span title="Seu perfil não tem acesso a esta função" className="inline-flex">
+                      <Lock className="w-3.5 h-3.5 text-white/45" />
+                    </span>
                   )}
                   {item.estado === 'upgrade' && (
-                    <Sparkles
-                      className="w-3.5 h-3.5 text-[#F48024]"
-                      title="Faça o upgrade da sua conta"
-                    />
+                    <span title="Faça o upgrade da sua conta" className="inline-flex">
+                      <Sparkles className="w-3.5 h-3.5 text-[#F48024]" />
+                    </span>
                   )}
                   {item.estado === 'funcional' && item.badge !== undefined && (
                     <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#F48024] text-white shadow-sm animate-pulse">
@@ -742,16 +740,17 @@ export default function Layout({ children }: LayoutProps) {
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {item.estado === 'sem_acesso' && (
-                        <Lock
-                          className="w-3.5 h-3.5 text-white/45"
+                        <span
                           title="Seu perfil não tem acesso a esta função"
-                        />
+                          className="inline-flex"
+                        >
+                          <Lock className="w-3.5 h-3.5 text-white/45" />
+                        </span>
                       )}
                       {item.estado === 'upgrade' && (
-                        <Sparkles
-                          className="w-3.5 h-3.5 text-[#EA6A1E]"
-                          title="Faça o upgrade da sua conta"
-                        />
+                        <span title="Faça o upgrade da sua conta" className="inline-flex">
+                          <Sparkles className="w-3.5 h-3.5 text-[#EA6A1E]" />
+                        </span>
                       )}
                       {item.estado === 'funcional' && item.badge !== undefined && (
                         <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#EA6A1E] text-white">

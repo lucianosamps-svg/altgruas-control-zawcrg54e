@@ -473,6 +473,60 @@ export type Database = {
         }
         Relationships: []
       }
+      chamados_suporte: {
+        Row: {
+          anexo_url: string | null
+          created_at: string
+          descricao: string
+          id: string
+          navegador: string | null
+          prioridade: string | null
+          respondido_em: string | null
+          resposta: string | null
+          status: string
+          tela: string | null
+          tipo: string
+          titulo: string
+          updated_at: string
+          usuario_id: string | null
+          versao_app: string | null
+        }
+        Insert: {
+          anexo_url?: string | null
+          created_at?: string
+          descricao: string
+          id?: string
+          navegador?: string | null
+          prioridade?: string | null
+          respondido_em?: string | null
+          resposta?: string | null
+          status?: string
+          tela?: string | null
+          tipo: string
+          titulo: string
+          updated_at?: string
+          usuario_id?: string | null
+          versao_app?: string | null
+        }
+        Update: {
+          anexo_url?: string | null
+          created_at?: string
+          descricao?: string
+          id?: string
+          navegador?: string | null
+          prioridade?: string | null
+          respondido_em?: string | null
+          resposta?: string | null
+          status?: string
+          tela?: string | null
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+          usuario_id?: string | null
+          versao_app?: string | null
+        }
+        Relationships: []
+      }
       clientes: {
         Row: {
           cliente_base: boolean
@@ -1199,6 +1253,72 @@ export type Database = {
         }
         Relationships: []
       }
+      fornecedores: {
+        Row: {
+          ativo: boolean
+          cidade: string | null
+          created_at: string
+          criado_por_id: string | null
+          email: string | null
+          id: string
+          nome: string
+          observacoes: string | null
+          site: string | null
+          telefone: string | null
+          tipo: string
+          uf: string | null
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          cidade?: string | null
+          created_at?: string
+          criado_por_id?: string | null
+          email?: string | null
+          id?: string
+          nome: string
+          observacoes?: string | null
+          site?: string | null
+          telefone?: string | null
+          tipo?: string
+          uf?: string | null
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          cidade?: string | null
+          created_at?: string
+          criado_por_id?: string | null
+          email?: string | null
+          id?: string
+          nome?: string
+          observacoes?: string | null
+          site?: string | null
+          telefone?: string | null
+          tipo?: string
+          uf?: string | null
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'fornecedores_criado_por_id_fkey'
+            columns: ['criado_por_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'fornecedores_criado_por_id_fkey'
+            columns: ['criado_por_id']
+            isOneToOne: false
+            referencedRelation: 'vw_canais_resumo'
+            referencedColumns: ['profile_id']
+          },
+        ]
+      }
       fotos: {
         Row: {
           arquivo_url: string
@@ -1257,6 +1377,66 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      galeria_fotos: {
+        Row: {
+          created_at: string | null
+          criado_por_id: string | null
+          curtidas: number | null
+          data_servico: string | null
+          descricao: string | null
+          equipamento_id: string | null
+          hashtags: string | null
+          id: string
+          legenda_redes: string | null
+          obra_id: string | null
+          relatorio_id: string | null
+          status: string | null
+          tecnico_id: string | null
+          tipo_servico: string | null
+          titulo: string | null
+          updated_at: string | null
+          url: string
+        }
+        Insert: {
+          created_at?: string | null
+          criado_por_id?: string | null
+          curtidas?: number | null
+          data_servico?: string | null
+          descricao?: string | null
+          equipamento_id?: string | null
+          hashtags?: string | null
+          id?: string
+          legenda_redes?: string | null
+          obra_id?: string | null
+          relatorio_id?: string | null
+          status?: string | null
+          tecnico_id?: string | null
+          tipo_servico?: string | null
+          titulo?: string | null
+          updated_at?: string | null
+          url: string
+        }
+        Update: {
+          created_at?: string | null
+          criado_por_id?: string | null
+          curtidas?: number | null
+          data_servico?: string | null
+          descricao?: string | null
+          equipamento_id?: string | null
+          hashtags?: string | null
+          id?: string
+          legenda_redes?: string | null
+          obra_id?: string | null
+          relatorio_id?: string | null
+          status?: string | null
+          tecnico_id?: string | null
+          tipo_servico?: string | null
+          titulo?: string | null
+          updated_at?: string | null
+          url?: string
+        }
+        Relationships: []
       }
       inventario_itens: {
         Row: {
@@ -1840,6 +2020,110 @@ export type Database = {
           },
         ]
       }
+      peca_fornecedores: {
+        Row: {
+          created_at: string
+          fornecedor_id: string
+          id: string
+          link_produto: string | null
+          observacoes: string | null
+          peca_id: string
+          prazo_dias: number | null
+          preco_referencia: number | null
+        }
+        Insert: {
+          created_at?: string
+          fornecedor_id: string
+          id?: string
+          link_produto?: string | null
+          observacoes?: string | null
+          peca_id: string
+          prazo_dias?: number | null
+          preco_referencia?: number | null
+        }
+        Update: {
+          created_at?: string
+          fornecedor_id?: string
+          id?: string
+          link_produto?: string | null
+          observacoes?: string | null
+          peca_id?: string
+          prazo_dias?: number | null
+          preco_referencia?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'peca_fornecedores_fornecedor_id_fkey'
+            columns: ['fornecedor_id']
+            isOneToOne: false
+            referencedRelation: 'fornecedores'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'peca_fornecedores_peca_id_fkey'
+            columns: ['peca_id']
+            isOneToOne: false
+            referencedRelation: 'pecas'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      pecas: {
+        Row: {
+          ativo: boolean
+          categoria: string
+          codigo: string | null
+          created_at: string
+          critica: boolean
+          especificacao: string | null
+          fabricante: string | null
+          id: string
+          modelo_id: string | null
+          nome: string
+          observacoes: string | null
+          periodicidade_meses: number | null
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          categoria?: string
+          codigo?: string | null
+          created_at?: string
+          critica?: boolean
+          especificacao?: string | null
+          fabricante?: string | null
+          id?: string
+          modelo_id?: string | null
+          nome: string
+          observacoes?: string | null
+          periodicidade_meses?: number | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          categoria?: string
+          codigo?: string | null
+          created_at?: string
+          critica?: boolean
+          especificacao?: string | null
+          fabricante?: string | null
+          id?: string
+          modelo_id?: string | null
+          nome?: string
+          observacoes?: string | null
+          periodicidade_meses?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'pecas_modelo_id_fkey'
+            columns: ['modelo_id']
+            isOneToOne: false
+            referencedRelation: 'modelos_equipamento'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       personas_simulacao: {
         Row: {
           app: string
@@ -1974,6 +2258,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          bio_curta: string | null
           canal_tipo: string
           cargo_funcao: string | null
           cliente_id: string | null
@@ -1982,6 +2267,7 @@ export type Database = {
           created_at: string
           criado_por_id: string | null
           email: string
+          foto_url: string | null
           id: string
           is_persona: boolean
           nome: string
@@ -1997,6 +2283,7 @@ export type Database = {
           vinculo_tipo: string | null
         }
         Insert: {
+          bio_curta?: string | null
           canal_tipo?: string
           cargo_funcao?: string | null
           cliente_id?: string | null
@@ -2005,6 +2292,7 @@ export type Database = {
           created_at?: string
           criado_por_id?: string | null
           email?: string
+          foto_url?: string | null
           id: string
           is_persona?: boolean
           nome?: string
@@ -2020,6 +2308,7 @@ export type Database = {
           vinculo_tipo?: string | null
         }
         Update: {
+          bio_curta?: string | null
           canal_tipo?: string
           cargo_funcao?: string | null
           cliente_id?: string | null
@@ -2028,6 +2317,7 @@ export type Database = {
           created_at?: string
           criado_por_id?: string | null
           email?: string
+          foto_url?: string | null
           id?: string
           is_persona?: boolean
           nome?: string
@@ -2076,6 +2366,8 @@ export type Database = {
       relatorios_atendimento: {
         Row: {
           agendamento_id: string | null
+          assinatura_responsavel_cargo: string | null
+          assinatura_responsavel_cpf: string | null
           assinatura_responsavel_obra: string
           assinatura_responsavel_obra_em: string | null
           assinatura_tecnico_em: string | null
@@ -2122,6 +2414,8 @@ export type Database = {
         }
         Insert: {
           agendamento_id?: string | null
+          assinatura_responsavel_cargo?: string | null
+          assinatura_responsavel_cpf?: string | null
           assinatura_responsavel_obra?: string
           assinatura_responsavel_obra_em?: string | null
           assinatura_tecnico_em?: string | null
@@ -2168,6 +2462,8 @@ export type Database = {
         }
         Update: {
           agendamento_id?: string | null
+          assinatura_responsavel_cargo?: string | null
+          assinatura_responsavel_cpf?: string | null
           assinatura_responsavel_obra?: string
           assinatura_responsavel_obra_em?: string | null
           assinatura_tecnico_em?: string | null
@@ -2625,6 +2921,101 @@ export type Database = {
           versao_termos?: string
         }
         Relationships: []
+      }
+      trocas_peca: {
+        Row: {
+          created_at: string
+          data_troca: string
+          equipamento_id: string | null
+          fornecedor_id: string | null
+          id: string
+          motivo: string | null
+          nome_peca: string | null
+          obra_id: string | null
+          peca_id: string | null
+          preco_pago: number | null
+          quantidade: number
+          registrado_por_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          data_troca?: string
+          equipamento_id?: string | null
+          fornecedor_id?: string | null
+          id?: string
+          motivo?: string | null
+          nome_peca?: string | null
+          obra_id?: string | null
+          peca_id?: string | null
+          preco_pago?: number | null
+          quantidade?: number
+          registrado_por_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          data_troca?: string
+          equipamento_id?: string | null
+          fornecedor_id?: string | null
+          id?: string
+          motivo?: string | null
+          nome_peca?: string | null
+          obra_id?: string | null
+          peca_id?: string | null
+          preco_pago?: number | null
+          quantidade?: number
+          registrado_por_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'trocas_peca_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamento_publico_view'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'trocas_peca_equipamento_id_fkey'
+            columns: ['equipamento_id']
+            isOneToOne: false
+            referencedRelation: 'equipamentos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'trocas_peca_fornecedor_id_fkey'
+            columns: ['fornecedor_id']
+            isOneToOne: false
+            referencedRelation: 'fornecedores'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'trocas_peca_obra_id_fkey'
+            columns: ['obra_id']
+            isOneToOne: false
+            referencedRelation: 'obras'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'trocas_peca_peca_id_fkey'
+            columns: ['peca_id']
+            isOneToOne: false
+            referencedRelation: 'pecas'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'trocas_peca_registrado_por_id_fkey'
+            columns: ['registrado_por_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'trocas_peca_registrado_por_id_fkey'
+            columns: ['registrado_por_id']
+            isOneToOne: false
+            referencedRelation: 'vw_canais_resumo'
+            referencedColumns: ['profile_id']
+          },
+        ]
       }
       vinculos_tecnicos_obras: {
         Row: {
