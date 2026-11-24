@@ -1,11 +1,11 @@
 {
-  "version": "0.0.247",
+  "version": "0.0.248",
   "buildDate": "24/11/2026",
-  "title": "Observações do relatório editáveis pelo administrador",
-  "summary": "O administrador AltGruas agora pode corrigir ou completar as observações do relatório de atendimento mesmo depois de o atendimento ter sido finalizado e o relatório emitido.",
+  "title": "Editar observações do relatório: corrigido de verdade",
+  "summary": "A edição das observações do relatório pelo administrador não estava gravando: o banco do app tinha perdido a permissão de salvar essa alteração. A permissão foi recriada e agora o texto editado salva e aparece de verdade, inclusive no PDF.",
   "highlights": [
-    "Novo: no relatório do atendimento técnico, o administrador ganhou o botão 'Editar observações'. Ele abre o campo para edição com botões Salvar e Cancelar e grava direto no relatório.",
-    "Regra mantida: a edição após a conclusão continua exclusiva do administrador — gestor e técnico veem o campo somente leitura.",
-    "Corrigido: para o administrador, o cartão de Observações aparece mesmo quando o relatório foi emitido sem texto, permitindo preencher depois."
+    "Corrigido: o botão 'Editar observações' do administrador agora salva de verdade — o texto novo persiste no relatório e aparece ao reabrir e no PDF gerado depois.",
+    "Segurança melhorada: se a gravação for recusada por permissão, o app avisa com uma mensagem clara em português em vez de engolir o erro.",
+    "Regra mantida: a edição após a emissão continua exclusiva do administrador AltGruas — gestor e técnico não veem o botão."
   ]
 }
