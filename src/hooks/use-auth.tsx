@@ -463,10 +463,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error: null }
   }
 
-  // Solicitação de redefinição de senha com redirect para a origem atual
+  // Solicitação de redefinição de senha.
+  //
+  // CORREÇÃO (26/11/2026): antes o redirectTo era `/`, a home. O link do e-mail
+  // levava o usuário para a tela inicial JÁ LOGADO — e a senha nunca era
+  // trocada. O Supabase devolve `type=recovery` e a pessoa caía no app sem
+  // nenhum lugar para digitar a nova senha. Agora o link aponta para
+  // /redefinir-senha, que é onde a troca acontece de fato.
   const resetPasswordForEmail = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: `${window.location.origin}/`,
+      redirectTo: `${window.location.origin}/redefinir-senha`,
     })
     return { error }
   }

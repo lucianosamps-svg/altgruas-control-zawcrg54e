@@ -14,6 +14,7 @@ import { ArrastoPanHorizontalGlobal } from '@/hooks/use-arrasto-pan'
 import { BannerArmazenamentoLocal } from '@/components/BannerArmazenamentoLocal'
 
 import Login from '@/pages/Login'
+import RedefinirSenha from '@/pages/RedefinirSenha'
 import Termos from '@/pages/Termos'
 import Privacidade from '@/pages/Privacidade'
 import Lgpd from '@/pages/Lgpd'
@@ -529,6 +530,9 @@ const App = () => (
         <Sonner position="bottom-right" richColors />
         <Routes>
           <Route path="/login" element={<PublicLoginRoute />} />
+          {/* Tela de nova senha: é o destino do link de recuperação
+              (redirectTo em use-auth.tsx). Pública de propósito. */}
+          <Route path="/redefinir-senha" element={<RedefinirSenha />} />
           <Route path="/termos" element={<TermosRoute />} />
           <Route path="/privacidade" element={<Privacidade />} />
           <Route path="/lgpd" element={<Lgpd />} />
