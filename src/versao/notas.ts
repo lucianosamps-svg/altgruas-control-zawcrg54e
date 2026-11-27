@@ -22,13 +22,26 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.247'
+export const VERSAO_ATUAL = '0.0.251'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.251',
+    data: '27/11/2026',
+    titulo: 'Pedidos de acesso aparecem no sino de notificações',
+    resumo:
+      'Quando alguém pede acesso ao app, o administrador e o gestor AltGruas agora veem um aviso no sino de notificações — mesmo que só abram o app horas depois do pedido. E se algo falhar ao solicitar acesso, a tela mostra uma mensagem de erro clara em vez de ficar em silêncio.',
+    mudancas: [
+      "Novo: bloco 'N pedidos de acesso ao app' no sino de notificações do admin/gestor, listando quantos pedidos estão aguardando aprovação e apontando para a fila de acessos.",
+      'Novo: o aviso vem do banco de dados, então ele persiste — o pedido feito de manhã continua visível no fim do dia, até alguém aprovar ou recusar.',
+      'Corrigido: erros ao solicitar acesso agora aparecem com mensagem clara em português, sem engolir a falha.',
+      'Corrigido: o app voltou a compilar depois de um erro de build da versão anterior (ícone não importado no Layout).',
+    ],
+  },
   {
     versao: '0.0.247',
     data: '24/11/2026',

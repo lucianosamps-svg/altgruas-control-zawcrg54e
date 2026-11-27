@@ -38,6 +38,7 @@ import {
   Lock,
   Package,
   LifeBuoy,
+  UserPlus,
 } from 'lucide-react'
 import { estadoDoModulo, EstadoModulo } from '@/lib/acessoModulos'
 import { useOnboarding } from '@/context/OnboardingContext'

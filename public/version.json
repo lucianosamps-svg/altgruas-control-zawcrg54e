@@ -1,11 +1,12 @@
 {
-  "version": "0.0.248",
-  "buildDate": "24/11/2026",
-  "title": "Editar observações do relatório: corrigido de verdade",
-  "summary": "A edição das observações do relatório pelo administrador não estava gravando: o banco do app tinha perdido a permissão de salvar essa alteração. A permissão foi recriada e agora o texto editado salva e aparece de verdade, inclusive no PDF.",
+  "version": "0.0.251",
+  "buildDate": "27/11/2026",
+  "title": "Pedidos de acesso aparecem no sino de notificações",
+  "summary": "Quando alguém pede acesso ao app, o administrador e o gestor AltGruas agora veem um aviso no sino de notificações — mesmo que só abram o app horas depois do pedido. E se algo falhar ao solicitar acesso, a tela mostra uma mensagem de erro clara em vez de ficar em silêncio.",
   "highlights": [
-    "Corrigido: o botão 'Editar observações' do administrador agora salva de verdade — o texto novo persiste no relatório e aparece ao reabrir e no PDF gerado depois.",
-    "Segurança melhorada: se a gravação for recusada por permissão, o app avisa com uma mensagem clara em português em vez de engolir o erro.",
-    "Regra mantida: a edição após a emissão continua exclusiva do administrador AltGruas — gestor e técnico não veem o botão."
+    "Novo: bloco 'N pedidos de acesso ao app' no sino de notificações do admin/gestor, listando quantos pedidos estão aguardando aprovação e apontando para a fila de acessos.",
+    "Novo: o aviso vem do banco de dados, então ele persiste — o pedido feito de manhã continua visível no fim do dia, até alguém aprovar ou recusar.",
+    "Corrigido: erros ao solicitar acesso agora aparecem com mensagem clara em português, sem engolir a falha.",
+    "Corrigido: o app voltou a compilar depois de um erro de build da versão anterior (ícone não importado no Layout)."
   ]
 }
