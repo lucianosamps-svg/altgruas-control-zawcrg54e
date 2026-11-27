@@ -95,10 +95,12 @@ export async function criarSolicitacaoAcesso(
 
     if (error) {
       console.error('Erro ao registrar solicitação de acesso:', error)
-      // Tradução amigável caso ocorra erro inesperado
-      const msgAmigavel = error.message?.includes('violates row-level security policy')
-        ? 'Não foi possível registrar sua solicitação no momento. Entre em contato direto com o Plantão AltGruas.'
-        : error.message || 'Erro ao registrar solicitação.'
+      // Mensagem sempre visível ao solicitante (nunca falha em silêncio),
+      // sempre com os contatos fixos da AltGruas como plano B.
+      const detalhe = error.message ? ` (${error.message})` : ''
+      const msgAmigavel =
+        'Não foi possível registrar sua solicitação agora. Por favor, entre em contato direto com o Plantão AltGruas pelos contatos exibidos nesta tela.' +
+        detalhe
       return { ok: false, error: msgAmigavel }
     }
 

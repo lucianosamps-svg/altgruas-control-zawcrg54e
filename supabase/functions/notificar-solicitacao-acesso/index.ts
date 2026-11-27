@@ -37,7 +37,13 @@ Deno.serve(async (req: Request) => {
       operador: 'Operador de Equipamento',
       sinaleiro: 'Sinaleiro',
       sst: 'Profissional de SST',
-      gestor: 'Gestor (Construtora / Frota)',
+      gestor: 'Parceiro Comercial (Região)',
+      representante_legal: 'Representante Legal (Construtora)',
+      engenheiro: 'Engenheiro',
+      tecnico_seguranca: 'Técnico de Segurança do Trabalho',
+      mestre_obra: 'Mestre de Obras',
+      tecnico_manutencao: 'Técnico de Manutenção',
+      tecnico_diagnostico: 'Técnico de Diagnóstico',
     }
 
     const papelFormatado =

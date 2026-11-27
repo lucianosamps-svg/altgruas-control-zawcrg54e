@@ -148,6 +148,16 @@ export default function Layout({ children }: LayoutProps) {
     }
   }, [isAdmin, isGestor, location.pathname])
 
+  // Contador da bolinha do sino: alertas de frota + solicitações de serviço novas
+  // + pedidos de acesso pendentes (o ping some quando tudo é tratado).
+  const totalAlertasSino = isLadoCliente
+    ? (canAcessarPainelSolicitacoes
+        ? solicitacoes.filter((s) => s.status !== 'concluida').length
+        : 0) + alertasAtivos.length
+    : !isOperadorOuSinaleiro
+      ? totalSolicitacoesNovas + totalAcessosPendentesBadge + alertasAtivos.length
+      : alertasAtivos.length
+
   // Nome e papel do usuário logado
   const nomeExibicao = profile?.nome || 'Usuário AltGruas'
 
@@ -972,13 +982,13 @@ export default function Layout({ children }: LayoutProps) {
               <DropdownMenuTrigger asChild>
                 <button
                   className="relative p-2 rounded-full text-slate-600 hover:text-[#002B49] hover:bg-slate-100 transition-colors"
-                  aria-label="Notificações de alertas"
+                  aria-label="Notificações de alertas e solicitações"
                 >
                   <Bell className="w-5 h-5" />
-                  {alertasAtivos.length > 0 && (
+                  {totalAlertasSino > 0 && (
                     <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#EA6A1E] rounded-full ring-2 ring-white animate-ping" />
                   )}
-                  {alertasAtivos.length > 0 && (
+                  {totalAlertasSino > 0 && (
                     <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#EA6A1E] rounded-full ring-2 ring-white" />
                   )}
                 </button>
@@ -1047,6 +1057,32 @@ export default function Layout({ children }: LayoutProps) {
                       className="text-[11px] font-bold text-[#002B49] hover:underline shrink-0"
                     >
                       Atender &rarr;
+                    </Link>
+                  </div>
+                )}
+
+                {/* Pedidos de acesso ao app pendentes (persistem no banco): aparecem
+                    para admin/gestor ao logar, mesmo que o pedido tenha sido feito
+                    horas antes — enquanto ninguém aprovar ou recusar. */}
+                {!isLadoCliente && !isOperadorOuSinaleiro && totalAcessosPendentesBadge > 0 && (
+                  <div className="mx-2 mb-2 p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2">
+                      <UserPlus className="w-4 h-4 text-amber-600 shrink-0" />
+                      <div>
+                        <p className="font-bold text-slate-950">
+                          {totalAcessosPendentesBadge} pedido
+                          {totalAcessosPendentesBadge > 1 ? 's' : ''} de acesso ao app
+                        </p>
+                        <p className="text-[11px] text-slate-700">
+                          Aguardando aprovação na fila de acessos
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/solicitacoes?aba=acesso"
+                      className="text-[11px] font-bold text-[#002B49] hover:underline shrink-0"
+                    >
+                      Avaliar &rarr;
                     </Link>
                   </div>
                 )}
