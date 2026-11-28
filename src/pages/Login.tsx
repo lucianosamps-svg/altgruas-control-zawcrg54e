@@ -103,15 +103,41 @@ export default function Login() {
     try {
       const { error } = await resetPasswordForEmail(email.trim())
       if (error) {
-        setErrorMessage(error.message || 'Erro ao solicitar redefinição de senha.')
+        const msgOriginal = String(error.message || '')
+        const msgLower = msgOriginal.toLowerCase()
+        if (msgLower.includes('rate limit') || msgLower.includes('429')) {
+          setErrorMessage(
+            'Limite de envio temporário atingido no serviço de e-mail. Aguarde alguns minutos e tente novamente.',
+          )
+        } else if (msgLower.includes('redirect')) {
+          setErrorMessage(
+            'O servidor de acesso não está aceitando o endereço de retorno do link. Avise o suporte AltGruas — nada foi enviado.',
+          )
+        } else if (msgLower.includes('failed to fetch') || msgLower.includes('network')) {
+          setErrorMessage(
+            'Não foi possível conectar ao servidor de acesso. Verifique sua internet e tente novamente — nada foi enviado.',
+          )
+        } else {
+          setErrorMessage(
+            msgOriginal
+              ? `Não foi possível enviar o e-mail de recuperação: ${msgOriginal}`
+              : 'Não foi possível enviar o e-mail de recuperação. Tente novamente e, se persistir, fale com o suporte.',
+          )
+        }
+        console.error('[login] Erro ao solicitar redefinição de senha:', error)
       } else {
         setSuccessMessage(
-          'E-mail de recuperação enviado com sucesso! Verifique sua caixa de entrada (e pasta de spam) e clique no link para redefinir sua senha.',
+          'Pedido de recuperação registrado. Se este e-mail estiver cadastrado no AltGruas Control, o link para definir a nova senha chega em alguns minutos — verifique também a caixa de spam.',
         )
-        toast.success('Link de recuperação enviado!')
+        toast.success('Pedido de recuperação registrado!', {
+          description: 'Se o e-mail estiver cadastrado, o link chega em alguns minutos.',
+        })
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Erro ao enviar e-mail de recuperação.')
+      console.error('[login] Exceção ao solicitar redefinição de senha:', err)
+      setErrorMessage(
+        'Não foi possível enviar o e-mail de recuperação agora. Verifique sua internet e tente novamente; se persistir, fale com o suporte AltGruas.',
+      )
     } finally {
       setSolicitandoReset(false)
     }

@@ -22,13 +22,26 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.251'
+export const VERSAO_ATUAL = '0.0.252'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.252',
+    data: '28/11/2026',
+    titulo: 'Recuperação de senha reparada: o e-mail volta a chegar',
+    resumo:
+      'Quem clicava em "Esqueci minha senha" não recebia o e-mail para definir uma nova senha. O problema estava no endereço de retorno do link: quando o app era aberto pelo domínio próprio (app.altgruas.com.br), o link de recuperação apontava para um endereço não autorizado no servidor de acesso — e o e-mail nem era enviado. Além disso, se o envio falhasse, a tela fingia que havia enviado.',
+    mudancas: [
+      'Corrigido: o e-mail de recuperação volta a ser enviado, com link que abre o app direto na tela de definir a nova senha.',
+      'Corrigido: se o envio falhar por qualquer motivo, a tela mostra uma mensagem de erro clara em português — nunca mais finge que enviou.',
+      'Melhorado: a confirmação na tela agora é honesta: diz que o pedido foi registrado e que, se o e-mail estiver cadastrado, o link chega em alguns minutos (evita expor quais e-mails existem no sistema).',
+      'Reforçado: na tela "Definir nova senha" o link vencido ou já usado continua sendo detectado, com orientação para pedir um novo.',
+    ],
+  },
   {
     versao: '0.0.251',
     data: '27/11/2026',

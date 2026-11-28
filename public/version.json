@@ -1,12 +1,12 @@
 {
-  "version": "0.0.251",
-  "buildDate": "27/11/2026",
-  "title": "Pedidos de acesso aparecem no sino de notificações",
-  "summary": "Quando alguém pede acesso ao app, o administrador e o gestor AltGruas agora veem um aviso no sino de notificações — mesmo que só abram o app horas depois do pedido. E se algo falhar ao solicitar acesso, a tela mostra uma mensagem de erro clara em vez de ficar em silêncio.",
+  "version": "0.0.252",
+  "buildDate": "28/11/2026",
+  "title": "Recuperação de senha reparada: o e-mail volta a chegar",
+  "summary": "Quem clicava em \"Esqueci minha senha\" não recebia o e-mail para definir uma nova senha. O problema estava no endereço de retorno do link: quando o app era aberto pelo domínio próprio (app.altgruas.com.br), o link de recuperação apontava para um endereço não autorizado no servidor de acesso — e o e-mail nem era enviado. Além disso, se o envio falhasse, a tela fingia que havia enviado.",
   "highlights": [
-    "Novo: bloco 'N pedidos de acesso ao app' no sino de notificações do admin/gestor, listando quantos pedidos estão aguardando aprovação e apontando para a fila de acessos.",
-    "Novo: o aviso vem do banco de dados, então ele persiste — o pedido feito de manhã continua visível no fim do dia, até alguém aprovar ou recusar.",
-    "Corrigido: erros ao solicitar acesso agora aparecem com mensagem clara em português, sem engolir a falha.",
-    "Corrigido: o app voltou a compilar depois de um erro de build da versão anterior (ícone não importado no Layout)."
+    "Corrigido: o e-mail de recuperação volta a ser enviado, com link que abre o app direto na tela de definir a nova senha.",
+    "Corrigido: se o envio falhar por qualquer motivo, a tela mostra uma mensagem de erro clara em português — nunca mais finge que enviou.",
+    "Melhorado: a confirmação na tela agora é honesta: diz que o pedido foi registrado e que, se o e-mail estiver cadastrado, o link chega em alguns minutos (evita expor quais e-mails existem no sistema).",
+    "Reforçado: na tela \"Definir nova senha\" o link vencido ou já usado continua sendo detectado, com orientação para pedir um novo."
   ]
 }

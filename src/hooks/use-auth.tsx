@@ -470,10 +470,38 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // trocada. O Supabase devolve `type=recovery` e a pessoa caía no app sem
   // nenhum lugar para digitar a nova senha. Agora o link aponta para
   // /redefinir-senha, que é onde a troca acontece de fato.
+  //
+  // CORREÇÃO (28/11/2026): quando a pessoa entra pelo domínio próprio
+  // (app.altgruas.com.br), o redirectTo usava o origin da própria página e o
+  // Supabase NÃO envia o e-mail — origin fora da lista "Redirect URLs" da
+  // auth é erro silencioso (o auth até aceita, o provedor de e-mail falha).
+  // Quando o origin da página é um dos domínios oficiais, usamos ele mesmo;
+  // em qualquer outro caso (ex.: /login aberto em outro endereço), caímos
+  // para o domínio oficial fixo, que está autorizado no painel.
+  const DOMINIOS_OFICIAIS_APP = ['app.altgruas.com.br', 'prontuario-altgruas-0e7eb.goskip.app']
+
+  const obterOriginAutorizadoReset = (): string => {
+    const originPagina = typeof window !== 'undefined' ? window.location.origin : ''
+    try {
+      const hostPagina = originPagina ? new URL(originPagina).hostname : ''
+      if (hostPagina && DOMINIOS_OFICIAIS_APP.includes(hostPagina)) {
+        return originPagina
+      }
+    } catch {
+      // origin malformado — cai para o domínio oficial
+    }
+    return 'https://app.altgruas.com.br'
+  }
+
   const resetPasswordForEmail = async (email: string) => {
+    const redirectTo = `${obterOriginAutorizadoReset()}/redefinir-senha`
+    console.info('[auth] Solicitando e-mail de redefinição de senha. redirectTo:', redirectTo)
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: `${window.location.origin}/redefinir-senha`,
+      redirectTo,
     })
+    if (error) {
+      console.error('[auth] Falha ao solicitar redefinição de senha:', error)
+    }
     return { error }
   }
 
