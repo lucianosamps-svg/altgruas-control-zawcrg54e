@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { useToast } from '@/hooks/use-toast'
@@ -16,6 +17,8 @@ import {
   Clock,
   X,
   LifeBuoy,
+  ArrowLeft,
+  Lock,
 } from 'lucide-react'
 
 /**
@@ -86,6 +89,7 @@ const dataBR = (iso?: string | null) => {
 export default function Suporte() {
   const { user } = useAuth()
   const { toast } = useToast()
+  const navigate = useNavigate()
   const [tipo, setTipo] = useState<Tipo>('problema')
   const [titulo, setTitulo] = useState('')
   const [descricao, setDescricao] = useState('')
@@ -116,6 +120,16 @@ export default function Suporte() {
     carregar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id])
+
+  /**
+   * Sair sem enviar nada (correção de 26/11/2026).
+   * Antes não existia: quem entrava no Suporte só para conhecer ficava preso e
+   * a única saída era fechar o app.
+   */
+  const voltar = () => {
+    if (window.history.length > 1) navigate(-1)
+    else navigate('/')
+  }
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -196,13 +210,32 @@ export default function Suporte() {
         >
           Enviar outro
         </Button>
+        <Button
+          onClick={voltar}
+          variant="outline"
+          className="w-full h-12 border-slate-300 text-slate-700 font-bold rounded-xl"
+        >
+          <ArrowLeft className="w-4 h-4 mr-1.5" />
+          Voltar ao app
+        </Button>
       </div>
     )
   }
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
-      {/* cabeçalho na identidade do Control */}
+      {/* Saída sempre visível, sem exigir preenchimento (correção de 26/11/2026) */}
+      <button
+        type="button"
+        onClick={voltar}
+        className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-slate-500 hover:text-[#004A99] transition-colors -mb-2"
+        aria-label="Voltar sem enviar nada"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Voltar
+      </button>
+
+      {/* cabeçalho na identidade do Control — agora dizendo PARA QUE SERVE a tela */}
       <div className="bg-[#004A99] text-white rounded-3xl p-6 md:p-8 shadow-xl relative overflow-hidden">
         <div className="absolute right-0 top-0 w-56 h-56 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none" />
         <div className="relative z-10 flex items-start gap-4">
@@ -210,10 +243,19 @@ export default function Suporte() {
             <LifeBuoy className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl md:text-2xl font-black uppercase tracking-tight">Suporte</h1>
+            <h1 className="text-xl md:text-2xl font-black uppercase tracking-tight">
+              Como podemos ajudar?
+            </h1>
             <p className="text-xs md:text-sm text-white/90 mt-1.5 leading-relaxed max-w-lg">
-              Conte o que deu errado, sugira uma melhoria ou fale de qualquer coisa da operação. A
-              gente lê tudo.
+              Este é o canal direto com a equipe do <strong>AltGruas Control</strong>. Use para{' '}
+              <strong>tirar dúvidas</strong> de uso, <strong>reportar um problema</strong> (erro,
+              tela travada, equipamento ou dado errado) ou <strong>enviar uma sugestão</strong> do
+              que falta no dia a dia da operação. A gente lê tudo.
+            </p>
+            <p className="text-[11px] text-white/70 mt-2 leading-relaxed flex items-start gap-1.5 max-w-lg">
+              <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#F48024]" />
+              Não precisa preencher nada para sair: toque em Voltar. O que você enviar aparece em
+              "Meus chamados", com a resposta da equipe.
             </p>
           </div>
         </div>
