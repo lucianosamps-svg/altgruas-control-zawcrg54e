@@ -22,13 +22,26 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.252'
+export const VERSAO_ATUAL = '0.0.253'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.253',
+    data: '28/11/2026',
+    titulo: 'Acesso do administrador estabilizado: o app não desloga mais sozinho',
+    resumo:
+      'Relatamos que administradores eram devolvidos à tela de login mesmo com a sessão válida. A causa: falhas momentâneas de rede ao carregar o perfil ou verificar o aceite dos Termos eram tratadas como se a conta fosse inválida ou os Termos não aceitos. Agora essas verificações são repetidas automaticamente e a sessão nunca é descartada por um erro passageiro.',
+    mudancas: [
+      "Corrigido: falha momentânea de rede ao carregar o perfil não mostra mais 'Conta sem perfil definido' para quem tem conta válida — a consulta é repetida até 3 vezes antes de reportar problema.",
+      "Corrigido: falha de rede na verificação dos Termos de Uso não exibe mais o fluxo de aceite nem o botão 'Sair da conta' como se fosse pendência real — o app aguarda e oferece 'Tentar novamente'.",
+      'Reforçado: a sessão ativa nunca é descartada por erro de consulta; o usuário autenticado permanece dentro do app.',
+      'Melhorado: telas de espera agora explicam o que aconteceu, em português, com botão para tentar de novo.',
+    ],
+  },
   {
     versao: '0.0.252',
     data: '28/11/2026',

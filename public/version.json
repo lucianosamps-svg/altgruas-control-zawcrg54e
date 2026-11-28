@@ -1,12 +1,12 @@
 {
-  "version": "0.0.252",
+  "version": "0.0.253",
   "buildDate": "28/11/2026",
-  "title": "Recuperação de senha reparada: o e-mail volta a chegar",
-  "summary": "Quem clicava em \"Esqueci minha senha\" não recebia o e-mail para definir uma nova senha. O problema estava no endereço de retorno do link: quando o app era aberto pelo domínio próprio (app.altgruas.com.br), o link de recuperação apontava para um endereço não autorizado no servidor de acesso — e o e-mail nem era enviado. Além disso, se o envio falhasse, a tela fingia que havia enviado.",
+  "title": "Acesso do administrador estabilizado: o app não desloga mais sozinho",
+  "summary": "Relatamos que administradores eram devolvidos à tela de login mesmo com a sessão válida. A causa: falhas momentâneas de rede ao carregar o perfil ou verificar o aceite dos Termos eram tratadas como se a conta fosse inválida ou os Termos não aceitos. Agora essas verificações são repetidas automaticamente e a sessão nunca é descartada por um erro passageiro.",
   "highlights": [
-    "Corrigido: o e-mail de recuperação volta a ser enviado, com link que abre o app direto na tela de definir a nova senha.",
-    "Corrigido: se o envio falhar por qualquer motivo, a tela mostra uma mensagem de erro clara em português — nunca mais finge que enviou.",
-    "Melhorado: a confirmação na tela agora é honesta: diz que o pedido foi registrado e que, se o e-mail estiver cadastrado, o link chega em alguns minutos (evita expor quais e-mails existem no sistema).",
-    "Reforçado: na tela \"Definir nova senha\" o link vencido ou já usado continua sendo detectado, com orientação para pedir um novo."
+    "Corrigido: falha momentânea de rede ao carregar o perfil não mostra mais \"Conta sem perfil definido\" para quem tem conta válida — a consulta é repetida até 3 vezes antes de reportar problema.",
+    "Corrigido: falha de rede na verificação dos Termos de Uso não exibe mais o fluxo de aceite nem o botão \"Sair da conta\" como se fosse pendência real — o app aguarda e oferece \"Tentar novamente\".",
+    "Reforçado: a sessão ativa nunca é descartada por erro de consulta; o usuário autenticado permanece dentro do app.",
+    "Melhorado: telas de espera agora explicam o que aconteceu, em português, com botão para tentar de novo."
   ]
 }

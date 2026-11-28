@@ -74,7 +74,8 @@ import Gestores from '@/pages/Gestores'
 import MinhaGestao from '@/pages/MinhaGestao'
 
 import { OnboardingProvider } from '@/context/OnboardingContext'
-import { ShieldCheck, Loader2 } from 'lucide-react'
+import { ShieldCheck, Loader2, RefreshCw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 // Guard para rota interna da AltGruas (admin, gestor, tecnico, etc.)
 // Se for conta sem perfil: bloqueado (ProtectedLayout já intercepta, mas defesa em profundidade)
@@ -437,18 +438,47 @@ function ConstrutoraPortalRoute({
 // Se autenticado MAS sem perfil em public.profiles: TELA DE BLOQUEIO AMIGÁVEL
 // Se autenticado e com perfil MAS ainda não aceitou os termos vigentes, redireciona para /termos
 function ProtectedLayout() {
-  const { session, loading, hasProfile, termosAceitos, verificandoTermos } = useAuth()
+  const { session, loading, hasProfile, termosAceitos, verificandoTermos, erroVerificacaoTermos } =
+    useAuth()
 
-  if (loading || (session && verificandoTermos && termosAceitos === null)) {
+  // CORREÇÃO (28/11/2026): falha de rede ao verificar perfil/termos NÃO pode
+  // expulsar um usuário autenticado. Antes, um erro momentâneo de consulta
+  // virava "conta sem perfil" ou "termos não aceitos" e o admin com sessão
+  // válida era mandado de volta para /login (sintoma "sessão deslogando
+  // sozinha"). Agora a falha mantém o usuário em uma tela de espera com
+  // botão "Tentar novamente" — a sessão não é descartada.
+  const falhaVerificacao =
+    Boolean(session) && termosAceitos === null && Boolean(erroVerificacaoTermos)
+
+  if (loading || falhaVerificacao || (session && verificandoTermos && termosAceitos === null)) {
     return (
       <div className="min-h-screen bg-[#F5F7FA] flex flex-col items-center justify-center p-4">
         <div className="w-12 h-12 rounded-2xl bg-[#FF8C42] flex items-center justify-center text-white shadow-lg shadow-[#FF8C42]/30 mb-4 animate-bounce">
           <ShieldCheck className="w-7 h-7" />
         </div>
-        <div className="flex items-center gap-2 text-[#0F4C5C] font-bold text-sm">
-          <Loader2 className="w-4 h-4 animate-spin text-[#FF8C42]" />
-          <span>Carregando AltGruas Control...</span>
-        </div>
+        {falhaVerificacao ? (
+          <div className="mt-2 max-w-sm text-center space-y-3">
+            <p className="text-[#0F4C5C] font-bold text-sm">
+              Não foi possível validar seu acesso agora
+            </p>
+            <p className="text-slate-600 text-xs leading-relaxed">{erroVerificacaoTermos}</p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => window.location.reload()}
+              className="border-[#0F4C5C]/30 text-[#0F4C5C] hover:bg-[#0F4C5C]/10 text-xs font-bold"
+            >
+              <RefreshCw className="w-3.5 h-3.5 mr-1" />
+              Tentar novamente
+            </Button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 text-[#0F4C5C] font-bold text-sm">
+            <Loader2 className="w-4 h-4 animate-spin text-[#FF8C42]" />
+            <span>Carregando AltGruas Control...</span>
+          </div>
+        )}
       </div>
     )
   }
@@ -481,7 +511,16 @@ function ProtectedLayout() {
 
 // Rota dos Termos: acessível tanto em modo leitura (pública/interna) quanto no fluxo de aceite obrigatório
 function TermosRoute() {
-  const { session, loading, termosAceitos, verificandoTermos } = useAuth()
+  const { session, loading, termosAceitos, verificandoTermos, erroVerificacaoTermos } = useAuth()
+
+  // CORREÇÃO (28/11/2026): falha de rede na verificação do aceite NÃO é
+  // "termos não aceitos". Com termosAceitos === null por erro de consulta, a
+  // rota mantém a tela de carregando com a mensagem de erro (a página de
+  // Termos tem o botão "Tentar novamente") em vez de exibir o fluxo de aceite
+  // como se fosse pendente.
+  if (erroVerificacaoTermos && session && termosAceitos === null) {
+    return <Termos />
+  }
 
   if (loading || (session && verificandoTermos && termosAceitos === null)) {
     return (

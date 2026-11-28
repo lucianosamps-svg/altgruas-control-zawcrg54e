@@ -190,14 +190,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // quando o embed é escrito só como `clientes`. O erro fazia o fetchProfile
       // cair no ramo de conta sem perfil e a tela mostrar
       // "Conta sem perfil definido" para admin e gestor.
-      const { data, error } = await client
-        .from('profiles')
-        .select('*, clientes!profiles_cliente_id_fkey(id, razao_social, nome_fantasia)')
-        .eq('id', userId)
-        .maybeSingle()
+      // CORREÇÃO (28/11/2026) — falha transitória não pode derrubar o acesso:
+      // um erro momentâneo nesta consulta (rede instável no celular, timeout do
+      // PostgREST, 5xx) era tratado como "conta sem perfil", mostrando
+      // "Conta sem perfil definido" para um admin com sessão VÁLIDA e
+      // empurrando o usuário de volta para /login. Agora a consulta é tentada
+      // até 3 vezes com pausa curta antes de declarar falha.
+      const buscarPerfil = () =>
+        client
+          .from('profiles')
+          .select('*, clientes!profiles_cliente_id_fkey(id, razao_social, nome_fantasia)')
+          .eq('id', userId)
+          .maybeSingle()
 
-      if (error) {
-        console.warn('Aviso ao carregar perfil do Supabase:', error.message)
+      let data: any = null
+      let ultimoErro: any = null
+      for (let tentativa = 1; tentativa <= 3; tentativa++) {
+        const { data: linha, error } = await buscarPerfil()
+        if (!error) {
+          data = linha
+          break
+        }
+        ultimoErro = error
+        console.warn(
+          `Aviso ao carregar perfil do Supabase (tentativa ${tentativa}/3):`,
+          error.message,
+        )
+        if (tentativa < 3) {
+          await new Promise((r) => setTimeout(r, 1200 * tentativa))
+        }
+      }
+
+      if (ultimoErro && !data) {
+        console.warn('Perfil não carregado após 3 tentativas:', ultimoErro.message)
       }
 
       if (data) {
@@ -246,20 +271,42 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setVerificandoTermos(true)
     setErroVerificacaoTermos(null)
     try {
-      const res = await verificarAceiteTermos(userId, VERSAO_TERMOS_ATUAL)
-      if (res.error) {
+      // CORREÇÃO (28/11/2026) — antes, uma falha de rede ao consultar o aceite
+      // era tratada como "termos NÃO aceitos" (aceito=false). Com sessão
+      // válida, isso exibia a tela de aceite de novo (com botão "Sair da
+      // conta" => de volta ao /login) e a falha transitória parecia
+      // "sessão deslogada sozinha". Agora a verificação é tentada até 3
+      // vezes e, se ainda falhar por rede, o estado fica null/indefinido:
+      // a UI mostra o carregando com a mensagem de erro, e NÃO pede aceite
+      // nem derruba a sessão.
+      const TENTATIVAS_TERMOS = 3
+      let res: Awaited<ReturnType<typeof verificarAceiteTermos>> | null = null
+      for (let tentativa = 1; tentativa <= TENTATIVAS_TERMOS; tentativa++) {
+        res = await verificarAceiteTermos(userId, VERSAO_TERMOS_ATUAL)
+        if (!res.error) break
+        console.warn(
+          `Verificação de aceite de termos falhou (tentativa ${tentativa}/${TENTATIVAS_TERMOS}):`,
+          res.error?.message,
+        )
+        if (tentativa < TENTATIVAS_TERMOS) {
+          await new Promise((r) => setTimeout(r, 1200 * tentativa))
+        }
+      }
+
+      if (res?.error) {
         setErroVerificacaoTermos(
           'Não foi possível verificar a assinatura dos Termos de Uso no servidor. Verifique sua conexão à internet.',
         )
-        setTermosAceitos(false)
+        setTermosAceitos(null)
         return false
       }
-      setTermosAceitos(res.aceito)
-      setTermosAceitosEm(res.dataAceite || null)
-      return res.aceito
+
+      setTermosAceitos(res?.aceito ?? null)
+      setTermosAceitosEm(res?.dataAceite || null)
+      return Boolean(res?.aceito)
     } catch (err: any) {
       setErroVerificacaoTermos('Falha ao validar Termos de Uso com o servidor AltGruas.')
-      setTermosAceitos(false)
+      setTermosAceitos(null)
       return false
     } finally {
       setVerificandoTermos(false)
