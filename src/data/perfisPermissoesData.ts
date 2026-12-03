@@ -47,8 +47,11 @@ export const PERFIS_SISTEMA: DefinicaoPerfil[] = [
       'Peças e Reposição',
       'Rastreabilidade QR',
       'Relatórios NR 18/35',
-      'POPs NeRo',
-      'Matriz POP NeRo',
+      // POPs NeRo e Matriz POP NeRo saíram da matriz de módulos (03/12/2026):
+      // o NeRo passou a ser produto vendido à parte, com ferramenta própria.
+      // Aqui fica só a aba aberta "Projeto NeRo", que apresenta o produto a
+      // qualquer perfil. As duas telas antigas continuam existindo, trancadas.
+      'Projeto NeRo',
       'Usuários',
       // Módulos internos que existem no menu do admin e não estavam listados aqui:
       // sem eles, a regra de "aba sempre visível" marcaria como sem acesso algo

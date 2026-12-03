@@ -1,12 +1,13 @@
 {
-  "version": "0.0.253",
-  "buildDate": "28/11/2026",
-  "title": "Acesso do administrador estabilizado: o app não desloga mais sozinho",
-  "summary": "Relatamos que administradores eram devolvidos à tela de login mesmo com a sessão válida. A causa: falhas momentâneas de rede ao carregar o perfil ou verificar o aceite dos Termos eram tratadas como se a conta fosse inválida ou os Termos não aceitos. Agora essas verificações são repetidas automaticamente e a sessão nunca é descartada por um erro passageiro.",
+  "version": "0.0.257",
+  "buildDate": "03/12/2026",
+  "title": "POPs NeRo e Matriz POP NeRo saem do app: entra a aba Projeto NeRo",
+  "summary": "O NeRo passou a ser um produto vendido separadamente, com ferramenta própria, e as duas telas de consulta de procedimentos deixaram de fazer parte do AltGruas Control. No lugar delas, uma aba aberta a todos os perfis apresenta o projeto NeRo: o que é, o que a construtora recebe e como acontece a implantação.",
   "highlights": [
-    "Corrigido: falha momentânea de rede ao carregar o perfil não mostra mais \"Conta sem perfil definido\" para quem tem conta válida — a consulta é repetida até 3 vezes antes de reportar problema.",
-    "Corrigido: falha de rede na verificação dos Termos de Uso não exibe mais o fluxo de aceite nem o botão \"Sair da conta\" como se fosse pendência real — o app aguarda e oferece \"Tentar novamente\".",
-    "Reforçado: a sessão ativa nunca é descartada por erro de consulta; o usuário autenticado permanece dentro do app.",
-    "Melhorado: telas de espera agora explicam o que aconteceu, em português, com botão para tentar de novo."
-  ]
+    "Novo: aba \"Projeto NeRo\", aberta a todos os perfis, apresenta o produto e o caminho de contato.",
+    "Removido do menu: as abas \"POPs NeRo\" e \"Matriz POP NeRo\" não aparecem mais para nenhum perfil, incluindo o administrador.",
+    "Quem abrir um link antigo de POPs NeRo ou Matriz POP NeRo é levado à aba de apresentação do projeto.",
+    "Atualizado: textos de ajuda, FAQ e tutorial passam a indicar a aba Projeto NeRo em vez das telas retiradas."
+  ],
+  "changelog": "Remoção das abas POPs NeRo e Matriz POP NeRo do produto AltGruas Control; inclusão da aba Projeto NeRo, aberta a todos os perfis, com a apresentação do produto e do caminho de contratação."
 }

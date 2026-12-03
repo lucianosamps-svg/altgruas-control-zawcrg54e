@@ -22,13 +22,26 @@ export interface NotaVersao {
 /**
  * Versão atual publicada do AltGruas Control
  */
-export const VERSAO_ATUAL = '0.0.253'
+export const VERSAO_ATUAL = '0.0.257'
 
 /**
  * Histórico de notas de versão em português.
  * A versão mais recente DEVE ficar sempre na primeira posição (índice 0).
  */
 export const HISTORICO_NOTAS_VERSAO: NotaVersao[] = [
+  {
+    versao: '0.0.257',
+    data: '03/12/2026',
+    titulo: 'POPs NeRo e Matriz POP NeRo saem do app: entra a aba Projeto NeRo',
+    resumo:
+      'O NeRo passou a ser um produto vendido separadamente, com ferramenta própria, e as duas telas de consulta de procedimentos deixaram de fazer parte do AltGruas Control. No lugar delas, uma aba aberta a todos os perfis apresenta o projeto NeRo: o que é, o que a construtora recebe e como acontece a implantação.',
+    mudancas: [
+      'Novo: aba "Projeto NeRo", aberta a todos os perfis, apresenta o produto e o caminho de contato.',
+      'Removido do menu: as abas "POPs NeRo" e "Matriz POP NeRo" não aparecem mais para nenhum perfil, incluindo o administrador.',
+      'Quem abrir um link antigo de POPs NeRo ou Matriz POP NeRo é levado à aba de apresentação do projeto.',
+      'Atualizado: textos de ajuda, FAQ e tutorial passam a indicar a aba Projeto NeRo em vez das telas retiradas.',
+    ],
+  },
   {
     versao: '0.0.253',
     data: '28/11/2026',

@@ -50,6 +50,7 @@ import Usuarios from '@/pages/Usuarios'
 import MatrizPopNero from '@/pages/MatrizPopNero'
 import PopsNero from '@/pages/PopsNero'
 import PopNeroDetalhe from '@/pages/PopNeroDetalhe'
+import ProjetoNero from '@/pages/ProjetoNero'
 import ConsultaModelosRegistro from '@/pages/ConsultaModelosRegistro'
 import NotFound from '@/pages/NotFound'
 import PortalDashboard from '@/pages/portal/PortalDashboard'
@@ -275,8 +276,14 @@ function ModelosEquipamentoRoute({ children }: { children: React.ReactElement })
 }
 
 // Guard para rota da Matriz POP NeRo (exclusivo para administrador AltGruas)
+//
+// 03/12/2026 — DECISÃO DO SAMPS: o NeRo virou produto vendido separadamente,
+// com ferramenta própria. As telas de POPs NeRo e Matriz POP NeRo não fazem mais
+// parte do produto AltGruas Control. As páginas continuam no repositório (nada
+// foi apagado), mas nenhum perfil — nem o admin — as abre pelo menu. Quem chega
+// pela URL é levado à aba de apresentação do projeto.
 function MatrizPopRoute({ children }: { children: React.ReactElement }) {
-  const { isAdmin, isLadoCliente, hasProfile, loading } = useAuth()
+  const { isLadoCliente, hasProfile, loading } = useAuth()
 
   if (loading) return null
 
@@ -285,19 +292,16 @@ function MatrizPopRoute({ children }: { children: React.ReactElement }) {
   }
 
   if (isLadoCliente) {
-    return <Navigate to="/portal" replace />
+    return <Navigate to="/projeto-nero" replace />
   }
 
-  if (!isAdmin) {
-    return <AcessoNegado moduloNome="Matriz POP NeRo" />
-  }
-
-  return children
+  return <Navigate to="/projeto-nero" replace />
 }
 
-// Guard para rota de POPs NeRo (/pops-nero) (exclusivo para administrador AltGruas)
+// Guard para rota de POPs NeRo (/pops-nero) — mesma decisão de 03/12/2026:
+// trancado para todos os perfis, redireciona para a apresentação do projeto.
 function PopsNeroRoute({ children }: { children: React.ReactElement }) {
-  const { isAdmin, isLadoCliente, hasProfile, loading } = useAuth()
+  const { hasProfile, loading } = useAuth()
 
   if (loading) return null
 
@@ -305,15 +309,7 @@ function PopsNeroRoute({ children }: { children: React.ReactElement }) {
     return <TelaSemPerfil />
   }
 
-  if (isLadoCliente) {
-    return <Navigate to="/portal" replace />
-  }
-
-  if (!isAdmin) {
-    return <AcessoNegado moduloNome="POPs NeRo" />
-  }
-
-  return children
+  return <Navigate to="/projeto-nero" replace />
 }
 
 // Guard da CONTRATAÇÃO de licença (/checkout-whitelabel).
@@ -827,6 +823,16 @@ const App = () => (
                 </ManageUsersRoute>
               }
             />
+            <Route
+              path="/projeto-nero"
+              element={
+                <InternoRoute modulo="Projeto NeRo">
+                  <ProjetoNero />
+                </InternoRoute>
+              }
+            />
+            {/* Rotas antigas do NeRo: mantidas para não quebrar link salvo, mas
+                trancadas. Qualquer perfil cai na apresentação do projeto. */}
             <Route
               path="/matriz-pop"
               element={

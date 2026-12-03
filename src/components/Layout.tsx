@@ -349,15 +349,13 @@ export default function Layout({ children }: LayoutProps) {
       icon: FileText,
     },
     {
-      label: 'POPs NeRo',
-      nomeMatriz: 'POPs NeRo',
-      path: '/pops-nero',
-      icon: FileText,
-    },
-    {
-      label: 'Matriz POP NeRo',
-      nomeMatriz: 'Matriz POP NeRo',
-      path: '/matriz-pop',
+      // 03/12/2026: POPs NeRo e Matriz POP NeRo saíram do app do Control. O NeRo
+      // virou produto vendido separadamente, com ferramenta própria. As duas telas
+      // continuam existindo, trancadas para qualquer perfil, alcançáveis só por URL
+      // e já redirecionam para esta aba. Aqui fica aberta a apresentação do projeto.
+      label: 'Projeto NeRo',
+      nomeMatriz: 'Projeto NeRo',
+      path: '/projeto-nero',
       icon: Layers,
     },
     {
@@ -453,6 +451,7 @@ export default function Layout({ children }: LayoutProps) {
     if (path === '/relatorios') return 'Relatórios NR 18/35'
     if (path === '/rastreabilidade') return 'Rastreabilidade QR'
     if (path === '/usuarios') return 'Usuários & Perfis'
+    if (path === '/projeto-nero') return 'Projeto NeRo'
     if (path === '/matriz-pop') return 'Matriz POP NeRo'
     if (path === '/pops-nero') return 'POPs NeRo'
     if (path.startsWith('/pops-nero/')) return 'Procedimento Operacional Padrão'

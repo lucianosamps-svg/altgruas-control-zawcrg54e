@@ -38,7 +38,7 @@ export const ONBOARDING_PERFIS: Record<PerfilId, FluxoOnboardingPerfil> = {
         numero: 3,
         titulo: 'Alertas e POPs',
         texto:
-          'Receba os alertas do seu equipamento e consulte os POPs NeRo sempre que precisar. Em caso de dúvida ou condição insegura, pare e comunique.',
+          'Receba os alertas do seu equipamento e siga o checklist antes de operar. Em caso de dúvida ou condição insegura, pare e comunique.',
       },
     ],
   },
@@ -57,7 +57,7 @@ export const ONBOARDING_PERFIS: Record<PerfilId, FluxoOnboardingPerfil> = {
         numero: 2,
         titulo: 'Comunicação e sinalização',
         texto:
-          'Consulte os POPs NeRo de comunicação entre operador e sinaleiro. Posicione-se fora da trajetória da carga e mantenha a comunicação sempre ativa.',
+          'Combine com o operador os sinais de comando antes do içamento. Posicione-se fora da trajetória da carga e mantenha a comunicação sempre ativa.',
       },
       {
         numero: 3,
@@ -148,9 +148,9 @@ export const ONBOARDING_PERFIS: Record<PerfilId, FluxoOnboardingPerfil> = {
       },
       {
         numero: 3,
-        titulo: 'Matriz POP NeRo',
+        titulo: 'Projeto NeRo',
         texto:
-          'Consulte a matriz de POPs NeRo: procedimentos, critérios de interrupção e registros. Use para adaptar e validar os procedimentos da sua obra.',
+          'O NeRo é um produto à parte, com ferramenta própria. A aba Projeto NeRo apresenta o que ele entrega: diagnóstico, avaliação de risco e procedimento por situação de risco.',
       },
       {
         numero: 4,
@@ -179,9 +179,9 @@ export const ONBOARDING_PERFIS: Record<PerfilId, FluxoOnboardingPerfil> = {
       },
       {
         numero: 3,
-        titulo: 'Matriz POP NeRo',
+        titulo: 'Projeto NeRo',
         texto:
-          'Consulte a matriz de POPs NeRo para orientar as equipes: procedimentos, critérios de interrupção e registros sugeridos.',
+          'O NeRo agora é ferramenta separada. Na aba Projeto NeRo você entende o produto e o caminho de contratação, sem acesso aos procedimentos por aqui.',
       },
       {
         numero: 4,
@@ -514,8 +514,8 @@ export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> 
       numero: 2,
       pergunta: 'Onde consultar a Matriz POP NeRo?',
       resposta:
-        'Acesse o menu Matriz POP NeRo. Nela você encontra os procedimentos operacionais padrão de montagem, manutenção, desmontagem, ascensão e operação, com critérios de interrupção e registros sugeridos para adaptar à sua obra.',
-    },
+        'Os POPs NeRo agora ficam na ferramenta NeRo, produto separado do AltGruas Control. Aqui no app, a aba Projeto NeRo apresenta o produto e explica como conhecer as duas telas de procedimento.',
+  },
     {
       numero: 3,
       pergunta: 'Como registrar desvios?',
@@ -547,8 +547,8 @@ export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> 
       numero: 3,
       pergunta: 'Onde consultar a Matriz POP NeRo?',
       resposta:
-        'Acesse Matriz POP NeRo e POPs NeRo na barra lateral. Lá estão disponíveis os procedimentos técnicos de segurança em trabalho em altura (NR 35) e maquinário de elevação (NR 18), com diretrizes claras de paralisação em risco iminente.',
-    },
+        'Os POPs NeRo passaram a integrar a ferramenta NeRo, vendida separadamente. A aba Projeto NeRo, na barra lateral, apresenta o produto — o acesso aos procedimentos é feito na ferramenta própria.',
+  },
   ],
 
   mestre_obra: [
@@ -598,8 +598,8 @@ export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> 
       numero: 1,
       pergunta: 'Onde consultar os POPs de comunicação e sinalização?',
       resposta:
-        'Acesse o menu POPs NeRo. Consulte os procedimentos padronizados de comunicação por rádio, sinalização por gestos manuais e delimitação do raio de giro e trajetória de cargas.',
-    },
+        'Os POPs NeRo agora ficam na ferramenta NeRo, um produto separado. Para o dia a dia, combine os sinais de comando com o operador antes do içamento: comunicação por rádio, gestos manuais e a delimitação do raio de giro da carga.',
+  },
     {
       numero: 2,
       pergunta: 'Como apoiar o checklist pré-operação?',
@@ -652,8 +652,8 @@ export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> 
       numero: 2,
       pergunta: 'Como manter e revisar a Matriz POP NeRo?',
       resposta:
-        'Acesse Matriz POP NeRo e selecione o procedimento desejado. Você pode atualizar a versão de revisão técnica, critérios de inspeção de risco e anexar notas operacionais que orientem as equipes em campo.',
-    },
+        'A revisão e a edição dos POPs NeRo são feitas na ferramenta NeRo, produto separado do AltGruas Control. A aba Projeto NeRo apresenta o produto para quem ainda não o conhece.',
+  },
     {
       numero: 3,
       pergunta: 'Como o alerta alimenta a agenda e avisa o cliente?',
