@@ -515,7 +515,7 @@ export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> 
       pergunta: 'Onde consultar a Matriz POP NeRo?',
       resposta:
         'Os POPs NeRo agora ficam na ferramenta NeRo, produto separado do AltGruas Control. Aqui no app, a aba Projeto NeRo apresenta o produto e explica como conhecer as duas telas de procedimento.',
-  },
+    },
     {
       numero: 3,
       pergunta: 'Como registrar desvios?',
@@ -548,7 +548,7 @@ export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> 
       pergunta: 'Onde consultar a Matriz POP NeRo?',
       resposta:
         'Os POPs NeRo passaram a integrar a ferramenta NeRo, vendida separadamente. A aba Projeto NeRo, na barra lateral, apresenta o produto — o acesso aos procedimentos é feito na ferramenta própria.',
-  },
+    },
   ],
 
   mestre_obra: [
@@ -599,7 +599,7 @@ export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> 
       pergunta: 'Onde consultar os POPs de comunicação e sinalização?',
       resposta:
         'Os POPs NeRo agora ficam na ferramenta NeRo, um produto separado. Para o dia a dia, combine os sinais de comando com o operador antes do içamento: comunicação por rádio, gestos manuais e a delimitação do raio de giro da carga.',
-  },
+    },
     {
       numero: 2,
       pergunta: 'Como apoiar o checklist pré-operação?',
@@ -653,7 +653,7 @@ export const FAQ_POR_PERFIL: Record<Exclude<PerfilId, 'admin'>, ItemFaqAdmin[]> 
       pergunta: 'Como manter e revisar a Matriz POP NeRo?',
       resposta:
         'A revisão e a edição dos POPs NeRo são feitas na ferramenta NeRo, produto separado do AltGruas Control. A aba Projeto NeRo apresenta o produto para quem ainda não o conhece.',
-  },
+    },
     {
       numero: 3,
       pergunta: 'Como o alerta alimenta a agenda e avisa o cliente?',

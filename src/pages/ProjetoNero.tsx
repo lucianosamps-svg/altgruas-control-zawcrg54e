@@ -178,12 +178,14 @@ export default function ProjetoNero() {
 
       {/* Por que é um produto separado */}
       <div className="bg-gradient-to-r from-[#0F4C5C]/5 via-amber-500/5 to-white border border-[#0F4C5C]/20 rounded-2xl p-4 shadow-sm">
-        <h2 className="text-sm font-bold text-[#0F4C5C] mb-2">Por que o NeRo é uma ferramenta à parte</h2>
+        <h2 className="text-sm font-bold text-[#0F4C5C] mb-2">
+          Por que o NeRo é uma ferramenta à parte
+        </h2>
         <p className="text-xs text-slate-600 leading-relaxed">
           O AltGruas Control cuida da frota: equipamento, prontuário, atendimento e conformidade do
           que está locado. O NeRo cuida do método: o procedimento que a construtora adota para
-          controlar risco antes que ele vire acidente. São produtos diferentes, com públicos e ciclos
-          diferentes — o NeRo exige apresentação, planejamento de implantação e implantação
+          controlar risco antes que ele vire acidente. São produtos diferentes, com públicos e
+          ciclos diferentes — o NeRo exige apresentação, planejamento de implantação e implantação
           acompanhada, e é isso que justifica uma ferramenta própria.
         </p>
       </div>
@@ -239,8 +241,8 @@ export default function ProjetoNero() {
         </div>
         <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
           <strong className="text-slate-700">Observação:</strong> o tempo total de implantação
-          depende do porte da construtora e da quantidade de equipamentos e obras envolvidos. O prazo
-          é definido no planejamento, etapa 2, junto com a equipe da empresa.
+          depende do porte da construtora e da quantidade de equipamentos e obras envolvidos. O
+          prazo é definido no planejamento, etapa 2, junto com a equipe da empresa.
         </p>
       </div>
 
@@ -253,7 +255,8 @@ export default function ProjetoNero() {
             <p className="text-xs text-amber-900/80 leading-relaxed mt-1">
               A matriz de risco do NeRo está estruturada e é o que origina cada POP. O acervo de
               procedimentos está em produção e é entregue conforme o escopo definido na implantação,
-              por tipo de equipamento. {/* [CONFERIR] confirmar com o Samps o texto e o número de POPs divulgados */}
+              por tipo de equipamento.{' '}
+              {/* [CONFERIR] confirmar com o Samps o texto e o número de POPs divulgados */}
             </p>
           </div>
         </div>
@@ -263,7 +266,9 @@ export default function ProjetoNero() {
       <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Quer conhecer o NeRo para a sua operação?</h2>
+            <h2 className="text-sm font-bold text-slate-900">
+              Quer conhecer o NeRo para a sua operação?
+            </h2>
             <p className="text-xs text-slate-600 mt-1">
               A apresentação é feita com a equipe da construtora — sem contratação automática pelo
               app.
