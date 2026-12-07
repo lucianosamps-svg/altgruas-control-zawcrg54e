@@ -1,13 +1,13 @@
 {
   "_versions": {
-    "asaas-cobranca": 1,
-    "notificar-solicitacao-servico": 65,
-    "asaas-webhook": 1,
-    "admin-confirm-user": 80,
-    "admin-create-user": 114,
-    "admin-reset-user-password": 1,
-    "simulacao-perfil": 2,
-    "notificar-solicitacao-acesso": 48,
-    "admin-delete-user": 66
+    "admin-delete-user": 67,
+    "admin-reset-user-password": 2,
+    "notificar-solicitacao-acesso": 49,
+    "asaas-cobranca": 2,
+    "admin-confirm-user": 81,
+    "simulacao-perfil": 3,
+    "notificar-solicitacao-servico": 66,
+    "asaas-webhook": 2,
+    "admin-create-user": 115
   }
 }
